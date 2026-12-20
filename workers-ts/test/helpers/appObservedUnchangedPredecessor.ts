@@ -487,6 +487,11 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  inventory(candidate);
  if(!isAppObservedUnchangedHistoricalSource(file,chunkStart))
   throw Error('App observed unchanged file not in exact chunk scope');
+ if(file==='view/admin-ts/src/pages/operations/EnterpriseWechat.vue' && chunkStart===448){
+  if(!Buffer.from(native).equals(Buffer.from(checkpoint)))throw Error('App inventory neighbor native and checkpoint images differ');
+  native=Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(native)));
+  checkpoint=native;
+ }
  const reviewedCityTimestamp=cityTimestampMember(file,chunkStart);
  const edited=editedMember(file,chunkStart);
  const cityManifest=cityManifestMember(file,chunkStart);

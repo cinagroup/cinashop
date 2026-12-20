@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { beforeLiveInsertAudit, beforeLiveRoomGoodsAudit, beforeTemplateDeleteAudit, beforeOutCatalogAudit, beforeInterfaceNameAudit, beforeGroupMetadataAudit, beforeDeliveryAudit, beforeDailyAudit, dailyAuditFile } from './helpers/workDailyAuditPredecessor';
+import { beforeChatDeleteAudit, beforeLiveInsertAudit, beforeLiveRoomGoodsAudit, beforeTemplateDeleteAudit, beforeOutCatalogAudit, beforeInterfaceNameAudit, beforeGroupMetadataAudit, beforeDeliveryAudit, beforeDailyAudit, dailyAuditFile } from './helpers/workDailyAuditPredecessor';
 import { expect, it } from 'vitest';
 import { workGroupChatStatistic, workGroupMsgRelation, workGroupMsgTask } from '@/models/schema';
 import { ADMIN_WORK_DELIVERY_READER, ADMIN_WORK_DELIVERY_TABLES, inspectAdminWorkDeliveryReader,
@@ -47,7 +47,9 @@ it('binds the complete predecessor audit and rejects repeated projection or edit
   const raw = readFileSync(resolve(import.meta.dirname,'../..',dailyAuditFile),'utf8');
   const previous = beforeDailyAudit(dailyAuditFile,raw);
   const sha = (text: string) => createHash('sha256').update(text).digest('hex');
-  expect(sha(raw)).toBe('cb1553b247b1ae3c9393135d1dfc8edffea3ce5a8ef338ab9b52edd77fab8889');
+  expect(sha(raw)).toBe('235875a2d48a3fdccaed621e8096adb69d437a61cf271244b0757f979d57e665');
+  const insert=beforeChatDeleteAudit(dailyAuditFile,raw);
+  expect(sha(insert)).toBe('cb1553b247b1ae3c9393135d1dfc8edffea3ce5a8ef338ab9b52edd77fab8889');
   const room = beforeLiveInsertAudit(dailyAuditFile,raw);
   expect(sha(room)).toBe('e67e878f78070d142bdb504e6d701cff64c0dba3df4d3235cd23a4a5880f78af');
   const template = beforeLiveRoomGoodsAudit(dailyAuditFile,raw);
@@ -64,7 +66,7 @@ it('binds the complete predecessor audit and rejects repeated projection or edit
   expect(sha(daily)).toBe('44e64d4c10d1feec2e757f338026979f633b3b1508fa90f45c905d8839f1391c');
   expect(sha(previous)).toBe('058aa9f7dc02fba29d8fa4db4c34808cfdeb5c0f6cf187c3b55a455b259d68e5');
   expect(previous).not.toContain('ADMIN_WORK_DAILY_READER');
-  for (const edit of [room,raw.replace("ADMIN_LIVE_GOODS_INSERT","OTHER"),template,raw.replace("ADMIN_LIVE_ROOM_GOODS","OTHER"),catalog,rename,metadata,delivery,daily,previous,raw.slice(1),raw+'\n',raw.replace('verifyConnection','changed')])
+  for (const edit of [insert,raw.replace("ADMIN_WORK_CHAT_DELETE","OTHER"),room,raw.replace("ADMIN_LIVE_GOODS_INSERT","OTHER"),template,raw.replace("ADMIN_LIVE_ROOM_GOODS","OTHER"),catalog,rename,metadata,delivery,daily,previous,raw.slice(1),raw+'\n',raw.replace('verifyConnection','changed')])
     expect(() => beforeDailyAudit(dailyAuditFile,edit)).toThrow('complete current source differs');
   expect(beforeDailyAudit('other.ts',raw)).toBe(raw);
 });

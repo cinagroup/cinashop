@@ -26,6 +26,7 @@ function legacyOperation(method: string, pathname: string) {
   if (!pathname.startsWith("/adminapi/")) return false;
   const key = method + " " + pathname.slice("/adminapi".length);
   return legacyOperations.has(key)
+    || /^(?:GET|DELETE) \/work\/group_template_chat\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/setting\/system_out\/info\/[1-9]\d{0,9}$/.test(key)
     || /^PUT \/setting\/system_out\/set_up\/[1-9]\d{0,9}$/.test(key)
     || /^POST \/(?:supplier\/)?order\/pay_offline\/[1-9]\d{0,9}$/.test(key)

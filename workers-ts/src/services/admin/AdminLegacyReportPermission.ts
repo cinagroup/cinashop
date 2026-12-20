@@ -161,6 +161,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/supplier/order/express/:id', group: 'order', key: 'supplier_order_tracking.view', label: '查看供应商订单运单' },
   { path: '/adminapi/order/express/:id', group: 'order', key: 'order_tracking.view', label: '查看平台自营订单运单' },
   { path: '/adminapi/work/welcome/:id', group: 'enterprise_wechat', key: 'work_welcome_detail.view', label: '读取当前企业的欢迎语内容与附件', method: 'GET' },
+  { path: '/adminapi/work/group_template_chat/:id', group: 'enterprise_wechat', key: 'work_chat_template_delete.manage', label: '删除未发送客户群群发模板', method: 'DELETE' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_history.view', label: '查看企微历史详情' },
   { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },
   { path: '/adminapi/setting/group/:id', group: 'config', key: 'group_removal.manage', label: '撤销新建的空运营图片组', method: 'DELETE' },
@@ -463,6 +464,12 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  // The directory manager can request local removal. Deletion additionally
+  // requires explicit history and delete grants inside the write transaction.
+  if (path.startsWith('/adminapi/work/group_template_chat/') && method.toUpperCase()==='DELETE') {
+    const id=path.slice('/adminapi/work/group_template_chat/'.length);
+    return id===':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id)<=2147483647) ? 'enterprise_wechat.manage' : null;
+  }
   const storage = '/adminapi/setting/config/storage/';
   if (path.startsWith(storage + 'create/')) {
     const suffix = path.slice((storage + 'create/').length);

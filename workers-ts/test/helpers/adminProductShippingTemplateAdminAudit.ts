@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 933281, sha256: '3e3a7c1da99aee2e7ae7808ceade06cc290c886a2938c6f8145ac1332c51c8cb',
-    gitBlobSha1: '79085360e38dac1660d48d132abc60599299a217',
+    bytes: 934342, sha256: '85a1eed1d24525dcebf453539fe583b8c42a1719f837b3271f66fa9b193647a3',
+    gitBlobSha1: '97cf79721ec857b3f3925a2b9596d27ab4201ff7',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -160,6 +160,17 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     throw Error('Admin first delivery client differs');
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const chatClient = 'view/admin-ts/src/api/workChatTemplateDelete.ts';
+  const chatCalls = report.calls.filter(row=>row.source===chatClient);
+  if (report.frontendSources.filter(row=>row.file===chatClient).length!==1 || chatCalls.length!==2
+    || chatCalls.some(row=>row.availability!=='executable' || row.path!=='/work/group_template_chat/:param'
+      || row.matchedRoute!=='/work/group_template_chat/:id')
+    || chatCalls[0].method!=='GET' || chatCalls[0].matchedHandler!=='AdminWorkTemplateHistory.chat'
+    || chatCalls[1].method!=='DELETE' || chatCalls[1].matchedHandler!=='AdminWorkTemplateHistory.remove')
+    throw Error('Admin chat template removal calls differ');
+  report.calls=report.calls.filter(row=>row.source!==chatClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==chatClient);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const eraseClient = 'view/admin-ts/src/api/backupErase.ts';
   const eraseCalls = report.calls.filter(row=>row.source===eraseClient);

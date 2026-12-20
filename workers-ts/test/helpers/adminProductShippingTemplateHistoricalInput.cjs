@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '582fa7f0c448ea45357f9e6f463e6004a8443336ba6cd81cb53e1c17b0649c0f') {
+if (sha(operationsRaw) !== '704670b69b9d947f0fb08d3fa2ba473ca95ed024fb131b2acec664b4160c48d4') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -109,7 +109,8 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
     'workers-ts/src/controllers/api/v1/AdminWithdrawalDirectoryController.ts',paths[5],
     'view/admin-ts/src/pages/order/OrderDetail.vue','workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts',
     'view/admin-ts/src/pages/system/ExternalApi.vue','view/admin-ts/src/pages/product/ProductList.vue',
-    'view/admin-ts/src/pages/user/UserList.vue'])
+    'view/admin-ts/src/pages/user/UserList.vue','view/admin-ts/src/pages/operations/EnterpriseWechat.vue'])
+  || operations.sources[41].predecessor.sha256 !== 'c2764c476f5a8d7fdb34e21a47edf1056e12b827d35e66271e0ad104b2e5fad2'
   || operations.sources[40].predecessor.sha256 !== '5a03db8aa47bfebc9a210330d41c4d108788accbb98a681ece55b8afecb54974'
   || operations.sources[39].predecessor.sha256 !== '81fc3a5f4ef0e497f5303b5c5816edd6158ae6b571f1670f9c5b83d88baab776'
   || operations.sources[38].predecessor.sha256 !== '512c97f46b0ef63c0ce4c4a545b19689dc66f40a652bac8a0206a016b386e3c8'
@@ -154,7 +155,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[18].predecessor.sha256 !== 'ab5890fba413ee7b4ec420b04eb929a6a6e477888e37156b5e4e91b56121b9c7'
   || operations.sources[17].predecessor.sha256 !== '13c3c28311981575d0259aad2526b6ee00feb993d8c83045dcc58f13403a7bb6'
   || operations.sources[15].predecessor.sha256 !== 'fa5e87dad17a3bd8413b5d04703f1c26785cd1e7eac3f0446a4f024d60fa7f97'
-  || operations.report.insertions.length !== 593
+  || operations.report.insertions.length !== 594
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
@@ -261,8 +262,21 @@ if (liveInsert.schema !== 'live-goods-insert-predecessor/v1' || liveInsert.sourc
   || liveInsert.sources[0].file !== liveGoods.sources[0].file
   || JSON.stringify(liveInsert.sources[0].predecessor) !== JSON.stringify(liveGoods.sources[0].current)
   || liveInsert.sources[0].inverseEdits.length !== 5) throw Error('Live goods insert historical proof scope differs');
+const chatDeleteRaw = readFileSync(resolve(__dirname, '../fixtures/work-chat-delete-predecessor-20261219.json'));
+if (sha(chatDeleteRaw) !== 'c32ffae56cb9467b8665d7486a7096a68db5da98a6752899744938ca5a004c05')
+  throw Error('Work chat template delete historical proof differs');
+const chatDelete = JSON.parse(decode(chatDeleteRaw));
+if (chatDelete.schema !== 'work-chat-delete-predecessor/v1' || chatDelete.sources.length !== 1
+  || chatDelete.predecessorCommit !== 'f6c965dc840b0da3ec7f70b3423b626f642eed5d'
+  || chatDelete.predecessorTree !== '163ee8858d3c8e07ba7adf9d891e6a1c0ffa5b31'
+  || chatDelete.sources[0].file !== liveInsert.sources[0].file
+  || JSON.stringify(chatDelete.sources[0].predecessor) !== JSON.stringify(liveInsert.sources[0].current)
+  || chatDelete.sources[0].inverseEdits.length !== 5) throw Error('Work chat template delete historical proof scope differs');
+function projectChatDeletePredecessor(file, source) {
+  return projectSource(file, source, chatDelete, 'Work chat template delete');
+}
 function projectLiveInsertPredecessor(file, source) {
-  return projectSource(file, source, liveInsert, 'Live goods insert');
+  return projectSource(file, projectChatDeletePredecessor(file,source), liveInsert, 'Live goods insert');
 }
 function projectLiveRoomGoodsPredecessor(file, source) {
   return projectSource(file, projectLiveInsertPredecessor(file,source), liveGoods, 'Live room goods insert');
@@ -342,7 +356,7 @@ function readAdminProductShippingTemplateReportProof() {
 
 module.exports = {
   readConsumerRouteProof: () => structuredClone(consumerRoute),
-  projectLiveInsertPredecessor, projectLiveRoomGoodsPredecessor, projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
+  projectChatDeletePredecessor, projectLiveInsertPredecessor, projectLiveRoomGoodsPredecessor, projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,

@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(584);
+  expect(additions).toHaveLength(585);
+  const chatDelete = 'DELETE /adminapi/work/group_template_chat/:id';
+  expect(ledger.surfaces.admin.addedExecutable[chatDelete]).toBe('AdminWorkTemplateHistory.remove');
+  const beforeChatDelete = additions.filter(([key])=>key!==chatDelete);
+  expect(beforeChatDelete).toHaveLength(584);
   const erase = 'DELETE /adminapi/system/backup/del_file';
   expect(ledger.surfaces.admin.addedExecutable[erase]).toBe('AdminDatabaseCatalog.erase');
-  const beforeErase = additions.filter(([key])=>key!==erase);
+  const beforeErase = beforeChatDelete.filter(([key])=>key!==erase);
   expect(beforeErase).toHaveLength(583);
   const followers = 'GET /adminapi/user/user/syncUsers';
   expect(ledger.surfaces.admin.addedExecutable[followers]).toBe('AdminWechatFollowerSync.sync');

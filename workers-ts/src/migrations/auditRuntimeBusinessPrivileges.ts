@@ -1,3 +1,4 @@
+import { ADMIN_WORK_CHAT_DELETE, inspectAdminWorkChatDelete } from './adminWorkChatDelete';
 import { ADMIN_LIVE_GOODS_INSERT, inspectAdminLiveGoodsInsert } from './adminLiveGoodsInsert';
 import { ADMIN_LIVE_ROOM_GOODS, inspectAdminLiveRoomGoods } from './adminLiveRoomGoods';
 import { ADMIN_TEMPLATE_DELETE, inspectAdminTemplateDelete } from './adminTemplateDelete';
@@ -89,7 +90,10 @@ export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'a
   declaredPeers?:RuntimeGiftPeerDeclarations, appReader?:RuntimeAppCashierOriginReaderAddon,
   dailyReader?:typeof ADMIN_WORK_DAILY_READER, deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER,
   catalogWriter?:AdminCatalogWriter, templateDelete?:typeof ADMIN_TEMPLATE_DELETE,
-  roomGoods?:typeof ADMIN_LIVE_ROOM_GOODS, liveInsert?:typeof ADMIN_LIVE_GOODS_INSERT) {
+  roomGoods?:typeof ADMIN_LIVE_ROOM_GOODS, liveInsert?:typeof ADMIN_LIVE_GOODS_INSERT,
+  chatDelete?:typeof ADMIN_WORK_CHAT_DELETE) {
+  if(chatDelete!==undefined && (kind!=='admin'||chatDelete!==ADMIN_WORK_CHAT_DELETE||deliveryReader!==ADMIN_WORK_DELIVERY_READER))
+    throw Error('Explicit Admin chat template delete and delivery reader required');
   if(liveInsert!==undefined && (kind!=='admin'||liveInsert!==ADMIN_LIVE_GOODS_INSERT))
     throw Error('Explicit Admin live goods insert capability required');
   if(roomGoods!==undefined && (kind!=='admin'||roomGoods!==ADMIN_LIVE_ROOM_GOODS))
@@ -118,7 +122,7 @@ export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'a
     onStage?.('setup');
     await tx.execute(sql`SELECT set_config('statement_timeout','5000',true),set_config('lock_timeout','1000',true),
       set_config('idle_in_transaction_session_timeout','5000',true),set_config('search_path','public,pg_temp',true)`);
-    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader,dailyReader,deliveryReader,catalogWriter,templateDelete,roomGoods,liveInsert);
+    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader,dailyReader,deliveryReader,catalogWriter,templateDelete,roomGoods,liveInsert,chatDelete);
   },{isolationLevel:'repeatable read',accessMode:'read only'});
 }
 
@@ -139,7 +143,8 @@ async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'a
   version:RuntimeBusinessProfileVersion,verifyConnection:boolean,onStage?:(stage:RuntimeAuditStage)=>void,peers?:RuntimeGiftPeerDeclarations,
   appReader?:RuntimeAppCashierOriginReaderAddon, dailyReader?:typeof ADMIN_WORK_DAILY_READER,
   deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER, catalogWriter?:AdminCatalogWriter,
-  templateDelete?:typeof ADMIN_TEMPLATE_DELETE, roomGoods?:typeof ADMIN_LIVE_ROOM_GOODS, liveInsert?:typeof ADMIN_LIVE_GOODS_INSERT) {
+  templateDelete?:typeof ADMIN_TEMPLATE_DELETE, roomGoods?:typeof ADMIN_LIVE_ROOM_GOODS, liveInsert?:typeof ADMIN_LIVE_GOODS_INSERT,
+  chatDelete?:typeof ADMIN_WORK_CHAT_DELETE) {
     const identities=[names.app,names.admin,names.maintenance];identities.forEach(pricingIdentifier);
     if(new Set(identities).size!==3)throw Error('Distinct identities required');
     const plan=runtimeBusinessPrivilegePlanAtStage(kind,version),expectedRole=names[kind];
@@ -184,6 +189,14 @@ async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'a
         || !await inspectAdminWorkDeliveryReader(tx,expectedRole,names.maintenance))
         failures.push('admin_work_delivery_reader');
       else for(const table of ADMIN_WORK_DELIVERY_TABLES) plan.tables[table]=['SELECT'];
+    }
+    if(chatDelete===ADMIN_WORK_CHAT_DELETE) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || deliveryReader!==ADMIN_WORK_DELIVERY_READER || plan.tables.work_group_msg_relation?.join(',')!=='SELECT'
+        || plan.tables.work_group_template?.join(',')!=='SELECT'
+        || !await inspectAdminWorkChatDelete(tx,expectedRole,names.maintenance))
+        failures.push('admin_work_chat_delete');
+      else plan.tables.work_group_template=['SELECT','DELETE'];
     }
     if(liveInsert===ADMIN_LIVE_GOODS_INSERT) {
       if(kind!=='admin'||version!=='current'||!verifyConnection

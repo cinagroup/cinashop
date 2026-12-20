@@ -37,3 +37,13 @@
 - 按 work_group_msg_relation 定位消息。重复关系不重复计算，任务尝试和收件结果各按实际行保留。模板类型错误、缺少关系或发送员工、消息跨模板、企业不明、当前目录生效或标识歧义均拒绝。收件人与任务须属于同一消息、同一员工。客户不得删除，群主须匹配。历史任务允许已停用但身份仍唯一的员工。校验全部记录后才按状态分页。有效任务尚无结果时允许结果列表为空。
 - [权限检查](../src/migrations/adminWorkDailyReader.ts)须独立指定 ADMIN_WORK_DELIVERY_READER，验证任务、关系两表的列类型、键、所有者及直接只读授权。每日统计选项不包含这两张表。缺权限或缺表返回 503。未改默认权限，未实施真实授权，目标 PG16 验收另行进行。
 - [HTTP 测试](../test/admin-legacy-work-deliveries-http.test.ts)在隔离合成库检查实际路由、权限、重复关联、筛选外异常、身份歧义、撤权和无外发。[审计测试](../test/admin-work-daily-reader.test.ts)检查角色范围、宽泛授权、列变化和错误唯一约束。
+
+## 删除未发送的客户群群发模板
+
+[路由第 199 行](../audit/legacy-route-authority.json#L4947)为 GroupTemplate 的客户群群发资源，包含 DELETE `/adminapi/work/group_template_chat/:id`。[安装 SQL 快照](../audit/product-unit-author-source-binding-20261026.json)第 270–285 行说明 type=1 是客户群群发，send_type 的 0、1、2 分别表示未发送、已发送和正在发送。template_type 的 0、1 分别是立即和定时发送。work_group_msg_relation.template_id 保存群发模板主键。没有旧删除方法体或完整回包样本，以下是当前本地历史记录的删除约定。
+
+- [管理端群发历史](../../view/admin-ts/src/pages/operations/EnterpriseWechat.vue)在桌面与移动端均可核对未发送的本地模板。预览模式不提供操作。[请求端](../../view/admin-ts/src/api/workChatTemplateDelete.ts)先向同源 GET 详情发送 `X-Admin-Confirmed: review-chat-template:编号`，核对名称、编号、类型、发送计划和更新时间，取得 ETag。确认后向同一路径发送空正文 DELETE，携带 `If-Match`、UUIDv4 格式的 `Idempotency-Key` 和 `X-Admin-Confirmed: delete-chat-template:编号`。页面离开、会话替换、行已刷新或回执不匹配时不发布成功结果。
+- [处理器](../src/controllers/api/v1/AdminLegacyWorkTemplateHistoryController.ts)沿用平台管理员登录。普通角色须有 enterprise_wechat.manage，另需 work_history.view 和独立的 work_chat_template_delete.manage。数字菜单无法授予删除权。当前群或成员目录已标为 verified 时不提供此本地操作。原有无确认头的请求仍不支持远端撤销。此操作不会联系企业微信、撤回消息、取消外部排期或处理 type=0 的客户群发。启用前需确认历史库没有外部任务执行者。
+- [删除事务](../src/services/admin/AdminWorkChatTemplateDelete.ts)把管理员、会话、编号以及包含隐藏字段的完整行版本绑定到 ETag。只允许未发送、无失败信息、未关联投递的 type=1 模板。立即发送的历史记录要求计划时间为 0，定时发送要求执行时仍未到期。拒绝无效类型和失败记录。写操作再次比对行版本，删除、校验、回执及权限复查在同一事务完成。成功返回 id、type、request_id、replayed。原请求同会话重放不会重复删除，编号已复用或请求冲突时拒绝。审计记录不含内容及收件人。
+- 新增[可选外键前置 SQL](../scripts/admin-work-chat-template-reference.sql)，不自动执行。必须在导入完成后由所有者安装，存在孤立关系时停止。受限外键保护并发插入的消息关系。[权限审计](../src/migrations/adminWorkChatDelete.ts)要求同时选择 ADMIN_WORK_DELIVERY_READER 和 ADMIN_WORK_CHAT_DELETE，限当前管理端登录，验证模板表结构、直接 DELETE 授权及不可级联的引用约束。默认运行角色仍只读，本次没有执行任何真实授权。
+- [合成测试](../test/admin-work-chat-delete-http.test.ts)覆盖角色、菜单、版本冲突、发送状态、关联引用、缺失外键、回执失败回滚、重放以及 Axios 客户端。没有验证真实多连接并发或企业微信远端行为。

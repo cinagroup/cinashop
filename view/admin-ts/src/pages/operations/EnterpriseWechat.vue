@@ -106,6 +106,11 @@
               <span v-else>{{ displayValue(row[column.key]) }}</span>
             </template>
           </el-table-column>
+          <el-table-column v-if="activeSection === 'template' && !isEnterpriseWechatPreview() && rows.some(mayRemoveChat)" label="本地记录" width="130">
+            <template #default="{ row }">
+              <el-button v-if="mayRemoveChat(row)" text type="danger" :disabled="removing" @click="reviewRemoval(row)">核对并移除</el-button>
+            </template>
+          </el-table-column>
           <el-table-column v-if="activeSection === 'moment'" label="详情" width="110">
             <template #default="{ row }">
               <el-button text @click="openMomentDetail(row)">查看详情</el-button>
@@ -126,6 +131,7 @@
               <dd>{{ column.kind === "time" ? formatTime(row[column.key], activeSection === "template" && column.key === "update_time") : activeSection === "channel" && column.key === "skip_verify" ? channelVerificationText(row[column.key]) : column.kind === "bool" ? (row[column.key] ? "是" : "否") : activeSection === "channel" && column.key === "type" ? channelTypeText(row[column.key]) : activeSection === "template" && column.key === "type" ? templateTargetText(row[column.key]) : activeSection === "template" && column.key === "client_type" ? templateClientText(row[column.key]) : displayValue(row[column.key]) }}</dd>
             </template>
           </dl>
+          <el-button v-if="activeSection === 'template' && !isEnterpriseWechatPreview() && mayRemoveChat(row)" text type="danger" :disabled="removing" @click="reviewRemoval(row)">核对并移除本地模板</el-button>
           <el-button v-if="activeSection === 'moment'" text @click="openMomentDetail(row)">查看详情</el-button>
         </article>
         <el-empty v-if="!rows.length && !loading" description="暂无已导入记录" />
@@ -296,6 +302,7 @@ import { createWelcomeCrudTransport } from "@/api/welcomeCrudTransport";
 import { createContactActionReader, type ActionContext } from '@/api/contactActionRead';
 import { readScopedWelcomeList, type ScopedWelcomeRow } from "@/api/welcomeScopedList";
 import { createLatestResultGate } from "@/utils/latestResultGate";
+import { mayRemoveChat, removeLocalChat } from "@/api/workChatTemplateDelete";
 import { getToken } from "@/utils/auth";
 import { ElMessage } from "element-plus";
 import { WORK_GROUP_TEMPLATE_ALL, WORK_GROUP_TEMPLATE_PERIODS, parseWorkGroupTemplateTime } from "../../../../common/workGroupTemplateHistoryTime";
@@ -575,6 +582,7 @@ watch(() => [actionFilters.status, actionFilters.actionType], () => {
   actionsGate.invalidate(); actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null; actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';
 }, { flush: 'sync' });
 function clearViews() {
+  removal?.abort(); removal = undefined; removing.value = false;
   clearMomentDetail(); rowsGate.invalidate(); actionsGate.invalidate(); summaryGate.invalidate();
   filters.templateType = WORK_GROUP_TEMPLATE_ALL; filters.clientType = ""; filters.templateTimeMode = ""; filters.templateDateRange = null; clearChannelCategories(); clearWelcome(); welcomeUserids.value = ""; welcomeTransport.invalidateSession();
   rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
@@ -593,6 +601,27 @@ onBeforeUnmount(() => {
   mounted = false; stopRoute(); sessionEpoch.dispose();
   momentDetailGate.dispose(); rowsGate.dispose(); channelCategoriesGate.dispose(); actionsGate.dispose(); summaryGate.dispose(); welcomeGate.dispose(); clearViews();
 });
+const removing = ref(false);
+let removal: AbortController | undefined;
+async function reviewRemoval(row: EnterpriseWechatRow) {
+  const context = readContext();
+  if (!context || removing.value || loading.value || isEnterpriseWechatPreview()) return;
+  const controller = new AbortController();
+  const active = () => mounted && removal === controller && context === readContext()
+    && activeSection.value === "template" && rows.value.includes(row);
+  removal = controller;
+  removing.value = true;
+  try {
+    if (await removeLocalChat(row, active, controller.signal) && active()) {
+      ElMessage.success("本地未发送模板已移除");
+      await loadRows(page.value);
+    }
+  } catch {
+    if (active()) ElMessage.error("无法确认本地移除结果，请刷新目录并核对发送记录。");
+  } finally {
+    if (removal === controller) { removing.value = false; removal = undefined; }
+  }
+}
 async function loadRows(targetPage = 1) {
   clearMomentDetail(); page.value = targetPage;
   const ticket = rowsGate.begin();

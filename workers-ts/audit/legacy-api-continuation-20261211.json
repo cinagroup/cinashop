@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "88dfa327f4b6c533ee2b1b17f1ca79223693a3ecad14b3bcca7882d5d41ab8ee",
+  "adminRoutesSha256": "ae93cda3e80bba32ab517c14875bdb6d57c75e16abf9b726409b6b5fbb3d8e7c",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3732,
-    "matched": 1775,
-    "executableMatched": 1754,
+    "ts": 3733,
+    "matched": 1776,
+    "executableMatched": 1755,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 113
+    "actionableMissing": 112
   },
   "adminClient": {
-    "callSites": 898,
-    "pathVariants": 936,
-    "registered": 936,
-    "executable": 936,
+    "callSites": 900,
+    "pathVariants": 938,
+    "registered": 938,
+    "executable": 938,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1791,
-        "matched": 1054,
-        "executableMatched": 1039,
+        "ts": 1792,
+        "matched": 1055,
+        "executableMatched": 1040,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 99
+        "actionableMissing": 98
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -154,6 +154,7 @@
         "DELETE /adminapi/user/member_ship/delete/:id": "AdminLegacyMembership.removePlan",
         "DELETE /adminapi/work/channel/cate/:id": "AdminWorkCategory.remove",
         "DELETE /adminapi/work/channel/code/:id": "AdminWorkHistory.archive",
+        "DELETE /adminapi/work/group_template_chat/:id": "AdminWorkTemplateHistory.remove",
         "GET /adminapi/agent/config/edit_basics": "AdminLegacyBrokerageRates.form",
         "GET /adminapi/agent/division/apply/examine/:id/:type": "AdminDivisionForm.review",
         "GET /adminapi/agent/division/form/:uid": "AdminDivisionForm.division",
@@ -719,7 +720,6 @@
         "DELETE /adminapi/product/product/thorough/:id",
         "DELETE /adminapi/user/user/:id",
         "DELETE /adminapi/user/user_level/delete_task/:id",
-        "DELETE /adminapi/work/group_template_chat/:id",
         "GET /adminapi/agent/promoter/mode/:type",
         "GET /adminapi/app/wechat/kefu/chat_list",
         "GET /adminapi/app/wechat/kefu/login/:id",
@@ -816,7 +816,6 @@
       ],
       "openContractSubsetByDocument": {
         "admin-legacy-work-directory.md": [
-          "DELETE /adminapi/work/group_template_chat/:id",
           "POST /adminapi/work/group_template/sendMessage"
         ],
         "admin-legacy-sign-day-contract.md": [

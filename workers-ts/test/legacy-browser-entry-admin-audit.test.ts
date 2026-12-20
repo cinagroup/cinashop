@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('8660f646d90af6991ef84cb0fc32dfbed57081caa2791bb948897316e94f03a6');
+  expect(sha(prior)).toBe('66b0824f9f9011dad0459b96fb027cf8e97e398f37ccaa06a9a55b27b79e6150');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,20 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:900,pathVariants:938,registered:938,executable:938,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const chatFile='view/admin-ts/src/api/workChatTemplateDelete.ts';
+  expect(current.frontendSources.filter(row=>row.file===chatFile)).toStrictEqual([
+    {file:chatFile,sha256:sha(readFileSync(resolve(root,chatFile)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===chatFile)).toStrictEqual([
+    {line:22,method:'GET',matchedHandler:'AdminWorkTemplateHistory.chat'},
+    {line:36,method:'DELETE',matchedHandler:'AdminWorkTemplateHistory.remove'},
+  ].map(row=>({...row,source:chatFile,path:'/work/group_template_chat/:param',
+    matchedRoute:'/work/group_template_chat/:id',registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==chatFile);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==chatFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:898,pathVariants:936,registered:936,executable:936,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const eraseFile='view/admin-ts/src/api/backupErase.ts';
