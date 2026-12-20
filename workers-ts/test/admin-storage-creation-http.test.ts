@@ -100,7 +100,7 @@ it('requires explicit platform grants and keeps the independent literal configur
   expect(requiredAdminPermission('HEAD',form)).toBe(grant);
   expect(requiredAdminPermission('POST',target)).toBe(grant);
   expect(requiredAdminPermission('DELETE',target)).toBe('storage_delete.manage');
-  expect(requiredAdminPermission('POST',base+'/config')).toBeNull();
+  expect(requiredAdminPermission('POST',base+'/config')).toBe('storage_profile.manage');
   const before = await state(), body = await prepare();
   for (const role of [null,'customer',...denied]) {
     expect((await call(form,role)).status).not.toBe(200);
@@ -109,7 +109,7 @@ it('requires explicit platform grants and keeps the independent literal configur
   const head = await f.request(form,full,'HEAD');
   expect(head.headers.get('cache-control')).toContain('no-store');
   expect(await head.text()).toBe('');
-  expect((await call(base+'/config',full,body)).status).toBe(501);
+  expect((await call(base+'/config',full,body)).status).toBe(400011);
   for (const path of ['/1','/8','/02','/%32','/2?force=1'])
     expect((await call(base+path,full,body)).status, path).not.toBe(200);
   expect((await call(target,other,body)).status).toBe(409);

@@ -60,7 +60,15 @@ it('limits literal routes to the attachment permission and denies numeric API-me
     const head = await f.request(route, view, 'HEAD');
     expect(head.status).toBe(200); expect(await head.text()).toBe('');
     expect(head.headers.get('Cache-Control')).toContain('no-store');
-    expect(await (await f.request(route, manage, 'POST')).json()).toMatchObject({ status: 501 });
+    if (route===path) {
+      expect(await (await f.request(route, manage, 'POST')).json()).toMatchObject({ status: 501 });
+    } else {
+      for (const role of [manage,view,numeric,other]) {
+        const denied=await f.request(config,role,'POST');
+        expect(denied.headers.get('Cache-Control')).toContain('no-store');
+        expect(await denied.json()).toMatchObject({status:400011,data:null});
+      }
+    }
   }
 });
 it('rejects unsupported filters, body metadata, duplicate fields and deep scans', async () => {

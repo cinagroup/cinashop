@@ -32,6 +32,7 @@ function stageInputs(stage: string) {
   const cardExport = 'view/admin-ts/src/api/membershipCardExport.ts';
   const chatCreateForm = 'view/admin-ts/src/pages/operations/WorkChatCreate.vue';
   const chatCreateClient = 'view/admin-ts/src/api/workChatCreate.ts';
+  const storageProfile = 'view/admin-ts/src/api/storageProfile.ts';
   const tableArchive = 'view/admin-ts/src/api/databaseArchive.ts';
   const tableMaintenance = 'view/admin-ts/src/api/databaseMaintenance.ts';
   const channelForm = 'view/admin-ts/src/pages/operations/WorkChannelCreate.vue';
@@ -60,7 +61,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -140,6 +141,12 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior group chat creation file');
       verifyMembershipImage(bytes, { bytes: 2926, sha256: '656c56bebffa845b8fdb2b51065b93a57473c3ade842127b82d025a2dcd21ef7',
         gitBlobSha1: 'e8ec72ff95e7f1c539bf7556ed27df88205b7958' });
+      continue;
+    }
+    if (file === storageProfile) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior storage profile client');
+      verifyMembershipImage(bytes, { bytes: 2531, sha256: 'ff42b43ed198ba0778c1e5ac76e1838e258a30930b2b266a7ef46b74fa8d7272',
+        gitBlobSha1: 'f0453f9e8693316999dac88a61b10a02cf79d284' });
       continue;
     }
     if (file === tableArchive) {

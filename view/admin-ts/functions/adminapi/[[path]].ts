@@ -10,7 +10,7 @@ const legacyOperations = new Set([
   "POST /user/member_batch/save/0",
   "POST /login/secure", "POST /verify", "POST /mobile_login", "POST /reset_pwd",
   "POST /is_captcha", "GET /ajcaptcha", "GET /captcha_pro", "POST /ajcheck",
-  "GET /setting/config/storage", "POST /setting/system_out/text_out_url",
+  "POST /setting/config/storage/config", "GET /setting/config/storage", "POST /setting/system_out/text_out_url",
   "POST /setting/city/save", "POST /setting/config/upload",
   "GET /work/channel/code", "POST /work/channel/code",
   "GET /work/group_template_chat", "POST /work/group_template_chat",
@@ -49,7 +49,7 @@ function legacyOperation(method: string, pathname: string) {
     || /^GET \/setting\/city\/add\/(?:0|[1-9]\d{0,9})$/.test(key)
     || /^GET \/setting\/city\/[1-9]\d{0,9}\/edit$/.test(key)
     || /^DELETE \/setting\/(?:city\/del|group|config\/storage)\/[1-9]\d{0,9}$/.test(key)
-    || /^GET \/setting\/config\/storage\/create\/[234]$/.test(key)
+    || /^GET \/setting\/config\/storage\/(?:create|form)\/[234]$/.test(key)
     || /^POST \/setting\/config\/storage\/[234]$/.test(key)
     || /^PUT \/setting\/config\/storage\/status\/[1-9]\d{0,9}$/.test(key)
     || /^(?:GET|POST) \/setting\/config\/storage\/domain\/[1-9]\d{0,9}$/.test(key);

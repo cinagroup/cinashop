@@ -8,6 +8,7 @@
     <el-alert v-else-if="!canManage" type="info" :closable="false" title="当前账号可查看素材；修改需要素材管理权限" />
     <template v-if="canView">
       <StorageCreation v-if="canManage && permission('storage_create.manage')" :key="'create-' + sessionVersion" @registered="storageVersion++" />
+      <StorageProfile v-if="canManage && permission('storage_profile.manage')" :key="'profile-' + sessionVersion + '-' + storageVersion" />
       <StorageStatus v-if="canManage && permission('storage_status.manage')" :key="sessionVersion + '-' + storageVersion" />
       <el-card shadow="never" class="toolbar-card">
         <div class="toolbar">
@@ -66,6 +67,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { UploadRequestOptions } from 'element-plus';
 import { ElMessageBox } from 'element-plus';
 import StorageCreation from '@/components/StorageCreation.vue';
+import StorageProfile from '@/components/StorageProfile.vue';
 import StorageStatus from '@/components/StorageStatus.vue';
 import { useAuthStore } from '@/stores/auth';
 import { getAdminSession, getToken } from '@/utils/auth';

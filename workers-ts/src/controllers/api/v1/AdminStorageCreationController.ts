@@ -14,8 +14,6 @@ export const privateSave: MiddlewareHandler<AppHonoEnv> = async (c, next) => {
   c.header('Pragma', 'no-cache');
   // The separate literal saveConfig action must never be interpreted as a bucket type.
   const pathname = new URL(c.req.url).pathname;
-  if (pathname === base + 'config')
-    return c.json({ status: 501, msg: `接口 ${c.req.path} 尚未迁移到 Workers`, data: null });
   const suffix = c.req.param('type');
   if (!suffix || !/^[1-9]$/u.test(suffix) || pathname !== base + suffix) throw invalid();
   await next();

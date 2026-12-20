@@ -19,6 +19,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/serve/export_temp', group: 'waybill', key: 'serve_templates.view', label: '查询平台一号通物流模板目录' },
   { path: '/adminapi/setting/config/upload', group: 'config', key: 'config_image_upload.manage', label: '上传商城基础配置图片', method: 'POST' },
   { path: '/adminapi/system/file', group: 'system', key: 'file_history.view', label: '查看历史文件校验快照' },
+  { path: '/adminapi/setting/config/storage/form/:type', group: 'attachment', key: 'storage_profile.manage', label: '维护历史云存储配置' },
   { path: '/adminapi/setting/config/storage/create/:type', group: 'attachment', key: 'storage_create.manage', label: '登记历史云存储空间' },
   { path: '/adminapi/setting/config/storage/status/:id', group: 'attachment', key: 'storage_status.manage', label: '启停历史云存储记录', method: 'PUT' },
   { path: '/adminapi/setting/config/storage/domain/:id', group: 'attachment', key: 'storage_domain.manage', label: '维护停用的历史云存储域名' },
@@ -481,6 +482,12 @@ export function legacyReportPermission(method: string, path: string): string | n
     return id===':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id)<=2147483647) ? 'enterprise_wechat.manage' : null;
   }
   const storage = '/adminapi/setting/config/storage/';
+  if (method.toUpperCase()==='POST' && path===storage+'config') return 'storage_profile.manage';
+  if (path.startsWith(storage+'form/')) {
+    const suffix=path.slice((storage+'form/').length);
+    return ['GET','HEAD'].includes(method.toUpperCase()) && (suffix===':type' || /^[234]$/u.test(suffix))
+      ? 'storage_profile.manage' : null;
+  }
   if (path.startsWith(storage + 'create/')) {
     const suffix = path.slice((storage + 'create/').length);
     return ['GET','HEAD'].includes(method.toUpperCase()) && (suffix === ':type' || /^[234]$/u.test(suffix))

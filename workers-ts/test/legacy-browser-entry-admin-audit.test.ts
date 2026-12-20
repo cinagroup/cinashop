@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('1bf870d9fc67e98af64ecfddf1247a43ffc9482c32684be2609a89efbedbcdf7');
+  expect(sha(prior)).toBe('d509716a7df606226891007e0caf6fac2a5ec76aeab3753a3e1b026a86f3d56e');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:913,pathVariants:951,registered:951,executable:951,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const storageProfile='view/admin-ts/src/api/storageProfile.ts';
+  expect(current.frontendSources.filter(row=>row.file===storageProfile)).toStrictEqual([
+    {file:storageProfile,sha256:sha(readFileSync(resolve(root,storageProfile)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===storageProfile)).toStrictEqual(['form/:param','config'].map((suffix,i)=>({
+    source:storageProfile,line:i?26:10,method:i?'POST':'GET',path:'/setting/config/storage/'+suffix,
+    matchedRoute:'/setting/config/storage/'+suffix.replace(':param',':type'),
+    matchedHandler:'AdminStorageProfile.'+(i?'save':'form'),registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==storageProfile);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==storageProfile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:911,pathVariants:949,registered:949,executable:949,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const tableArchive='view/admin-ts/src/api/databaseArchive.ts';

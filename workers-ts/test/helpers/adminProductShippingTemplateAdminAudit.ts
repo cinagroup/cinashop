@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 940111, sha256: '95c81d980e990f1d614ee07efd29927f0033baa36f2e4edc8a6a59f4293e3058',
-    gitBlobSha1: 'b7dc03c445d8d3ed97de53bbe9c4c4a67f3c573a',
+    bytes: 941336, sha256: '3fdb14210bcc532c34bf49aed102a82d6c3dfdbee55e5a272a66ff5cd119f0af',
+    gitBlobSha1: '72c165ea322d15f044742f7d4f8ce8bbde23f7f6',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -160,6 +160,17 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     throw Error('Admin first delivery client differs');
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const profileClient='view/admin-ts/src/api/storageProfile.ts';
+  const profileCalls=report.calls.filter(row=>row.source===profileClient);
+  if (report.frontendSources.filter(row=>row.file===profileClient).length!==1 || profileCalls.length!==2
+    || ['form/:param','config'].some((suffix,i)=>{
+      const row=profileCalls[i];
+      return row.availability!=='executable' || row.method!==(i?'POST':'GET') || row.path!=='/setting/config/storage/'+suffix
+        || row.path.replace(':param',':type')!==row.matchedRoute || row.matchedHandler!=='AdminStorageProfile.'+(i?'save':'form');
+    })) throw Error('Admin storage profile calls differ');
+  report.calls=report.calls.filter(row=>row.source!==profileClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==profileClient);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const tableArchiveClient = 'view/admin-ts/src/api/databaseArchive.ts';
   const tableArchiveCalls = report.calls.filter(row=>row.source===tableArchiveClient);

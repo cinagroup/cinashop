@@ -253,12 +253,18 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(592);
+  expect(additions).toHaveLength(594);
+  const profileRoutes=['GET /adminapi/setting/config/storage/form/:type','POST /adminapi/setting/config/storage/config'];
+  expect(profileRoutes.map(key=>ledger.surfaces.admin.addedExecutable[key])).toEqual([
+    'AdminStorageProfile.form','AdminStorageProfile.save',
+  ]);
+  const beforeStorageProfile=additions.filter(([key])=>!profileRoutes.includes(key));
+  expect(beforeStorageProfile).toHaveLength(592);
   const archiveRoutes=['PUT /adminapi/system/backup/backup','POST /adminapi/system/backup/import'];
   expect(archiveRoutes.map(key=>ledger.surfaces.admin.addedExecutable[key])).toEqual([
     'AdminDatabaseCatalog.backup','AdminDatabaseCatalog.restore',
   ]);
-  const beforeTableArchive=additions.filter(([key])=>!archiveRoutes.includes(key));
+  const beforeTableArchive=beforeStorageProfile.filter(([key])=>!archiveRoutes.includes(key));
   expect(beforeTableArchive).toHaveLength(590);
   const maintenance=['optimize','repair'].map(op=>'PUT /adminapi/system/backup/'+op);
   expect(maintenance.map(key=>ledger.surfaces.admin.addedExecutable[key])).toEqual([

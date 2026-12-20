@@ -53,7 +53,7 @@
 | `setting/group_all` 和 `setting/group`，8 | 1790、1934 的组目录和七项资源处理组定义。[旧系统页面调查](../scripts/admin-system-frontend-parity-audit.ts#L154)涉及字段类型和动态表头。现有运营图片仅覆盖固定组，缺通用定义校验、引用变更和历史条目兼容规则。 |
 | `setting/config` 及 `setting/get_version`，15 | 1768、1772–1780、1784–1788、1964。包括开关、动态表单、image、user 读写、按名读取、上传、版本和资源六项。现有 pc、routine、app、wxopen、wechat 五个固定表单有各自权限，不能证明任意 type。[通用配置边界](admin-config-batch-authority.md)与[旧基本设置](admin-marketing-config-legacy-source-20260930.md)显示名称、tab、密钥和缓存副作用有不同规则。现行版本号不能证明旧版本来源或授权信息。既有按名读取不能据以认定旧资源数字 ID 等价。 |
 | `setting/city`，5 | 1798–1806 的 add、edit、save、del、clean_cache。[城市读取](admin-legacy-directory-contract.md)只证实层级和子项。[旧设置调查](../scripts/admin-setting-frontend-parity-audit.ts#L1474)没有编辑表单字段、编码唯一性、删除引用保护及缓存刷新范围的完整依据。 |
-| `setting/config/storage`，10 | 1860–1882 的 save_type、create、form、保存 config、synch、domain 读写、按 type 保存、删除及 status。第 150 批补域名维护和删除，第 175 批补[历史空间状态](admin-legacy-storage.md#启停历史空间)。其余六项缺少密钥保管、云端对象操作和切换回滚合同。 |
+| `setting/config/storage`，10 | 1860–1882 的 save_type、create、form、保存 config、synch、domain 读写、按 type 保存、删除及 status。第 150 批补域名维护和删除，第 175 批补[历史空间状态](admin-legacy-storage.md#启停历史空间)。第 183 批补[历史空间登记](admin-legacy-storage.md#登记历史空间)，第 194 批补[历史存储配置](admin-legacy-storage.md#历史存储配置表单和保存)的表单及保存。尚缺同步与切换两项，需明确云端操作、密钥保管、授权与回滚合同。 |
 | `setting/notification`，2 | 2001、2003 的 save 和 set_status。[通知目录](admin-legacy-notification-catalog.md)区分会员、平台及重复 mark。还需渠道编号、允许字段、外部模板和企业微信编辑合同。 |
 | `setting/system_out`，9 | 2015–2036 的账号增改、启停、删除、推送配置、URL 测试、接口保存、重命名及删除。[现有目录](admin-legacy-out-read.md)只投影安全字段。缺账号凭据签发和撤销、并发控制、外呼限制和接口写授权。 |
 

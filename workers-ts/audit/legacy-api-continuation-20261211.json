@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "090d2b26d2c13c985f868540b122a0e1687cdaca72f8d164225420eb554128b3",
+  "adminRoutesSha256": "9843d4ad61546aa8ea77f3ab9e028aadd0332f8cdc89d3e85c8e2cef035a9f77",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3740,
-    "matched": 1783,
-    "executableMatched": 1762,
+    "ts": 3742,
+    "matched": 1785,
+    "executableMatched": 1764,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 105
+    "actionableMissing": 103
   },
   "adminClient": {
-    "callSites": 911,
-    "pathVariants": 949,
-    "registered": 949,
-    "executable": 949,
+    "callSites": 913,
+    "pathVariants": 951,
+    "registered": 951,
+    "executable": 951,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1799,
-        "matched": 1062,
-        "executableMatched": 1047,
+        "ts": 1801,
+        "matched": 1064,
+        "executableMatched": 1049,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 91
+        "actionableMissing": 89
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -370,6 +370,7 @@
         "GET /adminapi/setting/config/storage/config": "AdminLegacyStorage.config",
         "GET /adminapi/setting/config/storage/create/:type": "AdminStorageCreation.form",
         "GET /adminapi/setting/config/storage/domain/:id": "AdminStorageHistory.form",
+        "GET /adminapi/setting/config/storage/form/:type": "AdminStorageProfile.form",
         "GET /adminapi/setting/config/user/:type": "AdminLegacyUserSettings.read",
         "GET /adminapi/setting/config_class/:id": "AdminConfigClass.detail",
         "GET /adminapi/setting/get_version": "AdminCopyrightSettings.settings",
@@ -563,6 +564,7 @@
         "POST /adminapi/setting/city/save": "AdminCityDefinition.save",
         "POST /adminapi/setting/config": "AdminLegacyConfigDefinition.create",
         "POST /adminapi/setting/config/storage/:type": "AdminStorageCreation.save",
+        "POST /adminapi/setting/config/storage/config": "AdminStorageProfile.save",
         "POST /adminapi/setting/config/storage/domain/:id": "AdminStorageHistory.update",
         "POST /adminapi/setting/config/upload": "AdminConfigImage.upload",
         "POST /adminapi/setting/config/user/:type": "AdminLegacyUserSettings.save",
@@ -756,7 +758,6 @@
         "GET /adminapi/serve/record",
         "GET /adminapi/serve/sms/open",
         "GET /adminapi/serve/sms_config/edit_basics",
-        "GET /adminapi/setting/config/storage/form/:type",
         "GET /adminapi/setting/config/storage/save_type/:type",
         "GET /adminapi/setting/group_data/:id",
         "GET /adminapi/setting/order_data/:id",
@@ -801,7 +802,6 @@
         "POST /adminapi/serve/sms/apply",
         "POST /adminapi/serve/sms_config/save_basics",
         "POST /adminapi/serve/update_phone",
-        "POST /adminapi/setting/config/storage/config",
         "POST /adminapi/system/hot_product_stock",
         "POST /adminapi/system/replace_site_url",
         "POST /adminapi/system/timer/save",
@@ -828,9 +828,7 @@
           "POST /adminapi/app/wechat/push"
         ],
         "admin-legacy-storage.md": [
-          "GET /adminapi/setting/config/storage/form/:type",
           "GET /adminapi/setting/config/storage/save_type/:type",
-          "POST /adminapi/setting/config/storage/config",
           "PUT /adminapi/setting/config/storage/synch/:type"
         ],
         "admin-wechat-kefu-legacy-evidence.md": [
