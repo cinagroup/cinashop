@@ -30,7 +30,7 @@
 
 - 三条授权路径为 GET `/erpapi/auth`、`/erpapi/auth/call_back` 和 `/erpapi/auth/access_token`。授权与回调使用[连接服务](../src/services/erp/ErpConnectionService.ts)。令牌读取另需 `erp.connection.secret.read`。仅有连接管理权限的账号不能读取令牌。
 - POST `/erpapi/stock/callback` 在[回调服务](../src/services/erp/ErpService.ts)复核查询签名、连接与库存事实。仅在范围、SKU 和可用数量均符合时调用[库存写入](../src/services/erp/ErpStockService.ts)，不满足策略或数量不一致则记录 `pending_inventory_policy`。重放仍按原操作状态处理。
-- POST `/erpapi/order/deliver_callback`、`/erpapi/order/cancel_callback` 和 `/erpapi/refund/receive_callback` 校验外部事实后保留操作回执，新操作记录 `pending_order_mapping`。未把外部标识映射为可执行的本地发货、取消或售后事务，HTTP 503 不能计为完成。
+- POST `/erpapi/order/deliver_callback` 已支持[默认店自营整单发货](#默认店自营整单发货)。尚无映射的发货以及 `/erpapi/order/cancel_callback` 和 `/erpapi/refund/receive_callback` 继续保留 `pending_order_mapping` 回执，HTTP 503 不能计为完成。
 - GET `/erpapi/product/syncProduct` 的[控制器](../src/controllers/erp/ErpController.ts)明确返回 503。旧队列调度被注释，当前没有导入结果。
 
 [合成运行时测试](../test/legacy-erp-runtime-inventory.test.ts)逐个比较实际应用的处理函数，并验证未登录、未签名、回调缺参、管理权与秘密读取隔离，以及导入不可用。没有向供应商请求令牌、同步生产库存或变更订单。
@@ -100,3 +100,15 @@
 Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来源、浏览器、验证码策略、管理员行及版本。核验原子取删，一次试码。数据库写入前加锁复核身份和期限。密码至少 12 个字符、最多 72 字节，两次输入必须一致，不能沿用原密码。使用 bcrypt 成本 12，改密后[管理员鉴权](../src/middleware/admin-auth.ts)会拒绝原密码版本的 JWT，之前的待用验证码也不能使用。旧令牌桶按自身期限清理。数据库审计和业务变化同事务提交，后续令牌存储失败不会撤销已经记录的登录事件。
 
 见[隔离 HTTP 测试](../test/admin-phone-access-http.test.ts)与[登录组件测试](../test/login-image-client.test.ts)。未启用任何实际账号，未发送真实短信，未验证托管部署下后台任务的实际投递时延。
+
+## 默认店自营整单发货
+
+[ERP 发货服务](../src/services/erp/ErpDeliveryService.ts)只处理已签名且经供应商再次查询的真实快递回调。按[既有订单映射](../src/services/erp/ErpOrderScope.ts)、[订单字段](../src/models/schema/order.ts)和[合成报文](../test/legacy-erp-runtime-inventory.test.ts)取严格交集。以下是本轮 TS 支持的范围，历史生产数据中的标识含义和供应商状态枚举仍需另行核实。
+
+- 默认店在连接上只有一条平台自营绑定。只接受单个供应商订单，订单和明细状态均为 `sent`。`so_id` 必须同时等于本地 `order_id` 和 `erp_order_id`，`o_id` 等于 `erp_id`。不拆下划线、不推断父单、不创建映射。没有匹配项、上游仍未发货、缺行号或仅发部分数量时保留待核结果。
+- 仅支持已付款、已完成供应商分配、待发货的普通快递单。核对商品行集合、行归属、编码、规格、库存拆分余量、未退款数量和订单总数。`outer_oi_id` 必须与快照规格身份一致。同一商品编码可有多条不同规格。隐藏重复映射、子单、委派、退款、已有运单及履约分支均不得接管。
+- 外部请求在事务前结束。映射列没有唯一约束，只有初查存在候选才用 `NOWAIT` 表锁阻止订单别名、商品和退款等并发插入。对同表写入有短时互斥，锁冲突按未确认处理。复用[包裹核验](../src/services/admin/AdminLegacyDispatchScope.ts)、当前启用的快递公司目录、[履约事务](../src/services/supplier/SupplierFulfillmentService.ts)和[操作回执](../src/services/erp/ErpOperationService.ts)。写后核对完整订单、发货履历、操作号和唯一待投递通知，复核连接和租约。任一环节失败时整笔回滚。
+- 已提交的相同事件返回 `{status:200,msg:"ok"}`，不重复通知或发货。已记录的待核事实和范围按[原 SQL 保护](../src/migrations/maintenance/0181_erp_connection_lifecycle.sql)保持不变。无范围的历史事件不能通过重放改绑到后来出现的订单。范围或请求不一致时拒绝，需重新核对供应商事实。
+- 发货校验冲突返回 HTTP 409。所有 ERP 推送保留明确的 HTTP 拒绝状态和限流，未知异常返回 HTTP 503，避免数据库失败被旧应用的 HTTP 200 错误包装误认为成功。测试覆盖篡改写后运单、回执失败、授权撤回及重试，供应商和连接使用合成替身。未调用真实物流、通知或资金服务。
+
+静态清单保留八项，`pendingOrderMapping` 继续标明存在未映射路径。取消尚缺供应商取消终态、付款及库存回退授权链。退仓尚缺售后行到本地售后单的唯一匹配及退款准入，实收记录不能单独授权退款。
