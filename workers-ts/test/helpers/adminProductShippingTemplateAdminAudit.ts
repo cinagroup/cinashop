@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 942012, sha256: '49a5835c56aaddb37381645ad58de8620acbd1361ad2a01c65255626c7be57f0',
-    gitBlobSha1: 'd21a52f330fd0b4b25c38d292e881b197a61061d',
+    bytes: 942689, sha256: '2ecf07aeac7e4a5d4f487e7159ef65d24752c8bc4d069edf367c13dbc96324b9',
+    gitBlobSha1: '6f90a28d19c31d2e01e7ad1c0e7c74f11868f602',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const logArchiveClient='view/admin-ts/src/api/systemLogArchive.ts';
+  const logArchiveCalls=report.calls.filter(row=>row.source===logArchiveClient);
+  if (report.frontendSources.filter(row=>row.file===logArchiveClient).length!==1 || logArchiveCalls.length!==1
+    || logArchiveCalls[0].availability!=='executable' || logArchiveCalls[0].method!=='GET'
+    || logArchiveCalls[0].path!=='/system/refresh_cache/log' || logArchiveCalls[0].matchedRoute!=='/system/refresh_cache/log'
+    || logArchiveCalls[0].matchedHandler!=='AdminSystemLogArchive.clear') throw Error('Admin system log archive call differs');
+  report.calls=report.calls.filter(row=>row.source!==logArchiveClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==logArchiveClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const deletionClient='view/admin-ts/src/api/rechargeDeletion.ts';
   const deletionCalls=report.calls.filter(row=>row.source===deletionClient);
   if (report.frontendSources.filter(row=>row.file===deletionClient).length!==1 || deletionCalls.length!==1

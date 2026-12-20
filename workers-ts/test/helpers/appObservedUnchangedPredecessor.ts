@@ -423,11 +423,14 @@ const isRunnerConfig = (file:string,start:number) => file===runnerConfig.file &&
 // retain their own source views for every other consumer.
 const routeApi='view/admin-ts/src/api/enterpriseWechat.ts';
 const rechargeOrders='view/admin-ts/src/pages/finance/RechargeOrders.vue';
+const operationLogs='view/admin-ts/src/pages/system/LogList.vue';
 const sourceChunks = [
  {start:224,digest:'05e38f9775928b34635a3584175b1489a6555dcf4679be5449661fa7bb447498',
   members:[{index:230,file:routeApi}]},
  {start:416,digest:'9e38bac80f4787e0e5c4ff60d51f158ffde5fd712bf3f82f439b8b1fd6fede1b',
   members:[{index:436,file:rechargeOrders}]},
+ {start:512,digest:'d7555095f9b82f74d115a8e3ff36dd3e91bc949fa9093842f97ced59c35b722e',
+  members:[{index:543,file:operationLogs}]},
  {start:736, digest:'06ab2fe7027f9cf03daf194b93fb34bf63901669b4c32d50db0ed905a8629d6d', members:[
   {index:736,file:'view/common/orderListState.ts'},
   {index:763,file:'view/common/seckillPurchase.ts'},
@@ -446,6 +449,7 @@ const sourceChunks = [
 ] as const;
 function reviewedSourceImage(file:string,checkpoint:Uint8Array) {
  if(file===routeApi)return projectReviewedRouteTailReportSource(file,Buffer.from(checkpoint));
+ if(file===operationLogs)return Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(checkpoint)));
  if(file===rechargeOrders){
   const row=membershipLiveAuditProof.sourceChanges.find(item=>item.file===file);
   if(!row?.dated)throw Error('App recharge orders historical source absent');

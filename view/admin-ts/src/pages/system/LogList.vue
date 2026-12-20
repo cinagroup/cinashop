@@ -1,8 +1,16 @@
 <template>
   <el-card shadow="never">
-    <template #header>操作日志</template>
+    <template #header>
+      <div class="log-header">
+        <span>操作日志</span>
+        <el-button v-if="canArchive" type="warning" plain :loading="archiving" @click="archive">
+          {{ pendingArchive ? "重试原归档请求" : "归档旧日志" }}
+        </el-button>
+      </div>
+    </template>
     <el-alert v-if="!canView" title="当前账号没有操作日志查看权限" type="warning" show-icon :closable="false" />
     <template v-else>
+    <el-alert v-if="archiveMessage" :title="archiveMessage" :type="pendingArchive ? 'warning' : 'success'" :closable="false" />
     <el-form :inline="true" class="filters" @submit.prevent="load(1)">
       <el-form-item label="操作时间">
         <el-date-picker v-model="filters.timeRange" type="datetimerange" value-format="YYYY-MM-DD HH:mm:ss"
@@ -50,6 +58,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import { ElMessage } from "element-plus";
 import { useAuthStore } from "@/stores/auth";
 import { getAdminSession, getToken } from "@/utils/auth";
+import { archiveConfirmation, archiveSystemLogs, mayArchiveLogs } from "@/api/systemLogArchive";
 import { apiSystemLogAdmins, apiSystemLogs, type SystemLogQuery, type SystemLogRow } from "@/api/systemLog";
 
 const auth = useAuthStore();
@@ -85,7 +94,40 @@ function current(stamp: Scope): boolean {
     stored === localStorage.getItem("admin_session") && auth.token === getToken();
 }
 
+const canArchive = computed(() => canView.value && mayArchiveLogs() && (auth.userInfo?.level === 0 ||
+  ["system_log_archive.manage", "system.manage"].every(key => auth.uniqueAuth.includes(key))));
+const pendingArchive = ref(""), archiveMessage = ref(""), archiving = ref(false);
+let archiveAbort: AbortController | undefined;
+
+async function archive() {
+  if (archiving.value || !canArchive.value) return;
+  const stamp = scope();
+  const confirmation = window.prompt("将从列表移出当前权限范围内 90 天前的旧平台管理日志，每次最多 200 条。原文留档，不受当前筛选条件限制。请输入“" + archiveConfirmation + "”。");
+  if (confirmation !== archiveConfirmation || !current(stamp) || !canArchive.value) return;
+  const controller = archiveAbort = new AbortController();
+  const id = pendingArchive.value || crypto.randomUUID();
+  pendingArchive.value = id;
+  archiving.value = true;
+  archiveMessage.value = "";
+  try {
+    const receipt = await archiveSystemLogs(id, confirmation, controller.signal);
+    if (!current(stamp) || archiveAbort !== controller) return;
+    pendingArchive.value = "";
+    archiveMessage.value = (receipt.replayed ? "已核对原回执，" : "") + "已归档 " + receipt.cleared + " 条旧日志。" +
+      (receipt.more ? "仍有符合条件的记录，继续归档需再次确认。" : "");
+    await load(1);
+  } catch {
+    if (current(stamp) && archiveAbort === controller) archiveMessage.value = "归档结果未确认，请使用原请求重试。请求编号 " + id;
+  } finally {
+    if (archiveAbort === controller) { archiveAbort = undefined; archiving.value = false; }
+  }
+}
+
 function clear() {
+  archiveAbort?.abort();
+  archiveAbort = undefined;
+  pendingArchive.value = archiveMessage.value = "";
+  archiving.value = false;
   requestSequence++;
   optionsSequence++;
   listAbort?.abort();
@@ -210,6 +252,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.log-header { display: flex; justify-content: space-between; align-items: center; }
 .filters { margin-bottom: 8px; }
 .pager { margin-top: 16px; justify-content: flex-end; }
 </style>

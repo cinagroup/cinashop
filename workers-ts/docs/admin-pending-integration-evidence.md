@@ -60,7 +60,7 @@
 ## 系统运行及附件原有 24 项，剩余 9 项
 
 - **服务器与数据库原有 9 项，现已接入**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，第 187 批接入第 2138 行的[单卷擦除](admin-database-catalog.md#擦除已批准的加密分卷)。第 192 批接入[单表优化和索引修复](admin-database-catalog.md#单表优化和索引修复)，独立审批，仅支持受限 PostgreSQL 表。第 193 批接入 2134、2140 的[单表备份与恢复](admin-database-catalog.md#单表备份与恢复)。限批准的 PostgreSQL 内容及目录表，无法导入历史 SQL 或多卷文件，仍需适配[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)。
-- **维护及库存原有 5 项，剩余 4 项**。第 162 批接入[系统缓存清理](#系统缓存清理)。2142–2150 的 `system/clear/:type`、`refresh_cache/log`、`replace_site_url`、`hot_product_stock` 涉及分类清理、域名替换及营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
+- **维护及库存原有 5 项，剩余 3 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)。2142–2150 的 `system/clear/:type`、`replace_site_url`、`hot_product_stock` 涉及分类清理、域名替换及营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
 - **定时任务 4 项**。2157–2165 的 `system/timer` 删除、开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
@@ -123,7 +123,7 @@
 
 ## 系统缓存清理
 
-[旧路由正文](../audit/bargain-records-source-binding-20261027.json)第 2144 行定义 GET `/adminapi/system/refresh_cache/cache`，目标为 Clear/refresh_cache。[安装数据](../audit/product-unit-author-source-binding-20261026.json)第 8703、9022、9023 行和[页面调查](../scripts/admin-system-frontend-parity-audit.ts#L112)将菜单 57 下的刷新缓存和删除日志明确分开。未取得原方法体及响应样例，以下范围由当前 Worker 的读写端确定。没有改动旧页面完成度或开放日志删除。
+[旧路由正文](../audit/bargain-records-source-binding-20261027.json)第 2144 行定义 GET `/adminapi/system/refresh_cache/cache`，目标为 Clear/refresh_cache。[安装数据](../audit/product-unit-author-source-binding-20261026.json)第 8703、9022、9023 行和[页面调查](../scripts/admin-system-frontend-parity-audit.ts#L112)将菜单 57 下的刷新缓存和删除日志明确分开。未取得原方法体及响应样例，以下范围由当前 Worker 的读写端确定。该批没有改动旧页面完成度或开放日志删除。
 
 - [控制器](../src/controllers/api/v1/AdminSystemCacheController.ts)只接受同源、无参数、无正文的 GET。平台普通管理员需要直接持有 system_cache.manage、system.manage、config.manage。数字菜单 57、490 不代授，事业部及关联账号不能使用。拒绝 HEAD、预取、导航、跨站、身份和方法覆盖。
 - [管理端调用](../../view/admin-ts/src/api/systemCache.ts)要求操作人确认“确认清除平台系统缓存”。请求头 Idempotency-Key 为小写 UUIDv4，X-Admin-Confirmed 为 `clear-system-cache:` 拼接该编号。旧端裸 GET 需适配。返回 data.request_id、cleared、more。客户端检查编号、数量和当前登录状态，不自动重试。
@@ -141,3 +141,14 @@
 - POST `/adminapi/app/routine/download` 接受至多 512 字节的 UTF-8 JSON，只含页面返回的 revision 和数字 live（0 为普通版，1 为直播版）。[服务](../src/services/admin/AdminRoutinePackage.ts)核验版本后只读取所选包。按实际流长度、ZIP 文件头和目录结束记录、清单中的 SHA-256 校验。文件读取在 SQL 事务外，15 秒超时后取消读取中的对象流。发送前在权限与配置锁内重查并记录审核通过的包版本、选项、大小和摘要。记录只证明批准交付。返回禁止缓存的 ZIP 附件。配置变更返回 409，缺包、包不符和存储异常返回 503。撤权或审计失败不返回文件。
 - 私有存储绑定 `ROUTINE_SOURCE_PACKAGES` 仅用于已审核、可分发且无密钥的源码包，不能复用素材或备份存储。可信环境配置 `ROUTINE_SOURCE_MANIFEST` 为不超过 2048 字符的 JSON 字符串，字段为 app_id、version（三段数字版本）和 packages（一个或两个不同版本选项）。每项包含 live、bytes 和 sha256，文件上限 24 MiB，使用无注释的普通 ZIP。对象键约定为 `routine-source/<app_id>/<standard 或 live>/<sha256>.zip`。接口不接受客户端路径、网址、账号或上传的包，不解包或执行文件。摘要核验依赖独立审核的清单，不能代替内容审核。
 - [后台调用](../../view/admin-ts/src/api/routinePackage.ts)复核文件长度和摘要、丢弃会话变化后的响应，返回文件名和 Blob。[合成 HTTP 测试](../test/admin-routine-package-http.test.ts)覆盖两种包、跨账号、菜单边界、身份切换、同值配置重写、错包、截断、超时取消、撤权及审计失败。使用内存对象存储与隔离数据库，未绑定真实包或访问第三方。未验证真实存储或下载页面。
+
+## 旧平台操作日志清理
+
+旧清单第 2146 行的 `GET /adminapi/system/refresh_cache/log` 指向 Clear/delete_log。安装表第 8602–8618 行是管理员操作日志，第 9022、9023 行把清缓存和清日志分别列为 490、491 两个菜单。旧清理屏的[调查记录](../scripts/admin-system-frontend-parity-audit.ts#L113)证实清理动作。[旧日志读取合同](admin-legacy-system-log-20261013.md)记载了超过 90 天的清理条件。尚未取得 Clear/delete_log 原方法体和响应样本。90 天、每次 200 条和保留原文是迁移端的范围，不能据此推定旧手动清理方法采用相同批量或回包。
+
+- [操作日志页](../../view/admin-ts/src/pages/system/LogList.vue)说明归档不受当前筛选限制。输入确认文字后，[客户端](../../view/admin-ts/src/api/systemLogArchive.ts)使用新的小写 UUID v4 请求编号，失败后保留原编号供重试。一次成功只处理一批，后续批次须重新确认。身份切换或页面卸载会中止请求并清除提示。
+- [控制器](../src/controllers/api/v1/AdminSystemLogArchiveController.ts)仅接受同源明确确认的无参数 GET，要求管理员 Bearer、`Idempotency-Key` 和 `X-Admin-Confirmed` 值 `archive-platform-logs:90:200:<请求编号>`。拒绝预取、导航、HEAD、跨站、租户和身份覆盖。禁止缓存。列表和管理员目录读取不清理数据。
+- [服务](../src/services/admin/AdminSystemLogArchive.ts)锁内复核平台身份、会话版本、有效期和权限。普通管理员需要 `system_log_archive.manage`、`system.manage` 和 `log.view`，旧数字菜单和清缓存权限不能赋予专属操作权。仅处理同级或下级的旧平台管理记录，限定 `type=admin`、`action` 为空、创建时间为正且严格早于数据库时间减 90 天。跳过归属不明、事业部、门店、商户、现行操作回执及其他日志类型。
+- [独立维护 SQL](../src/migrations/adminSystemLogArchive.ts)需以受控 NOLOGIN、非超级、无 BYPASSRLS 的独立所有者在一个事务安装。所有者须能读取平台管理员、锁定并读写操作日志和使用其序列。仅向管理运行身份授予归档模式 USAGE 和 `clear_v1(uuid,integer,integer)` EXECUTE，不授予模式创建权、所有者成员权、档案读写或日志 UPDATE、DELETE、TRUNCATE、TRIGGER 权。HTTP 不执行 DDL。未安装或权限不符时拒绝。
+- 归档事务按操作时间、ID 升序转移原行，记录归档批次和操作日志。私有档案保留原文及敏感字段，不能当作个人信息擦除。回执 `{request_id,cleared,more,replayed}` 不包含日志正文。原键重放核对操作人、级别、原批次、归档数量、原行摘要与日志，不能接着删除下一批。锁冲突、约束异常或回执不一致均失败。`more` 表示该次操作时仍有符合条件的记录。
+- [隔离 HTTP 测试](../test/admin-log-archive-http.test.ts)覆盖合成角色、权限撤销、重放、上限、原文留档、越权和回滚。[页面测试](../test/admin-system-log-frontend.test.ts)覆盖确认、错配回执、原键重试和身份切换。未访问真实数据库或清理实际日志。

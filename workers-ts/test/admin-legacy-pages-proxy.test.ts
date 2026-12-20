@@ -37,7 +37,7 @@ const routes = [
   'DELETE /live/goods/del/11','POST /live/room/add_goods','POST /live/goods/create','POST /live/goods/add','POST /live/room/add',
   'GET /live/goods/audit/11','GET /live/goods/resestAudit/11',
   'GET /user/user/syncUsers','GET /app/routine/syncSubscribe','GET /app/wechat/syncSubscribe','GET /serve/export_all','GET /serve/export_temp',
-  'GET /system/refresh_cache/cache','GET /setting/city/clean_cache','POST /product/product/import_card/file','GET /product/product/import_card',
+  'GET /system/refresh_cache/log','GET /system/refresh_cache/cache','GET /setting/city/clean_cache','POST /product/product/import_card/file','GET /product/product/import_card',
 ];
 
 it.each(routes)('forwards one exact request to the mounted handler for %s',async route=>{

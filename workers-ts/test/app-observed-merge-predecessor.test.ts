@@ -73,3 +73,20 @@ describe('unchanged App entries with exact route, membership and merge predecess
     expect(isAppObservedUnchangedHistoricalSource('./' + file, start)).toBe(false);
   });
 });
+
+it('restores the exact system log page at index 543 without accepting the old file as current', () => {
+  const file='view/admin-ts/src/pages/system/LogList.vue', path=resolve(root,file);
+  const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);
+  const project=(live:Uint8Array,accepted:Uint8Array)=>projectAppObservedUnchangedDigest(file,512,live,accepted,{observed_unchanged});
+  const original=Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(native)));
+  expect(original.byteLength).toBe(8996);
+  expect(entries[543]).toEqual([file,sha(original)]);
+  expect(sha(native)).not.toBe(sha(original));
+  expect(project(native,checkpoint)).toBe(sha(original));
+  const changed=Buffer.from(native);
+  changed[100]^=1;
+  expect(()=>project(native,changed)).toThrow('native and checkpoint images differ');
+  for(const wrong of [original,changed,native.subarray(1),Buffer.concat([native,Buffer.from('\n')])])
+    expect(()=>project(wrong,wrong)).toThrow('complete current source differs');
+  expect(isAppObservedUnchangedHistoricalSource(file,544)).toBe(false);
+});

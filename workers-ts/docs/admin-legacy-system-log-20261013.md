@@ -58,3 +58,5 @@
 | `app/dao/system/admin/SystemAdminDao.php` | `1456d05c17a35d7f0e8079b4bdcf197e396c25bb8df8f0a0e0c3a2294881c689` |
 | `crmeb/traits/ModelTrait.php` | `0b821909ee4b6bcffd51834f7b213e46ad001e64215d73dd27d951637cbb1fe6` |
 | `view/admin/src/pages/system/maintain/systemLog/index.vue` | `a3e4677726bf66e79b1d7f79a426117e58ed32e05c57a3ac5efbc13e21884308` |
+
+后续单独接入[旧平台操作日志清理](admin-pending-integration-evidence.md#旧平台操作日志清理)。普通日志浏览和检索仍为只读。
