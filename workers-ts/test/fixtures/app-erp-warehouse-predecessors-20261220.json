@@ -1,0 +1,97 @@
+[
+  {
+    "index": 3378,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "4031c414dfc831500938218e0baded48d2b840bb",
+    "predecessorTree": "c18e8ae45da597e05b1511c05b5cdb6558cbba52",
+    "checkpoint": {
+      "bytes": 11113,
+      "sha256": "b43eca733ba7716b9eaa03b19cdadf4398a0ca4cfe03a74431de801e924da7e4",
+      "gitBlobSha1": "fcfc8e820aae9a4f80460a2e99b3e29a3c805a58"
+    },
+    "file": "workers-ts/src/services/erp/ErpProviderFacts.ts",
+    "current": {
+      "bytes": 11113,
+      "sha256": "b43eca733ba7716b9eaa03b19cdadf4398a0ca4cfe03a74431de801e924da7e4",
+      "gitBlobSha1": "fcfc8e820aae9a4f80460a2e99b3e29a3c805a58"
+    },
+    "predecessor": {
+      "bytes": 10366,
+      "sha256": "f7d53fc59cb2742c655ff5abeb918d1c50c05f78f7669528a155f0f3214fc013",
+      "gitBlobSha1": "d7fe7f3cf39c70a8eaa51ae7fbd4554f884ad061"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1463,
+        "afterBytes": 186,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2690,
+        "afterBytes": 185,
+        "beforeUtf8": "    const items=boundedRows(row.items,200).map(item=>{const raw=erpObject(item),projected=projectedItem(item,orderId);return {...projected,\n"
+      },
+      {
+        "offset": 5820,
+        "afterBytes": 453,
+        "beforeUtf8": "      shopId:erpInteger(row.shop_id,'ERP 店铺'),afterSaleId:erpInteger(row.as_id,'ERP 售后标识'),status:erpText(row.status,'ERP 退仓状态',32),version:version(row),items:boundedRows(row.items,200).map(item=>projectedItem(item,expected.orderId))};\n"
+      },
+      {
+        "offset": 7785,
+        "afterBytes": 208,
+        "beforeUtf8": "  async observe(snapshot:ErpRuntimeSnapshot,input:ErpCallbackInput):Promise<{observedAt:number;orders?:ErpObservedOrder[];stocks?:ErpObservedStock[];returns?:ErpObservedReturn[]}>{\n"
+      },
+      {
+        "offset": 10058,
+        "afterBytes": 262,
+        "beforeUtf8": "      const returns=projectErpReturns(await this.provider.query('received',credentials,{as_ids:[input.afterSaleId],o_ids:[input.providerOrderId],so_ids:[input.orderId],shop_id:String(input.shopId),page_index:1,page_size:50},now()),input);\n"
+      },
+      {
+        "offset": 10591,
+        "afterBytes": 311,
+        "beforeUtf8": "      return {observedAt,orders,returns};\n"
+      }
+    ]
+  },
+  {
+    "index": 3381,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "4031c414dfc831500938218e0baded48d2b840bb",
+    "predecessorTree": "c18e8ae45da597e05b1511c05b5cdb6558cbba52",
+    "checkpoint": {
+      "bytes": 4552,
+      "sha256": "d871896bbdab16e41deeef82c896e2957d3e2918d375f9faf664fa9e662bbf34",
+      "gitBlobSha1": "1284e0eb353fea474548ea3fec6ab0fc27f68b8d"
+    },
+    "file": "workers-ts/src/services/erp/ErpService.ts",
+    "current": {
+      "bytes": 4552,
+      "sha256": "d871896bbdab16e41deeef82c896e2957d3e2918d375f9faf664fa9e662bbf34",
+      "gitBlobSha1": "1284e0eb353fea474548ea3fec6ab0fc27f68b8d"
+    },
+    "predecessor": {
+      "bytes": 4191,
+      "sha256": "0ce19a6802b0939e31c858349dc760b78a7a1fdb6b673ceefb18afe67b4f6ede",
+      "gitBlobSha1": "e728fe9d35f2b1b61cec40e92fbb68da25e3270b"
+    },
+    "inverseEdits": [
+      {
+        "offset": 637,
+        "afterBytes": 55,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2356,
+        "afterBytes": 60,
+        "beforeUtf8": "    const {observedAt,...facts}=observed;\n"
+      },
+      {
+        "offset": 3977,
+        "afterBytes": 288,
+        "beforeUtf8": ""
+      }
+    ]
+  }
+]

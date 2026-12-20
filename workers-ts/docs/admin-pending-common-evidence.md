@@ -30,7 +30,7 @@
 
 - 三条授权路径为 GET `/erpapi/auth`、`/erpapi/auth/call_back` 和 `/erpapi/auth/access_token`。授权与回调使用[连接服务](../src/services/erp/ErpConnectionService.ts)。令牌读取另需 `erp.connection.secret.read`。仅有连接管理权限的账号不能读取令牌。
 - POST `/erpapi/stock/callback` 在[回调服务](../src/services/erp/ErpService.ts)复核查询签名、连接与库存事实。仅在范围、SKU 和可用数量均符合时调用[库存写入](../src/services/erp/ErpStockService.ts)，不满足策略或数量不一致则记录 `pending_inventory_policy`。重放仍按原操作状态处理。
-- POST `/erpapi/order/deliver_callback` 已支持[默认店自营整单发货](#默认店自营整单发货)。尚无映射的发货以及 `/erpapi/order/cancel_callback` 和 `/erpapi/refund/receive_callback` 继续保留 `pending_order_mapping` 回执，HTTP 503 不能计为完成。
+- POST `/erpapi/order/deliver_callback` 已支持[默认店自营整单发货](#默认店自营整单发货)。尚无映射的发货与 `/erpapi/order/cancel_callback` 继续保留 `pending_order_mapping`。`/erpapi/refund/receive_callback` 对[确认退仓的自营售后单](#erp-退仓确认与售后预占)记录 `pending_refund_review`，其余缺少映射的事件仍待核。HTTP 503 不能计为完成。
 - GET `/erpapi/product/syncProduct` 的[控制器](../src/controllers/erp/ErpController.ts)明确返回 503。旧队列调度被注释，当前没有导入结果。
 
 [合成运行时测试](../test/legacy-erp-runtime-inventory.test.ts)逐个比较实际应用的处理函数，并验证未登录、未签名、回调缺参、管理权与秘密读取隔离，以及导入不可用。没有向供应商请求令牌、同步生产库存或变更订单。
@@ -111,7 +111,7 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 - 已提交的相同事件返回 `{status:200,msg:"ok"}`，不重复通知或发货。已记录的待核事实和范围按[原 SQL 保护](../src/migrations/maintenance/0181_erp_connection_lifecycle.sql)保持不变。无范围的历史事件不能通过重放改绑到后来出现的订单。范围或请求不一致时拒绝，需重新核对供应商事实。
 - 发货校验冲突返回 HTTP 409。所有 ERP 推送保留明确的 HTTP 拒绝状态和限流，未知异常返回 HTTP 503，避免数据库失败被旧应用的 HTTP 200 错误包装误认为成功。测试覆盖篡改写后运单、回执失败、授权撤回及重试，供应商和连接使用合成替身。未调用真实物流、通知或资金服务。
 
-静态清单保留八项，`pendingOrderMapping` 继续标明存在未映射路径。取消尚缺供应商取消终态、付款及库存回退授权链。退仓尚缺售后行到本地售后单的唯一匹配及退款准入，实收记录不能单独授权退款。
+静态清单保留八项，`pendingOrderMapping` 继续标明存在未映射路径。取消尚缺供应商取消终态、付款及库存回退授权链。退仓的分单、非平台和历史无预占情形尚无唯一匹配依据。实收记录不能单独授权退款。
 
 ## ERP 取消歧义与库存重放
 
@@ -125,7 +125,7 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 
 [事实查询服务](../src/services/erp/ErpProviderFacts.ts)对订单查询和退仓查询中商品行上提供的非 null `so_id` 逐行核对。必须与回调订单号完全一致，不能用一致的 `raw_so_id` 掩盖另一订单的 `so_id`。同样，退仓响应若给出非 null 的 `outer_as_id`，必须与回调的外部售后单号一致。空串、错误类型或其他单号均在领取回执之前拒绝。
 
-[隔离回归](../test/legacy-erp-runtime-inventory.test.ts)覆盖了错误售后号、行订单号冲突及两个订单字段冲突。三个退仓用例修复前均返回 503，修复后要求 409 且操作账本不变。有效重试补充一致的外部售后号和行订单号时仍沿用同一回执。外部字段缺失不能证明本地退款条件，符合现有核对条件的退仓继续保留待核状态。本批没有发起退款或更改库存，也未将 ERP 项从静态待补清单中扣除。
+[隔离回归](../test/legacy-erp-runtime-inventory.test.ts)覆盖了错误售后号、行订单号冲突及两个订单字段冲突。三个退仓用例修复前均返回 503，修复后要求 409 且操作账本不变。没有本地订单的重试补充一致的外部售后号和行订单号时仍沿用同一回执。外部字段缺失不能证明本地退款条件，符合现有核对条件的退仓继续保留待核状态。本批没有发起退款或更改库存，也未将 ERP 项从静态待补清单中扣除。
 
 ## ERP 库存回调时效
 
@@ -146,3 +146,13 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 [库存事实查询](../src/services/erp/ErpProviderFacts.ts)先验证回调各行指向连接的默认店铺，并核对平台绑定。对上游返回的每个分页对象和每行 inventorys，若出现 shop_id，则必须是与该默认店铺一致的数字编号。另一店铺、字符串、零或显式 null 都拒绝整批，返回 409。保留原来不带该字段的库存响应。校验通过的可选字段不加入操作摘要，重试时补入或省略一致的编号仍指向原回执。
 
 [隔离测试](../test/legacy-erp-runtime-inventory.test.ts)中，回调和响应页属于 9 号店，第二行却属于 99 号店。修复前返回 HTTP 200。现于本地商品匹配前拦截，覆盖页和行分别冲突、库存与流水不变、已完成回调夹带外店数据及同店重试。只使用模拟查询、合成回调与 PGlite，未连接外部 ERP。
+
+## ERP 退仓确认与售后预占
+
+[退仓处理](../src/services/erp/ErpReturnService.ts)只处理签名与连接校验通过、默认店唯一平台绑定的自营快递整单。重新查询的一张已发货订单和一张已收货仓单需要共同确认店铺、订单、售后号与实物行。回调和仓单的退货数量逐行相等，原发货量可以更大。行上另给出的订单、店铺和仓单标识也须与所属记录一致。`sent` 和 `received` 是当前合成用例覆盖的状态，未验证真实供应商响应。
+
+订单已同意退货，用户已填写退货物流的售后单须与订单同属一个用户。用[原有数量预占](../src/services/order/RefundQuantityReservation.ts)核对行主键、购物车编号、原数量和当前预占计数。仓单必须回显外部售后单号，缺少回显、历史无预占或尚未收货时只保留待匹配观察。拒绝冲突的身份、隐藏别名、赠品、委派和拆单。历史无范围回执不能改绑。
+
+本地事务复核连接、授权范围与 30 秒时效，将实物行和数量绑定到操作回执，并在订单历史写一条 `erp_return_received`。回读检查原单、售后、购物车、回执和历史。相同回调复核后复用首次记录，回执或历史冲突返回 409。成功记录实收仍返回 503 和 `pending_refund_review`，没有自动付款、退库存、释放预占或更改售后状态。退款授权及资金处理仍待补。
+
+[合成回归](../test/legacy-erp-runtime-inventory.test.ts)使用隔离 PGlite、签名 HTTP 请求和替代的连接与供应商响应，覆盖部分数量、重试、错店错行、重复售后号、未确认状态、预占失效、触发器改写与超时回滚。未验证原生 PG16 跨连接竞争。

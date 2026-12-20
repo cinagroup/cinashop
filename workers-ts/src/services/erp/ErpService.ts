@@ -7,6 +7,7 @@ import { erpCanonical,erpSha256,erpVerifyCallbackQuery,type ErpCallbackKind } fr
 import { ErpProviderClient } from './ErpProviderPolicy';
 import { ErpProviderFactsService } from './ErpProviderFacts';
 import { ErpOperationService,erpOperationDto } from './ErpOperationService';
+import { receiveErpReturn } from './ErpReturnService';
 import { deliverErpOrder } from './ErpDeliveryService';
 import { assertFreshStock, ErpStockService } from './ErpStockService';
 
@@ -31,7 +32,7 @@ export class ErpService {
     const timestamp=Math.floor(Date.now()/1000),query=erpVerifyCallbackQuery(kind,request.url,timestamp),input=parseErpCallback(kind,await erpReadJson(request));
     const operations=new ErpOperationService(this.container,this.env),snapshot=await operations.snapshot(query);
     const observed=await new ErpProviderFactsService(this.provider).observe(snapshot,input);
-    const {observedAt,...facts}=observed;
+    const {observedAt,confirmedRefundNo,...facts}=observed;
     if(Math.floor(Date.now()/1000)-observedAt>30)throw new BadRequestException('ERP 事实已过期，请重新查询');
     if(input.kind==='stock'){
       const stocks=facts.stocks;if(!stocks)throw new BadRequestException('ERP 库存事实缺失');
@@ -51,6 +52,11 @@ export class ErpService {
     const businessKey=erpSha256(erpCanonical({kind,order:input.orderId,provider:facts}));
     if(input.kind==='deliver' && facts.orders)
       return deliverErpOrder(this.container,this.env,snapshot,input,facts.orders,observedAt,query.timestamp,businessKey);
+    if(input.kind==='refund-receive' && confirmedRefundNo && facts.orders && facts.returns){
+      const result=await receiveErpReturn(this.container,this.env,snapshot,input,facts.orders,facts.returns,
+        observedAt,query.timestamp,businessKey);
+      if(result)return result;
+    }
     const admission=await operations.claim(snapshot,kind,businessKey,input,query.timestamp,{}, {callback:input,provider:facts});
     return {completed:false,receipt:erpOperationDto(admission.replay?admission.operation:await operations.pending(admission,'pending_order_mapping'))};
   }

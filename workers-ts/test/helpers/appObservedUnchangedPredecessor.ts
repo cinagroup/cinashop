@@ -442,7 +442,19 @@ if(shopRows.length!==1 || inventoryShop.index!==3378 || inventoryShop.chunkStart
  ||JSON.stringify(inventoryShop.current)!==JSON.stringify(inventoryShop.checkpoint)
  ||JSON.stringify(inventoryShop.predecessor)!==JSON.stringify(erpReceipt.current))
  throw Error('App ERP inventory shop scope differs');
-const erpMembers=immutable([erpReplay[0],inventoryShop,stockTime[0],...stockLedger,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
+const warehouseRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-warehouse-predecessors-20261220.json'));
+if(sha(warehouseRaw)!=='319f06238c3f498a5281ed4285d212703569a133bab1f481f91129a4af500ca3')
+ throw Error('App ERP warehouse proof differs');
+const warehouseRows=immutable(JSON.parse(decodeMembershipAuditBytes(warehouseRaw)) as typeof orderMembers);
+const warehouseBefore=[inventoryShop,stockTime[0]];
+if(warehouseRows.length!==2 || warehouseRows.some((row,i)=>row.index!==[3378,3381][i]
+ || row.file!==warehouseBefore[i].file || row.chunkStart!==3360 || row.chunkEntriesSha256!==warehouseBefore[i].chunkEntriesSha256
+ || row.predecessorCommit!=='4031c414dfc831500938218e0baded48d2b840bb'
+ || row.predecessorTree!=='c18e8ae45da597e05b1511c05b5cdb6558cbba52'
+ || JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)
+ || JSON.stringify(row.predecessor)!==JSON.stringify(warehouseBefore[i].current)))
+ throw Error('App ERP warehouse scope differs');
+const erpMembers=immutable([erpReplay[0],...warehouseRows,...stockLedger,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
 const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
 if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
  throw Error('App city cancellation proof differs');
@@ -504,6 +516,7 @@ const reviewMigration:ObservedByteEdits=immutable({
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? warehouseRows.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockLedger.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockTime.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -522,6 +535,8 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
+ const warehouseIndex=warehouseRows.findIndex(r=>r===row);
+ if(warehouseIndex!==-1)return projectObservedByteEdits(predecessor,warehouseBefore[warehouseIndex],'ERP warehouse');
  if(row===stockLedger[1])return projectObservedByteEdits(predecessor,stockTime[1],'ERP inventory time');
  if(row===stockTime[0])return applyObservedInverse(predecessor,erpOriginal[3],'ERP dispatcher');
  if(row===stockTime[1]){

@@ -16,6 +16,9 @@ function version(row:Record<string,unknown>):string{
   if(typeof row.ts==='number'&&Number.isSafeInteger(row.ts)&&row.ts>0)return String(row.ts);
   return erpText(row.modified,'ERP 事实版本',64);
 }
+function checkEcho(row:Record<string,unknown>,parent:Record<string,unknown>,fields:string[]){
+  if(fields.some(key=>Object.hasOwn(row,key) && row[key]!==parent[key]))throw mismatch();
+}
 function projectedItem(value:unknown,orderId:string):ErpItem{
   const row=erpObject(value);
   // A supplied line identity must agree even when raw_so_id is also
@@ -29,7 +32,8 @@ export function projectErpOrders(data:Record<string,unknown>,expectedOrderId:str
   if(data.has_next!==false)throw unavailable();const rows=boundedRows(data.orders,100).map(value=>{
     const row=erpObject(value),status=erpText(row.status,'ERP 订单状态',32),orderId=erpText(row.so_id,'ERP 订单标识',128);
     if(orderId!==expectedOrderId)throw unavailable();
-    const items=boundedRows(row.items,200).map(item=>{const raw=erpObject(item),projected=projectedItem(item,orderId);return {...projected,
+    const items=boundedRows(row.items,200).map(item=>{const raw=erpObject(item),projected=projectedItem(item,orderId);
+      checkEcho(raw,row,['o_id','shop_id']);return {...projected,
       status:raw.item_status===null||raw.item_status===undefined?status:erpText(raw.item_status,'ERP 商品状态',32),skuUnique:projected.externalRowId};});
     if(new Set(items.map(item=>erpCanonical([item.code,item.externalRowId]))).size!==items.length)throw unavailable();
     return {providerOrderId:erpInteger(row.o_id,'ERP 内部订单'),orderId,shopId:erpInteger(row.shop_id,'ERP 店铺'),status,version:version(row),
@@ -62,7 +66,11 @@ export function projectErpStocks(data:Record<string,unknown>,expectedCodes:reado
 export function projectErpReturns(data:Record<string,unknown>,expected:{orderId:string;providerOrderId:number;shopId:number;afterSaleId:number;refundNo:string}):ErpObservedReturn[]{
   if(data.has_next!==false)throw unavailable();const rows=boundedRows(data.datas,50).map(value=>{
     const row=erpObject(value),result={receiptId:erpInteger(row.io_id,'ERP 退仓标识'),providerOrderId:erpInteger(row.o_id,'ERP 内部订单'),orderId:erpText(row.so_id,'ERP 订单标识',128),
-      shopId:erpInteger(row.shop_id,'ERP 店铺'),afterSaleId:erpInteger(row.as_id,'ERP 售后标识'),status:erpText(row.status,'ERP 退仓状态',32),version:version(row),items:boundedRows(row.items,200).map(item=>projectedItem(item,expected.orderId))};
+      shopId:erpInteger(row.shop_id,'ERP 店铺'),afterSaleId:erpInteger(row.as_id,'ERP 售后标识'),status:erpText(row.status,'ERP 退仓状态',32),version:version(row),items:boundedRows(row.items,200).map(item=>{
+        checkEcho(erpObject(item),row,['o_id','shop_id','as_id','io_id','outer_as_id']);
+        return projectedItem(item,expected.orderId);
+      })};
+    checkEcho(data,row,['o_id','shop_id','as_id','io_id','so_id','outer_as_id']);
     if(row.outer_as_id!=null && row.outer_as_id!==expected.refundNo)throw mismatch();
     if(result.orderId!==expected.orderId||result.providerOrderId!==expected.providerOrderId||result.shopId!==expected.shopId||result.afterSaleId!==expected.afterSaleId)throw unavailable();
     return result;
@@ -91,7 +99,7 @@ function matchLines(orderId:string, claims:ErpItem[], observed:ErpItem[], receip
 
 export class ErpProviderFactsService {
   constructor(private readonly provider:ErpProviderClient){}
-  async observe(snapshot:ErpRuntimeSnapshot,input:ErpCallbackInput):Promise<{observedAt:number;orders?:ErpObservedOrder[];stocks?:ErpObservedStock[];returns?:ErpObservedReturn[]}>{
+  async observe(snapshot:ErpRuntimeSnapshot,input:ErpCallbackInput):Promise<{observedAt:number;confirmedRefundNo?:boolean;orders?:ErpObservedOrder[];stocks?:ErpObservedStock[];returns?:ErpObservedReturn[]}>{
     const credentials={...snapshot.config,accessToken:snapshot.accessToken},observedAt=now();
     if(input.kind==='stock'){
       if (input.items.some(item=>item.shopId!==snapshot.config.defaultShopId)) throw mismatch();
@@ -121,12 +129,16 @@ export class ErpProviderFactsService {
     const resolved=matchLines(input.orderId,input.items,order.items);
     if(input.kind==='refund-receive'){
       if (order.shopId!==input.shopId) throw mismatch();
-      const returns=projectErpReturns(await this.provider.query('received',credentials,{as_ids:[input.afterSaleId],o_ids:[input.providerOrderId],so_ids:[input.orderId],shop_id:String(input.shopId),page_index:1,page_size:50},now()),input);
+      const page=await this.provider.query('received',credentials,{as_ids:[input.afterSaleId],o_ids:[input.providerOrderId],so_ids:[input.orderId],shop_id:String(input.shopId),page_index:1,page_size:50},now());
+      const returns=projectErpReturns(page,input);
       // A callback has no warehouse receipt ID. Never join quantities across
       // several receipts or infer which of several matching receipts was meant.
       if (returns.length!==1) throw mismatch();
       matchLines(input.orderId,resolved,returns[0].items,true);
-      return {observedAt,orders,returns};
+      // A missing external number can support an observation only. A local
+      // claim requires the warehouse itself to echo the refund identity.
+      const confirmedRefundNo=erpObject(boundedRows(page.datas,50)[0]).outer_as_id===input.refundNo;
+      return {observedAt,orders,returns,confirmedRefundNo};
     }
     if (input.logisticsId!==order.logisticsId || input.logisticsCode!==order.logisticsCode
       || input.logisticsCompany!==order.logisticsCompany) throw mismatch();

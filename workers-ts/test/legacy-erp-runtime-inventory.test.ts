@@ -13,6 +13,7 @@ import { expressCompany, storeOrder as order, storeOrderCartInfo as cart, storeO
 import { erpOperation } from '@/models/erp';
 import { ErpOperationService, type ErpRuntimeSnapshot } from '@/services/erp/ErpOperationService';
 import { ERP_CALLBACK_METHODS, erpOrderedQuery, erpPushSign, type ErpCallbackKind } from '@/services/erp/ErpProtocol';
+import { reserveRefundQuantities } from '@/services/order/RefundQuantityReservation';
 import { ErpStockService } from '@/services/erp/ErpStockService';
 import { ErpProviderClient } from '@/services/erp/ErpProviderPolicy';
 import { systemAdmin, systemMenus, systemRole, storeProduct, storeProductAttrValue, storeProductStockRecord } from '@/models/schema';
@@ -669,5 +670,132 @@ it('rejects foreign inventory shop claims before mapping, including a mixed page
     expect((await send({},{shop_id:99})).status).toBe(409);
     expect((await send({},{})).status).toBe(200);
     expect(await snapshot()).toEqual(done);
+  });
+});
+
+async function seedWarehouse(id:number) {
+  const { observed, state }=await seedParcel(id);
+  const outer_as_id='after-'+id;
+  await f.db.update(order).set({status:1,deliveryType:'express',deliveryId:observed.l_id,deliveryName:observed.logistics_company,
+    deliveryCode:observed.lc_id,refundStatus:1,refundType:4}).where(eq(order.id,id));
+  const cartInfo=await f.db.transaction(tx=>reserveRefundQuantities(tx as unknown as typeof f.db,
+    {id,uid:11},[{cartId:500+id,cartNum:1}]));
+  await f.db.insert(storeOrderRefund).values({id,storeOrderId:id,orderId:outer_as_id,uid:11,applyType:2,refundType:5,
+    refundNum:1,applyPrice:'10.00',refundPrice:'10.00',refundExpress:'BY-USER-'+id,cartInfo});
+  const input={action_name:'确认收货',outer_as_id,so_id:observed.so_id,o_id:observed.o_id,shop_id:9,as_id:2000+id,
+    items:[{...items[0],qty:1}]};
+  const warehouse={...input,status:'received',io_id:3000+id,ts:2};
+  const push=(change:object={},payload:object={},remote:object={})=>{
+    vi.mocked(ErpProviderClient.prototype.post).mockReset()
+      .mockResolvedValueOnce({has_next:false,orders:[{...observed,...remote}]})
+      .mockResolvedValueOnce({has_next:false,datas:[{...warehouse,...change}]});
+    return post('refund-receive',{...input,...payload});
+  };
+  const details=async()=>({
+    ...await state(),
+    lines:await f.db.select().from(cart).where(eq(cart.oid,id)).orderBy(cart.id),
+    refund:(await f.db.select().from(storeOrderRefund).where(eq(storeOrderRefund.id,id)))[0],
+  });
+  return {input,push,details,warehouse};
+}
+
+it('binds a verified warehouse receipt to the exact reserved quantity and leaves money for review',async()=>{
+  await withConnection(async()=>{
+    const {push,details}=await seedWarehouse(101);
+    const before=await details();
+    const response=await push();
+    expect(response.status).toBe(503);
+    const json=await response.json();
+    expect(json).toMatchObject({code:503,operation:{state:'observed',error_code:'pending_refund_review',completed_at:null,result:null}});
+    expect(JSON.stringify(json)).not.toMatch(/after-101|SAMPLE|BY-USER|row-A|cartRows|customerUid/u);
+    const after=await details();
+    expect(after.receipts).toMatchObject([{kind:'refund-receive',state:'observed',leaseHash:null,attemptCount:1,
+      paymentAdmissionId:null,businessResult:null,scope:{rootOrderId:101,activeOrderId:101,customerUid:11,
+        providerShopId:9,storeId:0,supplierId:0,refundId:101,refundNo:'after-101',cartRows:[{id:101,code:'SAMPLE',quantity:1}]}}]);
+    expect(after.history).toMatchObject([{oid:101,changeType:'erp_return_received'}]);
+    expect(after.history[0].changeMessage).toContain(after.receipts[0].id);
+    expect({...after,receipts:[],history:[]}).toEqual(before);
+    expect(await (await push()).json()).toEqual(json);
+    expect((await push({io_id:99999})).status).toBe(409);
+    expect((await push({}, {remark:'changed'})).status).toBe(409);
+    expect(await details()).toEqual(after);
+  });
+});
+
+it('rejects warehouse identity conflicts and stale or out-of-scope local reservations without claiming',async()=>{
+  await withConnection(async()=>{
+    const id=102,{push,details,input}=await seedWarehouse(id);
+    const before=await details();
+    const receipts=()=>f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    const original=await receipts();
+    for(const conflict of [{shop_id:99},{o_id:9},{io_id:50},{as_id:98},{outer_as_id:'foreign'},{raw_so_id:'foreign'}]){
+      expect((await push({items:[{...input.items[0],...conflict}]})).status).toBe(409);
+    }
+    expect((await push({}, {}, {items:[{...items[0],shop_id:99}]})).status).toBe(409);
+    expect((await push({}, {}, {l_id:'other-waybill'})).status).toBe(409);
+    expect((await push({items},{items})).status).toBe(409);
+    for (const change of [{storeId:4},{supplierId:9},{paid:0},{refundType:0},{isDel:1}]) {
+      await f.db.update(order).set(change).where(eq(order.id,id));
+      expect((await push()).status).toBe(409);
+      await f.db.update(order).set(before.parcel).where(eq(order.id,id));
+    }
+    for (const change of [{refundNum:0},{skuUnique:'other'},{isGift:1}]) {
+      await f.db.update(cart).set(change).where(eq(cart.id,id));
+      expect((await push()).status).toBe(409);
+      await f.db.update(cart).set(before.lines[0]).where(eq(cart.id,id));
+    }
+    for(const change of [{uid:12},{refundExpress:''},{isCancel:1},{cartInfo:'{"quantityReservation":{}}'}]){
+      await f.db.update(storeOrderRefund).set(change).where(eq(storeOrderRefund.id,id));
+      expect((await push()).status).toBe(409);
+      await f.db.update(storeOrderRefund).set(before.refund).where(eq(storeOrderRefund.id,id));
+    }
+    await f.db.insert(storeOrderRefund).values({...before.refund,id:902,isDel:1});
+    expect((await push()).status).toBe(409);
+    expect(await details()).toEqual(before);
+    expect(await receipts()).toEqual(original);
+  });
+});
+
+it('keeps warehouse observations unassigned without a confirmed external number or received state',async()=>{
+  await withConnection(async()=>{
+    for(const [id,change] of [[103,{outer_as_id:undefined}],[104,{status:'processing'}],[106,{}]] as const){
+      const {push,details}=await seedWarehouse(id);
+      if(id===106)await f.db.update(storeOrderRefund).set({cartInfo:'[]'}).where(eq(storeOrderRefund.id,id));
+      const before=await details();
+      const res=await push(change);
+      expect(res.status).toBe(503);
+      expect(await res.json()).toMatchObject({operation:{error_code:'pending_order_mapping'}});
+      expect(await details()).toEqual(before);
+    }
+  });
+});
+
+it('rolls back warehouse history and receipt on trigger drift or an expired observation',async()=>{
+  await withConnection(async()=>{
+    const {push,details}=await seedWarehouse(105);
+    const before=await details();
+    await f.exec(`CREATE FUNCTION erp_break_return() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN UPDATE store_order_refund SET remark='changed' WHERE id=105; RETURN NEW; END $$;
+      CREATE TRIGGER erp_drift AFTER INSERT ON store_order_status FOR EACH ROW
+      WHEN (NEW.change_type='erp_return_received') EXECUTE FUNCTION erp_break_return()`);
+    try{
+      expect((await push()).status).toBe(409);
+      expect(await details()).toEqual(before);
+    }finally{await f.exec('DROP TRIGGER erp_drift ON store_order_status;DROP FUNCTION erp_break_return()');}
+    const original=ErpOperationService.prototype.pending,time=Date.now(),clock=vi.spyOn(Date,'now').mockReturnValue(time);
+    const step=vi.spyOn(ErpOperationService.prototype,'pending').mockImplementationOnce(async function(this:ErpOperationService,...args){
+      const result=await original.apply(this,args);
+      clock.mockReturnValue(time+31000);
+      return result;
+    });
+    try{
+      expect((await push()).status).toBe(409);
+      expect(await details()).toEqual(before);
+    }finally{step.mockRestore();clock.mockRestore();}
+    expect(await (await push()).json()).toMatchObject({operation:{error_code:'pending_refund_review'}});
+    const after=await details();
+    await f.db.update(history).set({changeTime:1}).where(eq(history.oid,105));
+    expect((await push()).status).toBe(409);
+    expect((await details()).receipts).toEqual(after.receipts);
   });
 });
