@@ -1,12 +1,12 @@
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
-import { serviceCarriers, serviceTemplates } from '@/services/admin/AdminLegacyWaybillRead';
+import { serviceCarriers, serviceTemplates, serviceUsage } from '@/services/admin/AdminLegacyWaybillRead';
 import { requireInteractiveCatalogRequest } from '@/services/waybill/LegacyWaybillRead';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 import { waybillActor } from './AdminWaybillCatalogController';
 
-async function directory(c: Context<AppHonoEnv>, read: typeof serviceCarriers | typeof serviceTemplates) {
+async function directory(c: Context<AppHonoEnv>, read: typeof serviceCarriers | typeof serviceTemplates | typeof serviceUsage) {
   if (c.req.method !== 'GET') { c.header('Allow', 'GET'); return c.body(null, 405); }
   requireInteractiveCatalogRequest(c.req.raw);
   if (['x-admin-id','x-http-method-override','x-method-override','x-original-method','x-http-method','content-encoding']
@@ -16,3 +16,5 @@ async function directory(c: Context<AppHonoEnv>, read: typeof serviceCarriers | 
 
 export const companies = (c: Context<AppHonoEnv>) => directory(c, serviceCarriers);
 export const templates = (c: Context<AppHonoEnv>) => directory(c, serviceTemplates);
+
+export const records = (c: Context<AppHonoEnv>) => directory(c, serviceUsage);

@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "59ac088381106b39252ac0f440f3e7ee4dcede9e6a0669d59d7afa2668153d05",
+  "adminRoutesSha256": "2cd2deb9f8f2373257c2e278c6000f746aba0b47e1d34ef63fb80cb848519f82",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3763,
-    "matched": 1805,
-    "executableMatched": 1784,
+    "ts": 3764,
+    "matched": 1806,
+    "executableMatched": 1785,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 83
+    "actionableMissing": 82
   },
   "adminClient": {
-    "callSites": 931,
-    "pathVariants": 969,
-    "registered": 969,
-    "executable": 969,
+    "callSites": 932,
+    "pathVariants": 970,
+    "registered": 970,
+    "executable": 970,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1819,
-        "matched": 1082,
-        "executableMatched": 1067,
+        "ts": 1820,
+        "matched": 1083,
+        "executableMatched": 1068,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 71
+        "actionableMissing": 70
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -356,6 +356,7 @@
         "GET /adminapi/refund/refund/:id": "AdminLegacyRefundForm.platformReview",
         "GET /adminapi/serve/export_all": "AdminServeExpress.companies",
         "GET /adminapi/serve/export_temp": "AdminServeExpress.templates",
+        "GET /adminapi/serve/record": "AdminServeExpress.records",
         "GET /adminapi/serve/sms/apply_record": "AdminOnePassSms.applications",
         "GET /adminapi/serve/sms/temps": "AdminOnePassSms.templates",
         "GET /adminapi/setting/admin/logout": "AdminLegacyLogout.logout",
@@ -757,7 +758,6 @@
         "GET /adminapi/serve/info",
         "GET /adminapi/serve/meal_list",
         "GET /adminapi/serve/open",
-        "GET /adminapi/serve/record",
         "GET /adminapi/serve/sms/open",
         "GET /adminapi/serve/sms_config/edit_basics",
         "GET /adminapi/setting/group_data/:id",
@@ -859,7 +859,6 @@
           "GET /adminapi/serve/info",
           "GET /adminapi/serve/meal_list",
           "GET /adminapi/serve/open",
-          "GET /adminapi/serve/record",
           "GET /adminapi/serve/sms/open",
           "GET /adminapi/serve/sms_config/edit_basics",
           "GET /adminapi/system/clear/:type",

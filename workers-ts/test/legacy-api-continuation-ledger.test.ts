@@ -929,8 +929,12 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     ['notify/sms/number',1311,'v1.notification.sms.SmsPay/number'],
     ['serve/sms/temps',1711,'v1.serve.Sms/temps'],
     ['serve/sms/apply_record',1715,'v1.serve.Sms/applyRecord'],
+    ['serve/record',1717,'v1.serve.Serve/getRecord'],
   ] as const) expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/' + path))
     .toMatchObject({line,target});
+  expect(settings[148]).toContain('2= 电子面单，3 = 物流查询');
+  expect(settings.slice(150,155)).toEqual(['export function serveRecordListApi(params) {','return request({',
+    'url: "serve/record",','method: "get",','params,']);
   expect(settings.slice(161,166)).toEqual(['export function exportTempApi(params) {','return request({',
     'url: "serve/export_temp",','method: "get",','params,']);
   expect(settings.slice(172,177)).toEqual(['export function exportAllApi() {','return request({',

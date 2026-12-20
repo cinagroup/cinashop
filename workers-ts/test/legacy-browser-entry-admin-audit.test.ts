@@ -310,7 +310,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('56b3a8dffe024aa5d89d4b57bd2c3d4ca46bab8041356f12151102806f632a85');
+  expect(sha(prior)).toBe('c6a87810e984b7736de6dc2204a5f3d6cb63a53239b3c0cafa85cebef2d817ee');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -324,6 +324,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:932,pathVariants:970,registered:970,executable:970,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const usageClient='view/admin-ts/src/api/onePassUsage.ts';
+  expect(current.frontendSources.filter(row=>row.file===usageClient)).toStrictEqual([
+    {file:usageClient,sha256:sha(readFileSync(resolve(root,usageClient)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===usageClient)).toStrictEqual([{
+    source:usageClient,line:15,method:'GET',path:'/serve/record',registered:true,
+    matchedRoute:'/serve/record',matchedHandler:'AdminServeExpress.records',availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==usageClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==usageClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:931,pathVariants:969,registered:969,executable:969,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const directStorageClient='view/admin-ts/src/api/directStorage.ts';

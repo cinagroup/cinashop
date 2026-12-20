@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 6578,
-        "sha256": "d4de8395fa0711219d82cfb2e14ccd439e5d51cc0b58e727a7ddca35b4a7cb6f",
-        "gitBlobSha1": "dda295d11d0d59a9e4251d4298ed10a12d931cc7"
+        "bytes": 6599,
+        "sha256": "2a57aeecef2a178f915efe8859d00c45359083c0231c28cc1e9b0372c76237a4",
+        "gitBlobSha1": "686e4d7871b211ed5b1288755c764e6ee1dee58e"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 4343,
+          "afterBytes": 4364,
           "beforeUtf8": ""
         },
         {
-          "offset": 4777,
+          "offset": 4798,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 4998,
+          "offset": 5019,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 5080,
+          "offset": 5101,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -387,6 +387,34 @@
           "offset": 19764,
           "afterBytes": 2156,
           "beforeUtf8": "async function openReplyCode(row: WechatReplyItem) { replyCodeId.value = row.id; replyCodeKey.value = row.key; Object.assign(replyCode, { status: \"pending\", url: \"\" }); replyCodeDialog.value = true; replyCodeLoading.value = true; try { const current = await apiWechatReplyCodeStatus(row.id); Object.assign(replyCode, current); if (current.status !== \"ready\") Object.assign(replyCode, await apiWechatReplyCodeProvision(row.id)); } catch (error) { ElMessage.error((error as Error).message || \"加载回复二维码失败\"); } finally { replyCodeLoading.value = false; } }\nasync function provisionReplyCode() { if (!replyCodeId.value) return; replyCodeLoading.value = true; try { const result = replyCode.status === \"ready\" ? await apiWechatReplyCodeStatus(replyCodeId.value) : await apiWechatReplyCodeProvision(replyCodeId.value); Object.assign(replyCode, result); ElMessage.success(result.status === \"ready\" ? \"二维码已就绪\" : result.queued ? \"生成任务已提交\" : \"任务暂未入队，请稍后重试\"); } catch (error) { ElMessage.error((error as Error).message || \"提交生成任务失败\"); } finally { replyCodeLoading.value = false; } }\n"
+        }
+      ]
+    },
+    {
+      "index": 431,
+      "chunkStart": 416,
+      "chunkEntriesSha256": "9e38bac80f4787e0e5c4ff60d51f158ffde5fd712bf3f82f439b8b1fd6fede1b",
+      "file": "view/admin-ts/src/pages/express/ExpressList.vue",
+      "current": {
+        "bytes": 15929,
+        "sha256": "25471d42a14066f7fa97e25e456c49bf5dccebc613012e4a9455b0c629ac7415",
+        "gitBlobSha1": "9d78565cea994d66dbcef6ab06691d993fd7ac4c"
+      },
+      "predecessor": {
+        "bytes": 15701,
+        "sha256": "793f7ea9743d53fb2bb1d5e9e8fa6cea4b3cde78aad53ad1bf6789da361ccfd5",
+        "gitBlobSha1": "9ef9835f9f22750e46f7da5f80fe4f6955bf6040"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1618,
+          "afterBytes": 170,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 7806,
+          "afterBytes": 58,
+          "beforeUtf8": ""
         }
       ]
     },

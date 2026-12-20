@@ -26,7 +26,8 @@ const reviewed = [
   [4945, 'workers-ts/test/integral-storefront-compatibility.test.ts'],
 ] as const;
 
-// Both neighboring pages have independent proofs at their signed positions.
+// Neighboring pages have independent proofs at their signed positions.
+const usagePage = [431, 'view/admin-ts/src/pages/express/ExpressList.vue'] as const;
 const reviewPage = [440, 'view/admin-ts/src/pages/kefu/KefuList.vue'] as const;
 const replyPage = [424, 'view/admin-ts/src/pages/content/WechatContent.vue'] as const;
 
@@ -35,7 +36,7 @@ describe('unchanged App entries with exact route, membership and merge predecess
     expect(sha(audit)).toBe('2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d');
     for (const start of [224, 416, 736, 1152, 3904, 4928]) {
       const selected = entries.slice(start, start + 32).filter(([file]) => isAppObservedUnchangedHistoricalSource(file, start));
-      const expected = [...reviewed, replyPage, reviewPage].filter(([i]) => i >= start && i < start + 32).sort(([a],[b]) => a-b);
+      const expected = [...reviewed, replyPage, usagePage, reviewPage].filter(([i]) => i >= start && i < start + 32).sort(([a],[b]) => a-b);
       expect(selected.map(([file]) => [entries.findIndex(([name]) => name === file), file])).toEqual(expected);
     }
   });

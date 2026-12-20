@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 953165, sha256: 'e6755040f122f1aed9a18c2ab0fd80f78c87242e21738031bff27a853878526a',
-    gitBlobSha1: '48079e9513296fd0f17638c80c1bdf996bd3628e',
+    bytes: 953793, sha256: 'c5036d740ad481dc5eb843fc145a9970889e51c9acf28cbf2d5ba665b3ea03e5',
+    gitBlobSha1: 'd1045496c9b43ae483fa8298aa60310fa5072189',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 953165, sha256: '012e49655a93c6ca15a2c7cc7cd43fdce00fdbe898403914f87a55ea91a77fdf',
-    gitBlobSha1: 'b3369cbfa2d874fa434ec6513dddfaa6ab48d3ca',
+    bytes: 953793, sha256: '31ba0c17a880d78a04df2b619c3386853991d9c2dd4cbe4489e0b061f4de3ee4',
+    gitBlobSha1: '58c661ff3f9363f7ccd998c429b3908e88a5273f',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -98,10 +98,19 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 953165, sha256: 'f6f009872ab52594a3374139d526354b45875cf3a785337f97454b2cc45ee7e0',
-    gitBlobSha1: 'eca3d932978571cd83f00b5982e4482bf0a70e49',
+    bytes: 953793, sha256: '4be90f9f80f3352426c5e00003cea697cdfd90788097670f9bc2f5d8d6322f24',
+    gitBlobSha1: '7a13f858e1864afdc343552132ad57f6f448215b',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const usageClient = 'view/admin-ts/src/api/onePassUsage.ts';
+  const usage = report.calls.filter(row => row.source === usageClient);
+  if (usage.length !== 1 || usage[0].method !== 'GET' || usage[0].path !== '/serve/record'
+    || usage[0].matchedRoute !== '/serve/record' || usage[0].matchedHandler !== 'AdminServeExpress.records'
+    || usage[0].availability !== 'executable' || report.frontendSources.filter(row => row.file === usageClient).length !== 1)
+    throw Error('Logistics usage caller differs');
+  report.calls = report.calls.filter(row => row.source !== usageClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== usageClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const directStorageClient = 'view/admin-ts/src/api/directStorage.ts';
   const directStorageCalls = report.calls.filter(row => row.source === directStorageClient);
   if (directStorageCalls.length !== 1 || directStorageCalls[0].method !== 'GET' || directStorageCalls[0].path !== '/setting/config/storage/save_type/1'

@@ -1,3 +1,4 @@
+import { onePassUsage, usageQuery } from '@/services/waybill/OnePassUsage';
 import { requireActiveSupplier, supplierSelector } from './AdminSupplierOrderScope';
 import type { Env } from '@/env';
 import type { Container, DbClient } from '@/lib/di';
@@ -85,4 +86,9 @@ export async function serviceTemplates(container: Container, actor: AdminAuthori
   const code = requestedCarrier(query);
   return checkedWaybillCatalog(env, () => snapshot(container, actor, 'serve_templates.view',
     tx => platformCatalogSource(tx, code), directoryGrants));
+}
+
+export function serviceUsage(container: Container, actor: AdminAuthorityActor, env: Env, query: URLSearchParams) {
+  return onePassUsage(env, usageQuery(query), () => snapshot(container, actor, 'serve_records.view',
+    async () => undefined, directoryGrants));
 }

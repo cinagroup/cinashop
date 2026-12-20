@@ -7,6 +7,7 @@
       <el-alert v-if="state.error || state.pendingError" :title="state.error || state.pendingError" type="error" :closable="false" />
       <el-alert v-if="state.notice" :title="state.notice" type="success" :closable="false" />
       <template v-if="canView">
+        <OnePassUsage v-if="canManage && (auth.userInfo?.level===0 || (auth.uniqueAuth.includes('serve_records.view') && auth.uniqueAuth.includes('waybill.manage')))" />
         <el-alert v-if="state.snapshot && !state.snapshot.write_ready" title="此环境尚未安装快递安全写入能力，目录可查看" type="warning" :closable="false" />
         <div class="filters"><label>名称或编码<input :value="filters.keyword" aria-label="名称或编码" placeholder="输入名称或编码" :disabled="viewLocked" @input="screen.keyword" /></label><label>显示状态<select :value="filters.show" aria-label="显示状态筛选" :disabled="viewLocked" @change="screen.show"><option :value="-1">全部状态</option><option :value="1">显示</option><option :value="0">隐藏</option></select></label><el-button :disabled="viewLocked" @click="screen.reset">重置查询</el-button></div>
         <p class="hint">共 {{ state.snapshot?.count ?? 0 }} 家，筛选后 {{ visible.length }} 家。面单账号仅显示配置状态。停用不会取消已受理的面单任务。</p>
@@ -25,6 +26,7 @@
   </main>
 </template>
 <script setup lang="ts">
+import OnePassUsage from '@/components/OnePassUsage.vue';
 import {computed,reactive,watch,onMounted,onBeforeUnmount} from 'vue';
 import {useRoute} from 'vue-router';
 import {useAuthStore} from '@/stores/auth';
