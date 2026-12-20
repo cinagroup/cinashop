@@ -17,6 +17,7 @@ import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAu
 import { hasAdminPermission } from './AdminPermissionService';
 
 interface Item { id: number; code: string; number: string }
+export type QueueParcel = Item | { id: number; rider: number } | { id: number; content: string };
 interface Confirmation { tag: string; key: string }
 
 export function manualDispatch(container: Container, env: Env, actor: AdminAuthorityActor,
@@ -44,14 +45,14 @@ export function supplierManualDispatch(container: Container, env: Env, actor: Su
 
 // Only invoked within the queue recovery authority transaction. Keep its
 // confirmations and receipts separate from standalone hand dispatch.
-export function executeQueueParcels(tx: DbClient, env: Env, actor: AdminAuthorityActor, items: Item[],
+export function executeQueueParcels(tx: DbClient, env: Env, actor: AdminAuthorityActor, items: QueueParcel[],
   confirmation: Confirmation | undefined, retry: { id:number; revision:string; replay:boolean }) {
   const confirmed = confirmation && { tag: confirmation.tag, key: confirmation.key };
   return executeBatch(tx, env, actor, 'queue_retry.manage', 0, items, confirmed, retry);
 }
 
 async function executeBatch(tx: DbClient, env: Env, actor: AdminAuthorityActor, grant: string, supplierId: number,
-  items: Item[], confirmation?: Confirmation, retry?: { id:number; revision:string; replay:boolean }) {
+  items: QueueParcel[], confirmation?: Confirmation, retry?: { id:number; revision:string; replay:boolean }) {
   const own = grant === 'supplier.manual_dispatch.manage';
   const page = retry ? '重试平台手动发货' : own ? '供应商手动批量发货' : '平台订单手动批量发货';
   const type = retry ? 'queue_dispatch' : own ? 'supplier_manual_dispatch' : 'admin_order_dispatch';
@@ -73,25 +74,38 @@ async function executeBatch(tx: DbClient, env: Env, actor: AdminAuthorityActor, 
 
   // Preview takes the same locks as submission, with no persistent changes.
   // A replay checks the signed dispatch evidence without requiring an active carrier.
-  async function prepare(item: Item) {
+  async function buildCommand(item: QueueParcel) {
+    const key = confirmation?.key ?? crypto.randomUUID();
+    if ('rider' in item || 'content' in item) {
+      if (!retry || supplierId) throw changed();
+      return dispatchInput('rider' in item ? { type: 2, sh_delivery_uid: item.rider }
+        : { type: 3, fictitious_content: item.content }, key, false, false);
+    }
     const [carrier] = replay ? [] : await tx.select({ name: expressCompany.name }).from(expressCompany)
       .where(and(eq(expressCompany.code, item.code), eq(expressCompany.isShow, 1), eq(expressCompany.status, 1)))
       .limit(1).for('share', { noWait: true });
     if (!replay && !carrier) throw new ValidateException('未找到启用的快递公司');
-    const command = dispatchInput({ delivery_code: item.code, delivery_id: item.number,
+    return dispatchInput({ delivery_code: item.code, delivery_id: item.number,
       delivery_name: carrier?.name ?? item.code, ...(supplierId ? { supplier_id: supplierId } : {}) },
-      confirmation?.key ?? crypto.randomUUID(), !!supplierId, false);
+      key, !!supplierId, false);
+  }
+  async function prepare(item: QueueParcel) {
+    const command = await buildCommand(item);
     const { rootId, row } = await lockDispatchParcel(tx, env, item.id, command);
-    if (row.productType !== 0 || row.pid < 0) throw changed();
+    if (row.pid < 0 || ('content' in item ? ![2,3].includes(row.productType) : row.productType !== 0)) throw changed();
+    if ('rider' in item && (replay ? row.deliveryUid !== item.rider : !!row.verifyCode)) throw changed();
     if (!replay) await verifyPendingParcel(tx, row, rootId, command);
-    const input = replay ? { ...command.input, deliveryName: row.deliveryName }
+    const input = replay ? { ...command.input, deliveryName: row.deliveryName,
+        ...('rider' in item ? { deliveryId: row.deliveryId } : {}) }
       : await resolveDispatchChannel(tx, row, command);
     return { command, rootId, row, input, carts: await cartVersion(item.id) };
   }
   const parcels: Awaited<ReturnType<typeof prepare>>[] = [];
   for (const item of items) parcels.push(await prepare(item));
   const orders = parcels.map(({ row, input }) => ({ id: row.id, order_id: row.orderId, total_num: row.totalNum,
-    delivery_name: input.deliveryName, delivery_code: input.deliveryCode, delivery_id: input.deliveryId }));
+    ...(input.deliveryType === 'send' ? { delivery_uid: input.deliveryUid, delivery_name: input.deliveryName }
+      : input.deliveryType === 'fictitious' ? { delivery_type: 'fictitious' }
+      : { delivery_name: input.deliveryName, delivery_code: input.deliveryCode, delivery_id: input.deliveryId }) }));
   if (!replay) {
     const tag = '"' + sign('preview', parcels.map(({ rootId, row, input, carts }) =>
       [rootId, row, input, carts])) + '"';
@@ -112,6 +126,11 @@ async function executeBatch(tx: DbClient, env: Env, actor: AdminAuthorityActor, 
     for (const { command, rootId, row, input, carts } of parcels) {
       const current = await lockDispatchParcel(tx, env, row.id, command);
       const expected = { ...row, ...input, status: 1 };
+      if (input.deliveryType === 'send') {
+        if (!/^\d{12}$/u.test(current.row.verifyCode)) throw changed();
+        expected.verifyCode = current.row.verifyCode;
+        evidence.push(['rider-code', expected.verifyCode]);
+      }
       if (current.rootId !== rootId || JSON.stringify(current.row) !== JSON.stringify(expected)
         || await cartVersion(row.id) !== carts) throw changed();
       const result = { order_id: row.id, remaining_order_id: null, split: false };

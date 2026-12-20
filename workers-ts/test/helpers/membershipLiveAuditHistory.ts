@@ -192,7 +192,7 @@ function stageInputs(stage: string) {
     }
     if (file === manualRetryClient) {
       if(changes.has(file) || dated.has(file))throw Error('Unexpected prior manual retry client');
-      verifyMembershipImage(bytes, {"bytes": 3846, "sha256": "1eeab7bd821c22c41bf5e895a7fbef6535a0162b397ef6b661a0a66a2936d156", "gitBlobSha1": "eee12c2931ebecd08de295cf94189127ab7477e0"});
+      verifyMembershipImage(bytes, {"bytes": 4787, "sha256": "cf59d15d615158a7b7aab827186fff199a3b5ec9723438892269773a708b72cb", "gitBlobSha1": "a7361db0afd806e5c982579d49137879cfe902c6"});
       continue;
     }
     if (file === storageInventoryClient) {

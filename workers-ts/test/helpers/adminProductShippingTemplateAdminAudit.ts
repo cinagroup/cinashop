@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 959087, sha256: 'eafd6167ab7ca77ccffb29ba72cf0aa0599ab397ee460b187bb544fa5b5f2b49',
-    gitBlobSha1: 'f33ccb2d83eda59739ef5d5e8db798c54e432370',
+    bytes: 959087, sha256: 'cfd7acc00b70305ca30856b2ed8703910c816599a88d300a65a2700df977fafe',
+    gitBlobSha1: 'ce6e89a1134f69ea4e580e87cbcc83f4615ddaab',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 959087, sha256: 'b0d4ac4eebd3871e5d8acaf2dd393c152161fe4d5ca5ce42b013cc74f1e1d17d',
-    gitBlobSha1: '579ff61c7693ec01e69ce47a31a9c7d89350fa36',
+    bytes: 959087, sha256: 'a4707542120d6267cc68cb4b96868fb6c348b0eecf2fdfa1f4a867ce50e7b219',
+    gitBlobSha1: '2ae8964ada21309b68139763e81cf8a90258acbe',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 959087, sha256: '620ac006a88b7b5ed9d54976e3f33b383c6e0417fbe0728d68597a2cd8ae8ab0',
-    gitBlobSha1: '80dd7abfc89319b6be72e8331b743de1eb4cc576',
+    bytes: 959087, sha256: 'c68725270324f8e96503287e2a37c4ed46275f92a903b8d3f4dbd2d4ead1270e',
+    gitBlobSha1: 'd7ac50fda2b93f6412fc39740b30513a64c8866c',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,8 +108,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 959087, sha256: '9ddf02018b43bab2572296f5839152ab9132be1969ecf72e91f35e2e79673dba',
-    gitBlobSha1: '04b7c31cee19e266b5f1c2120bcb55669154bf5d',
+    bytes: 959087, sha256: '7e32126791e34a773247c33523fcb96d8beb1917a2546a95dda8fb9a3ff317d0',
+    gitBlobSha1: 'aab4cd58b74c4edc05ada2cc72aced82c09c35ae',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const manualRetryClient='view/admin-ts/src/api/manualQueueRetry.ts';

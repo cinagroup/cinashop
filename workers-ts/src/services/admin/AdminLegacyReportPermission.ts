@@ -570,7 +570,7 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path === '/adminapi/system/replace_site_url') return method.toUpperCase() === 'POST' ? 'upload_origin.manage' : null;
   if(path.startsWith('/adminapi/queue/again/do_queue/')){
     const tail=path.slice('/adminapi/queue/again/do_queue/'.length);
-    const match=/^([1-9]\d{0,9})\/7$/u.exec(tail);
+    const match=/^([1-9]\d{0,9})\/(?:7|9|10)$/u.exec(tail);
     return method.toUpperCase()==='GET' && (tail===':id/:type' || (match && Number(match[1])<=2147483647))
       ? 'queue_retry.manage' : null;
   }

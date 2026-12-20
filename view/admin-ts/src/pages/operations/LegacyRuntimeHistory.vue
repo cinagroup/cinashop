@@ -71,7 +71,7 @@
 
         <el-tab-pane label="历史批处理" name="queues">
           <div class="toolbar queue-toolbar">
-            <div><strong>旧系统批处理记录</strong><p>失败的手动发货任务可逐单核对运单后重试。清除失败项会保留任务头、进度和逐项结果。</p></div>
+            <div><strong>旧系统批处理记录</strong><p>手动发货、配送和虚拟发货失败后，可逐单核对再重试。清除失败项会保留任务头、进度和逐项结果。</p></div>
             <div class="filters">
               <el-select v-model="queueType" clearable placeholder="全部类型" aria-label="筛选任务类型" @change="resetQueues">
                 <el-option v-for="item in queueTypeOptions" :key="item.value" :label="item.label" :value="item.value" />

@@ -238,10 +238,17 @@
 
 [路由与订单服务](../audit/bargain-records-source-binding-20261027.json)的 route/admin.php 第 1673 行和 StoreOrderServices.php 第 2291–2315 行表明，重新执行从任务和明细取得订单 ID，只处理未执行和失败的订单。旧[调用端](../audit/delivery-author-source-binding-20261026.json)的 order.js 第 491–495 行以任务号和类型发 GET。安装 SQL 第 522–538、632–645 行和[历史目录](../src/services/system/LegacyRuntimeCatalogService.ts)明确类型 7 为手动发货，对应明细类型 3。没有完整的 PHP 任务参数序列化和响应证据。
 
-当前 `GET /adminapi/queue/again/do_queue/:id/:type` 仅开放 7。第 1–6、8–10 类仍需独立执行合同，停止任务也未接入。按路由计数只增加一个入口。采用管理员逐单核实运单、同一事务同步完成的方式，无需投递旧 PHP 作业，不读出旧任务参数或明细自由文本。
+第 235 批接入 `GET /adminapi/queue/again/do_queue/:id/:type` 的类型 7，第 236 批接入类型 9、10。第 1–6 类缺原缓存参数和重放依据，类型 8 仍需与电子面单的异步履约回执关联。停止任务也未接入。按路由计数只增加一个入口。采用管理员逐单核实交付信息、同一事务同步完成的方式，无需投递旧 PHP 作业，不读出旧任务参数或明细自由文本。
 
 1. [历史任务页](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)在桌面和手机端打开[发货核对框](../../view/admin-ts/src/components/ManualQueueRetry.vue)。仅允许无事业部的管理员。非超级管理员同时需要 `legacy_runtime.view`、`system.manage`、`order.manage`、`order_dispatch.manage`、`manual_dispatch.manage` 和独立的 `queue_retry.manage`。数字菜单不增加权限。
 2. [同源请求](../../view/admin-ts/src/api/manualQueueRetry.ts)复用 UUID v4 的 Idempotency-Key。X-Admin-Confirmed 为 `queue-retry:<id>:7:<阶段>:<操作号>`，阶段依次为 pending、review、返回的 revision。第一次取得订单 ID 和订单号，第二次起用 X-Dispatch-Manifest 按 ID 绑定快递编码及运单号。第三次还需双引号围住的 If-Match。裸 GET 需适配，不接受查询、正文、跨站、预取、覆盖身份或方法。丢失结果保留原确认重试。
-3. [重试服务](../src/services/admin/AdminManualQueueRetry.ts)要求 admin 来源、同号唯一、未删除、失败状态且剩余数准确。总计最多 1000 项，需重试 1 至 10 项。明细状态 0 和 2 全部重试，1 必须已有快递履约且保留原记录。限定平台自营整单，检查门店、供应商、委派、商品归属、支付和退款状态。拒绝重复、遗漏、追加订单及其他订单已经使用的运单号。
+3. [重试服务](../src/services/admin/AdminManualQueueRetry.ts)要求 admin 来源、同号唯一、未删除、失败状态且剩余数准确。总计最多 1000 项，需重试 1 至 10 项。明细状态 0 和 2 全部重试，1 必须已有对应类型的履约且保留原记录。限定平台自营整单，检查门店、供应商、委派、商品归属、支付和退款状态。拒绝重复、遗漏、追加订单及其他订单已经使用的运单号。
 4. [手动发货](../src/services/admin/AdminManualBatchDispatch.ts)使用独立的重试回执，核对商品、快递、发货记录和通知。专用[数据库函数](../src/migrations/adminManualQueueRetry.ts)仅在完整发货后按版本把待处理明细改为成功，更新头部进度、再次执行和完成时间。独立 NOLOGIN 所有者需要订单读取及两张队列表 SELECT、UPDATE 以取得表锁。运行角色仍只读队列表，需模式 USAGE 与指定函数 EXECUTE。函数未配置或授权不符时返回 503。发货、通知、明细、进度和审计任何一处失败都回滚。
 5. [合成 HTTP 测试](../test/admin-manual-queue-retry-http.test.ts)使用隔离数据库、受限角色和模拟管理员，未发起真实发货或对外通知。未在真实数据库安装函数。
+
+### 配送和虚拟发货重试
+
+按上述安装 SQL 和目录，任务 9 关联类型 5 的明细，任务 10 关联类型 6。沿用三阶段核对流程和同一组独立权限。确认头将 7 换成实际任务类型。前端、权限匹配、控制器、订单校验和数据库函数均限制为 7、9、10。专用函数 `finish_v2(integer,integer,text,text,integer[],integer)` 显式绑定任务类型，校验每笔实际履约后才修改队列。原函数不能替代该版本。仅使用合成安装。
+
+- 配送清单逐行使用 `订单ID:配送员UID`，允许同一人配送多单。只处理配送方式 1 或 3 的实物整单。按[平台配送规则](../src/services/admin/AdminLegacyDispatchScope.ts)核对配送员和用户，确认时重新锁定，电话变化使旧确认失效。预览提供姓名及 UID，手机号和生成的核销码不进入响应及管理日志。原操作重放校验已保存的配送记录，无须配送员仍可接单。
+- 虚拟发货逐行使用 `订单ID:无填充的Base64URL编码内容`，多行以逗号分隔。按 UTF-8 往返校验，整批请求头最多 4096 个字符，每单按[发货输入](../src/services/admin/AdminLegacyDispatchInput.ts)限制 500 字符。只允许[手工虚拟类型 2 和 3](../src/services/order/ManualVirtualDeliveryPolicy.ts)，商品和快照也须一致。确认界面展示当前输入，服务端不回显内容，不在网址和管理日志中记录。
