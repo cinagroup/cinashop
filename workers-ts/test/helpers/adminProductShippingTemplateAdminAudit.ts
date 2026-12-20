@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 928564, sha256: 'df478bf1baa3a0f19190610b342fa5c00cfda396301b8fcb40416cfdcbd1d2e2',
-    gitBlobSha1: '427a9f8ee482c2cdd1ac32528b939cf17f45c6ab',
+    bytes: 929800, sha256: 'b9d01f0e87fa8c7e48184f7e64d1de099fda0203d1319f44b62e6d627af0f3d8',
+    gitBlobSha1: 'e73a457b21c4300c543c2d49b401bd427e6ce53e',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -160,6 +160,16 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     throw Error('Admin first delivery client differs');
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const registration = 'view/admin-ts/src/api/storageCreation.ts';
+  const storageSteps = report.calls.filter(row=>row.source===registration);
+  if (report.frontendSources.filter(row=>row.file===registration).length!==1
+    || storageSteps.some(row=>row.availability!=='executable')
+    || storageSteps.map(row=>row.method+' '+row.path+'='+row.matchedHandler).join(',')!==
+      'GET /setting/config/storage/create/:param=AdminStorageCreation.form,POST /setting/config/storage/:param=AdminStorageCreation.save')
+    throw Error('Admin storage creation client differs');
+  report.calls=report.calls.filter(row=>row.source!==registration);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==registration);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const collection = 'view/admin-ts/src/api/orderOffline.ts';
   const confirmations = report.calls.filter(row=>row.source===collection);

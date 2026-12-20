@@ -332,6 +332,16 @@ it('checks the original action labels against the archived Admin source as well 
     .PHP_sources.find((entry: { file: string }) => entry.file === 'route/admin.php');
   expect(sha(Buffer.from(file.raw_utf8))).toBe('8350eca9e328ed615cea117089589274d7e262324b979af588a714415f522652');
   const lines = file.raw_utf8.split('\n');
+  for (const [line, method, suffix, action, label, handler] of [
+    [1864,'GET','create/:type','create','获取云存储创建表单','form'],
+    [1878,'POST',':type','save','保存云存储数据','save'],
+  ] as const) {
+    const path = '/adminapi/setting/config/storage/' + suffix, target = 'v1.system.config.SystemStorage/' + action;
+    expect(lines[line-1]).toContain(`Route::${method.toLowerCase()}('config/storage/${suffix}', '${target}')`);
+    expect(lines[line-1]).toContain(`'real_name' => '${label}'`);
+    expect(routes.admin.find(row=>row.method===method && row.path===path)).toMatchObject({line,target});
+    expect(snapshot.surfaces.admin.addedExecutable[method+' '+path]).toBe('AdminStorageCreation.'+handler);
+  }
   for (const [line, prefix, target, handler] of [
     [1386, '', 'v1.order.StoreOrder/pay_offline', 'confirm'],
     [2507, 'supplier/', 'v1.supplier.StoreOrder/pay_offline', 'confirmSupplier'],

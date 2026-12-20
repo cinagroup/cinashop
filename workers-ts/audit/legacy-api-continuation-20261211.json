@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "ea53cf515064ca177580770a88d89f04b5221482aef8fbe90db1d7274f795cd0",
+  "adminRoutesSha256": "05b63f3a693335c307d03f47e4ba2f3d9f45e69d306810ca076a30dccf598b91",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3725,
-    "matched": 1768,
-    "executableMatched": 1747,
+    "ts": 3727,
+    "matched": 1770,
+    "executableMatched": 1749,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 120
+    "actionableMissing": 118
   },
   "adminClient": {
-    "callSites": 890,
-    "pathVariants": 928,
-    "registered": 928,
-    "executable": 928,
+    "callSites": 892,
+    "pathVariants": 930,
+    "registered": 930,
+    "executable": 930,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1784,
-        "matched": 1047,
-        "executableMatched": 1032,
+        "ts": 1786,
+        "matched": 1049,
+        "executableMatched": 1034,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 106
+        "actionableMissing": 104
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -366,6 +366,7 @@
         "GET /adminapi/setting/config/image": "AdminPresentation.image",
         "GET /adminapi/setting/config/storage": "AdminLegacyStorage.list",
         "GET /adminapi/setting/config/storage/config": "AdminLegacyStorage.config",
+        "GET /adminapi/setting/config/storage/create/:type": "AdminStorageCreation.form",
         "GET /adminapi/setting/config/storage/domain/:id": "AdminStorageHistory.form",
         "GET /adminapi/setting/config/user/:type": "AdminLegacyUserSettings.read",
         "GET /adminapi/setting/config_class/:id": "AdminConfigClass.detail",
@@ -557,6 +558,7 @@
         "POST /adminapi/reset_pwd": "AdminPhoneAccess.reset",
         "POST /adminapi/setting/city/save": "AdminCityDefinition.save",
         "POST /adminapi/setting/config": "AdminLegacyConfigDefinition.create",
+        "POST /adminapi/setting/config/storage/:type": "AdminStorageCreation.save",
         "POST /adminapi/setting/config/storage/domain/:id": "AdminStorageHistory.update",
         "POST /adminapi/setting/config/upload": "AdminConfigImage.upload",
         "POST /adminapi/setting/config/user/:type": "AdminLegacyUserSettings.save",
@@ -743,7 +745,6 @@
         "GET /adminapi/serve/record",
         "GET /adminapi/serve/sms/open",
         "GET /adminapi/serve/sms_config/edit_basics",
-        "GET /adminapi/setting/config/storage/create/:type",
         "GET /adminapi/setting/config/storage/form/:type",
         "GET /adminapi/setting/config/storage/save_type/:type",
         "GET /adminapi/setting/group_data/:id",
@@ -791,7 +792,6 @@
         "POST /adminapi/serve/sms/apply",
         "POST /adminapi/serve/sms_config/save_basics",
         "POST /adminapi/serve/update_phone",
-        "POST /adminapi/setting/config/storage/:type",
         "POST /adminapi/setting/config/storage/config",
         "POST /adminapi/setting/system_out/text_out_url",
         "POST /adminapi/system/backup/import",
@@ -832,10 +832,8 @@
           "POST /adminapi/app/wechat/push"
         ],
         "admin-legacy-storage.md": [
-          "GET /adminapi/setting/config/storage/create/:type",
           "GET /adminapi/setting/config/storage/form/:type",
           "GET /adminapi/setting/config/storage/save_type/:type",
-          "POST /adminapi/setting/config/storage/:type",
           "POST /adminapi/setting/config/storage/config",
           "PUT /adminapi/setting/config/storage/synch/:type"
         ],

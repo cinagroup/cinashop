@@ -7,7 +7,8 @@
     <el-alert v-if="!canView" type="warning" :closable="false" title="当前账号没有素材查看权限" />
     <el-alert v-else-if="!canManage" type="info" :closable="false" title="当前账号可查看素材；修改需要素材管理权限" />
     <template v-if="canView">
-      <StorageStatus v-if="canManage && permission('storage_status.manage')" :key="sessionVersion" />
+      <StorageCreation v-if="canManage && permission('storage_create.manage')" :key="'create-' + sessionVersion" @registered="storageVersion++" />
+      <StorageStatus v-if="canManage && permission('storage_status.manage')" :key="sessionVersion + '-' + storageVersion" />
       <el-card shadow="never" class="toolbar-card">
         <div class="toolbar">
           <el-select :model-value="state.query.pid" :disabled="controller.locked" aria-label="当前图片分类" @change="changeCategory">
@@ -64,12 +65,14 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import type { UploadRequestOptions } from 'element-plus';
 import { ElMessageBox } from 'element-plus';
+import StorageCreation from '@/components/StorageCreation.vue';
 import StorageStatus from '@/components/StorageStatus.vue';
 import { useAuthStore } from '@/stores/auth';
 import { getAdminSession, getToken } from '@/utils/auth';
 import { apiAttachmentCategories, apiAttachmentCategoryCreate, apiAttachmentDelete, apiAttachmentList, apiAttachmentMove, apiAttachmentRename, apiAttachmentStorage, apiAttachmentUpload, type AttachmentItem } from '@/api/attachment';
 import { AttachmentLibraryController, attachmentPreview } from '@/utils/attachmentLibrary';
 
+const storageVersion = ref(0);
 const auth = useAuthStore(), sessionVersion = ref(0), searchName = ref(''), categoryDialog = ref(false), categoryName = ref('');
 let alive = false, syncing = false, stored = localStorage.getItem('admin_session'), storageAbort: AbortController | null = null;
 const identity = computed(() => `${auth.token}:${auth.userInfo?.id ?? 0}:${auth.userInfo?.level ?? ''}:${auth.uniqueAuth.join(',')}`);

@@ -19,6 +19,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/serve/export_temp', group: 'waybill', key: 'serve_templates.view', label: '查询平台一号通物流模板目录' },
   { path: '/adminapi/setting/config/upload', group: 'config', key: 'config_image_upload.manage', label: '上传商城基础配置图片', method: 'POST' },
   { path: '/adminapi/system/file', group: 'system', key: 'file_history.view', label: '查看历史文件校验快照' },
+  { path: '/adminapi/setting/config/storage/create/:type', group: 'attachment', key: 'storage_create.manage', label: '登记历史云存储空间' },
   { path: '/adminapi/setting/config/storage/status/:id', group: 'attachment', key: 'storage_status.manage', label: '启停历史云存储记录', method: 'PUT' },
   { path: '/adminapi/setting/config/storage/domain/:id', group: 'attachment', key: 'storage_domain.manage', label: '维护停用的历史云存储域名' },
   { path: '/adminapi/setting/config/storage/:id', group: 'attachment', key: 'storage_delete.manage', label: '删除停用的历史云存储记录', method: 'DELETE' },
@@ -456,6 +457,16 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const storage = '/adminapi/setting/config/storage/';
+  if (path.startsWith(storage + 'create/')) {
+    const suffix = path.slice((storage + 'create/').length);
+    return ['GET','HEAD'].includes(method.toUpperCase()) && (suffix === ':type' || /^[234]$/u.test(suffix))
+      ? 'storage_create.manage' : null;
+  }
+  if (method.toUpperCase() === 'POST' && path.startsWith(storage) && !path.slice(storage.length).includes('/')) {
+    const suffix = path.slice(storage.length);
+    return suffix === ':type' || /^[234]$/u.test(suffix) ? 'storage_create.manage' : null;
+  }
   if (path === '/adminapi/live/room/add') return method.toUpperCase() === 'POST' ? 'live_room_create.manage' : null;
   if (path === '/adminapi/live/goods/add') return method.toUpperCase() === 'POST' ? 'live_goods_publish.manage' : null;
   if (path === '/adminapi/live/goods/create') return method.toUpperCase() === 'POST' ? 'live_goods_author.manage' : null;

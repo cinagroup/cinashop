@@ -27,7 +27,7 @@ function signature(key: string, actor: AdminAuthorityActor, purpose: string, dat
 }
 
 // The scheme lives in is_ssl. Keep the historical field as a host, never a URL.
-function validHost(value: string) {
+export function validHost(value: string) {
   const labels = value.split('.');
   return value.length <= 100 && labels.length >= 2 && /^[a-z]{2,63}$/u.test(labels.at(-1)!)
     && labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u.test(label))
@@ -187,7 +187,7 @@ export function changeStorage(container: Container, actor: AdminAuthorityActor, 
   }).catch(storageWriteError);
 }
 
-function storageWriteError(error:unknown):never {
+export function storageWriteError(error:unknown):never {
     let cause = error;
     for (let depth = 0; depth < 4 && cause && typeof cause === 'object'; depth++) {
       if ('code' in cause && cause.code === '42501') throw new ServiceUnavailableException('历史存储写入权限尚未就绪');

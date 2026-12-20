@@ -585,9 +585,9 @@
       "chunkEntriesSha256": "d7555095f9b82f74d115a8e3ff36dd3e91bc949fa9093842f97ced59c35b722e",
       "file": "view/admin-ts/src/pages/system/AttachmentLibrary.vue",
       "current": {
-        "bytes": 14708,
-        "sha256": "73120bd255615b762a2359b66183a8bc8629cbf8be24ac61c7cf71b9d91d85c3",
-        "gitBlobSha1": "6b9ccad9c164f54f74b370a379fc269e7f1a4c37"
+        "bytes": 14973,
+        "sha256": "bba22c28b1f64e3b8302af74e920ecbb121fee1f2e1148326d925728a5944bed",
+        "gitBlobSha1": "3d146da14745a1b60f01edcbf147146e470fd4ed"
       },
       "predecessor": {
         "bytes": 14546,
@@ -597,12 +597,17 @@
       "inverseEdits": [
         {
           "offset": 652,
-          "afterBytes": 102,
+          "afterBytes": 272,
           "beforeUtf8": ""
         },
         {
-          "offset": 6877,
-          "afterBytes": 60,
+          "offset": 7047,
+          "afterBytes": 124,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 7601,
+          "afterBytes": 31,
           "beforeUtf8": ""
         }
       ]

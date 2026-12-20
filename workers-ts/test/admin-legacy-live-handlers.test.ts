@@ -253,13 +253,20 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(577);
+  expect(additions).toHaveLength(579);
+  const storageCreation = new Map([
+    ['GET /adminapi/setting/config/storage/create/:type','AdminStorageCreation.form'],
+    ['POST /adminapi/setting/config/storage/:type','AdminStorageCreation.save'],
+  ]);
+  for (const [key,handler] of storageCreation) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  const beforeCreation = additions.filter(([key])=>!storageCreation.has(key));
+  expect(beforeCreation).toHaveLength(577);
   const offline = new Map([
     ['POST /adminapi/order/pay_offline/:id', 'AdminLegacyOfflinePayment.confirm'],
     ['POST /adminapi/supplier/order/pay_offline/:id', 'AdminLegacyOfflinePayment.confirmSupplier'],
   ]);
   for (const [key,handler] of offline) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  const beforeOffline = additions.filter(([key])=>!offline.has(key));
+  const beforeOffline = beforeCreation.filter(([key])=>!offline.has(key));
   expect(beforeOffline).toHaveLength(575);
   const beforeRoom = beforeOffline.filter(([key])=>key!==room);
   expect(beforeRoom).toHaveLength(574);
@@ -389,6 +396,7 @@ it('rejects each protected live request without an Admin token before opening an
         if (param === ':type' && template === '/adminapi/setting/notification/set_status/:type/:status/:id') return 'is_system';
         if (param === ':type' && template === '/adminapi/setting/config/edit_new_build/:type') return 'city_deliver';
         if (param === ':type' && template === '/adminapi/marketing/promotions/save/:type/:id') return '3';
+        if (param === ':type' && template.startsWith('/adminapi/setting/config/storage/')) return '2';
         if (param === ':type' && template === '/adminapi/setting/config/user/:type') return 'register';
         if (param === ':type' && template === '/adminapi/diy/groom_list/:type') return '1';
         if (param === ':type' && template.includes('/diy/')) return 'color_change';

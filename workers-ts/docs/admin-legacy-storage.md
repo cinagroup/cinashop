@@ -8,7 +8,7 @@
 
 ## 云存储表单与历史域名
 
-[已签入的 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 1042、1054、1066、1078、1090 行分别对应按类型同步、创建表单、按记录切换状态、编辑域名表单和类型配置表单。第 1176 行的 saveType 以 GET 切换存储。旧域名 GET 要返回能提交修改的表单。历史列表的只读域名与当前私有 R2 绑定不能证明修改域名后如何处理存量对象、私有链接、绑定和回滚。[权限计划](../src/migrations/runtimeBusinessPrivilegePlan.ts#L94)允许读取 system_storage，没有配置写权限。第一百五十批按下述范围补入域名表单、域名保存与删除。第一百七十五批增加[历史空间启停](#启停历史空间)。创建和按类型保存、配置表单与提交、同步、后端切换共六项仍待补。
+[已签入的 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 1042、1054、1066、1078、1090 行分别对应按类型同步、创建表单、按记录切换状态、编辑域名表单和类型配置表单。第 1176 行的 saveType 以 GET 切换存储。旧域名 GET 要返回能提交修改的表单。历史列表的只读域名与当前私有 R2 绑定不能证明修改域名后如何处理存量对象、私有链接、绑定和回滚。[权限计划](../src/migrations/runtimeBusinessPrivilegePlan.ts#L94)允许读取 system_storage，没有配置写权限。第一百五十批按下述范围补入域名表单、域名保存与删除。第一百七十五批增加[历史空间启停](#启停历史空间)。第一百八十三批补入[创建和按类型保存](#登记历史空间)。配置表单与提交、同步和后端切换四项仍待补。
 
 ## 停用的历史云存储记录维护
 
@@ -37,3 +37,13 @@
 - [事务](../src/services/admin/AdminStorageHistory.ts)复核管理员权限，锁住已有同类型记录并阻止附件引用在检查期间变化。存在同类型附件时不允许修改。启用要求域名有效且没有同域名的其他未删除记录，同类型其他空间须全部停用。不会自动关闭其他空间。启用后拒绝编辑域名及删除，停用后允许重新申请原有表单。两种操作都只写 status 和 update_time。回执包含 id、status、request_id、replayed 及 runtime_authority=false。
 - 操作日志保存原状态、目标、原更新时间及结果签名。相同请求重放须与当前行和审计记录一致，不能因重试再次反转状态。版本过期、审计失败、权限撤销或行内容被触发器干扰时整体回滚。没有切换存储后端、读写远端对象或修改数据库授权。默认运行角色仍缺少历史表写权，此时返回 503。隔离角色只对 system_storage 的 status、update_time 两列取得写权。独立历史数据导入必须与维护错开，行锁不能阻止外部导入新空间。
 - [合成测试](../test/admin-storage-status-http.test.ts)覆盖真实后台路由、表单与状态互斥、权限和级别、幂等、数据库列权限及素材中心组件经 Axios 读写。没有验证托管 PG16 上的并发锁行为。
+
+## 登记历史空间
+
+[签入路由](../audit/legacy-route-authority.json)第 1864 和 1878 行明确为获取创建表单和保存云存储数据。[原 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 1052 至 1057 行按类型发起无正文 GET。未取得旧 PHP 保存方法、字段规则或远端建桶响应。[迁移清单](../scripts/data-migration/manifest.ts#L196)指定旧空间用于审计。依据[历史空间表](../src/models/schema/attachment.ts#L81)、已有列表和启停合同，允许补登记原空间的名称、地域、ACL、域名、CNAME 和协议。只写本地历史清单，不申请云账号、不在云端创建空间或设置访问策略。
+
+- [表单与提交](../src/controllers/api/v1/AdminStorageCreationController.ts)限平台管理员，除超级管理员外同时要求 `attachment.manage` 和 `storage_create.manage`。事业部、数字菜单继承、租户覆盖、非规范路径和查询参数均拒绝。固定的 POST `/adminapi/setting/config/storage/config` 仍归未接入的配置操作，不作空间登记。
+- GET `/adminapi/setting/config/storage/create/:type` 只接受七牛 2、OSS 3、COS 4。只读事务检查清单与引用，返回九项规则、提交地址、方法和 `runtime_authority=false`。表单签名绑定当前会话、类型、清单版本、随机请求编号和不超过十分钟的有效期。清单上限为一万条。已导入的访问密钥留在数据库内。
+- POST `/adminapi/setting/config/storage/:type` 提交 UTF-8 JSON，包含 `name,region,acl,domain,cname,is_ssl,request_id,revision,expires_at`。名称为 3 至 63 位小写字母、数字或中间短横线。地域为 1 至 63 位字母数字或非首位的下划线或短横线。原权限为 private 或 public-read，原协议为 0 或 1，域名用小写主机名，CNAME 可以为空。拒绝附带密钥和状态。新记录密钥为空、未删除且停用，由已有列表查询。启用需要独立权限。
+- [事务](../src/services/admin/AdminStorageCreation.ts)锁定管理授权、空间和附件，检查同类型附件、同类型重名及跨类型域名或 CNAME 冲突，包含已删除的历史空间。签名回执绑定实际表单和新行版本。回查日志、目标行及其他清单行，若有干扰则整体回滚。相同请求只有原会话、原参数、未改动的结果才能重放。运行角色若无表锁或写入权限返回 503。本批未改数据库角色或授权清单。
+- [素材中心](../../view/admin-ts/src/pages/system/AttachmentLibrary.vue)提供[登记表单](../../view/admin-ts/src/components/StorageCreation.vue)。[调用模块](../../view/admin-ts/src/api/storageCreation.ts)限定目标地址和凭据字段，失败未确认时保留原提交，不自动生成新编号。[合成测试](../test/admin-storage-creation-http.test.ts)从组件、Axios 到后台处理器和隔离数据库核对重试、换号、未授权、冲突、触发器干扰、数据库权限和无外联。未验证 PG16 多连接锁争用和正式运行账号的写权限。

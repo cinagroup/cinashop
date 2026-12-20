@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('575f440cc200f483049c79f4fc16973133c7b8fd9a7e2ff3d2b1c9078e124dc3');
+  expect(sha(prior)).toBe('fe2923cbfc5f60aa023b4a727a1ca2d3db8bee6957c2cc41b6cbc5a290c70999');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:892,pathVariants:930,registered:930,executable:930,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const registrationFile='view/admin-ts/src/api/storageCreation.ts';
+  expect(current.frontendSources.filter(row=>row.file===registrationFile)).toStrictEqual([
+    {file:registrationFile,sha256:sha(readFileSync(resolve(root,registrationFile)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===registrationFile)).toStrictEqual([
+    {line:12,method:'GET',path:'/setting/config/storage/create/:param',matchedHandler:'AdminStorageCreation.form'},
+    {line:29,method:'POST',path:'/setting/config/storage/:param',matchedHandler:'AdminStorageCreation.save'},
+  ].map(row=>({...row,source:registrationFile,matchedRoute:row.path.replace(':param',':type'),registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==registrationFile);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==registrationFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:890,pathVariants:928,registered:928,executable:928,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const offlineFile='view/admin-ts/src/api/orderOffline.ts';

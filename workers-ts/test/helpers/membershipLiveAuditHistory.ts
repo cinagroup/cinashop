@@ -30,6 +30,7 @@ function stageInputs(stage: string) {
   const syncClient = 'view/admin-ts/src/api/wechatTemplateSync.ts';
   const cityPurge = 'view/admin-ts/src/api/cityCache.ts';
   const cardExport = 'view/admin-ts/src/api/membershipCardExport.ts';
+  const storageCreation = 'view/admin-ts/src/api/storageCreation.ts';
   const offlineClient = 'view/admin-ts/src/api/orderOffline.ts';
   const smsLogin = 'view/admin-ts/src/api/loginSms.ts';
   const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
@@ -47,7 +48,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -115,6 +116,12 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior card delivery client');
       verifyMembershipImage(bytes, { bytes: 3188, sha256: '6567119328e86965d88cc7671e53d2acb655c9b66bbe6c7a10f51d8cf57e754a',
         gitBlobSha1: '7b5285755aa0abc5cda3374a4427a04a1930b18f' });
+      continue;
+    }
+    if (file === storageCreation) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior storage creation client');
+      verifyMembershipImage(bytes, { bytes: 2714, sha256: '97e0b141086869a051702eaeec7934bd43246b4aed391ebae637584a0df93810',
+        gitBlobSha1: '5ea13e523657cf09aa900e789cb0a1af96b20c95' });
       continue;
     }
     if (file === offlineClient) {

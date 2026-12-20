@@ -145,6 +145,7 @@ import * as AdminLegacySupplierFinanceRead from "@/controllers/api/v1/AdminLegac
 import * as AdminFileSnapshot from "@/controllers/api/v1/AdminFileSnapshotController";
 import * as AdminSystemCache from "@/controllers/api/v1/AdminSystemCacheController";
 import * as AdminDatabaseCatalog from "@/controllers/api/v1/AdminDatabaseCatalogController";
+import * as AdminStorageCreation from "@/controllers/api/v1/AdminStorageCreationController";
 import * as AdminStorageHistory from "@/controllers/api/v1/AdminStorageHistoryController";
 import * as AdminLegacyStorage from "@/controllers/api/v1/AdminLegacyStorageController";
 import * as AdminLegacyMembershipAgreement from "@/controllers/api/v1/AdminLegacyMembershipAgreementController";
@@ -691,6 +692,8 @@ adminapiRoutes.put("/file/category/:id", adminAuth, AttachmentController.adminCa
 adminapiRoutes.delete("/file/category/:id", adminAuth, AttachmentController.adminCategoryDelete);
 adminapiRoutes.get("/config/storage", adminAuth, AttachmentController.adminStorage);
 adminapiRoutes.get("/config/storage/config", adminAuth, AttachmentController.adminStorageConfig);
+adminapiRoutes.get("/setting/config/storage/create/:type", privateExactAdminRead, adminAuth, AdminStorageCreation.form);
+adminapiRoutes.post("/setting/config/storage/:type", AdminStorageCreation.privateSave, adminAuth, AdminStorageCreation.save);
 adminapiRoutes.get("/setting/config/storage/domain/:id", privateExactAdminRead, adminAuth, AdminStorageHistory.form);
 adminapiRoutes.post("/setting/config/storage/domain/:id", privateExactAdminWrite, adminAuth, AdminStorageHistory.update);
 adminapiRoutes.put("/setting/config/storage/status/:id", privateExactAdminWrite, adminAuth, AdminStorageHistory.status);
