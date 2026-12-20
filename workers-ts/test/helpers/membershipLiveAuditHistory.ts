@@ -23,6 +23,7 @@ function stageInputs(stage: string) {
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
+  const cardExport = 'view/admin-ts/src/api/membershipCardExport.ts';
   const smsLogin = 'view/admin-ts/src/api/loginSms.ts';
   const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
   const routineClient = 'view/admin-ts/src/api/routinePackage.ts';
@@ -39,7 +40,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, cardExport, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -58,6 +59,12 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior reply code client');
       verifyMembershipImage(bytes, { bytes: 1279, sha256: 'b9367081d202c54de93292abf2ae5c02cbd83ff1d1bc23a36dfa5a3f4489b2b4',
         gitBlobSha1: '50ecdef643cef2199a661223fa89ac6a4b7ae8a9' });
+      continue;
+    }
+    if (file === cardExport) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior card delivery client');
+      verifyMembershipImage(bytes, { bytes: 3188, sha256: '6567119328e86965d88cc7671e53d2acb655c9b66bbe6c7a10f51d8cf57e754a',
+        gitBlobSha1: '7b5285755aa0abc5cda3374a4427a04a1930b18f' });
       continue;
     }
     if (file === smsLogin) {
@@ -172,7 +179,7 @@ function stageInputs(stage: string) {
       'view/admin-ts/src/pages/config/CommerceSettings.vue', 'view/admin-ts/src/pages/Login.vue',
       'view/admin-ts/src/pages/setting/NotificationList.vue', 'view/admin-ts/src/pages/content/WechatContent.vue',
       'view/admin-ts/src/api/rechargeRefund.ts','view/admin-ts/src/pages/finance/RechargeOrders.vue',
-      'view/admin-ts/src/pages/finance/RechargeRefundDialog.vue'].includes(file)
+      'view/admin-ts/src/pages/finance/RechargeRefundDialog.vue','view/admin-ts/src/pages/user/PaidMembership.vue'].includes(file)
       ? Buffer.from(projectAdminLegacyOperationsPredecessor(file, decodeMembershipAuditBytes(bytes))) : bytes;
     let content: Buffer = restoreWorkHistoryAdminInput(file, source);
     const old = dated.get(file), change = changes.get(file);

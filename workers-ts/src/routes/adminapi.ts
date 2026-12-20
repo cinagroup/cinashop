@@ -1667,6 +1667,7 @@ adminapiRoutes.get("/export/userAgent", privateExactAdminRead, adminAuth, AdminP
 adminapiRoutes.get('/export/batchOrderDelivery/:id/:queueType/:cacheType', privateExactAdminRead, adminAuth, AdminLegacyOrderExport.delivery);
 adminapiRoutes.get('/export/storeOrder', privateExactAdminRead, adminAuth, AdminLegacyOrderExport.manifest);
 adminapiRoutes.get("/export/divisionOrderExport", privateExactAdminRead, adminAuth, AdminDivisionOrderExport.manifest);
+adminapiRoutes.get("/export/memberCard/:id", privateExactAdminRead, adminAuth, AdminLegacyMembership.exportCards);
 adminapiRoutes.get("/export/storeProductCardTemplate", privateExactAdminRead, adminAuth, AdminLegacyProductExport.storeProductCardTemplate);
 adminapiRoutes.get("/export/storeProduct", privateExactAdminRead, adminAuth, AdminLegacyProductExport.storeProduct);
 adminapiRoutes.get("/export/wechatUser", privateExactAdminRead, adminAuth, AdminLegacyReferenceExport.wechatUsers);

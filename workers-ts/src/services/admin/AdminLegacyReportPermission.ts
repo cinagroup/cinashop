@@ -155,6 +155,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/order/distribution_info', group: 'order', key: 'order_picking_sheet.view', label: '查看平台自营配货单' },
   { path: '/adminapi/supplier/order/distribution_info', group: 'order', key: 'supplier_picking_sheet.view', label: '查看供应商配货单' },
   { path: '/adminapi/export/userAgent', group: 'distribution', key: 'promoter_directory.export', label: '导出平台推广员名册' },
+  { path: '/adminapi/export/memberCard/:id', group: 'paid_membership', key: 'membership_card.export', label: '首次导出新制会员卡密' },
   { path: '/adminapi/export/storeProductCardTemplate', group: 'product', key: 'product_card_template.view', label: '下载商品卡密空白模板' },
   { path: '/adminapi/export/storeProduct', group: 'product', key: 'product.export', label: '导出商品' },
   { path: '/adminapi/export/wechatUser', group: 'user', key: 'wechat_user.export', label: '导出微信用户关注记录' },
@@ -439,6 +440,7 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  if (path.startsWith('/adminapi/export/memberCard/') && method.toUpperCase() !== 'GET') return null;
   const recharge = /^\/adminapi\/finance\/recharge\/(:id|[1-9]\d{0,9})(\/refund_edit)?$/u.exec(path);
   if (recharge) return (recharge[1] === ':id' || Number(recharge[1]) <= 2147483647)
     && method.toUpperCase() === (recharge[2] ? 'GET' : 'PUT') ? 'recharge_order.refund' : null;

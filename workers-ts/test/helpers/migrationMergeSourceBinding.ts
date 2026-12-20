@@ -53,6 +53,16 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
     const previous = projectReviewedRouteTailReportSource(name, Buffer.from(value));
     return typeof value === 'string' ? new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(previous) : previous;
   }
+  // First restore the exact pre-delivery sources. Only the membership page
+  // had an additional, independent change in the October checkpoint.
+  if (name === 'view/admin-ts/src/pages/user/PaidMembership.vue' ||
+      name === 'workers-ts/src/services/user/AdminPaidMembershipService.ts') {
+    const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
+    const previous = projectAdminLegacyOperationsPredecessor(name, physical);
+    const original = projectMigrationMergeSource(name, previous, parent);
+    const projected = accepted ? projectAcceptedCheckpointSource(name, original) : original;
+    return typeof value === 'string' ? projected : Buffer.from(projected, 'utf8');
+  }
   // Both parents retained the same video and login clients. Validate the
   // complete new files before restoring grant and login proof handling.
   if (name === 'view/admin-ts/src/stores/auth.ts' ||

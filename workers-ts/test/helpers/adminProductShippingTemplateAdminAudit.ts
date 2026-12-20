@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 918030, sha256: '1926dd1e4c602ef495047892104632be42127b5036fc044f7547a7c26a5b54fa',
-    gitBlobSha1: 'e61fdb2fc4a68af56092d0a862d5249163ba34b7',
+    bytes: 919052, sha256: '69c1947fb825c8df616e655a1a0bf4794b6abac68166aead60a36943d899105c',
+    gitBlobSha1: 'ffa5b448e757c31fe70782202cfc076c3b00ccdd',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -93,6 +93,16 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     || login[0].availability !== 'executable') throw Error('SMS login client differs');
   report.calls = report.calls.filter(row => row !== login[0]);
   for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
+  const delivery = 'view/admin-ts/src/api/membershipCardExport.ts';
+  const cardSteps = report.calls.filter(row=>row.source===delivery);
+  if (report.frontendSources.filter(row=>row.file===delivery).length!==1
+    || cardSteps.some(row=>row.availability!=='executable') ||
+    cardSteps.map(row=>row.method+' '+row.path+'='+row.matchedHandler).join(',')!==
+      'POST /user/member_batch/save/0=AdminLegacyMembership.batch,GET /export/memberCard/:param=AdminLegacyMembership.exportCards')
+    throw Error('Admin first delivery client differs');
+  report.calls=report.calls.filter(row=>row.source!==delivery);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const loginSms = 'view/admin-ts/src/api/loginSms.ts';
   const smsSteps = report.calls.filter(row=>row.source===loginSms);
   if (report.frontendSources.filter(row=>row.file===loginSms).length!==1

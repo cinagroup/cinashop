@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '71c6f43aa9f49a93cef6870b3427cb776ac90e5b7f541ba923e5a42a60f41de1') {
+if (sha(operationsRaw) !== '544358bb36db70e160472b2b325c9a3ebc72ecc1e30ba11319aeff9d96bf0131') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -102,7 +102,10 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
     'workers-ts/test/supplier-product-label-runtime-source-binding.test.ts', 'view/admin-ts/src/pages/Login.vue',
     'view/admin-ts/src/stores/auth.ts', 'view/admin-ts/src/pages/setting/NotificationList.vue',
     'view/admin-ts/src/pages/content/WechatContent.vue', 'view/admin-ts/src/api/rechargeRefund.ts',
-    'view/admin-ts/src/pages/finance/RechargeOrders.vue', 'view/admin-ts/src/pages/finance/RechargeRefundDialog.vue'])
+    'view/admin-ts/src/pages/finance/RechargeOrders.vue', 'view/admin-ts/src/pages/finance/RechargeRefundDialog.vue',
+    'view/admin-ts/src/pages/user/PaidMembership.vue', 'workers-ts/src/services/user/AdminPaidMembershipService.ts'])
+  || operations.sources[29].predecessor.sha256 !== 'd97af2b4b317e26b2232e985f9b70a27521ef3e65173243183270db0c7102a34'
+  || operations.sources[30].predecessor.sha256 !== '78b3905c22a41763db989bcaa08e6a04a903360ebedd95c6ee5d83c6243f9d0d'
   || operations.sources[28].predecessor.sha256 !== '855cb34d1ecb9e1b57920f42e28ca4df26b48ec603e1aa09df0f85219efce6e5'
   || operations.sources[27].predecessor.sha256 !== 'da8ce58a45682ee187e3906ac79e63c63545c1aa9986ed153f002d33c13b7f0f'
   || operations.sources[26].predecessor.sha256 !== '1ccabbab672b33d5bca9dfd6958c052aa3a2bab08d05d7c4fc3d59ad5e8f2381'
@@ -132,7 +135,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[18].predecessor.sha256 !== 'ab5890fba413ee7b4ec420b04eb929a6a6e477888e37156b5e4e91b56121b9c7'
   || operations.sources[17].predecessor.sha256 !== '13c3c28311981575d0259aad2526b6ee00feb993d8c83045dcc58f13403a7bb6'
   || operations.sources[15].predecessor.sha256 !== 'fa5e87dad17a3bd8413b5d04703f1c26785cd1e7eac3f0446a4f024d60fa7f97'
-  || operations.report.insertions.length !== 569
+  || operations.report.insertions.length !== 570
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }

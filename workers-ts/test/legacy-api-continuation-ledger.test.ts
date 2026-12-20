@@ -368,6 +368,10 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line-1].trim()).toBe(`Route::post('${path}', 'Login/${target}')->option(['real_name' => '${label}']);`);
     expect(snapshot.surfaces.admin.addedExecutable['POST /adminapi/'+path]).toBe('AdminController.'+handler);
   }
+  expect(lines[628].trim()).toBe("Route::get('memberCard/:id', 'v1.other.export.ExportExcel/memberCard')->option(['real_name' => '会员卡导出']);");
+  expect(routes.admin.filter(row=>row.path==='/adminapi/export/memberCard/:id' && row.method==='GET'))
+    .toMatchObject([{line:629,target:'v1.other.export.ExportExcel/memberCard'}]);
+  expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/export/memberCard/:id']).toBe('AdminLegacyMembership.exportCards');
   expect(lines[47].trim()).toBe("Route::get('captcha_pro', 'Login/captcha')->name('')->option(['real_name' => '获取验证码']);");
   expect(routes.admin.filter(row=>row.path==='/adminapi/captcha_pro' && row.method==='GET')).toMatchObject([{line:48,target:'Login/captcha'}]);
   expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/captcha_pro']).toBe('AdminLoginCaptcha.imageCode');

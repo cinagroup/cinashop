@@ -229,8 +229,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['PUT /adminapi/finance/recharge/:id','AdminLegacyRechargeRefund.submit'],
   ]);
   for(const [key,handler] of recharge)expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(562);
-  const beforeRecharge=additions.filter(([key])=>!recharge.has(key));
+  const batchExport = 'GET /adminapi/export/memberCard/:id';
+  expect(ledger.surfaces.admin.addedExecutable[batchExport]).toBe('AdminLegacyMembership.exportCards');
+  expect(additions).toHaveLength(563);
+  const beforeCards = additions.filter(([key])=>key!==batchExport);
+  expect(beforeCards).toHaveLength(562);
+  const beforeRecharge=beforeCards.filter(([key])=>!recharge.has(key));
   expect(beforeRecharge).toHaveLength(560);
   const beforeReplyCode = beforeRecharge.filter(([key]) => key !== replyCode);
   expect(beforeReplyCode).toHaveLength(559);

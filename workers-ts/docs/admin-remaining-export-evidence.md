@@ -1,6 +1,6 @@
 # 旧 Admin 导出证据复核
 
-复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，第五十八批接入[自营普通订单精确导出](#自营普通订单精确导出)，第五十九批接入[平台批量快递发货历史](#平台批量快递发货历史)，第六十五批按已提交的模板合同接入第 10 项，第七十七批接入第 9 项的[提货点导出](#第七十七批提货点导出)。第七十九批接入第 8 项的[微信用户导出](#第七十九批微信用户导出)，卡密导出仍未接入。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
+复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，第五十八批接入[自营普通订单精确导出](#自营普通订单精确导出)，第五十九批接入[平台批量快递发货历史](#平台批量快递发货历史)，第六十五批按已提交的模板合同接入第 10 项，第七十七批接入第 9 项的[提货点导出](#第七十七批提货点导出)。第七十九批接入第 8 项的[微信用户导出](#第七十九批微信用户导出)，第一百七十一批接入[新批次卡密首次交付](#会员卡密首次交付)。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
 
 ## 有同类导出或明确调用端
 
@@ -22,7 +22,7 @@
 ## 模板和敏感凭据
 
 10. **`storeProductCardTemplate`（641）**。已接入无参 `GET /adminapi/export/storeProductCardTemplate`。按 PHP `ExportServices.php:555` 和 `addCarMy.vue:118-135` 返回 `header: ['卡号','卡密']`、`filekey: ['card_no','card_pwd']`、空 `export` 和上海时间 `商品卡密模版_YYYYMMDDHHmmss` 文件名。仅当 Accept 明确为 `application/vnd.ms-excel` 时返回 Excel XML 空表，两列采用文本格式，填写说明单独成页。非超级管理员须同时具有 `product.manage` 与 `product_card_template.view`，禁止事业部账号。只查授权，不读库存、不消费[明文导出票据](../test/virtual-inventory-export.test.ts)。见[路由及字段测试](../test/admin-legacy-product-card-template-http.test.ts)。
-11. **`memberCard/:id`（629）**。[会员页面调查](../scripts/admin-user-order-frontend-parity-audit.ts#L151) 明确将历史卡密导出收口。[现有下载](../../view/admin-ts/src/pages/user/PaidMembership.vue#L332) 只序列化首次制卡响应的内存结果，关闭即清除。[制卡合同](admin-legacy-membership-20261211.md) 不允许历史读取再次显示密码。保留现有限制，不能按批次还原凭据，也不能用无密码清单冒充旧卡密导出。
+11. **`memberCard/:id`（629）**。[会员页面调查](../scripts/admin-user-order-frontend-parity-audit.ts#L151) 明确将历史卡密导出收口。[现有下载](../../view/admin-ts/src/pages/user/PaidMembership.vue#L332) 只序列化首次制卡响应的内存结果，关闭即清除。[制卡合同](admin-legacy-membership-20261211.md) 不允许历史读取再次显示密码。保留历史限制。新批次可以选择下述一次性导出，直接交付真实卡号和卡密。
 
 本复核仅引用仓库内路由证据、前端夹具、业务代码、测试和文档。涉及缺口时，可由不含真实数据的字段合同或合成样例补证。
 
@@ -58,3 +58,13 @@
 - `GET /adminapi/export/wechatUser` 限平台管理员只读，排除事业部。普通账号同时要求 `wechat_user.export`、`statistic.view` 和 `user.view`。只列有有效关联、非空平台标识、规范关注状态并关联至启用用户的公众号记录。按微信表本地主键倒序，同一 UID 的不同公众号记录分别保留。小程序记录、已删除或未绑定的身份不进入文件。
 - 可选正整数 `uid`、`subscribe` 为 0 或 1、成对的 `start_id,end_id` 本地微信记录编号闭区间。无任意搜索、主体覆盖、正文或页码。按筛选后结果一次返回完整表，超过 1000 行或 4 MiB 拒绝。多次查询为各自的只读快照。
 - [服务](../src/services/admin/AdminLegacyReferenceExportService.ts)只投影本地记录 ID、用户 UID、关注状态、关注时间及添加时间。时间按北京时间展示，0 对应短横线，导出清单按公式防护规则在短横线前加单引号。无 OpenID、UnionID、头像、昵称、地理位置、联系方式、标签和备注。未执行微信同步或授权操作。[合成回归](../test/admin-wechat-user-export-http.test.ts)覆盖角色撤销、同 UID 多行、跨终端、记录边界和超量拒绝。
+
+## 会员卡密首次交付
+
+[归档路由](../audit/pc-base-author-source-binding-20261028.json)第 629 行确认 GET `/adminapi/export/memberCard/:id` 对应 ExportExcel/memberCard。[现有会员页面](../../view/admin-ts/src/pages/user/PaidMembership.vue)按批次管理，每卡一行，卡号及 12 位卡密只在新制卡时可见。未取得原控制器的响应及旧卡密导出授权规则。此处 id 为本次制卡的批次 ID，旧客户端需要适配以下首发合同。旧批次不能补领密码。
+
+- 创建者须为无事业部、无关联租户的平台管理员。普通角色同时需要 paid_membership.manage 和独立的 membership_card.export。旧菜单编号不能代授导出能力。POST 和 GET 都在事务中复核实时身份、角色及会话。
+- [页面调用](../../view/admin-ts/src/api/membershipCardExport.ts)在新建批次时提供“直接下载 CSV”，操作人明确确认后调用 `POST /adminapi/user/member_batch/save/0`，在原字段外带小写 UUIDv4 的 request_id 和 `delivery: "export"`。制卡数量 1 至 6000。成功仅返回 id、issued_count、expires_at 和 ticket。普通制卡的显示流程不变，编辑、历史列表和普通批次没有该凭据。
+- 凭据最长 120 秒，不超过登录有效期。GET 无正文、无查询，必须在同一会话提交 `X-Member-Card-Ticket` 和 `X-Admin-Confirmed: export-member-card:批次ID`。拒绝 HEAD、预取、导航、跨站和租户覆盖。响应禁止缓存，数据含 header、filekey、filename 和 export 数组。客户端只接受本批次连续编号、完整数量和合法字符，生成 UTF-8 CSV 后撤销下载链接。切换登录身份或离开页面会取消交付。
+- [事务服务](../src/services/admin/AdminMembershipCardDelivery.ts)以本次新随机数、服务端密钥、会话和独立用途生成每张新卡的密码。日志只留操作和凭据摘要，不留随机数、密码和票据。领取时验证创建回执、当前批次和每张卡的行版本、未使用状态和数量。数据库只返回密码指纹用于一致性检查。校验成功后在同一权限锁下记录消费回执，提交成功才发送完整结果。业务写入失败回滚。已提交但响应丢失、用户未保存文件或超时都无法补发，先核对批次，禁止自动重试创建。领取时间窗内要保留创建和消费日志。
+- [HTTP 和客户端联测](../test/admin-membership-card-delivery-http.test.ts)使用实际 JWT、路由和 PGlite，核对卡密匹配、并发、批次修改、权限撤销、过期、预取及审计失败。未使用真实会员卡、网络或支付通道。

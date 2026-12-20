@@ -323,5 +323,195 @@
         "beforeUtf8": "  else if (order.productType===3) actions.split_delivery=unavailable('手工虚拟商品须整单交付');\n"
       }
     ]
+  },
+  {
+    "index": 3739,
+    "chunkStart": 3712,
+    "chunkEntriesSha256": "8e9c43ff995d6bc84075cdc6dc7629bd3a77e823dc73bda99fb47361a3eb8dca",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 29166,
+      "sha256": "579acce5c93f7dc019c832d554eacbfef4d407f4a57c6f485a380283a17db68d",
+      "gitBlobSha1": "644af140b60b2dcb318f20823fd97d862a98ee7f"
+    },
+    "file": "workers-ts/src/services/user/UserFinanceService.ts",
+    "current": {
+      "bytes": 30148,
+      "sha256": "b0c589e166f337faf61971b4e72f52e0956a17e6e45fa7248bb1a6c302afa30f",
+      "gitBlobSha1": "5c38c175fdf689e3616d6415ed493c78c1311be1"
+    },
+    "predecessor": {
+      "bytes": 28785,
+      "sha256": "17172097f14713e76d4a172f5471517e9005d424ee1e0dcb7a3355a7cd352d6c",
+      "gitBlobSha1": "236a0beeb644230b020d23aefb24ed24b33dd7e8"
+    },
+    "inverseEdits": [
+      {
+        "offset": 524,
+        "afterBytes": 53,
+        "beforeUtf8": "import type { Container } from \"@/lib/di\";\n"
+      },
+      {
+        "offset": 1388,
+        "afterBytes": 298,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9429,
+        "afterBytes": 20,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9480,
+        "afterBytes": 81,
+        "beforeUtf8": "    return new UserWithdrawalService(this.container).apply(uid, params);\n"
+      },
+      {
+        "offset": 10300,
+        "afterBytes": 449,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 13722,
+        "afterBytes": 0,
+        "beforeUtf8": "    await evaluateAgentLevelsAfterRegistration(this.container,uid);\n"
+      },
+      {
+        "offset": 23315,
+        "afterBytes": 41,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 25186,
+        "afterBytes": 35,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 26490,
+        "afterBytes": 37,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 26622,
+        "afterBytes": 36,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 27411,
+        "afterBytes": 98,
+        "beforeUtf8": "  async invoiceDel(uid: number, id: number): Promise<void> {\n"
+      },
+      {
+        "offset": 27650,
+        "afterBytes": 353,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 28252,
+        "afterBytes": 98,
+        "beforeUtf8": "  async setDefault(uid: number, id: number): Promise<void> {\n"
+      },
+      {
+        "offset": 28491,
+        "afterBytes": 35,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 29017,
+        "afterBytes": 35,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3742,
+    "chunkStart": 3712,
+    "chunkEntriesSha256": "8e9c43ff995d6bc84075cdc6dc7629bd3a77e823dc73bda99fb47361a3eb8dca",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 16689,
+      "sha256": "05194094a1de19f820631451e9374254ccc268f455986cec9b6222ab0b7e5fb9",
+      "gitBlobSha1": "007dcc67b785bf7df7fcc45a896d3ac1e2e8cac3"
+    },
+    "file": "workers-ts/src/services/user/UserSegmentationService.ts",
+    "current": {
+      "bytes": 16689,
+      "sha256": "05194094a1de19f820631451e9374254ccc268f455986cec9b6222ab0b7e5fb9",
+      "gitBlobSha1": "007dcc67b785bf7df7fcc45a896d3ac1e2e8cac3"
+    },
+    "predecessor": {
+      "bytes": 16294,
+      "sha256": "e2f8cff1437cee938c95715749b537279b712a09739bbf867f3cb5cbdbe4007b",
+      "gitBlobSha1": "5248295e6ee2b15de7546e0e77f2b0448aad93a8"
+    },
+    "inverseEdits": [
+      {
+        "offset": 3624,
+        "afterBytes": 70,
+        "beforeUtf8": "          .select({ id: userGroup.id })\n"
+      },
+      {
+        "offset": 4065,
+        "afterBytes": 68,
+        "beforeUtf8": "        .select({ id: userGroup.id })\n"
+      },
+      {
+        "offset": 4908,
+        "afterBytes": 68,
+        "beforeUtf8": "        .select({ id: userGroup.id })\n"
+      },
+      {
+        "offset": 5183,
+        "afterBytes": 71,
+        "beforeUtf8": "        .select({ uid: userTable.uid })\n"
+      },
+      {
+        "offset": 5675,
+        "afterBytes": 69,
+        "beforeUtf8": "      .select({ uid: userTable.uid })\n"
+      },
+      {
+        "offset": 10106,
+        "afterBytes": 70,
+        "beforeUtf8": "          .select({ id: userGroup.id })\n"
+      },
+      {
+        "offset": 10410,
+        "afterBytes": 71,
+        "beforeUtf8": "        .select({ uid: userTable.uid })\n"
+      },
+      {
+        "offset": 11491,
+        "afterBytes": 71,
+        "beforeUtf8": "        .select({ uid: userTable.uid })\n"
+      },
+      {
+        "offset": 11848,
+        "afterBytes": 70,
+        "beforeUtf8": "          .select({ id: userGroup.id })\n"
+      },
+      {
+        "offset": 12189,
+        "afterBytes": 70,
+        "beforeUtf8": "          .select({ id: userLabel.id })\n"
+      },
+      {
+        "offset": 13540,
+        "afterBytes": 68,
+        "beforeUtf8": "        .select({ id: userLabel.id })\n"
+      },
+      {
+        "offset": 14420,
+        "afterBytes": 71,
+        "beforeUtf8": "        .select({ uid: userTable.uid })\n"
+      },
+      {
+        "offset": 14801,
+        "afterBytes": 70,
+        "beforeUtf8": "          .select({ id: userLabel.id })\n"
+      }
+    ]
   }
 ]

@@ -241,7 +241,7 @@ if(categoryMembers.length!==categoryScope.length || categoryMembers.some((row,i)
 // The inventory page, application mount and SKU service share their original
 // groups with these earlier changes. Verify all 32 members in each group.
 const inventoryRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-inventory-neighbors-20261219.json'));
-if(sha(inventoryRaw)!=='cf4744d7f1bdc4c0243f4d8f6f59830a00a06c5aa77f3436b4f01be52c06b947')
+if(sha(inventoryRaw)!=='7afe91e5ca6af0de35c8f60c4ce1cf017d046c7c9e5104a25061a2997e5b0438')
  throw Error('App inventory neighbor proof differs');
 const inventoryMembers=immutable(JSON.parse(decodeMembershipAuditBytes(inventoryRaw)) as typeof orderMembers);
 const inventoryScope=[
@@ -252,10 +252,13 @@ const inventoryScope=[
  [2334,2304,'workers-ts/src/controllers/api/v1/AdminEnterpriseWechatController.ts'],
  [3605,3584,'workers-ts/src/services/store/ManagerOrderOperationRequest.ts'],
  [3609,3584,'workers-ts/src/services/store/StoreManagerOrderOperationService.ts'],
+ [3739,3712,'workers-ts/src/services/user/UserFinanceService.ts'],
+ [3742,3712,'workers-ts/src/services/user/UserSegmentationService.ts'],
 ] as const;
 if(inventoryMembers.length!==inventoryScope.length || inventoryMembers.some((row,i)=>{
  const [index,chunk,file]=inventoryScope[i];
- const checkpoint=index===3605?{bytes:15858,sha256:'11f6cac14d5a2c06ac3adafdfd2644547ec21d69afdc37d1eb65093b6245a6ee',
+ const checkpoint=index===3739?{bytes:29166,sha256:'579acce5c93f7dc019c832d554eacbfef4d407f4a57c6f485a380283a17db68d',
+   gitBlobSha1:'644af140b60b2dcb318f20823fd97d862a98ee7f'}:index===3605?{bytes:15858,sha256:'11f6cac14d5a2c06ac3adafdfd2644547ec21d69afdc37d1eb65093b6245a6ee',
    gitBlobSha1:'d802f226f86dde170f444d328c5189b025692eca'}:row.current;
  return row.index!==index || row.chunkStart!==chunk || row.file!==file
    ||row.predecessorCommit!==productProof.predecessorCommit ||row.predecessorTree!==productProof.predecessorTree

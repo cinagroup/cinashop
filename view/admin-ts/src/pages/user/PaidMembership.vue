@@ -137,6 +137,9 @@
           <el-form-item label="排序"><el-input-number v-model="batchForm.sort" :min="-99999" :max="99999" /></el-form-item>
           <el-form-item label="初始状态"><el-switch v-model="batchForm.status" :active-value="1" :inactive-value="0" active-text="启用" inactive-text="冻结" /></el-form-item>
         </div>
+        <el-form-item v-if="!batchForm.id && canExportNewBatch()" label="首次交付">
+          <el-checkbox v-model="exportNewBatch">直接下载 CSV，不在页面显示卡密</el-checkbox>
+        </el-form-item>
         <el-form-item label="备注"><el-input v-model="batchForm.remark" type="textarea" :rows="3" maxlength="512" show-word-limit /></el-form-item>
       </el-form>
       <template #footer><el-button @click="batchDialog = false">取消</el-button><el-button type="primary" :loading="batchSaving" @click="saveBatch">{{ batchForm.id ? '保存' : '生成卡片' }}</el-button></template>
@@ -194,7 +197,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { canExportNewBatch, downloadNewBatch } from "@/api/membershipCardExport";
+import { createAdminSessionScope } from "@/utils/adminSessionScope";
 import { ElMessage, ElMessageBox } from "element-plus";
 import SeckillActivityImagePicker from '@/pages/activity/SeckillActivityImagePicker.vue';
 import MembershipRightEditor from './MembershipRightEditor.vue';
@@ -257,6 +262,9 @@ const planTypes = [
 ] as const;
 const batchDialog = ref(false);
 const batchSaving = ref(false);
+const exportNewBatch = ref(false);
+let delivery: ReturnType<typeof createAdminSessionScope> | undefined;
+onBeforeUnmount(() => delivery?.dispose());
 const batchForm = reactive({ id: 0, title: "", total_num: 100, use_day: 30, status: 0, sort: 0, remark: "" });
 const issuedDialog = ref(false);
 const issuedCards = ref<IssuedMembershipCard[]>([]);
@@ -302,11 +310,37 @@ function resetRecords() { recordPage.value = 1; void loadRecords(); }
 function resetCards() { cardPage.value = 1; void loadCards(); }
 
 function openBatch(row?: MembershipBatch) {
+  exportNewBatch.value = false;
   Object.assign(batchForm, row ? { id: row.id, title: row.title, total_num: row.total_num, use_day: row.use_day, status: row.status, sort: row.sort, remark: row.remark } : { id: 0, title: "", total_num: 100, use_day: 30, status: 0, sort: 0, remark: "" });
   batchDialog.value = true;
 }
 async function saveBatch() {
+  if (batchSaving.value) return;
   if (!batchForm.title.trim()) return ElMessage.warning("请填写批次名称");
+  if (!batchForm.id && exportNewBatch.value) {
+    const batch = { ...batchForm };
+    const scope = createAdminSessionScope();
+    delivery = scope;
+    batchSaving.value = true;
+    let submitted = false;
+    try {
+      await ElMessageBox.confirm(`确认生成 ${batch.total_num} 张会员卡并直接下载 CSV？卡密只交付一次，无法补下载。`,
+        "一次性制卡确认", { type: "warning", confirmButtonText: "生成并下载" });
+      if (!scope.isCurrent()) return;
+      submitted = true;
+      batchDialog.value = false;
+      await downloadNewBatch(batch, scope);
+      ElMessage.success("已请求下载，请核对文件并妥善保管");
+    } catch {
+      if (submitted && scope.isCurrent()) ElMessage.error("无法确认卡密是否已下载，请先核对批次，切勿重复制卡");
+    } finally {
+      if (submitted && scope.isCurrent()) void loadBatches();
+      scope.dispose();
+      delivery = undefined;
+      batchSaving.value = false;
+    }
+    return;
+  }
   if (!batchForm.id) await ElMessageBox.confirm(`确认生成 ${batchForm.total_num} 张会员卡？密码只显示一次。`, "一次性制卡确认", { type: "warning", confirmButtonText: "生成并显示卡密" });
   batchSaving.value = true;
   try {

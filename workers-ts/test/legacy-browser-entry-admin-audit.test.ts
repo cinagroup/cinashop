@@ -295,7 +295,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('d5c39df7e54256771b707425f535912a82628df0f17c0abb1b6d566482c2cafc');
+  expect(sha(prior)).toBe('b90fe62e65f8950399b07b97e0a25dec2ad5eb840e867624dfde934586a310a9');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -309,6 +309,21 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:873,pathVariants:911,registered:911,executable:911,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const delivery = 'view/admin-ts/src/api/membershipCardExport.ts';
+  expect(current.frontendSources.filter(row=>row.file===delivery)).toStrictEqual([
+    {file:delivery,sha256:sha(readFileSync(resolve(root,delivery)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===delivery)).toStrictEqual([
+    {method:'POST',path:'/user/member_batch/save/0',line:22,matchedRoute:'/user/member_batch/save/:id',
+      matchedHandler:'AdminLegacyMembership.batch',source:delivery,registered:true,availability:'executable'},
+    {method:'GET',path:'/export/memberCard/:param',line:29,matchedRoute:'/export/memberCard/:id',
+      matchedHandler:'AdminLegacyMembership.exportCards',source:delivery,registered:true,availability:'executable'},
+  ]);
+  current.calls=current.calls.filter(row=>row.source!==delivery);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:871,pathVariants:909,registered:909,executable:909,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const loginSms = 'view/admin-ts/src/api/loginSms.ts';

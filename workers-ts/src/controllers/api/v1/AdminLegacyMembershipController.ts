@@ -2,6 +2,8 @@ import { and, eq, sql } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type { AppVariables, Env } from '@/env';
 import { createContainerFromDb, withTx } from '@/lib/di';
+import { assertConfirmedGet } from '@/middleware/private-confirmed-admin-get';
+import { confirmCardDelivery, deliveryReceipt, prepareCardDelivery, redeemCardDelivery } from '@/services/admin/AdminMembershipCardDelivery';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { systemLog } from '@/models/schema';
 import { acquireAdminAuthorityWriteBarrier, adminAuthorityWriteError, loadAdminAuthorityLiveActor } from '@/services/admin/AdminAuthorityWriteService';
@@ -78,6 +80,8 @@ async function command(c: C, operation: 'batch' | 'plan' | 'delete') {
   const allowed = operation === 'batch' ? ['title', 'use_day', 'sort', 'status', 'remark', ...(id ? [] : ['total_num'])]
     : ['title', 'type', 'price', 'pre_price', 'vip_day', 'is_label', 'sort'];
   if (!id) allowed.push('request_id');
+  const exporting = !id && operation === 'batch' && data.delivery === 'export';
+  if (exporting) allowed.push('delivery');
   for (const [key, value] of Object.entries(data)) {
     if (!allowed.includes(key) || !['number', 'string'].includes(typeof value)) invalid('会员操作字段无效');
     if (['title', 'remark', 'type'].includes(key) && typeof value !== 'string') invalid('会员文本字段无效');
@@ -98,20 +102,40 @@ async function command(c: C, operation: 'batch' | 'plan' | 'delete') {
       if (prior) invalid('请求已处理，请核对列表。历史卡密无法重新显示');
     }
     const service = new AdminPaidMembershipService(createContainerFromDb(tx));
-    const saved = operation === 'batch' ? await service.saveBatch(id, data)
+    const saved = exporting ? await prepareCardDelivery(tx, identity, c.req.raw, c.env.APP_KEY, data)
+      : operation === 'batch' ? await service.saveBatch(id, data)
       : operation === 'plan' ? await service.savePlan(id, data) : await service.setPlanStatus(id, 1);
     if (!saved.id || (id && id !== saved.id)) invalid('会员操作结果无法确认');
     const admin = c.get('adminInfo');
+    const ticket = 'ticket' in saved && typeof saved.ticket === 'string' ? saved.ticket : null;
+    if (exporting !== !!ticket) invalid('制卡凭据无法确认');
     await tx.insert(systemLog).values({
       adminId: identity.id, adminName: (admin?.realName || admin?.account || '').slice(0, 64),
       path, page: '/member', method: c.req.method, type: 'paid_membership',
-      action: operation + ';id=' + saved.id, addTime: Math.floor(Date.now() / 1000),
+      action: ticket ? deliveryReceipt(saved.id, ticket) : operation + ';id=' + saved.id,
+      addTime: Math.floor(Date.now() / 1000),
     });
-    await loadAdminAuthorityLiveActor(tx, identity, 'paid_membership.manage');
+    if (ticket) await confirmCardDelivery(tx, identity, path, saved.id, ticket);
+    else await loadAdminAuthorityLiveActor(tx, identity, 'paid_membership.manage');
     return saved;
   }).catch(adminAuthorityWriteError);
+  if (exporting) return jsonOk(c, result, '制卡成功，请立即导出');
   return jsonOk(c, result, operation === 'batch' && !id ? '卡密只显示本次' : '操作成功');
 }
 export const batch = (c: C) => command(c, 'batch');
 export const plan = (c: C) => command(c, 'plan');
 export const removePlan = (c: C) => command(c, 'delete');
+
+export async function exportCards(c: C) {
+  const id = Number(c.req.param('id')), identity = actor(c);
+  c.header('Referrer-Policy', 'no-referrer');
+  assertConfirmedGet(c.req.raw, 'X-Admin-Confirmed', url => {
+    if (url.search || url.hash || url.pathname !== '/adminapi/export/memberCard/' + id) invalid('制卡导出路径无效');
+    return 'export-member-card:' + id;
+  });
+  const result = await withTx(c.get('container'), async tx => {
+    await acquireAdminAuthorityWriteBarrier(tx);
+    return redeemCardDelivery(tx, identity, c.req.raw, c.env.APP_KEY, id);
+  }).catch(adminAuthorityWriteError);
+  return jsonOk(c, result);
+}

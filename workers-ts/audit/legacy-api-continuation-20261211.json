@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "ac866b4e865983209c5e0f7cd18d53eb31c968dca5bc5e18924a02a9961e9f31",
+  "adminRoutesSha256": "8fdd1f67d11749c70fd88d54ca5eab04967eaee17d75ed1a0844d1d4fbdc937d",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3708,
-    "matched": 1751,
-    "executableMatched": 1730,
+    "ts": 3709,
+    "matched": 1752,
+    "executableMatched": 1731,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 137
+    "actionableMissing": 136
   },
   "adminClient": {
-    "callSites": 871,
-    "pathVariants": 909,
-    "registered": 909,
-    "executable": 909,
+    "callSites": 873,
+    "pathVariants": 911,
+    "registered": 911,
+    "executable": 911,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1767,
-        "matched": 1030,
-        "executableMatched": 1015,
+        "ts": 1768,
+        "matched": 1031,
+        "executableMatched": 1016,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 123
+        "actionableMissing": 122
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -224,6 +224,7 @@
         "GET /adminapi/export/divisionOrderExport": "AdminDivisionOrderExport.manifest",
         "GET /adminapi/export/expressList": "AdminLegacyReferenceExport.expressList",
         "GET /adminapi/export/invoiceExport": "AdminLegacyFinanceExport.invoiceExport",
+        "GET /adminapi/export/memberCard/:id": "AdminLegacyMembership.exportCards",
         "GET /adminapi/export/storeBargain": "AdminLegacyCatalogExport.bargain",
         "GET /adminapi/export/storeCombination": "AdminCombinationStatistics.exportManifest",
         "GET /adminapi/export/storeIntegralOrder": "AdminLegacyCatalogExport.integralOrders",
@@ -712,7 +713,6 @@
         "GET /adminapi/crmeb_product",
         "GET /adminapi/crmeb_verify",
         "GET /adminapi/download",
-        "GET /adminapi/export/memberCard/:id",
         "GET /adminapi/finance/extract/:id/edit",
         "GET /adminapi/index",
         "GET /adminapi/live/goods/audit/:id",
@@ -818,9 +818,6 @@
         "admin-legacy-work-directory.md": [
           "DELETE /adminapi/work/group_template_chat/:id",
           "POST /adminapi/work/group_template/sendMessage"
-        ],
-        "admin-remaining-export-evidence.md": [
-          "GET /adminapi/export/memberCard/:id"
         ],
         "admin-legacy-sign-day-contract.md": [
           "GET /adminapi/setting/group_data/:id",
