@@ -464,6 +464,13 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row=>row.method==='DELETE' && row.path==='/adminapi/work/group_template_chat/:id'))
     .toMatchObject({line:199,target:'GroupTemplate'});
   expect(snapshot.surfaces.admin.addedExecutable['DELETE /adminapi/work/group_template_chat/:id']).toBe('AdminWorkTemplateHistory.remove');
+  for (const [index,op] of ['optimize','repair'].entries()) {
+    const line=2130+index*2,path='/adminapi/system/backup/'+op;
+    expect(lines[line-1]).toContain(`Route::put('backup/${op}', 'v1.system.SystemDatabackup/${op}')`);
+    expect(routes.admin.filter(row=>row.method==='PUT' && row.path===path))
+      .toMatchObject([{line,target:'v1.system.SystemDatabackup/'+op}]);
+    expect(snapshot.surfaces.admin.addedExecutable['PUT '+path]).toBe('AdminDatabaseCatalog.'+op);
+  }
   expect(lines[2137].trim()).toBe("Route::delete('backup/del_file', 'v1.system.SystemDatabackup/delFile')->option(['real_name' => '删除数据库备份记录']);");
   expect(routes.admin.find(row => row.method === 'DELETE' && row.path === '/adminapi/system/backup/del_file'))
     .toMatchObject({line:2138,target:'v1.system.SystemDatabackup/delFile'});

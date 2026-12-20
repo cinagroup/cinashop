@@ -9,8 +9,13 @@
         <el-input v-model="keyword" placeholder="筛选表名" aria-label="筛选表名" clearable />
         <span>共 {{ filtered.length }} 张表</span>
       </template>
+      <template v-if="selected && !error && fields.length">
+        <el-button v-if="mayMaintain('optimize',selected.name)" :disabled="loading" @click="runMaintenance('optimize')">优化表</el-button>
+        <el-button v-if="mayMaintain('repair',selected.name)" :disabled="loading" @click="runMaintenance('repair')">重建索引</el-button>
+      </template>
       <el-button class="refresh" @click="refresh">刷新目录</el-button>
     </div>
+    <el-alert v-if="maintenanceNote" :type="maintenanceOK ? 'success' : 'warning'" :title="maintenanceNote" :closable="false" />
     <el-alert v-if="error" type="error" :title="error" show-icon :closable="false" />
     <template v-else-if="showingBackups">
       <el-table :data="backups.slice((page - 1) * 50, page * 50)" row-key="name" border max-height="600" empty-text="暂无备份文件">
@@ -70,6 +75,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { databaseTables, databaseFields, type DatabaseTable, type DatabaseField } from '@/api/databaseCatalog';
 import { getAdminSession, getToken } from '@/utils/auth';
+import { maintain, mayMaintain, type Maintenance } from '@/api/databaseMaintenance';
 import { eraseBackup, mayEraseBackup } from '@/api/backupErase';
 import { downloadBackup, mayDownloadBackup } from '@/api/backupDownload';
 import { validBackupSelection } from '../../../common/backupDownload';
@@ -144,7 +150,38 @@ async function eraseVolume(row:BackupFile) {
     }
   }
 }
+const maintenanceNote=ref(''),maintenanceOK=ref(false);
+async function runMaintenance(operation:Maintenance) {
+  const table=selected.value?.name;
+  if (loading.value || !table || !fields.value.length || !mayMaintain(operation,table)) return;
+  const token=getToken(),session=localStorage.getItem('admin_session');
+  const active=()=>token===getToken() && session===localStorage.getItem('admin_session')
+    && table===selected.value?.name && mayMaintain(operation,table);
+  const label=operation==='optimize'?'整理数据并更新统计':'重建全部索引';
+  const approval=window.prompt('将为 '+table+' '+label+'。维护期间会独占该表，请输入本次单表审批号。');
+  if (!approval || !active()) return;
+  if (window.prompt('请再次输入表名 '+table+' 确认。')!==table || !active()) return;
+  const current=pending=new AbortController();
+  loading.value=true;
+  maintenanceNote.value='';
+  maintenanceOK.value=false;
+  try {
+    const receipt=await maintain(operation,table,approval,current.signal);
+    if (pending!==current || !active()) return;
+    maintenanceNote.value=table+' 已完成'+label+(receipt.replayed?'，本次仅核对已有回执。':'。');
+    maintenanceOK.value=true;
+  } catch {
+    if (pending===current && active()) maintenanceNote.value='无法确认维护结果，请核对审批及操作记录。再次提交请使用原审批号。';
+  } finally {
+    if (pending===current) {
+      pending=undefined;
+      loading.value=false;
+      if (!active()) back();
+    }
+  }
+}
 function back() {
+  maintenanceNote.value='';
   eraseError.value = '';
   downloadError.value = '';
   pending?.abort();

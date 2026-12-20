@@ -7,6 +7,7 @@ import * as models from '@/models/schema';
 import { loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { maintainTable, type TableAction } from '@/services/admin/AdminTableMaintenance';
 import { eraseBackup } from '@/services/admin/AdminBackupErase';
 import { assertAdminConfirmation, assertConfirmedGet } from '@/middleware/private-confirmed-admin-get';
 import { confirmErase, type BackupSelection, confirmBackup, validBackupSelection } from '../../../../../view/common/backupDownload';
@@ -131,3 +132,20 @@ export async function erase(c:C) {
   const actor = {id:c.get('adminId') ?? 0,authVersion:c.get('socketAuthVersion') ?? '',expiresAt:c.get('socketTokenExp') ?? 0};
   return jsonOk(c,await eraseBackup(c.get('container'),actor,c.env,file));
 }
+
+async function maintenance(c:C,operation:TableAction) {
+  const request=c.req.raw;
+  if (['x-store-id','x-supplier-id','x-tenant-id','x-merchant-id','x-admin-id','x-http-method-override',
+    'x-method-override','x-original-method','x-http-method'].some(h=>request.headers.has(h))) throw invalid();
+  const body=await legacyWriteBody(request,512);
+  const {table,approval_id}=body;
+  if (Object.keys(body).length!==2 || typeof table!=='string' || !/^[a-z][a-z0-9_]{0,62}$/u.test(table)
+    || !tableNames.has(table) || ['system_admin','system_role','system_log','system_menus','admin_authority_operation'].includes(table)
+    || typeof approval_id!=='string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(approval_id))
+    throw invalid();
+  assertAdminConfirmation(request,'X-Admin-Confirmed','table-'+operation+':'+table+':'+approval_id);
+  const actor={id:c.get('adminId')??0,authVersion:c.get('socketAuthVersion')??'',expiresAt:c.get('socketTokenExp')??0};
+  return jsonOk(c,await maintainTable(c.get('container'),actor,operation,table,approval_id));
+}
+export const optimize=(c:C)=>maintenance(c,'optimize');
+export const repair=(c:C)=>maintenance(c,'repair');

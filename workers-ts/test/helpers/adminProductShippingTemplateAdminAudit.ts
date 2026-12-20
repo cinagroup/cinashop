@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 937748, sha256: '587c0f67c30c8dad0d41f7af8425434b2ae0568beda631b8a48c9e8070ef90b6',
-    gitBlobSha1: '8d080902484f74e13d188490247b174cf5b6bb4b',
+    bytes: 938938, sha256: 'f9dfa97e4114bc985de52e240de7faddf34a401d3a077f0654b7c83e21bf2b15',
+    gitBlobSha1: '6498eac384d9bc84c96964a042aa88c16c6b391d',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -160,6 +160,17 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     throw Error('Admin first delivery client differs');
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const maintenanceClient = 'view/admin-ts/src/api/databaseMaintenance.ts';
+  const maintenanceCalls = report.calls.filter(row=>row.source===maintenanceClient);
+  if (report.frontendSources.filter(row=>row.file===maintenanceClient).length!==1 || maintenanceCalls.length!==2
+    || ['optimize','repair'].some((op,i)=>{
+      const row=maintenanceCalls[i];
+      return row.availability!=='executable' || row.method!=='PUT' || row.path!=='/system/backup/'+op
+        || row.path!==row.matchedRoute || row.matchedHandler!=='AdminDatabaseCatalog.'+op;
+    })) throw Error('Admin table maintenance calls differ');
+  report.calls=report.calls.filter(row=>row.source!==maintenanceClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==maintenanceClient);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const chatCreateClient = 'view/admin-ts/src/api/workChatCreate.ts';
   const chatCreateCalls = report.calls.filter(row=>row.source===chatCreateClient);

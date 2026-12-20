@@ -53,3 +53,19 @@
 - [R2 Worker 接口](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)支持 put 的 onlyIf 条件。用读取到的 ETag 做 etagMatches，原子覆盖为带审批编号的零字节标记，清除当前对象内容。没有无条件删除或后续清理键的操作。标记保留在桶中，仍计入目录扫描上限。只隐藏有效标记，异常空文件、重键和标记冲突会阻止展示整个目录。条件写比较 ETag，不能区分校验后使用相同 ETag 重建的版本，故不可复用键是启用前提。此操作不涉及其他副本、底层物理介质擦除和全量恢复验证。
 - 写入前在管理员写锁中提交一次性 `backup_erase` 意向回执，记录审批号、管理员、字节数及摘要。回执必须在审批有效期内保留。审批消耗后才发出条件写。条件失败返回业务 409。存储确认后另记完成回执。存储操作不占用数据库锁，两个系统没有共同事务。超时、断连、完成回执写入失败均可能已经清空原卷，需人工核对标记和回执，禁止自动重试。审批的授权时点为意向提交，之后的撤权无法撤回已经提交的操作。
 - [合成 HTTP 测试](../test/admin-backup-erase-http.test.ts)覆盖角色、审批、分卷完整性、目录标记、同名替换、并发抢占、存储结果不明、审计失败及真实 Vue 组件和 Axios 调用。使用隔离 PGlite 与内存存储替身，未验证托管 PG16、多连接并发或真实 R2。
+
+## 单表优化和索引修复
+
+[已签入的 system.js 和路由](../audit/config-class-author-source-binding-20261025.json)中，调用第 271、282 行和路由第 2130、2132 行分别对应优化表和修复表。旧脚本透传 data，未提供请求字段和返回样本。[管理端](../../view/admin-ts/src/components/DatabaseCatalog.vue)和[调用端](../../view/admin-ts/src/api/databaseMaintenance.ts)使用 PostgreSQL 单表协议，未验证旧 MySQL 前端逐字段兼容。操作会独占表，必须预留维护窗口及额外磁盘空间。
+
+| PUT 路径 | 单独的操作权限 | 事务内动作 |
+| --- | --- | --- |
+| `/adminapi/system/backup/optimize` | `database_optimize.manage` | 按原聚簇索引或主键执行 [CLUSTER](https://www.postgresql.org/docs/16/sql-cluster.html)，恢复原聚簇标记并用 [ANALYZE](https://www.postgresql.org/docs/16/sql-analyze.html) 更新统计。没有可用排序依据时拒绝。 |
+| `/adminapi/system/backup/repair` | `database_repair.manage` | 执行 [REINDEX TABLE](https://www.postgresql.org/docs/16/sql-reindex.html) 从表内容重建索引。范围仅限可正常访问的表和登记有效的索引，不恢复损坏的数据页或丢失的记录。 |
+
+* 必须为平台身份。除超级管理员外，另需 `system.view` 和 `database_catalog.view`。旧数字菜单、备份下载或擦除均不授予维护操作。所有身份都需要独立单次审批。
+* [安装定义](../src/migrations/adminTableMaintenance.ts)默认不安装。仅由已有的非登录、非超级用户、无 RLS 绕过能力的表所有者在独立的 `cinashop_maintenance` 模式下安装。HTTP 角色仅需此模式的 USAGE 和 `run_v1(uuid,integer,text,text)` 的 EXECUTE。无需授予表所有权、模式创建或审批表读写权。不得将维护所有者授权给 HTTP 角色。服务端核验函数体、权限和固定搜索路径。没有从请求执行安装或产生批准的入口。
+* 维护方在隔离审批流程中用所有者角色写入 `approval`，提供 actor、operation、target、original、expires。original 取 `cinashop_maintenance.fingerprint(target)`，数据库生成随机 UUID，审批最长十分钟。此过程需要核对授权、目标表身份和维护条件。只将审批号交给获批人员。目标限商城模型内 public 下的普通持久表，总大小不超过 16 MiB，有可验证的普通 B-tree 索引。排除分区、继承、行级安全、部分或表达式索引以及管理员、角色、菜单、审计与权限回执表。
+* 后台从表详情发起操作，输入审批号并再次输入完整表名。[处理器](../src/controllers/api/v1/AdminDatabaseCatalogController.ts)只接收 512 字节内、恰有 `table` 和 `approval_id` 的 JSON 对象，确认头 `X-Admin-Confirmed` 为 `table-动作:表名:审批号`。拒绝查询、租户覆盖、跨站或预取请求。成功只返回 table、operation、completed、replayed。
+* [执行服务](../src/services/admin/AdminTableMaintenance.ts)在权限事务内锁定审批行，以 NOWAIT 获取单表排他锁。锁内核对表 OID、文件号、全部索引身份、主键与聚簇配置。完工后核对每个索引已重建，表文件仅在优化时改变。审批结果、操作日志与物理变更同事务提交。错误或超时回滚，断连时凭原审批号核对。已完成的原目标只核对原回执，不再执行。审计仅保留审批号摘要。
+* [隔离测试](../test/admin-table-maintenance-http.test.ts)使用合成数据及受限 SQL 角色，核对物理文件变化、同名替换、业务行保持、权限分离、重放、审计失败和管理端操作。未连接实际数据库，没有执行部署，也没有验证托管 PG16 并发锁竞争。

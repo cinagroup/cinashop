@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('04f732f73d681d6297434861346aa966feaf2eb359db70ae60971963bfb7ec1f');
+  expect(sha(prior)).toBe('a7efa4bb31e34f8ad351349070c76c63932d74e2b1f269b54b32a737534b1733');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,18 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:909,pathVariants:947,registered:947,executable:947,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const maintenance='view/admin-ts/src/api/databaseMaintenance.ts';
+  expect(current.frontendSources.filter(row=>row.file===maintenance)).toStrictEqual([
+    {file:maintenance,sha256:sha(readFileSync(resolve(root,maintenance)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===maintenance)).toStrictEqual(['optimize','repair'].map((op,i)=>({
+    source:maintenance,line:25+i,method:'PUT',path:'/system/backup/'+op,matchedRoute:'/system/backup/'+op,
+    matchedHandler:'AdminDatabaseCatalog.'+op,registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==maintenance);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==maintenance);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:907,pathVariants:945,registered:945,executable:945,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const chatCreateFile='view/admin-ts/src/api/workChatCreate.ts';

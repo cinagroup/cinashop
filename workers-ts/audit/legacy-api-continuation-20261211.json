@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "d4a07184553de6f72923b40049872a158957fe8ec47fede70197241501be05ae",
+  "adminRoutesSha256": "70b0bb46cab7715a1bfe8a6390ba50bea9e401f0996087d330388c64540e6dae",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3736,
-    "matched": 1779,
-    "executableMatched": 1758,
+    "ts": 3738,
+    "matched": 1781,
+    "executableMatched": 1760,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 109
+    "actionableMissing": 107
   },
   "adminClient": {
-    "callSites": 907,
-    "pathVariants": 945,
-    "registered": 945,
-    "executable": 945,
+    "callSites": 909,
+    "pathVariants": 947,
+    "registered": 947,
+    "executable": 947,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1795,
-        "matched": 1058,
-        "executableMatched": 1043,
+        "ts": 1797,
+        "matched": 1060,
+        "executableMatched": 1045,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 95
+        "actionableMissing": 93
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -688,6 +688,8 @@
         "PUT /adminapi/supplier/order/write_update/:order_id": "AdminLegacyOrderVerification.managed",
         "PUT /adminapi/supplier/refund/refund/:id": "AdminLegacyRefundDecision.supplier",
         "PUT /adminapi/supplier/refund/remark/:id": "AdminLegacyRemark.supplierRefund",
+        "PUT /adminapi/system/backup/optimize": "AdminDatabaseCatalog.optimize",
+        "PUT /adminapi/system/backup/repair": "AdminDatabaseCatalog.repair",
         "PUT /adminapi/user/save_give_level/:id": "AdminLegacyUserLevelGrant.save",
         "PUT /adminapi/user/save_give_level_time/:id": "AdminLegacyMembershipDuration.save",
         "PUT /adminapi/user/save_set_group": "AdminLegacyUserAssignment.group",
@@ -808,8 +810,6 @@
         "PUT /adminapi/serve/sms/sign",
         "PUT /adminapi/setting/config/storage/synch/:type",
         "PUT /adminapi/system/backup/backup",
-        "PUT /adminapi/system/backup/optimize",
-        "PUT /adminapi/system/backup/repair",
         "PUT /adminapi/user/user_level/set_task/:id",
         "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
         "PUT /adminapi/user/user_level/set_task_show/:id/:is_show"
@@ -915,9 +915,7 @@
           "POST /adminapi/system/hot_product_stock",
           "POST /adminapi/system/replace_site_url",
           "PUT /adminapi/serve/sms/sign",
-          "PUT /adminapi/system/backup/backup",
-          "PUT /adminapi/system/backup/optimize",
-          "PUT /adminapi/system/backup/repair"
+          "PUT /adminapi/system/backup/backup"
         ],
         "admin-finance-and-point-form-evidence.md": [
           "GET /adminapi/finance/extract/:id/edit",
