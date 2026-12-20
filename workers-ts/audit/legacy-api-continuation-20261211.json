@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "e7683c2ae8d17f385c766cbb8af23196e4ffc1b449fc6fec08e530a277c14a38",
+  "adminRoutesSha256": "d8f25fb283ce785a7ae97497ef264f892bdf611c0a37febdab98a0e2000a53f3",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3751,
-    "matched": 1794,
-    "executableMatched": 1773,
+    "ts": 3753,
+    "matched": 1796,
+    "executableMatched": 1775,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 94
+    "actionableMissing": 92
   },
   "adminClient": {
-    "callSites": 923,
-    "pathVariants": 961,
-    "registered": 961,
-    "executable": 961,
+    "callSites": 925,
+    "pathVariants": 963,
+    "registered": 963,
+    "executable": 963,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1810,
-        "matched": 1073,
-        "executableMatched": 1058,
+        "ts": 1812,
+        "matched": 1075,
+        "executableMatched": 1060,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 80
+        "actionableMissing": 78
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -294,6 +294,7 @@
         "GET /adminapi/marketing/integral/order/list": "AdminLegacyIntegral.orders",
         "GET /adminapi/marketing/integral/statistics": "AdminLegacyLedger.pointStatistics",
         "GET /adminapi/marketing/integral_config/edit_basics": "AdminLegacyIntegralSettings.form",
+        "GET /adminapi/marketing/point_record": "AdminPointRecord.list",
         "GET /adminapi/marketing/promotions/info/:id": "AdminLegacyPromotion.detail",
         "GET /adminapi/marketing/promotions/list/:type": "AdminLegacyPromotion.list",
         "GET /adminapi/marketing/promotions/set_status/:id/:status": "AdminLegacyOfferStatus.promotion",
@@ -548,6 +549,7 @@
         "POST /adminapi/marketing/integral/category": "AdminLegacyIntegral.create",
         "POST /adminapi/marketing/integral/category/:id": "AdminLegacyIntegral.update",
         "POST /adminapi/marketing/integral_config/save_basics": "AdminLegacyIntegralSettings.save",
+        "POST /adminapi/marketing/point_record/remark/:id": "AdminPointRecord.remark",
         "POST /adminapi/marketing/promotions/save/:type/:id": "AdminLegacyPromotion.saveFull",
         "POST /adminapi/marketing/promotions/save_discount/:type/:id": "AdminLegacyPromotion.saveDiscount",
         "POST /adminapi/marketing/seckill/:id": "AdminSeckillActivity.legacySave",
@@ -747,7 +749,6 @@
         "GET /adminapi/download",
         "GET /adminapi/finance/extract/:id/edit",
         "GET /adminapi/index",
-        "GET /adminapi/marketing/point_record",
         "GET /adminapi/notify/sms/logout",
         "GET /adminapi/notify/sms/price",
         "GET /adminapi/notify/sms/public_temp",
@@ -784,7 +785,6 @@
         "POST /adminapi/crmeb_login",
         "POST /adminapi/crmeb_order",
         "POST /adminapi/crmeb_pay",
-        "POST /adminapi/marketing/point_record/remark/:id",
         "POST /adminapi/notify/sms/captcha",
         "POST /adminapi/notify/sms/config",
         "POST /adminapi/notify/sms/pay_code",
@@ -904,8 +904,6 @@
         ],
         "admin-finance-and-point-form-evidence.md": [
           "GET /adminapi/finance/extract/:id/edit",
-          "GET /adminapi/marketing/point_record",
-          "POST /adminapi/marketing/point_record/remark/:id",
           "PUT /adminapi/finance/extract/:id"
         ],
         "admin-ordinary-level-task-evidence.md": [

@@ -174,3 +174,12 @@ it('recovers the exact signed customer service page and rejects edits to the rev
     expect(()=>project(wrong,wrong)).toThrow('complete current source differs');
   expect(isAppObservedUnchangedHistoricalSource(file,448)).toBe(false);
 });
+
+it('restores the exact point record page at 457 and rejects unreviewed source changes', () => {
+  const file = 'view/admin-ts/src/pages/marketing/IntegralLog.vue', path = resolve(root, file);
+  const native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
+  const project = (bytes: Uint8Array) => projectAppObservedUnchangedDigest(file,448,bytes,checkpoint,{observed_unchanged});
+  expect(entries[457]).toEqual([file, '287b8b9b716c046e8ecc981499d030af67fc39a25c162a88617e0337fde76950']);
+  expect(project(native)).toBe(entries[457][1]);
+  expect(() => project(Buffer.concat([native,Buffer.from(' ')]))).toThrow();
+});

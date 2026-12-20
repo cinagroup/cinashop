@@ -31,6 +31,8 @@ function legacyOperation(method: string, pathname: string) {
   if (!pathname.startsWith("/adminapi/")) return false;
   const key = method + " " + pathname.slice("/adminapi".length);
   return legacyOperations.has(key)
+    || /^(?:GET|HEAD) \/marketing\/point_record$/.test(key)
+    || /^POST \/marketing\/point_record\/remark\/[1-9]\d{0,9}$/.test(key)
     || /^(?:GET|HEAD) \/app\/wechat\/kefu(?:\/record\/[1-9]\d{0,9}|\/chat_list)?$/.test(key)
     || /^GET \/work\/group_template\/[1-9]\d{0,9}$/.test(key)
     || /^(?:GET|DELETE) \/work\/group_template_chat\/[1-9]\d{0,9}$/.test(key)

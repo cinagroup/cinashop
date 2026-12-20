@@ -66,11 +66,30 @@
             <el-table-column label="添加时间" min-width="160">
               <template #default="{ row }">{{ formatTime(row.add_time) }}</template>
             </el-table-column>
+            <el-table-column v-if="canReadNote" label="内部备注" width="110">
+              <template #default="{ row }">
+                <el-button link type="primary" @click="openNote(row)">查看备注</el-button>
+              </template>
+            </el-table-column>
           </el-table>
         </div>
         <el-pagination :current-page="page" :page-size="PAGE_SIZE" :total="count" :disabled="listLoading" layout="total, prev, pager, next" class="pager" @current-change="loadList" />
       </template>
     </el-card>
+    <el-dialog :model-value="noteOpen" title="积分流水内部备注" width="min(440px, 92vw)" @close="closeNote">
+      <p v-if="noteBusy && !note" role="status">正在读取…</p>
+      <template v-if="note">
+        <p>流水 #{{ note.id }} · 会员 #{{ note.uid }} · {{ note.title }}</p>
+        <el-input v-model="note.remark" type="textarea" :rows="3" aria-label="内部备注"
+          :readonly="!canWriteNote || noteBusy" placeholder="暂无内部备注" />
+        <p class="hint">仅后台可见，最多 120 字节（约 40 个汉字）。请勿填写敏感信息。</p>
+      </template>
+      <p v-if="noteError" role="alert">{{ noteError }}</p>
+      <template #footer>
+        <el-button @click="closeNote">关闭</el-button>
+        <el-button v-if="canWriteNote && note" type="primary" :loading="noteBusy" @click="saveNote">保存内部备注</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -79,6 +98,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { useAuthStore } from "@/stores/auth";
 import { getAdminSession, getToken } from "@/utils/auth";
+import { readPointNote, writePointNote, type PointNote } from "@/api/pointRecord";
 import { capitalFlowRange } from "@/pages/finance/capitalFlowRange";
 import {
   apiAdminIntegralLogs,
@@ -130,7 +150,65 @@ function active(stamp: string): boolean {
   return mounted && canView.value && sessionKey.value === stamp && auth.token === getToken();
 }
 
+const canReadNote = computed(() => canView.value && auth.userInfo?.division_id === 0 &&
+  (auth.userInfo.level === 0 || auth.uniqueAuth.includes("point_record.view")));
+const canWriteNote = computed(() => canReadNote.value &&
+  (auth.userInfo?.level === 0 || auth.uniqueAuth.includes("point_record_remark.manage")));
+const note = ref<PointNote | null>(null);
+const noteOpen = ref(false);
+const noteBusy = ref(false);
+const noteError = ref("");
+let noteController: AbortController | undefined;
+let noteSession = "";
+
+function closeNote() {
+  noteController?.abort();
+  noteController = undefined;
+  note.value = null;
+  noteSession = "";
+  noteOpen.value = noteBusy.value = false;
+  noteError.value = "";
+}
+
+async function openNote(row: IntegralLogRow) {
+  closeNote();
+  if (!mounted || !canReadNote.value || auth.token !== getToken()) return;
+  const controller = noteController = new AbortController();
+  noteSession = sessionKey.value;
+  noteOpen.value = noteBusy.value = true;
+  try {
+    const result = await readPointNote(row, controller.signal);
+    if (controller === noteController && canReadNote.value && noteSession === sessionKey.value && auth.token === getToken())
+      note.value = result;
+  } catch {
+    if (controller === noteController) noteError.value = "无法读取备注，请刷新后重试";
+  } finally {
+    if (controller === noteController) noteBusy.value = false;
+  }
+}
+
+async function saveNote() {
+  const controller = noteController;
+  if (!controller || !note.value || noteBusy.value || !canWriteNote.value || noteSession !== sessionKey.value || auth.token !== getToken()) return;
+  const text = note.value.remark.trim();
+  if (!text || new TextEncoder().encode(text).length > 120) {
+    noteError.value = "请填写不超过 120 字节的备注";
+    return;
+  }
+  noteBusy.value = true;
+  noteError.value = "";
+  try {
+    await writePointNote(note.value, controller.signal);
+    if (controller === noteController) closeNote();
+  } catch {
+    if (controller === noteController) noteError.value = "未确认保存结果，请重新打开记录核对";
+  } finally {
+    if (controller === noteController) noteBusy.value = false;
+  }
+}
+
 function discard() {
+  closeNote();
   cancelExport();
   listGeneration++;
   statGeneration++;
@@ -279,6 +357,7 @@ function syncSession() {
     menus: (session?.menus as typeof auth.menus) ?? [], uniqueAuth: session?.uniqueAuth ?? [] });
 }
 
+watch(canReadNote, allowed => { if (!allowed) closeNote(); });
 watch(sessionKey, () => {
   discard();
   if (mounted && canView.value) { void loadList(1); void loadStats(); }

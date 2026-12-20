@@ -445,7 +445,7 @@ const rechargeOrders='view/admin-ts/src/pages/finance/RechargeOrders.vue';
 const operationLogs='view/admin-ts/src/pages/system/LogList.vue';
 const sourceChunks = [
  {start:448,digest:'9f247a3b56db2661b0ab7c17220a349e0e6ca9b581a5723349988b32baee983f',
-  members:[{index:471,file:'view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue'}]},
+  members:[{index:457,file:'view/admin-ts/src/pages/marketing/IntegralLog.vue'},{index:471,file:'view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue'}]},
  {start:480,digest:'fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6',
   members:[{index:500,file:'view/admin-ts/src/pages/setting/CityDeliveryRecords.vue'}]},
  {start:3104,digest:'a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746',
@@ -474,7 +474,7 @@ const sourceChunks = [
 ] as const;
 function reviewedSourceImage(file:string,checkpoint:Uint8Array) {
  if(file===routeApi)return projectReviewedRouteTailReportSource(file,Buffer.from(checkpoint));
- if(file==='view/admin-ts/src/pages/kefu/KefuList.vue' || file===operationLogs || file==='view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue' || file==='view/admin-ts/src/pages/setting/CityDeliveryRecords.vue' || file==='workers-ts/src/services/admin/AdminCityDeliveryRecordService.ts')return Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(checkpoint)));
+ if(file==='view/admin-ts/src/pages/marketing/IntegralLog.vue' || file==='view/admin-ts/src/pages/kefu/KefuList.vue' || file===operationLogs || file==='view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue' || file==='view/admin-ts/src/pages/setting/CityDeliveryRecords.vue' || file==='workers-ts/src/services/admin/AdminCityDeliveryRecordService.ts')return Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(checkpoint)));
  if(file===rechargeOrders){
   const row=membershipLiveAuditProof.sourceChanges.find(item=>item.file===file);
   if(!row?.dated)throw Error('App recharge orders historical source absent');

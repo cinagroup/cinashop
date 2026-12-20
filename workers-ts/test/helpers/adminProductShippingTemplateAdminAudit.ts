@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 947711, sha256: '748f50fc5d46998b52d5243a17d3af1898e816705b8cee2106f8acfb0444be2a',
-    gitBlobSha1: 'b9ff2b0dd21c19123f975e9e4cccb6db00be0347',
+    bytes: 948899, sha256: 'c330ef89f5335fb1a4c464b59c70c848fcbcd3e5386e9c412cb1c997917cacec',
+    gitBlobSha1: 'ce59acda28bb69ac46d36ed828f44bfa82fe156c',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -160,6 +160,19 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     throw Error('Admin first delivery client differs');
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const pointClient='view/admin-ts/src/api/pointRecord.ts';
+  const pointCalls=report.calls.filter(row=>row.source===pointClient);
+  const pointPaths=[
+    ['GET','/marketing/point_record','/marketing/point_record','AdminPointRecord.list'],
+    ['POST','/marketing/point_record/remark/:param','/marketing/point_record/remark/:id','AdminPointRecord.remark'],
+  ];
+  if (report.frontendSources.filter(row=>row.file===pointClient).length!==1 || pointCalls.length!==2 ||
+    pointCalls.some((row,i)=>row.method!==pointPaths[i][0] || row.availability!=='executable' ||
+      row.path!==pointPaths[i][1] || row.matchedRoute!==pointPaths[i][2] ||
+      row.matchedHandler!==pointPaths[i][3])) throw Error('Admin point record calls differ');
+  report.calls=report.calls.filter(row=>row.source!==pointClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==pointClient);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const conversationClient='view/admin-ts/src/api/serviceConversation.ts';
   const conversationCalls=report.calls.filter(row=>row.source===conversationClient);

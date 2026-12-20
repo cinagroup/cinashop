@@ -253,13 +253,20 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(603);
+  expect(additions).toHaveLength(605);
+  const points = new Map([
+    ['GET /adminapi/marketing/point_record', 'AdminPointRecord.list'],
+    ['POST /adminapi/marketing/point_record/remark/:id', 'AdminPointRecord.remark'],
+  ]);
+  for (const [key, handler] of points) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  const beforePoints = additions.filter(([key]) => !points.has(key));
+  expect(beforePoints).toHaveLength(603);
   const supervision = new Map([
     ['GET /adminapi/app/wechat/kefu/record/:id', 'AdminServiceConversation.records'],
     ['GET /adminapi/app/wechat/kefu/chat_list', 'AdminServiceConversation.dialogue'],
   ]);
   for (const [key, handler] of supervision) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  const beforeSupervision = additions.filter(([key]) => !supervision.has(key));
+  const beforeSupervision = beforePoints.filter(([key]) => !supervision.has(key));
   expect(beforeSupervision).toHaveLength(601);
   const queueClear='GET /adminapi/queue/del/wrong_queue/:id/:type';
   expect(ledger.surfaces.admin.addedExecutable[queueClear]).toBe('AdminLegacyQueueClear.clear');

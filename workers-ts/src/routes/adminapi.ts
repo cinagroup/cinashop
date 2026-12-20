@@ -185,6 +185,7 @@ import * as AdminBargainWrite from "@/controllers/api/v1/AdminBargainWriteContro
 import * as AdminLegacyWechatQrcode from "@/controllers/api/v1/AdminLegacyWechatQrcodeController";
 import * as AdminSpeechcraftWrite from "@/controllers/api/v1/AdminSpeechcraftWriteController";
 import * as AdminLegacyIntegral from "@/controllers/api/v1/AdminLegacyIntegralController";
+import * as AdminPointRecord from "@/controllers/api/v1/AdminPointRecordController";
 import * as AdminLegacyLedger from "@/controllers/api/v1/AdminLegacyLedgerController";
 import { privateExactAdminRead } from "@/middleware/private-exact-admin-read";
 import { upgradeStaffNotification } from "@/services/notification/StaffNotificationGateway";
@@ -1316,6 +1317,8 @@ adminapiRoutes.get("/marketing/recharge-quotas", adminAuth, AdminRechargeQuota.l
 adminapiRoutes.get("/marketing/integral-categories/:id", adminAuth, AdminIntegralCategory.detail);
 adminapiRoutes.get("/marketing/integral_config/edit_basics", privateExactAdminRead, adminAuth, AdminLegacyIntegralSettings.form);
 adminapiRoutes.post("/marketing/integral_config/save_basics", privateExactAdminWrite, adminAuth, AdminLegacyIntegralSettings.save);
+adminapiRoutes.get("/marketing/point_record", privateExactAdminRead, adminAuth, AdminPointRecord.list);
+adminapiRoutes.post("/marketing/point_record/remark/:id", privateExactAdminWrite, adminAuth, AdminPointRecord.remark);
 adminapiRoutes.get("/marketing/integral", privateExactAdminRead, adminAuth, AdminLegacyLedger.points);
 adminapiRoutes.get("/marketing/integral/statistics", privateExactAdminRead, adminAuth, AdminLegacyLedger.pointStatistics);
 adminapiRoutes.get("/marketing/integral/order/list", privateExactAdminRead, adminAuth, AdminLegacyIntegral.orders);

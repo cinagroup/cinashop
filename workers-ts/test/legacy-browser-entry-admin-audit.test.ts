@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('0163b83bb1477ece92321e01c8754ecc8ddcaa015afc151c885b94e493c474f5');
+  expect(sha(prior)).toBe('3c16bc5e174716faf0734ec6c49ba2a1ba62ecd4523b791866560969d4b6ee95');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:925,pathVariants:963,registered:963,executable:963,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const points='view/admin-ts/src/api/pointRecord.ts';
+  expect(current.frontendSources.filter(row=>row.file===points)).toStrictEqual([
+    {file:points,sha256:sha(readFileSync(resolve(root,points)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===points)).toStrictEqual([
+    {line:7,method:'GET',path:'/marketing/point_record',matchedRoute:'/marketing/point_record',matchedHandler:'AdminPointRecord.list'},
+    {line:22,method:'POST',path:'/marketing/point_record/remark/:param',matchedRoute:'/marketing/point_record/remark/:id',matchedHandler:'AdminPointRecord.remark'},
+  ].map(row=>({...row,source:points,registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==points);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==points);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:923,pathVariants:961,registered:961,executable:961,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const supervision='view/admin-ts/src/api/serviceConversation.ts';

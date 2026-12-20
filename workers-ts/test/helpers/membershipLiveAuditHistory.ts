@@ -32,6 +32,7 @@ function stageInputs(stage: string) {
   const cardExport = 'view/admin-ts/src/api/membershipCardExport.ts';
   const chatCreateForm = 'view/admin-ts/src/pages/operations/WorkChatCreate.vue';
   const chatCreateClient = 'view/admin-ts/src/api/workChatCreate.ts';
+  const pointClient = 'view/admin-ts/src/api/pointRecord.ts';
   const conversation = 'view/admin-ts/src/api/serviceConversation.ts';
   const queueClear = 'view/admin-ts/src/api/legacyQueueClear.ts';
   const timerDelete = 'view/admin-ts/src/api/legacyTimerDeletion.ts';
@@ -69,7 +70,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, conversation, queueClear, timerDelete, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -149,6 +150,12 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior group chat creation file');
       verifyMembershipImage(bytes, { bytes: 2926, sha256: '656c56bebffa845b8fdb2b51065b93a57473c3ade842127b82d025a2dcd21ef7',
         gitBlobSha1: 'e8ec72ff95e7f1c539bf7556ed27df88205b7958' });
+      continue;
+    }
+    if (file === pointClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior point record client');
+      verifyMembershipImage(bytes, { bytes: 1598, sha256: '67a2dfe80ec3474e93efb678703ed3a45168414a64d97163f17861045e4f0555',
+        gitBlobSha1: '06c63717d25405281cc4eef479c11b72d44d3c4e' });
       continue;
     }
     if (file === conversation) {
@@ -390,7 +397,7 @@ function stageInputs(stage: string) {
         gitBlobSha1: '477207e66e3061f84eb62111db9a8813e736a6bc' });
       continue;
     }
-    const source = ['view/admin-ts/src/pages/kefu/KefuList.vue', 'view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue', 'view/admin-ts/src/pages/setting/CityDeliveryRecords.vue', 'view/admin-ts/src/pages/order/OrderDetail.vue', 'view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
+    const source = ['view/admin-ts/src/pages/marketing/IntegralLog.vue', 'view/admin-ts/src/pages/kefu/KefuList.vue', 'view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue', 'view/admin-ts/src/pages/setting/CityDeliveryRecords.vue', 'view/admin-ts/src/pages/order/OrderDetail.vue', 'view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
       'view/admin-ts/src/components/ProductVideoUploader.vue', 'view/admin-ts/src/pages/system/SystemList.vue', 'view/admin-ts/src/pages/system/LogList.vue',
       'view/admin-ts/src/pages/user/UserList.vue', 'view/admin-ts/src/pages/product/ProductList.vue', 'view/admin-ts/src/pages/system/ExternalApi.vue', 'view/admin-ts/src/pages/system/AttachmentLibrary.vue', 'view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue',
       'view/admin-ts/src/pages/config/CommerceSettings.vue', 'view/admin-ts/src/pages/Login.vue',

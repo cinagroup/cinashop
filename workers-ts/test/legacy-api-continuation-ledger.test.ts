@@ -741,6 +741,15 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::get('wechat/kefu/" + suffix + "', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable['GET ' + path]).toBe('AdminServiceConversation.' + handler);
   }
+  for (const [method, suffix, line, action, handler] of [
+    ['GET', '', 1118, 'pointRecord', 'list'], ['POST', '/remark/:id', 1119, 'pointRecordRemark', 'remark'],
+  ] as const) {
+    const path = '/adminapi/marketing/point_record' + suffix;
+    const target = 'v1.marketing.integral.UserPoint/' + action;
+    expect(routes.admin.find(row => row.method === method && row.path === path)).toMatchObject({ line, target });
+    expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('point_record" + suffix + "', '" + target + "')");
+    expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminPointRecord.' + handler);
+  }
   const clearQueue = '/adminapi/queue/del/wrong_queue/:id/:type';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === clearQueue)).toMatchObject({ line:1675, target:'v1.other.queue.Queue/del_wrong_queue' });
   expect(lines[1674].trim()).toBe("Route::get('del/wrong_queue/:id/:type', 'v1.other.queue.Queue/del_wrong_queue')->option(['real_name' => '清除异常任务队列']);");
