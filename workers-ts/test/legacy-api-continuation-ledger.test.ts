@@ -1019,6 +1019,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   ] as const) expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/' + path))
     .toMatchObject({line,target});
   for (const [path,line,target] of [
+    ['notify/sms/register',1301,'v1.notification.sms.SmsAdmin/save'],
     ['notify/sms/config',1289,'v1.notification.sms.SmsConfig/save_basics'],
     ['notify/sms/temp',1307,'v1.notification.sms.SmsTemplateApply/save'],
     ['serve/captcha',1691,'v1.serve.Login/captcha'],

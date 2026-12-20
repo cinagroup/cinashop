@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('3131f5368bc32214bf13c739142f7259f51eb86cd2b1efa1eba0a27524af3413');
+  expect(sha(prior)).toBe('8389230cfbb46d0876cd7a8088ffa2aadab8cb7c52dd3986efbe6a45a2384da3');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,19 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const smsRegistrationClient='view/admin-ts/src/api/smsRegistration.ts';
+  const smsRegistrationCalls=[
+    {method:'POST',path:'/notify/sms/register',source:smsRegistrationClient,line:20,registered:true,matchedRoute:'/notify/sms/register',
+      matchedHandler:'AdminSmsRegistration.register',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:962,pathVariants:1000,registered:1000,executable:1000,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===smsRegistrationClient)).toStrictEqual([
+    {file:smsRegistrationClient,sha256:sha(readFileSync(resolve(root,smsRegistrationClient)))}]);
+  expect(current.calls.filter(row=>row.source===smsRegistrationClient)).toStrictEqual(smsRegistrationCalls);
+  current.calls=current.calls.filter(row=>row.source!==smsRegistrationClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==smsRegistrationClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
   const smsConnectionClient='view/admin-ts/src/api/smsConnection.ts';
   const smsConnectionCalls=[
     {method:'GET',path:'/notify/sms/logout',source:smsConnectionClient,line:21,registered:true,matchedRoute:'/notify/sms/logout',

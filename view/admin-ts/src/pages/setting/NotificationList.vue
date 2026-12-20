@@ -7,6 +7,7 @@
 
     <el-alert title="短信和微信凭据只允许通过 Cloudflare Worker secrets / 受控环境变量配置；后台不会保存、展示或回显密钥。" type="info" :closable="false" show-icon />
 
+    <SmsRegistrationPanel />
     <SmsConnectionPanel @changed="smsRevision++" />
     <div :key="smsRevision">
       <OnePassSmsLogin />
@@ -135,6 +136,7 @@
 import WechatTemplateSync from "@/components/WechatTemplateSync.vue";
 import OnePassSmsApplication from "@/components/OnePassSmsApplication.vue";
 import OnePassSmsSettings from "@/components/OnePassSmsSettings.vue";
+import SmsRegistrationPanel from "@/components/SmsRegistrationPanel.vue";
 import SmsConnectionPanel from "@/components/SmsConnectionPanel.vue";
 import LegacySmsCatalog from "@/components/LegacySmsCatalog.vue";
 import OnePassVerification from "@/components/OnePassVerification.vue";

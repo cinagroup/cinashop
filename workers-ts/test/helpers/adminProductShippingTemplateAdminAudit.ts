@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 971245, sha256: 'e503587729afc51845ed6be88acc6b4747020318a746b7c5a3696b017890ffc1',
-    gitBlobSha1: 'cf30b6098731a5efd8550a994fedcaf998a0a5c5',
+    bytes: 971914, sha256: 'd29575ebdb7423331fc0ca626efb855a3904990020cbda55aa4a7ca1b7a959ad',
+    gitBlobSha1: '061779420537d06dab7c9e1ffdc17ddabb9156f4',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 971245, sha256: '079e0cfcfbc48e6e1949e506a5e66cf444feaf92a678ae337312b77f34083263',
-    gitBlobSha1: '6b60a3e7d0a61ea140acddc10242c34891dc08a3',
+    bytes: 971914, sha256: '986d167b828ae6d8edd532ab4135d7df5df9c458f9f5065f72cb1b7edb185fc8',
+    gitBlobSha1: '96ec90371b1c9052243e75532cc1ba541beca08f',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 971245, sha256: '2b510d8d7cd4f8d90988dc68ed30e81b6bb325216b6c42991acc786ff1525f52',
-    gitBlobSha1: '00b7d1933f6c053528697ebc1dc9e6ea11f2aa3f',
+    bytes: 971914, sha256: '99169a0130ebc6f75697faa9f95b382085c5e99bbe0e2894966f2ffc1457b635',
+    gitBlobSha1: 'b59fe34c9f09398030a1a8d145fa3034c3f1eca0',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,22 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 971245, sha256: '8b86d3f035ae402ceddd0383e0c59358b1f875688483b2b83264245cef36f396',
-    gitBlobSha1: '3b442ac820f4be6ae0d3d93e46bb5dcc322a2c2c',
+    bytes: 971914, sha256: '9c7b8e16a27ea91221dee440b5b80e851a94da4490f1d7d89f3b3cda446621b3',
+    gitBlobSha1: '9f532ab1ce8be54e03f163ade8e085ae51828a62',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const smsRegistrationClient='view/admin-ts/src/api/smsRegistration.ts';
+  const smsRegistrationCalls=[
+    {method:'POST',path:'/notify/sms/register',source:smsRegistrationClient,line:20,registered:true,matchedRoute:'/notify/sms/register',
+      matchedHandler:'AdminSmsRegistration.register',availability:'executable'},
+  ];
+  const smsRegistrationSources=report.frontendSources.filter(row=>row.file===smsRegistrationClient);
+  if(smsRegistrationSources.length!==1 || smsRegistrationSources[0].sha256!=='498caff855319f13e37d6614878ae8c7911599c80eed08e68fb8f021078c0135'
+    || JSON.stringify(report.calls.filter(row=>row.source===smsRegistrationClient))!==JSON.stringify(smsRegistrationCalls))
+    throw Error('SMS registration calls differ');
+  report.calls=report.calls.filter(row=>row.source!==smsRegistrationClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==smsRegistrationClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=1;
   const smsConnectionClient='view/admin-ts/src/api/smsConnection.ts';
   const smsConnectionCalls=[
     {method:'GET',path:'/notify/sms/logout',source:smsConnectionClient,line:21,registered:true,matchedRoute:'/notify/sms/logout',

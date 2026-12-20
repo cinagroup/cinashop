@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import type { Env } from '@/env';
 import { readOnePassEnvelope } from '@/services/waybill/OnePassUsage';
 import { ApiException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
@@ -9,6 +10,10 @@ type CodeEnv = Env & {
   CRMEB_ONEPASS_VERIFICATION_PHONES?: string;
 };
 export const mobile = /^1[3-9]\d{9}$/u;
+
+export function codeScope(key:string,phone:string) {
+  return createHmac('sha256',key).update('cinashop.onepass.code.v1\0').update(phone).digest('hex') + ':';
+}
 
 // Registration can precede application credentials. Only accept an explicitly
 // configured recipient or the mobile account of this particular service.

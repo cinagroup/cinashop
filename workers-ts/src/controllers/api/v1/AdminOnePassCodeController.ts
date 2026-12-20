@@ -1,4 +1,3 @@
-import { createHmac } from 'node:crypto';
 import { and, desc, eq, gte, like, sql } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
@@ -7,7 +6,7 @@ import { systemLog } from '@/models/schema';
 import { withAdminAuthorityWriteTx } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
 import { recordLegacyMutation } from '@/services/admin/AdminLegacyMutationLog';
-import { checkRecipient, mobile, requestOnePassCode, type CodeAction } from '@/services/notification/OnePassVerification';
+import { checkRecipient, codeScope, mobile, requestOnePassCode, type CodeAction } from '@/services/notification/OnePassVerification';
 import { ApiErrorCode, AuthException, HttpApiException, RateLimitException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 import { readBoundedUtf8Text } from '@/utils/request-body';
@@ -61,7 +60,7 @@ async function run(c:C, action:CodeAction) {
     checkRecipient(c.env,action,phone);
     // Both senders share a recipient budget. A committed attempt counts even
     // when the provider times out or a later authority check fails.
-    const scope = createHmac('sha256',c.env.APP_KEY).update('cinashop.onepass.code.v1\0').update(phone).digest('hex') + ':';
+    const scope = codeScope(c.env.APP_KEY,phone);
     const intent = scope + (checking ? 'check:' + challenge : 'send:' + action);
     const receipt = scope + (checking ? 'verified:' + challenge : 'sent:' + action);
     await tx.execute(sql`LOCK TABLE ONLY public.system_log IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
