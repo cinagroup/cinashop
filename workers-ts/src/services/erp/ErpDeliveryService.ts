@@ -1,10 +1,11 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import { createContainerFromDb, withTx, type Container, type DbClient } from '@/lib/di';
-import { NotFoundException, ValidateException } from '@/utils/errors';
+import { BadRequestException, NotFoundException, ValidateException } from '@/utils/errors';
 import { erpOperation, type ErpOperationScope } from '@/models/erp';
-import { storeOrder as order, storeOrderOutbox as outbox,
+import { storeOrder as order, storeOrderCartInfo as cart, storeOrderOutbox as outbox,
   storeOrderStatus as history } from '@/models/schema';
+import { verifySelfOperatedCartRows } from '@/services/admin/AdminSelfOperatedOrderScope';
 import { dispatchInput } from '@/services/admin/AdminLegacyDispatchInput';
 import { lockDispatchParcel, resolveDispatchChannel, verifyPendingParcel } from '@/services/admin/AdminLegacyDispatchScope';
 import { orderDeliveryNoticeEventKey, ORDER_DELIVERY_NOTICE_EVENT } from '@/services/order/OrderNotificationOutboxService';
@@ -12,6 +13,7 @@ import { SupplierFulfillmentService } from '@/services/supplier/SupplierFulfillm
 import { erpConflict, erpDeadlines } from './ErpConnectionPolicy';
 import type { ErpDeliverInput } from './ErpInput';
 import { ErpOperationService, erpOperationDto, type ErpRuntimeSnapshot } from './ErpOperationService';
+import { erpCartIdentity } from './ErpOrderScope';
 import { parcelRows, pendingErpParcel } from './ErpPendingParcel';
 import type { ErpObservedOrder } from './ErpProviderFacts';
 import { erpCanonical, erpSha256 } from './ErpProtocol';
@@ -34,6 +36,62 @@ async function parcelScope(tx: DbClient, snapshot: ErpRuntimeSnapshot, input: Er
       !input.items.some(item => item.externalRowId === line.externalRowId &&
         item.code === line.code && item.quantity === line.quantity))) return;
   return pendingErpParcel(tx, snapshot, provider, 'delivery');
+}
+
+// Shipped orders leave the pending set. Reconstruct the original identities
+// in one statement snapshot without re-locking the whole order catalogue.
+// Receipt, evaluation, refund counters and notice progress can advance later.
+async function verifyDeliveredParcel(tx: DbClient, input: ErpDeliverInput, receipt: typeof erpOperation.$inferSelect) {
+  const { activeOrderId: id, customerUid: uid, cartRows } = receipt.scope ?? {};
+  if (!id || id < 1 || !uid || uid < 1 || !cartRows?.length || cartRows.length !== input.items.length ||
+    cartRows.length > 200) throw conflict();
+  const notice = JSON.stringify({ orderId: id, orderNo: input.orderId, userId: uid, deliveryType: 'express',
+    deliveryName: input.logisticsCompany, deliveryId: input.logisticsId });
+  const rows = await tx.select({
+    line: cart, total: order.totalNum, ids: order.cartId,
+  }).from(order).innerJoin(cart, eq(cart.oid, order.id)).where(and(
+    eq(order.id, id), eq(order.uid, uid), eq(order.pid, 0), eq(order.paid, 1), inArray(order.status, [1, 2, 3]),
+    eq(order.storeId, 0), eq(order.supplierId, 0), eq(order.merId, 0), eq(order.supplierAllocationStatus, 2),
+    eq(order.productType, 0), eq(order.type, 0), eq(order.shippingType, 1), eq(order.deliveryType, 'express'),
+    eq(order.staffId, 0), eq(order.clerkId, 0), eq(order.deliveryUid, 0),
+    eq(order.deliveryName, input.logisticsCompany), eq(order.deliveryCode, input.logisticsCode),
+    eq(order.deliveryId, input.logisticsId), eq(order.erpId, input.providerOrderId),
+    eq(order.orderId, input.orderId), eq(order.erpOrderId, input.orderId),
+    sql`octet_length(${order.cartId}) <= 65536
+      AND NOT EXISTS (SELECT 1 FROM ${cart} WHERE oid=${id}
+        HAVING max(octet_length(cart_info))>65536 OR sum(octet_length(cart_info))>8388608)
+      AND NOT EXISTS (SELECT 1 FROM ${order} other WHERE other.id <> ${id} AND
+        (other.erp_id=${input.providerOrderId} OR other.erp_order_id=${input.orderId}
+         OR other.order_id=${input.orderId} OR other.pid=${id}))
+      AND NOT EXISTS (SELECT 1 FROM public.store_order_fulfillment_branch
+        WHERE payment_order_id=${id} OR source_order_id=${id} OR child_order_id=${id})
+      AND NOT EXISTS (SELECT 1 FROM ${erpOperation} WHERE kind='cancel'
+        AND (scope->>'activeOrderId'=${String(id)} OR scope->>'rootOrderId'=${String(id)}))
+      AND EXISTS (SELECT 1 FROM ${history} WHERE oid=${id}
+        AND change_type IN ('delivery_goods','erp_delivery','erp_cancel_review')
+        HAVING count(*)=2 AND count(*) FILTER (WHERE change_type='delivery_goods')=1
+          AND count(*) FILTER (WHERE change_type='erp_delivery' AND change_message=${receipt.id})=1)
+      AND EXISTS (SELECT 1 FROM ${outbox} WHERE event_key=${orderDeliveryNoticeEventKey(id)}
+        AND aggregate_type='order' AND aggregate_id=${id} AND event_type=${ORDER_DELIVERY_NOTICE_EVENT}
+        AND payload @> ${notice}::jsonb)`,
+  )).orderBy(cart.id).limit(cartRows.length + 1);
+  if (rows.length !== cartRows.length) throw conflict();
+  const ids = rows[0].ids?.split(',') ?? [];
+  if (ids.length !== rows.length) throw conflict();
+  const cartIds = new Set(ids);
+  const lines = new Set<string>();
+  verifySelfOperatedCartRows({ id, uid, total: rows[0].total },
+    rows.map(({ line }) => ({ ...line, orderProductType: 0, oversized: false })), conflict);
+  for (const [i, { line: row }] of rows.entries()) {
+    const saved = cartRows[i];
+    if (row.staffId || row.deliveryId || row.isGift || row.oldCartId ||
+      !cartIds.delete(row.cartId) || row.id !== saved.id || row.cartNum !== saved.quantity) throw conflict();
+    const { code, unique } = erpCartIdentity(row);
+    if (lines.has(unique) || code !== saved.code || !input.items.some(item =>
+      item.externalRowId === unique && item.code === code && item.quantity === row.cartNum)) throw conflict();
+    lines.add(unique);
+  }
+  if (cartIds.size) throw conflict();
 }
 
 export async function deliverErpOrder(container: Container, env: Env, snapshot: ErpRuntimeSnapshot,
@@ -62,6 +120,16 @@ export async function deliverErpOrder(container: Container, env: Env, snapshot: 
         receipt.scope.supplierId !== 0 || receipt.scopeRevision !== snapshot.connection.scopeRevision ||
         receipt.businessResult.providerStatus !== 'sent' || receipt.businessResult.remainingOrderId !== null ||
         !receipt.completedAt || receipt.paymentAdmissionId !== null || receipt.observationHash !== erpSha256(erpCanonical(facts)))) throw conflict();
+      if (completed) {
+        if (scope) throw conflict();
+        try { await verifyDeliveredParcel(tx, input, receipt); }
+        catch (error) {
+          if (error instanceof BadRequestException) throw conflict();
+          throw error;
+        }
+        await operations.recheck(tx, snapshot);
+        fresh(observedAt);
+      }
       return { completed, receipt: erpOperationDto(receipt) };
     }
     const id = scope?.activeOrderId;

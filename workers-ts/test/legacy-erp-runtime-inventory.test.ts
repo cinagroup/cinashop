@@ -1182,3 +1182,54 @@ it('rechecks a committed SKU version across overlapping inventory batches', asyn
     expect(end.ledger).toHaveLength(3);
   });
 });
+
+const deliveryDrift = [
+  'reopened', 'owner', 'provider', 'tracking', 'store', 'alias', 'line', 'audit', 'cancel', 'notice',
+  'snapshot', 'delegate', 'cart ids', 'cart owner', 'notice owner',
+] as const;
+it.each(deliveryDrift)('refuses committed delivery replay after %s drift without changing any local evidence', async change => {
+  await withConnection(async () => {
+    const id = 201 + deliveryDrift.indexOf(change);
+    const { push, state, body } = await seedParcel(id);
+    expect((await push()).status).toBe(200);
+    if (change === 'reopened') await f.db.update(order).set({status:0}).where(eq(order.id,id));
+    if (change === 'owner') await f.db.update(order).set({uid:12}).where(eq(order.id,id));
+    if (change === 'provider') await f.db.update(order).set({erpId:0}).where(eq(order.id,id));
+    if (change === 'tracking') await f.db.update(order).set({deliveryId:'other'}).where(eq(order.id,id));
+    if (change === 'store') await f.db.update(order).set({storeId:1}).where(eq(order.id,id));
+    if (change === 'alias') await f.db.insert(order).values({id:299,orderId:'hidden-299',erpOrderId:body.so_id,isDel:1});
+    if (change === 'line') await f.db.update(cart).set({skuUnique:'other'}).where(eq(cart.oid,id));
+    if (change === 'audit') await f.db.delete(history).where(eq(history.oid,id));
+    if (change === 'cancel') await f.db.insert(history).values({oid:id,changeType:'erp_cancel_review',changeMessage:'other'});
+    if (change === 'notice') await f.db.delete(outbox).where(eq(outbox.aggregateId,id));
+    if (change === 'notice owner') await f.exec(`UPDATE store_order_outbox SET payload=jsonb_set(payload,'{userId}','12') WHERE aggregate_id=${id}`);
+    if (change === 'snapshot') await f.exec(`UPDATE store_order_cart_info SET cart_info=jsonb_set(cart_info::jsonb,
+      '{productInfo,supplier_id}','9')::text WHERE oid=${id}`);
+    if (change === 'delegate') await f.db.update(cart).set({staffId:4}).where(eq(cart.oid,id));
+    if (change === 'cart owner') await f.db.update(cart).set({uid:12}).where(eq(cart.oid,id));
+    if (change === 'cart ids') await f.db.update(order).set({cartId:'714,714'}).where(eq(order.id,id));
+    const before = await state();
+    const response = await push();
+    expect(response.status).toBe(409);
+    expect(await response.text()).not.toContain(body.so_id);
+    expect(await state()).toEqual(before);
+  });
+});
+
+it('acknowledges the same ERP shipment after receipt, notification delivery and later refund activity', async () => {
+  await withConnection(async () => {
+    const id = 220, { push, state } = await seedParcel(id);
+    expect((await push()).status).toBe(200);
+    await f.db.update(order).set({status:2}).where(eq(order.id,id));
+    await f.db.update(outbox).set({status:'COMPLETED'}).where(eq(outbox.aggregateId,id));
+    const received = await state();
+    expect((await push()).status).toBe(200);
+    expect(await state()).toEqual(received);
+    await f.db.update(order).set({status:3,isDel:1}).where(eq(order.id,id));
+    await f.db.insert(storeOrderRefund).values({id,storeOrderId:id,uid:11,orderId:'ref-220'});
+    await f.db.update(cart).set({refundNum:1,surplusNum:1}).where(eq(cart.oid,id));
+    const complete = await state();
+    expect((await push()).status).toBe(200);
+    expect(await state()).toEqual(complete);
+  });
+});
