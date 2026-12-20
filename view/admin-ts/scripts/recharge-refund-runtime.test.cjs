@@ -68,3 +68,64 @@ scenario('cached success stays explicitly unconfirmed while lookup is pending or
  const wait=deferred(),r=await mount({env,pendingMount:true,send:async(c,next)=>{if(c.url.endsWith('/execution')){await wait.promise;return envelope(null,503);}return next();}});
  await until(()=>!!r.state.intent);assert.equal(r.state.confirmed,false);assert.match(text(r.tree),/上次记录：退款成功（待服务端核对）/);wait.resolve();await until(()=>!r.state.busy);assert.equal(r.state.confirmed,false);assert.match(text(r.tree),/待服务端核对/);assert.ok(r.state.error);assert.equal(writes(r).length,1);
 });
+
+scenario('legacy form requires a separate locked quote, then one explicit actor and choice bound PUT',async mount=>{
+ const r=await mount({legacy:true,send(call,next){
+   if(call.method==='PUT'){
+     const saved=JSON.parse(r.storage.get(key));
+     assert.deepEqual(call.body,saved.body);
+     assert.equal(call.headers['Idempotency-Key'],saved.key);
+     assert.equal(call.headers['X-Admin-Confirmed'],'recharge-refund:81:'+saved.key+':retain:'+saved.body.quoteFingerprint);
+   }
+   return next();
+ }});
+ const [form,q]=r.calls;
+ assert.equal(r.calls.length,2);
+ assert.equal(form.method,'GET'); assert.equal(form.url,'/adminapi/finance/recharge/81/refund_edit');
+ assert.equal(form.body,undefined);assert.equal(form.headers['Idempotency-Key'],undefined);
+ assert.equal(q.method,'POST');assert.equal(q.url,'/adminapi/finance/recharge-refunds/quote/81');
+ assert.deepEqual(q.body,{version});
+ await gift(r,false);await prepare(r);
+ assert.equal(r.calls.length,2);
+ await click(r,'确认提交');
+ assert.equal(r.calls.length,3);
+ assert.equal(r.calls[2].method,'PUT');assert.equal(r.calls[2].url,'/adminapi/finance/recharge/81');
+ for(const call of r.calls) {
+   assert.equal(call.redirect,'manual');assert.equal(call.cache,'no-store');
+   assert.equal(call.headers['X-Recharge-Refund-Scope'],'v1:admin:9');
+ }
+ assert.match(text(r.tree),/退款成功/);
+});
+
+scenario('legacy form refuses mismatched prices or action paths and never writes',async mount=>{
+ for(const change of [{gift:'9.99'},{action:'https://other.example/pay'},{orderNo:'another'},{buyerUid:12},{choices:[]}]){
+   const r=await mount({legacy:true,async send(call,next){
+     const response=next();
+     if(call.method!=='GET')return response;
+     return envelope({...((await response.json()).data),...change});
+   }});
+   assert.equal(r.state.quote,null);
+   assert.equal(r.calls.some(c=>c.method==='PUT'),false);
+   assert.equal(r.storage.has(key),false);
+   assert.match(text(r.tree),/表单已变化/);
+ }
+});
+
+scenario('losing the legacy PUT response resumes the same key without a form read, quote or second submission',async mount=>{
+ const env=environment();
+ const r=await mount({env,legacy:true,send(call,next){
+   const result=next();
+   if(call.method==='PUT')throw Error('local response lost');
+   return result;
+ }});
+ await prepare(r);await click(r,'确认提交');
+ const saved=JSON.parse(r.storage.get(key));
+ assert.equal(saved.view,null);
+ const next=await mount({env,legacy:true});
+ assert.match(text(next.tree),/退款成功/);
+ assert.equal(next.calls.filter(c=>c.method==='GET').length,1);
+ assert.equal(next.calls.filter(c=>c.url.includes('/quote/')).length,1);
+ assert.equal(next.calls.filter(c=>c.method==='PUT').length,1);
+ assert.equal(next.calls.at(-1).url,'/adminapi/finance/recharge-refunds/execution');
+ assert.equal(next.calls.at(-1).headers['Idempotency-Key'],saved.key);
+});

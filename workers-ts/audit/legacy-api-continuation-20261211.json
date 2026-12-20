@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "35652f813307342621af99c4f5d0c9d96208c39c37ee56bdcd104a08da552ddf",
+  "adminRoutesSha256": "d35782664621ed8646f93bca8b4e20bf822f19ce4a184e8499e0238efddc0d67",
   "supplierRoutesSha256": "4a7e0942875ea3a70838ed73189439f97370f80bbf7a7bdaee50cea82db08269",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,12 +22,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3702,
-    "matched": 1745,
-    "executableMatched": 1724,
+    "ts": 3704,
+    "matched": 1747,
+    "executableMatched": 1726,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 143
+    "actionableMissing": 141
   },
   "adminClient": {
     "callSites": 867,
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1762,
-        "matched": 1025,
-        "executableMatched": 1010,
+        "ts": 1764,
+        "matched": 1027,
+        "executableMatched": 1012,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 128
+        "actionableMissing": 126
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -256,6 +256,7 @@
         "GET /adminapi/finance/finance/user_info/:id": "AdminLegacyLedger.commissionUser",
         "GET /adminapi/finance/flow/get_list": "AdminLegacyLedger.flow",
         "GET /adminapi/finance/recharge": "AdminRechargeOrder.list",
+        "GET /adminapi/finance/recharge/:id/refund_edit": "AdminLegacyRechargeRefund.form",
         "GET /adminapi/finance/recharge/user_recharge": "AdminRechargeOrder.stats",
         "GET /adminapi/freight/express/:id": "AdminLegacyExpress.detail",
         "GET /adminapi/freight/express/create": "AdminLegacyExpress.createForm",
@@ -599,6 +600,7 @@
         "PUT /adminapi/finance/extract/adopt/:id": "AdminWithdrawalDirectory.adopt",
         "PUT /adminapi/finance/extract/refuse/:id": "AdminWithdrawalDirectory.refuse",
         "PUT /adminapi/finance/extract/remark/:id": "AdminWithdrawalRemark.save",
+        "PUT /adminapi/finance/recharge/:id": "AdminLegacyRechargeRefund.submit",
         "PUT /adminapi/marketing/bargain/set_status/:id/:status": "AdminBargainWrite.status",
         "PUT /adminapi/marketing/combination/set_status/:id/:status": "AdminCombination.legacyStatus",
         "PUT /adminapi/marketing/coupon/released/status/:id": "AdminLegacyCoupon.issueStatus",
@@ -710,7 +712,6 @@
         "GET /adminapi/download",
         "GET /adminapi/export/memberCard/:id",
         "GET /adminapi/finance/extract/:id/edit",
-        "GET /adminapi/finance/recharge/:id/refund_edit",
         "GET /adminapi/index",
         "GET /adminapi/live/goods/audit/:id",
         "GET /adminapi/live/goods/resestAudit/:id",
@@ -802,7 +803,6 @@
         "POST /adminapi/work/group_template/sendMessage",
         "POST /adminapi/work/group_template_chat",
         "PUT /adminapi/finance/extract/:id",
-        "PUT /adminapi/finance/recharge/:id",
         "PUT /adminapi/serve/sms/sign",
         "PUT /adminapi/setting/config/storage/status/:id",
         "PUT /adminapi/setting/config/storage/synch/:type",
@@ -960,11 +960,9 @@
         ],
         "admin-finance-and-point-form-evidence.md": [
           "GET /adminapi/finance/extract/:id/edit",
-          "GET /adminapi/finance/recharge/:id/refund_edit",
           "GET /adminapi/marketing/point_record",
           "POST /adminapi/marketing/point_record/remark/:id",
-          "PUT /adminapi/finance/extract/:id",
-          "PUT /adminapi/finance/recharge/:id"
+          "PUT /adminapi/finance/extract/:id"
         ],
         "admin-ordinary-level-task-evidence.md": [
           "DELETE /adminapi/user/user_level/delete_task/:id",

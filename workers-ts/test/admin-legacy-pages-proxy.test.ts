@@ -13,7 +13,7 @@ const headers = {
 };
 function proxy(path:string,method='GET',overrides:Record<string,string>={},target=worker) {
   const request = new Request(site+'/adminapi'+path,{method,headers:{...headers,...overrides},
-    body:method==='POST'?'{"item":2}':undefined});
+    body:method==='POST'||method==='PUT'?'{"item":2}':undefined});
   return onRequest({request,env:{WORKERS_API:target}} as Parameters<typeof onRequest>[0]);
 }
 afterEach(()=>vi.restoreAllMocks());
@@ -26,7 +26,7 @@ const routes = [
   'GET /system/file','GET /setting/group/create','POST /setting/group','DELETE /setting/group/3',
   'GET /notify/sms/is_login','GET /notify/sms/data','GET /notify/sms/number','GET /serve/sms/temps','GET /serve/sms/apply_record',
   'GET /notify/sms/temp','POST /product/copy','POST /product/crawl/save','GET /product/product/get_temp_keys',
-  'GET /app/wechat/code_reply/12','GET /app/routine/info','POST /app/routine/download','GET /serve/export_all','GET /serve/export_temp',
+  'GET /finance/recharge/1/refund_edit','PUT /finance/recharge/1','GET /app/wechat/code_reply/12','GET /app/routine/info','POST /app/routine/download','GET /serve/export_all','GET /serve/export_temp',
   'GET /system/refresh_cache/cache','POST /product/product/import_card/file','GET /product/product/import_card',
 ];
 
@@ -44,7 +44,7 @@ it.each(routes)('forwards one exact request to the mounted handler for %s',async
     expect(sent.get('Authori-zation')).toBe(auth);
     expect(sent.get('Origin')).toBe(worker);
     expect(sent.get('Referer')).toBe(worker+'/');
-    if(method==='POST') expect(await new Response(options?.body).text()).toBe('{"item":2}');
+    if(method==='POST'||method==='PUT') expect(await new Response(options?.body).text()).toBe('{"item":2}');
     return result;
   });
   expect(await proxy(path+'?q=%26&q=2',method)).toBe(result);
@@ -88,3 +88,18 @@ it.each(['POST /login','GET /extract/notifications/socket','GET /new_push','GET 
     });
     expect(await proxy(path,method,{'Sec-WebSocket-Protocol':'cinashop'})).toBe(response);
   });
+
+it('keeps the refund key, administrator scope and explicit gift choice on the exact PUT',async()=>{
+  const bound = {
+    'X-Recharge-Refund-Scope':'v1:admin:7','Idempotency-Key':id,
+    'X-Admin-Confirmed':'recharge-refund:42:'+id+':retain:'+'a'.repeat(64),
+  };
+  const upstream = vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(null,{status:204}));
+  expect((await proxy('/finance/recharge/42','PUT',bound)).status).toBe(204);
+  expect(upstream).toHaveBeenCalledOnce();
+  const [url, options] = upstream.mock.calls[0]!;
+  expect(String(url)).toBe(worker+'/adminapi/finance/recharge/42');
+  expect(options?.method).toBe('PUT');
+  const sent = new Headers(options?.headers);
+  for(const [key,value] of Object.entries(bound)) expect(sent.get(key)).toBe(value);
+});

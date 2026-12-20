@@ -212,7 +212,7 @@ describe('legacy Admin recharge ledger and paid-order totals', () => {
     expect(transaction).not.toHaveBeenCalled();
   });
 
-  it('leaves old writes, refund forms, unmounted prefixes and noncanonical permissions closed', async () => {
+  it('keeps unscoped refunds, deletion, unmounted prefixes and noncanonical permissions closed', async () => {
     for (const path of [list, stats]) {
       for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
         expect(requiredAdminPermission(method, path)).toBeNull();
@@ -224,7 +224,11 @@ describe('legacy Admin recharge ledger and paid-order totals', () => {
       }
       expect((await request(path.replace('/adminapi/', '/api/admin/'), storedRefund)).status).toBe(404);
     }
-    for (const [method, suffix] of [['DELETE', '/71'], ['PUT', '/71'], ['GET', '/71/refund_edit'], ['GET', '/71']]) {
+    for (const [method,suffix] of [['PUT','/71'],['GET','/71/refund_edit']]) {
+      expect(requiredAdminPermission(method,list+suffix)).toBe(refund);
+      expect(await (await request(list+suffix,storedRefund,method)).json()).toMatchObject({status:412,data:null});
+    }
+    for (const [method, suffix] of [['DELETE', '/71'], ['POST','/71'], ['PUT','/71/refund_edit'], ['GET', '/71']]) {
       expect(requiredAdminPermission(method, list + suffix)).toBeNull();
       expect(await (await request(list + suffix, storedRefund, method)).json()).toMatchObject({ status: 501, data: null });
     }

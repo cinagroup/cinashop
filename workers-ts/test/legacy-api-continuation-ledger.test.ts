@@ -744,3 +744,14 @@ it('binds the reply code download to the archived GET caller and exact content h
     .toMatchObject({line:377,target:'v1.wechat.Reply/code_reply'});
   expect(snapshot.surfaces.admin.addedExecutable['GET '+path]).toBe('AdminLegacyWechatContent.replyCode');
 });
+
+it('keeps the refund form separate from submission and from the outstanding financial record deletion',()=>{
+  for(const [method,suffix,line,action,handler] of [
+    ['GET','/refund_edit',744,'refund_edit','form'],['PUT','',746,'refund_update','submit'],
+  ] as const){
+    const path='/adminapi/finance/recharge/:id'+suffix;
+    expect(routes.admin.find(row=>row.method===method&&row.path===path)).toMatchObject({line,target:'v1.finance.UserRecharge/'+action});
+    expect(snapshot.surfaces.admin.addedExecutable[method+' '+path]).toBe('AdminLegacyRechargeRefund.'+handler);
+  }
+  expect(snapshot.surfaces.admin.actionableRemaining).toContain('DELETE /adminapi/finance/recharge/:id');
+});

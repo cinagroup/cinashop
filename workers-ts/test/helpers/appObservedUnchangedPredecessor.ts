@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {applyObservedInverse,reverseAdminStoreCheckpointSource} from './adminStoreCheckpointSourceBinding';
+import {projectAdminLegacyOperationsPredecessor} from './adminProductShippingTemplateAdminAudit';
 import {projectMigrationMergeInput} from './providerHistoricalInputs';
 import {decodeMembershipAuditBytes,membershipLiveAuditProof,reverseMembershipAuditInput} from './membershipAuditReaderSourceBinding';
 import {projectReviewedRouteTailReportSource} from './reviewedRouteTailReportSources';
@@ -369,7 +370,8 @@ function reviewedSourceImage(file:string,checkpoint:Uint8Array) {
  if(file===rechargeOrders){
   const row=membershipLiveAuditProof.sourceChanges.find(item=>item.file===file);
   if(!row?.dated)throw Error('App recharge orders historical source absent');
-  return reverseMembershipAuditInput(Buffer.from(checkpoint),row,row.dated);
+  const d336=projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(checkpoint));
+  return reverseMembershipAuditInput(Buffer.from(d336),row,row.dated);
  }
  return projectMigrationMergeInput(file,decodeMembershipAuditBytes(checkpoint));
 }

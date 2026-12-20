@@ -222,8 +222,15 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[smsLogin]).toBe('AdminOnePassSms.login');
   const replyCode = 'GET /adminapi/app/wechat/code_reply/:id';
   expect(ledger.surfaces.admin.addedExecutable[replyCode]).toBe('AdminLegacyWechatContent.replyCode');
-  expect(additions).toHaveLength(560);
-  const beforeReplyCode = additions.filter(([key]) => key !== replyCode);
+  const recharge = new Map([
+    ['GET /adminapi/finance/recharge/:id/refund_edit','AdminLegacyRechargeRefund.form'],
+    ['PUT /adminapi/finance/recharge/:id','AdminLegacyRechargeRefund.submit'],
+  ]);
+  for(const [key,handler] of recharge)expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  expect(additions).toHaveLength(562);
+  const beforeRecharge=additions.filter(([key])=>!recharge.has(key));
+  expect(beforeRecharge).toHaveLength(560);
+  const beforeReplyCode = beforeRecharge.filter(([key]) => key !== replyCode);
   expect(beforeReplyCode).toHaveLength(559);
   const beforeLogin = beforeReplyCode.filter(([key]) => key !== smsLogin);
   expect(beforeLogin).toHaveLength(558);

@@ -35,14 +35,20 @@ function runtime(options={}){
  const cache=new Map();let state,closed=0,changed=0,unmounted=false;const warnings=[];
  function next(call){
   const action=call.url.split('/').at(-1),key=call.headers['Idempotency-Key'],actor=Number(call.headers['X-Recharge-Refund-Scope'].split(':').at(-1));
+  if (call.url==='/adminapi/finance/recharge/81/refund_edit' && call.method==='GET') {
+    const q=quote(env.available);
+    return envelope({version,rechargeId:81,orderNo:q.orderNo,buyerUid:q.buyerUid,principal:'10.00',gift:'1.50',
+      method:'PUT',action:'/adminapi/finance/recharge/81',quoteRequired:true,
+      choices:q.options.map(({recoverGift,walletDebitCents,sufficient})=>({recoverGift,walletDebitCents,sufficient}))});
+  }
   if(call.url.includes('/quote/'))return envelope(quote(env.available));
-  if(call.url.includes('/execute/')){let r=env.requests.get(key);if(!r){r=view(actor,call.body,env.phase,env.available);env.requests.set(key,r);}return envelope({...r,replayed:false});}
+  if(call.url.includes('/execute/') || (call.method==='PUT' && call.url==='/adminapi/finance/recharge/81')){let r=env.requests.get(key);if(!r){r=view(actor,call.body,env.phase,env.available);env.requests.set(key,r);}return envelope({...r,replayed:false});}
   if(action==='execution'||action==='query')return envelope(env.requests.get(key)??null);
   if(call.url.includes('/cancel/')){const r=clone(env.requests.get(key));r.execution={...r.execution,phase:'cancelled',wallet:'released',attemptCount:0,nextQueryAt:null};env.requests.set(key,r);return envelope({...r,replayed:false});}
   if(call.url.includes('/abandon/')){let r=env.requests.get(key);if(!r){r=view(actor,call.body,'abandoned',env.available);env.requests.set(key,r);}return envelope({version,receipt:r.receipt});}
   throw Error('Unplanned adapter path '+call.url);
  }
- const fetch=async(url,init)=>{const call={url:String(url),method:init.method,headers:{...init.headers},body:JSON.parse(init.body),signal:init.signal,redirect:init.redirect,cache:init.cache,credentials:init.credentials};env.calls.push(call);let abort;const cancelled=new Promise((resolve,reject)=>{abort=()=>reject(new DOMException('Aborted','AbortError'));init.signal.addEventListener('abort',abort,{once:true});if(init.signal.aborted)abort();});try{return await Promise.race([Promise.resolve().then(()=>options.send?options.send(call,()=>next(call)):next(call)),cancelled]);}finally{init.signal.removeEventListener('abort',abort);}};
+ const fetch=async(url,init)=>{const call={url:String(url),method:init.method,headers:{...init.headers},body:init.body===undefined?undefined:JSON.parse(init.body),signal:init.signal,redirect:init.redirect,cache:init.cache,credentials:init.credentials};env.calls.push(call);let abort;const cancelled=new Promise((resolve,reject)=>{abort=()=>reject(new DOMException('Aborted','AbortError'));init.signal.addEventListener('abort',abort,{once:true});if(init.signal.aborted)abort();});try{return await Promise.race([Promise.resolve().then(()=>options.send?options.send(call,()=>next(call)):next(call)),cancelled]);}finally{init.signal.removeEventListener('abort',abort);}};
  function load(name){const file=path.resolve(root,name);if(cache.has(file))return cache.get(file);let source=fs.readFileSync(file,'utf8'),descriptor,script;
   if(file.endsWith('.vue')){const parsed=sfc.parse(source,{filename:file});assert.deepEqual(parsed.errors,[]);descriptor=parsed.descriptor;script=sfc.compileScript(descriptor,{id:'recharge-refund-runtime'});source=script.content;}
   const exports={};cache.set(file,exports);const output=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText;
@@ -55,7 +61,7 @@ function runtime(options={}){
   if(descriptor){const component=exports.default,setup=component.setup;component.setup=(p,c)=>{const result=setup(p,c);state=vue.proxyRefs(result);return result;};component.render=new Function('Vue',ts.transpileModule(dom.compile(descriptor.template.content,{mode:'function',prefixIdentifiers:true,cacheHandlers:true,bindingMetadata:script.bindings,expressionPlugins:['typescript']}).code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText)(vue);}
   return exports;
  }
- const page=load('pages/finance/RechargeRefundDialog.vue').default,props=vue.reactive({actorId:9,rechargeId:81,orderNo:'cz_ui81',onClose:()=>{closed++;},onChanged:()=>{changed++;}}),tree=node('root'),app=renderer.createApp({setup:()=>()=>vue.h(page,props)});
+ const page=load('pages/finance/RechargeRefundDialog.vue').default,props=vue.reactive({actorId:9,rechargeId:81,orderNo:'cz_ui81',legacy:options.legacy===true,onClose:()=>{closed++;},onChanged:()=>{changed++;}}),tree=node('root'),app=renderer.createApp({setup:()=>()=>vue.h(page,props)});
  for(const[k,v]of Object.entries(stubs))app.component(k,v);app.directive('loading',{});app.config.warnHandler=m=>warnings.push(m);app.mount(tree);
  return{env,storage:env.storage,window,localStorage,tree,props,get state(){return state;},get closed(){return closed;},get changed(){return changed;},warnings,load,setSession,calls:env.calls,
   unmount(){if(!unmounted){unmounted=true;app.unmount();env.windows.delete(record);}},async finish(){if(!unmounted){unmounted=true;app.unmount();env.windows.delete(record);}await tick();assert.deepEqual(warnings,[]);}};

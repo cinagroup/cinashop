@@ -439,6 +439,9 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const recharge = /^\/adminapi\/finance\/recharge\/(:id|[1-9]\d{0,9})(\/refund_edit)?$/u.exec(path);
+  if (recharge) return (recharge[1] === ':id' || Number(recharge[1]) <= 2147483647)
+    && method.toUpperCase() === (recharge[2] ? 'GET' : 'PUT') ? 'recharge_order.refund' : null;
   if (path === '/adminapi/system/refresh_cache/cache') return method.toUpperCase() === 'GET' ? 'system_cache.manage' : null;
   if (path.startsWith('/adminapi/setting/city/del/')) {
     const id = path.slice('/adminapi/setting/city/del/'.length);

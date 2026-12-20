@@ -282,7 +282,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('1b94e873eba9249982a0ec331eab57a12cf08d7110d41a8e83ec142dbc0640f3');
+  expect(sha(prior)).toBe('80dce133fddb0b246842ff83276de0065a597f2829d4d4268b960da661ffbd08');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);

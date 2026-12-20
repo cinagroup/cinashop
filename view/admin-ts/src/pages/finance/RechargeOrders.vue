@@ -66,7 +66,7 @@
         </div>
         <template #footer><el-button @click="detailVisible = false">关闭</el-button></template>
       </el-dialog>
-      <RechargeRefundDialog v-if="refundRow && canRefund" :key="`${auth.userInfo?.id}:${refundRow.id}`" :actor-id="auth.userInfo?.id ?? 0"
+      <RechargeRefundDialog legacy v-if="refundRow && canRefund" :key="`${auth.userInfo?.id}:${refundRow.id}`" :actor-id="auth.userInfo?.id ?? 0"
         :recharge-id="refundRow.id" :order-no="refundRow.order_id" @close="closeRefund" @changed="refundChanged = true" />
     </template>
   </div>

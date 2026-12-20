@@ -6,6 +6,7 @@ import { isAppObservedUnchangedHistoricalSource, projectAppObservedUnchangedDige
 import { readCheckpointAcceptedAuthorView } from './helpers/migrationMergeSourceBinding';
 import { decodeMembershipAuditBytes, membershipLiveAuditProof, reverseMembershipAuditInput } from './helpers/membershipAuditReaderSourceBinding';
 import { projectReviewedRouteTailReportSource } from './helpers/reviewedRouteTailReportSources';
+import { projectAdminLegacyOperationsPredecessor } from './helpers/adminProductShippingTemplateAdminAudit';
 import { projectMigrationMergeInput } from './helpers/providerHistoricalInputs';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -25,13 +26,27 @@ const reviewed = [
   [4945, 'workers-ts/test/integral-storefront-compatibility.test.ts'],
 ] as const;
 
+// The reply-code change has a separate byte-edit proof at index 424.
+const replyPage = [424, 'view/admin-ts/src/pages/content/WechatContent.vue'] as const;
+
 describe('unchanged App entries with exact route, membership and merge predecessors', () => {
   it('selects only the reviewed paths in the six original chunks', () => {
     expect(sha(audit)).toBe('2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d');
     for (const start of [224, 416, 736, 1152, 3904, 4928]) {
       const selected = entries.slice(start, start + 32).filter(([file]) => isAppObservedUnchangedHistoricalSource(file, start));
-      expect(selected.map(([file]) => file)).toEqual(reviewed.filter(([i]) => i >= start && i < start + 32).map(([, file]) => file));
+      const expected = [...reviewed, replyPage].filter(([i]) => i >= start && i < start + 32).sort(([a],[b]) => a-b);
+      expect(selected.map(([file]) => [entries.findIndex(([name]) => name === file), file])).toEqual(expected);
     }
+  });
+
+  it('binds the neighboring reply page to the original signed digest', () => {
+    const [index, file] = replyPage, path = resolve(root, file);
+    const native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
+    const digest = projectAppObservedUnchangedDigest(file, 416, native, checkpoint, { observed_unchanged });
+    expect(entries[index]).toEqual([file, digest]);
+    const changed = Buffer.from(native);
+    changed[0] ^= 1;
+    expect(() => projectAppObservedUnchangedDigest(file, 416, changed, checkpoint, { observed_unchanged })).toThrow();
   });
 
   it.each(reviewed)('restores entry %i only from complete matching live and checkpoint images', (index, file) => {
@@ -39,7 +54,7 @@ describe('unchanged App entries with exact route, membership and merge predecess
     const native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
     const change = membershipLiveAuditProof.sourceChanges.find(row => row.file === file);
     const original = index === 230 ? projectReviewedRouteTailReportSource(file, checkpoint)
-      : index === 436 ? reverseMembershipAuditInput(checkpoint, change!, change!.dated!)
+      : index === 436 ? reverseMembershipAuditInput(Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(checkpoint))), change!, change!.dated!)
       : Buffer.from(projectMigrationMergeInput(file, decodeMembershipAuditBytes(checkpoint)));
     const project = (live: Uint8Array, accepted: Uint8Array, catalog = observed_unchanged, chunk = start) =>
       projectAppObservedUnchangedDigest(file, chunk, live, accepted, { observed_unchanged: catalog });
