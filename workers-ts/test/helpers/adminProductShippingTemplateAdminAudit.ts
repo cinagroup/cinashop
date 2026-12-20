@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(live: Buffer): Buffer {
   verifyMembershipImage(live, {
-    bytes: 952458, sha256: '56da91e0801f9f948d5eec1e438fc30c4203854e2beaec6c487ea1b57652dc4b',
-    gitBlobSha1: 'abdd44489538d43f50d93c5c4db6c3cc9dde9046',
+    bytes: 953165, sha256: '012e49655a93c6ca15a2c7cc7cd43fdce00fdbe898403914f87a55ea91a77fdf',
+    gitBlobSha1: 'b3369cbfa2d874fa434ec6513dddfaa6ab48d3ca',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -88,10 +88,19 @@ export function restoreConsumerRouteReport(live: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 952458, sha256: '484dc41a6ab35a7be79a3312e4d0107824c388327030ebe4584654fc33fb4cb2',
-    gitBlobSha1: 'f78aceebae7b9567557bec3882dc47f88f04b9a6',
+    bytes: 953165, sha256: 'f6f009872ab52594a3374139d526354b45875cf3a785337f97454b2cc45ee7e0',
+    gitBlobSha1: 'eca3d932978571cd83f00b5982e4482bf0a70e49',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const directStorageClient = 'view/admin-ts/src/api/directStorage.ts';
+  const directStorageCalls = report.calls.filter(row => row.source === directStorageClient);
+  if (directStorageCalls.length !== 1 || directStorageCalls[0].method !== 'GET' || directStorageCalls[0].path !== '/setting/config/storage/save_type/1'
+    || directStorageCalls[0].matchedRoute !== '/setting/config/storage/save_type/:type' || directStorageCalls[0].matchedHandler !== 'AdminDirectStorage.restore'
+    || directStorageCalls[0].availability !== 'executable' || report.frontendSources.filter(row => row.file === directStorageClient).length !== 1)
+    throw Error('Direct storage caller differs');
+  report.calls = report.calls.filter(row => row.source !== directStorageClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== directStorageClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const supplierEntryClient = 'view/admin-ts/src/api/supplierLogin.ts';
   const supplierEntryCalls = report.calls.filter(row => row.source === supplierEntryClient);
   if (supplierEntryCalls.length !== 1 || supplierEntryCalls[0].method !== 'GET' || supplierEntryCalls[0].path !== '/supplier/supplier/login/:param'

@@ -45,7 +45,7 @@
 
 [运营组合数据](admin-operational-group-data-20261013.md#L32)及[签到合同](admin-legacy-sign-day-contract.md#保留项目)记载 `SystemGroupData.read($id)` 是空方法。1884、1894、1904、1914、1924、1944 对应的六个裸 GET 为 `setting/{order,sign,usermenu,poster,seckill,group}_data/:id`。带 `/edit` 的表单是不同动作。不能由资源自动展开推断原有业务，也不返回空成功占位。未据此调整退役清单。
 
-## 设置仍缺依据的 81 项
+## 设置最初待复核的 81 项
 
 | 入口和数量 | 可核实边界 |
 | --- | --- |
@@ -53,15 +53,15 @@
 | `setting/group_all` 和 `setting/group`，8 | 1790、1934 的组目录和七项资源处理组定义。[旧系统页面调查](../scripts/admin-system-frontend-parity-audit.ts#L154)涉及字段类型和动态表头。现有运营图片仅覆盖固定组，缺通用定义校验、引用变更和历史条目兼容规则。 |
 | `setting/config` 及 `setting/get_version`，15 | 1768、1772–1780、1784–1788、1964。包括开关、动态表单、image、user 读写、按名读取、上传、版本和资源六项。现有 pc、routine、app、wxopen、wechat 五个固定表单有各自权限，不能证明任意 type。[通用配置边界](admin-config-batch-authority.md)与[旧基本设置](admin-marketing-config-legacy-source-20260930.md)显示名称、tab、密钥和缓存副作用有不同规则。现行版本号不能证明旧版本来源或授权信息。既有按名读取不能据以认定旧资源数字 ID 等价。 |
 | `setting/city`，5 | 1798–1806 的 add、edit、save、del、clean_cache。[城市读取](admin-legacy-directory-contract.md)只证实层级和子项。[旧设置调查](../scripts/admin-setting-frontend-parity-audit.ts#L1474)没有编辑表单字段、编码唯一性、删除引用保护及缓存刷新范围的完整依据。 |
-| `setting/config/storage`，10 | 1860–1882 的 save_type、create、form、保存 config、synch、domain 读写、按 type 保存、删除及 status。第 150 批补域名维护和删除，第 175 批补[历史空间状态](admin-legacy-storage.md#启停历史空间)。第 183 批补[历史空间登记](admin-legacy-storage.md#登记历史空间)，第 194 批补[历史存储配置](admin-legacy-storage.md#历史存储配置表单和保存)的表单及保存。尚缺同步与切换两项，需明确云端操作、密钥保管、授权与回滚合同。 |
+| `setting/config/storage`，10 | 1860–1882 的 save_type、create、form、保存 config、synch、domain 读写、按 type 保存、删除及 status。第 150 批补域名维护和删除，第 175 批补[历史空间状态](admin-legacy-storage.md#启停历史空间)。第 183 批补[历史空间登记](admin-legacy-storage.md#登记历史空间)，第 194 批补[历史存储配置](admin-legacy-storage.md#历史存储配置表单和保存)的表单及保存。第 211 批接入[恢复平台直传](admin-legacy-storage.md#恢复平台直传)。不启用旧云存储商。同步仍缺云端操作、密钥保管、授权与回滚合同。 |
 | `setting/notification`，2 | 2001、2003 的 save 和 set_status。[通知目录](admin-legacy-notification-catalog.md)区分会员、平台及重复 mark。还需渠道编号、允许字段、外部模板和企业微信编辑合同。 |
 | `setting/system_out`，9 | 2015–2036 的账号增改、启停、删除、推送配置、URL 测试、接口保存、重命名及删除。[现有目录](admin-legacy-out-read.md)只投影安全字段。缺账号凭据签发和撤销、并发控制、外呼限制和接口写授权。 |
 
 ## 系统运行及附件原有 24 项，剩余 6 项
 
 - **服务器与数据库原有 9 项，现已接入**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，第 187 批接入第 2138 行的[单卷擦除](admin-database-catalog.md#擦除已批准的加密分卷)。第 192 批接入[单表优化和索引修复](admin-database-catalog.md#单表优化和索引修复)，独立审批，仅支持受限 PostgreSQL 表。第 193 批接入 2134、2140 的[单表备份与恢复](admin-database-catalog.md#单表备份与恢复)。限批准的 PostgreSQL 内容及目录表，无法导入历史 SQL 或多卷文件，仍需适配[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)。
-- **维护及库存原有 5 项，剩余 2 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)，第 197 批接入[替换平台旧上传资源域名](#替换平台旧上传资源域名)。2142、2150 的 `system/clear/:type` 和 `hot_product_stock` 分别涉及分类清理和营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
-- **定时任务原有 4 项，剩余 3 项**。第 200 批已接入[关闭的旧定时任务删除](#关闭的旧定时任务删除)。2159–2165 的 `system/timer` 开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。
+- **维护及库存原有 5 项，剩余 2 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)，第 197 批接入[替换平台旧上传资源域名](#替换平台旧上传资源域名)。2142、2150 的 `system/clear/:type` 和 `hot_product_stock` 分别涉及分类清理和营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。第 211 批又核对了[库存预热调用与实际缓存用途](#库存预热与定时任务调用复核)。
+- **定时任务原有 4 项，剩余 3 项**。第 200 批已接入[关闭的旧定时任务删除](#关闭的旧定时任务删除)。2159–2165 的 `system/timer` 开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。已核对[旧调用的状态参数和保存方法](#库存预热与定时任务调用复核)。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
 
@@ -189,3 +189,9 @@
 
 - [旧配置服务](../audit/wechat-open-author-source-binding-20261027.json)的 SystemConfigServices 第 63 至 65 行为 `serve/sms_config/save_basics` 指定 `short_letter_switch`，第 919 行起按配置分类的 eng_title 检查允许字段。[安装表](../audit/product-unit-author-source-binding-20261026.json)第 8375 行却将第 18 组命名为 `system_sms`。第 8069、8070、8321 行的账号、密钥和类型属于第 18 组。尚缺两个分类的关联证据，以及变更在线短信凭据的保管和生效合同。未将第 18 组推断为第 1729、1731 行的可编辑范围。
 - [商城旧登录服务与调用](../audit/wechat-app-author-source-binding-20261028.json)中 `LoginServices::switchAccount` 第 281 行起按当前手机号寻找另一用户。旧 UniApp 的 api.js 第 224、235 行仅传 routine 或 wechat。[当前用户表](../src/models/schema/user.ts)的 `user_active_phone_uq` 禁止两个未删除账号使用相同的非空手机号。[登录服务](../src/services/user/LoginService.ts)也拒绝重复匹配。第 205 批接入[双会话确认的账号切换](account-switch-legacy.md)。要求目标账号独立登录，不能凭 from 或账号文本与手机号相等向另一 UID 签发令牌。
+
+## 库存预热与定时任务调用复核
+
+[已签入的 system.js](../audit/config-class-author-source-binding-20261025.json)第 608 行确认 `hotProductStock()` 无参数 POST，注释指定预热营销商品库存。[当前库存变动处理](../src/services/product/ProductStockEffects.ts#L27)列出普通商品详情和 SKU 的旧键，只在变动后清除。这里没有可核对的营销库存缓存读取者、活动与规格的键格式、过期或版本规则。写入这些旧键有覆盖现值的风险。此项保留待补。
+
+同一份旧调用第 632 行将 `is_open` 传给开关路径的 `:is_show`，第 654、668 行对保存和更新透传 POST data，未列出可写字段及周期约束。[当前目录](../src/services/system/LegacyRuntimeCatalogService.ts#L292)明确区分历史状态和独立运行的 Worker，多个旧标识没有对应执行器。尚缺调度的生效、停用、已入队任务的处理及重启去重合同。三个路径继续保留待补。

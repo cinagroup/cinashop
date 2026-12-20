@@ -153,6 +153,7 @@ import * as AdminUploadOrigin from "@/controllers/api/v1/AdminUploadOriginContro
 import * as AdminSystemLogArchive from "@/controllers/api/v1/AdminSystemLogArchiveController";
 import * as AdminSystemCache from "@/controllers/api/v1/AdminSystemCacheController";
 import * as AdminDatabaseCatalog from "@/controllers/api/v1/AdminDatabaseCatalogController";
+import * as AdminDirectStorage from "@/controllers/api/v1/AdminDirectStorageController";
 import * as AdminStorageProfile from "@/controllers/api/v1/AdminStorageProfileController";
 import * as AdminStorageCreation from "@/controllers/api/v1/AdminStorageCreationController";
 import * as AdminStorageHistory from "@/controllers/api/v1/AdminStorageHistoryController";
@@ -722,6 +723,7 @@ adminapiRoutes.delete("/file/category/:id", adminAuth, AttachmentController.admi
 adminapiRoutes.get("/config/storage", adminAuth, AttachmentController.adminStorage);
 adminapiRoutes.get("/config/storage/config", adminAuth, AttachmentController.adminStorageConfig);
 adminapiRoutes.get("/setting/config/storage/create/:type", privateExactAdminRead, adminAuth, AdminStorageCreation.form);
+adminapiRoutes.get("/setting/config/storage/save_type/:type", AdminDirectStorage.confirm, adminAuth, AdminDirectStorage.restore);
 adminapiRoutes.get("/setting/config/storage/form/:type", privateExactAdminRead, adminAuth, AdminStorageProfile.form);
 adminapiRoutes.post("/setting/config/storage/config", privateExactAdminWrite, adminAuth, AdminStorageProfile.save);
 adminapiRoutes.post("/setting/config/storage/:type", AdminStorageCreation.privateSave, adminAuth, AdminStorageCreation.save);

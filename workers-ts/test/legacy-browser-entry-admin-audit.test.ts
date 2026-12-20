@@ -309,7 +309,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('e3a64706bc28ea59815921619c5455a76989496dc3fc14797615acba8d464b9b');
+  expect(sha(prior)).toBe('56b3a8dffe024aa5d89d4b57bd2c3d4ca46bab8041356f12151102806f632a85');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -323,6 +323,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:931,pathVariants:969,registered:969,executable:969,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const directStorageClient='view/admin-ts/src/api/directStorage.ts';
+  expect(current.frontendSources.filter(row=>row.file===directStorageClient)).toStrictEqual([
+    {file:directStorageClient,sha256:sha(readFileSync(resolve(root,directStorageClient)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===directStorageClient)).toStrictEqual([{
+    source:directStorageClient,line:12,method:'GET',path:'/setting/config/storage/save_type/1',registered:true,
+    matchedRoute:'/setting/config/storage/save_type/:type',matchedHandler:'AdminDirectStorage.restore',availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==directStorageClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==directStorageClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:930,pathVariants:968,registered:968,executable:968,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const supplierEntryClient='view/admin-ts/src/api/supplierLogin.ts';

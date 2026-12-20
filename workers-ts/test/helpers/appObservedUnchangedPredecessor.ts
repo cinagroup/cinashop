@@ -413,7 +413,7 @@ if(workMembers.length!==workScope.length || workMembers.some((row,i)=>
    }:row.current)!==JSON.stringify(row.checkpoint)))throw Error('App customer work scope differs');
 const cancelRows=immutable([...cancelSource,...workMembers]);
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='8c7ea8b7bc283f154f1becdb7a8fbb6856ae26f6a009ceb4921cdf354d4d3210')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='10b794c72e76941ae6bb71ee9bbe9d63999098578d4dd68335a62ad9e00975e5')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
@@ -631,6 +631,10 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
    if(!row || !matches(Buffer.from(projectAdminLegacyOperationsPredecessor(file,current)),row.predecessor))
     throw Error('Attachment predecessor differs');
    const lines=current.split('\n');
+   lines.splice(71,1);
+   lines.splice(9,2);
+   if(sha(Buffer.from(lines.join('\n')))!=='5c0d675e1cf37972f467599d54a9a650562df6c748a193fd1be55d520968184d')
+    throw Error('Attachment direct storage inverse differs');
    lines.splice(71,1);
    lines.splice(11,1);
    if(sha(Buffer.from(lines.join('\n')))!=='87b4adb2e9ed748909a121d85bf83b0e1e8985d9bc19188829ea36f106e36d6b')

@@ -10,7 +10,7 @@ const legacyOperations = new Set([
   "POST /user/member_batch/save/0",
   "POST /login/secure", "POST /verify", "POST /mobile_login", "POST /reset_pwd",
   "POST /is_captcha", "GET /ajcaptcha", "GET /captcha_pro", "POST /ajcheck",
-  "POST /setting/config/storage/config", "GET /setting/config/storage", "POST /setting/system_out/text_out_url",
+  "GET /setting/config/storage/save_type/1", "POST /setting/config/storage/config", "GET /setting/config/storage", "POST /setting/system_out/text_out_url",
   "POST /setting/city/save", "POST /setting/config/upload",
   "GET /work/channel/code", "POST /work/channel/code",
   "GET /work/group_template_chat", "POST /work/group_template_chat",

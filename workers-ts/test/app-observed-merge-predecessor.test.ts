@@ -149,6 +149,13 @@ it('restores the exact attachment library through both upload domain and storage
   const project=(live:Uint8Array,accepted:Uint8Array)=>projectAppObservedUnchangedDigest(file,512,live,accepted,{observed_unchanged});
   expect(entries[537]).toEqual([file,project(native,checkpoint)]);
   const lines=decodeMembershipAuditBytes(native).split('\n');
+  expect(lines[9]).toContain('<DirectStorage ');
+  expect(lines[71]).toContain('import DirectStorage ');
+  lines.splice(71,1);
+  lines.splice(9,2);
+  const beforeDirect=Buffer.from(lines.join('\n'));
+  expect(sha(beforeDirect)).toBe('5c0d675e1cf37972f467599d54a9a650562df6c748a193fd1be55d520968184d');
+  expect(()=>project(beforeDirect,beforeDirect)).toThrow('complete current source differs');
   expect(lines[11]).toContain('<UploadOrigin ');
   expect(lines[71]).toContain('import UploadOrigin ');
   lines.splice(71,1);

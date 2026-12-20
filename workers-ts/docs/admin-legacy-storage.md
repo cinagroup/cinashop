@@ -8,7 +8,7 @@
 
 ## 云存储表单与历史域名
 
-[已签入的 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 1042、1054、1066、1078、1090 行分别对应按类型同步、创建表单、按记录切换状态、编辑域名表单和类型配置表单。第 1176 行的 saveType 以 GET 切换存储。旧域名 GET 要返回能提交修改的表单。历史列表的只读域名与当前私有 R2 绑定不能证明修改域名后如何处理存量对象、私有链接、绑定和回滚。[权限计划](../src/migrations/runtimeBusinessPrivilegePlan.ts#L94)允许读取 system_storage，没有配置写权限。第一百五十批按下述范围补入域名表单、域名保存与删除。第一百七十五批增加[历史空间启停](#启停历史空间)。第一百八十三批补入[创建和按类型保存](#登记历史空间)。第一百九十四批接入[历史存储配置表单和保存](#历史存储配置表单和保存)。同步和后端切换仍待补。
+[已签入的 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 1042、1054、1066、1078、1090 行分别对应按类型同步、创建表单、按记录切换状态、编辑域名表单和类型配置表单。第 1176 行的 saveType 以 GET 切换存储。旧域名 GET 要返回能提交修改的表单。历史列表的只读域名与当前私有 R2 绑定不能证明修改域名后如何处理存量对象、私有链接、绑定和回滚。[权限计划](../src/migrations/runtimeBusinessPrivilegePlan.ts#L94)允许读取 system_storage，没有配置写权限。第一百五十批按下述范围补入域名表单、域名保存与删除。第一百七十五批增加[历史空间启停](#启停历史空间)。第一百八十三批补入[创建和按类型保存](#登记历史空间)。第一百九十四批接入[历史存储配置表单和保存](#历史存储配置表单和保存)。第二百一十一批接入[恢复平台直传](#恢复平台直传)。旧云端同步仍待补。
 
 ## 停用的历史云存储记录维护
 
@@ -62,3 +62,12 @@
 * [素材中心](../../view/admin-ts/src/components/StorageProfile.vue)从已登记且停用的私有 HTTPS 空间中选择一项，复述空间名后才发出请求。[提交模块](../../view/admin-ts/src/api/storageProfile.ts)向固定 POST `/adminapi/setting/config/storage/config` 提交最多 1024 字节的 JSON，只有 type、id、request_id、expires_at 和 revision。X-Admin-Confirmed 由 storage-profile、类型、空间 ID、请求号以冒号连接。服务端按空间 ID 取值，不接受自定键值、凭据或切换指令。
 * [事务](../src/services/admin/AdminStorageProfile.ts)核对平台分类、字段唯一性和版本、原上传类型、可选清单与附件引用。活动类型、同类型启用空间、同类型附件、无候选或超过一百个候选、版本变化、无变化提交等均拒绝。只更新所选分类的三项配置值，回读校验并在同一事务内保存不含配置值的审计摘要。提交后仅清理对应三个缓存键。若返回 pending，可用有效期内的原请求核对回执并重试缓存清理。
 * [合成测试](../test/admin-storage-profile-http.test.ts)核对安装表、三个分类的实际行变化、授权隔离、跨会话提交、旧版本、引用冲突、日志失败回滚、缓存失败恢复和组件经 Axios 调用。未连接云存储或实际数据库。此操作不读写密钥、不改 upload_type、不改 R2 绑定，不证明云端空间已可用。
+
+## 恢复平台直传
+
+[旧安装表和调用端](../audit/pc-base-author-source-binding-20261028.json)中安装表第 8057 行定义平台分类 31 的 `upload_type` 单选配置。1 为本地，2 至 7 为不同云服务商。旧路由第 1860 行及 setting.js 第 1176 行确认 GET `/adminapi/setting/config/storage/save_type/:type`。当前[上传接口](../src/controllers/system/AttachmentController.ts)约定直传为 1，实际对象存储类型为 8。该接口仅支持恢复 1，拒绝通过此入口启用外部云服务商。确认后写入平台配置并解除旧类型对[历史配置编辑](../src/services/admin/AdminStorageProfile.ts)的限制，存量文件和 R2 绑定保持原样。
+
+* [素材中心](../../view/admin-ts/src/components/DirectStorage.vue)要求核对并输入原服务商名称。[请求](../../view/admin-ts/src/api/directStorage.ts)携带 UUID v4 请求编号 `Idempotency-Key`。同源预览时 `X-Admin-Confirmed` 为 `storage-type:1:preview:<请求编号>`。提交时将 preview 替换为 `<原类型>:<截止秒>` 并附相同内容的 `X-Storage-Review`，`If-Match` 携带双引号包裹的版本。请求限原管理员会话，最长五分钟。
+* [入口](../src/controllers/api/v1/AdminDirectStorageController.ts)拒绝预取、导航、查询串、HEAD、正文和跨租户覆盖。总部非超级管理员同时需要 `attachment.manage`、`storage_profile.manage` 和 `storage_type.manage`。数字菜单不能授予该切换权限。需要 R2 与配置缓存绑定。
+* [事务](../src/services/admin/AdminDirectStorage.ts)要求分类、启用状态和原值有效，且仅有一条同名平台配置。活动历史空间及非 R2 附件均会阻止切换。只修改该配置的 value，保留原有数字或 JSON 字符串表示，复核版本与元数据，审计异常则回滚。相同请求仅核对原回执，提交后单独清理 `cfg_upload_type`。缓存故障会返回 pending，可在时限内重试。
+* [合成测试](../test/admin-direct-storage-http.test.ts)覆盖配置隔离、审批权限、旧版本、重复提交、引用冲突、审计回滚和页面重试。未验证旧 PHP 完整响应、启用外部存储或原生多连接并发，未操作任何真实对象。
