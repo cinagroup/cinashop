@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '78de68045b594ff466b4e37cf2cacc2026578659738d6e3e07bc14735c51c137') {
+if (sha(operationsRaw) !== '2b6d1ddd79dd448987a56355e1242c9dbb1b8f882892e121b521bcab80011112') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -106,7 +106,9 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
     'view/admin-ts/src/pages/user/PaidMembership.vue', 'workers-ts/src/services/user/AdminPaidMembershipService.ts',
     'workers-ts/src/controllers/api/v1/PublicController.ts', 'view/admin-ts/src/pages/system/AttachmentLibrary.vue',
     'view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue',
-    'workers-ts/src/controllers/api/v1/AdminWithdrawalDirectoryController.ts'])
+    'workers-ts/src/controllers/api/v1/AdminWithdrawalDirectoryController.ts',paths[5]])
+  || operations.sources[35].current.sha256 !== 'd7e1eb587b4ddbd7faa883b67a8c2d2c6996e17838ba080fe32710fd7372a322'
+  || JSON.stringify(operations.sources[35].predecessor) !== JSON.stringify(proof.sources[5].current)
   || operations.sources[34].current.sha256 !== '9f1642285749f23135deef25257dd240e32ebca7ea092b67d25c1da8ef9c50de'
   || operations.sources[34].predecessor.sha256 !== '303a18924f8f79f71d27a2e9310dcca3c08e97da0f4aad083355ba94524d3389'
   || operations.sources[34].inverseEdits.length !== 2 || operations.sources[34].inverseEdits.some(edit => edit.beforeBase64 !== '')

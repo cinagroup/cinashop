@@ -1742,6 +1742,31 @@
           "beforeBase64": ""
         }
       ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 39637,
+        "sha256": "d7e1eb587b4ddbd7faa883b67a8c2d2c6996e17838ba080fe32710fd7372a322",
+        "gitBlobSha1": "0cbdeb98efb19bef0e79ecae9e49f1e9f93b24e4"
+      },
+      "predecessor": {
+        "bytes": 39269,
+        "sha256": "496fd2dc802b84f25cd85795ff57e83b0e276583dba401f962e9490ffbeb1605",
+        "gitBlobSha1": "b2428871197829e5518436707162c1f5b65d654d"
+      },
+      "inverseEdits": [
+        {
+          "offset": 375,
+          "afterBase64": "aW1wb3J0IHsgcHJvamVjdEFkbWluUHJvZHVjdFNoaXBwaW5nVGVtcGxhdGVSZXBvcnQsIHByb2plY3RBZG1pbkxlZ2FjeU9wZXJhdGlvbnNQcmVkZWNlc3NvciB9IGZyb20gJy4vaGVscGVycy9hZG1pblByb2R1Y3RTaGlwcGluZ1RlbXBsYXRlQWRtaW5BdWRpdCc7Cg==",
+          "beforeBase64": "aW1wb3J0IHsgcHJvamVjdEFkbWluUHJvZHVjdFNoaXBwaW5nVGVtcGxhdGVSZXBvcnQgfSBmcm9tICcuL2hlbHBlcnMvYWRtaW5Qcm9kdWN0U2hpcHBpbmdUZW1wbGF0ZUFkbWluQXVkaXQnOwo="
+        },
+        {
+          "offset": 29601,
+          "afterBase64": "ICAgIGZvciAoY29uc3Qgc291cmNlIG9mIHAuY3VycmVudF9leHRyYV9zb3VyY2VzKSB7CiAgICAgIGNvbnN0IGlucHV0ID0gcmVhZChzb3VyY2UuZmlsZSk7CiAgICAgIC8vIFRoZSBsYXRlciB3aXRoZHJhd2FsIGRlY2lzaW9uIGVuZHBvaW50cyBleHRlbmRlZCB0aGUgcmVhZC1vbmx5IGNvbnRyb2xsZXIgaW4gNjc5MGUxYmEuCiAgICAgIGNvbnN0IGRhdGVkID0gc291cmNlLmZpbGUgPT09ICd3b3JrZXJzLXRzL3NyYy9jb250cm9sbGVycy9hcGkvdjEvQWRtaW5XaXRoZHJhd2FsRGlyZWN0b3J5Q29udHJvbGxlci50cycKICAgICAgICA/IHByb2plY3RBZG1pbkxlZ2FjeU9wZXJhdGlvbnNQcmVkZWNlc3Nvcihzb3VyY2UuZmlsZSwgaW5wdXQpIDogaW5wdXQ7CiAgICAgIGV4cGVjdChbc2hhKGRhdGVkKSwgQnVmZmVyLmJ5dGVMZW5ndGgoZGF0ZWQpXSwgc291cmNlLmZpbGUpLnRvRXF1YWwoW3NvdXJjZS5zaGEyNTYsIHNvdXJjZS5ieXRlc10pOwogICAgfQo=",
+          "beforeBase64": "ICAgIGZvciAoY29uc3Qgc291cmNlIG9mIHAuY3VycmVudF9leHRyYV9zb3VyY2VzKSBleHBlY3QoW3NoYShyZWFkKHNvdXJjZS5maWxlKSksIEJ1ZmZlci5ieXRlTGVuZ3RoKHJlYWQoc291cmNlLmZpbGUpKV0pLnRvRXF1YWwoW3NvdXJjZS5zaGEyNTYsIHNvdXJjZS5ieXRlc10pOwo="
+        }
+      ]
     }
   ],
   "report": {
