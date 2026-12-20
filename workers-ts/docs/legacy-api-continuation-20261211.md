@@ -1158,11 +1158,17 @@ HTTP 和代理 69 项通过，组件测试通过。变更文件 TypeScript 检�
 - 第 64 批末从已签入的路由快照重新核对。管理端 831 处调用的 869 个路径变体全部可执行。历史来源、路由、拼团建库和 ERP 库存等 30 个文件的 582 项通过。自 `ed9f1272` 以来 458 个变更 TypeScript 文件诊断为零。第 47 至 64 批去重合并回归 91 个文件，1,050 项通过、26 项需要原生 PostgreSQL 的用例跳过。各批及合并回归有交集，不相加。
 - 以上核对没有连接私有数据库。平台代改未付订单成功写入的原生 PG16 专项仍未运行，未启动托管任务，未重跑完整 App 历史套件。原有失败与本次定向通过分别记账。
 
-### 未解决的旧断言
+### 旧断言复核
 
-以下用例仍有失败。相关输入在 `ed9f1272`、`28c2aa27` 和本次工作树中均已对照。没有变更原始预期或扩大权限来通过检查。
+以下是早期检查点的失败记录。保留当时的测试结果，后续验证见下文。
 
 - [移动履约源码检查](../test/admin-mobile-fulfillment-migration.test.ts#L248)单文件 7 项通过、1 项失败，连同其他四个相关文件共 32 项通过、1 项失败。断言查找固定的 `SET LOCAL lock_timeout = '2s'`，下一行还检查固定的 10 秒语句超时。[实际实现](../src/services/supplier/SupplierFulfillmentService.ts#L817)在两个写事务中使用 pg_catalog.set_config，把非零现有限制与 2000、10000 毫秒分别取较小值，保留更短的限制。测试和实现的 Git 对象分别为 `8c43ecaf`、`656f16a4`，三个检查点相同。保留原断言和超时保护。
 - [企微页面旧断言](../test/enterprise-wechat-migration.test.ts#L159)检查前端是否请求 contact_action。[实际客户端](../../view/admin-ts/src/api/enterpriseWechat.ts#L214)因企业范围和会话绑定不足关闭了列表和处置调用。没有重新启用这组功能。
 - [规格退役测试](../test/product-sku-retirement.test.ts#L170)要求供应商编辑器使用 this.container.db，[当前代码](../src/services/supplier/SupplierProductManagementService.ts#L881)传入事务连接 tx。这组 10 项通过、1 项失败。
 - [等级](../test/admin-level-definition-source-binding.test.ts)和[用户筛选](../test/admin-user-filter-source-binding.test.ts)的旧报告输入清单各有 11 和 9 项失败。固定清单包含 329 个输入，现有完整目录和路由文件共 344 个，多 15 个，缺 0 个。筛选测试另有 3 项旧订单 API 源码检查，签入的 [order.ts](../../view/admin-ts/src/api/order.ts) 为 7383 字节，历史要求 6017 字节。未截短文件或排除额外输入。
+
+#### 第一百八十五批后的复测
+
+- [移动履约](../test/admin-mobile-fulfillment-migration.test.ts#L230)已在 `f01182b8` 调整为分别检查整单、拆单在首次锁定前设置超时上限，并保留更短的原有限制。本次复测通过。
+- `86804f9d` 复测[规格退役](../test/product-sku-retirement.test.ts#L176)、[规格编辑](../test/product-sku-editor-migration.test.ts)及移动履约共 26 项通过、1 项失败。失败项要求从事务外读取规格，与[详情服务](../src/services/supplier/SupplierProductManagementService.ts#L850)的同一快照读取冲突。现要求传入详情事务，禁止在该方法内另取基础连接。[新增 PGlite 测试](../test/product-sku-retirement.test.ts#L188)通过真实详情服务校验单次可重复读、只读属性，在售与退役行的编号、库存、销量及维度，以及跨供应商、删除和活动规格隔离。保留原有禁止删后重建规格的断言。
+- 三个文件复测共 28 项通过，变更测试文件定向类型诊断为零。此次未改变运行时权限和业务代码，待补仍为 115 条。未复测本节企微及历史输入清单。
