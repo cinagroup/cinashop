@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 946161, sha256: 'f08e521bfdb8ca0829f37ba795161ffcbd6c1cc4fb2f31830835d75643ca03a9',
-    gitBlobSha1: '317be4c5b58e146f0e799e670d2a5f280839c176',
+    bytes: 947711, sha256: '748f50fc5d46998b52d5243a17d3af1898e816705b8cee2106f8acfb0444be2a',
+    gitBlobSha1: 'b9ff2b0dd21c19123f975e9e4cccb6db00be0347',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,20 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const conversationClient='view/admin-ts/src/api/serviceConversation.ts';
+  const conversationCalls=report.calls.filter(row=>row.source===conversationClient);
+  const conversationPaths=[
+    ['/app/wechat/kefu','/app/wechat/kefu','AdminServiceDirectory.list'],
+    ['/app/wechat/kefu/record/:param','/app/wechat/kefu/record/:id','AdminServiceConversation.records'],
+    ['/app/wechat/kefu/chat_list','/app/wechat/kefu/chat_list','AdminServiceConversation.dialogue'],
+  ];
+  if (report.frontendSources.filter(row=>row.file===conversationClient).length!==1 || conversationCalls.length!==3 ||
+    conversationCalls.some((row,i)=>row.method!=='GET' || row.availability!=='executable' ||
+      row.path!==conversationPaths[i][0] || row.matchedRoute!==conversationPaths[i][1] ||
+      row.matchedHandler!==conversationPaths[i][2])) throw Error('Admin conversation review calls differ');
+  report.calls=report.calls.filter(row=>row.source!==conversationClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==conversationClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=3;
   const legacyQueueClearClient='view/admin-ts/src/api/legacyQueueClear.ts';
   const legacyQueueClearCalls=report.calls.filter(row=>row.source===legacyQueueClearClient);
   if (report.frontendSources.filter(row=>row.file===legacyQueueClearClient).length!==1 || legacyQueueClearCalls.length!==1

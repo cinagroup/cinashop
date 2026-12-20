@@ -1,5 +1,6 @@
 <template>
-  <div class="kefu-page">
+  <ServiceConversationReview v-if="supervision" />
+  <div v-else class="kefu-page">
     <div class="page-head">
       <h2>客服会话</h2>
     </div>
@@ -78,6 +79,10 @@ import { ref, computed, onMounted } from "vue";
 import { ElMessage } from "element-plus";
 import { apiAdminChatSessions, apiAdminChatHistory, apiAdminServiceSend, type ChatSession, type ChatMessage } from "@/api/kefu";
 
+import ServiceConversationReview from '@/components/ServiceConversationReview.vue';
+import { mayReviewService } from '@/api/serviceConversation';
+
+const supervision = mayReviewService(false);
 const sessions = ref<ChatSession[]>([]);
 const messages = ref<ChatMessage[]>([]);
 const activeUid = ref(0);
@@ -137,7 +142,7 @@ async function sendReply() {
   }
 }
 
-onMounted(loadSessions);
+onMounted(() => { if (!supervision) void loadSessions(); });
 </script>
 
 <style scoped>

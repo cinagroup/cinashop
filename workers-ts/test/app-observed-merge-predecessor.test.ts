@@ -26,7 +26,8 @@ const reviewed = [
   [4945, 'workers-ts/test/integral-storefront-compatibility.test.ts'],
 ] as const;
 
-// The reply-code change has a separate byte-edit proof at index 424.
+// Both neighboring pages have independent proofs at their signed positions.
+const reviewPage = [440, 'view/admin-ts/src/pages/kefu/KefuList.vue'] as const;
 const replyPage = [424, 'view/admin-ts/src/pages/content/WechatContent.vue'] as const;
 
 describe('unchanged App entries with exact route, membership and merge predecessors', () => {
@@ -34,7 +35,7 @@ describe('unchanged App entries with exact route, membership and merge predecess
     expect(sha(audit)).toBe('2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d');
     for (const start of [224, 416, 736, 1152, 3904, 4928]) {
       const selected = entries.slice(start, start + 32).filter(([file]) => isAppObservedUnchangedHistoricalSource(file, start));
-      const expected = [...reviewed, replyPage].filter(([i]) => i >= start && i < start + 32).sort(([a],[b]) => a-b);
+      const expected = [...reviewed, replyPage, reviewPage].filter(([i]) => i >= start && i < start + 32).sort(([a],[b]) => a-b);
       expect(selected.map(([file]) => [entries.findIndex(([name]) => name === file), file])).toEqual(expected);
     }
   });
@@ -158,4 +159,18 @@ it('restores the exact attachment library through both upload domain and storage
   expect(()=>project(native,changed)).toThrow('native and checkpoint images differ');
   for (const wrong of [previous,changed,native.subarray(1)])
     expect(()=>project(wrong,wrong)).toThrow('complete current source differs');
+});
+
+it('recovers the exact signed customer service page and rejects edits to the review entry', () => {
+  const file=reviewPage[1], path=resolve(root,file);
+  const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);
+  const project=(live:Uint8Array,accepted:Uint8Array)=>projectAppObservedUnchangedDigest(file,416,live,accepted,{observed_unchanged});
+  const original=Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(native)));
+  expect(entries[440]).toEqual([file,sha(original)]);
+  expect(project(native,checkpoint)).toBe(sha(original));
+  const edited=Buffer.from(native.toString().replace('mayReviewService(false)','true'));
+  expect(()=>project(native,edited)).toThrow('native and checkpoint images differ');
+  for(const wrong of [edited,original,native.subarray(1)])
+    expect(()=>project(wrong,wrong)).toThrow('complete current source differs');
+  expect(isAppObservedUnchangedHistoricalSource(file,448)).toBe(false);
 });

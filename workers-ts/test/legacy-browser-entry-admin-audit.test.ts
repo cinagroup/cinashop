@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('2af88a2c4c8ff4be1cc71c26317dbf3deb83c64cc6ad9d0f9e034b8f40a19fab');
+  expect(sha(prior)).toBe('0163b83bb1477ece92321e01c8754ecc8ddcaa015afc151c885b94e493c474f5');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,20 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:923,pathVariants:961,registered:961,executable:961,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const supervision='view/admin-ts/src/api/serviceConversation.ts';
+  expect(current.frontendSources.filter(row=>row.file===supervision)).toStrictEqual([
+    {file:supervision,sha256:sha(readFileSync(resolve(root,supervision)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===supervision)).toStrictEqual([
+    {line:49,path:'/app/wechat/kefu',matchedRoute:'/app/wechat/kefu',matchedHandler:'AdminServiceDirectory.list'},
+    {line:59,path:'/app/wechat/kefu/record/:param',matchedRoute:'/app/wechat/kefu/record/:id',matchedHandler:'AdminServiceConversation.records'},
+    {line:73,path:'/app/wechat/kefu/chat_list',matchedRoute:'/app/wechat/kefu/chat_list',matchedHandler:'AdminServiceConversation.dialogue'},
+  ].map(row=>({...row,source:supervision,method:'GET',registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==supervision);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==supervision);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=3;
   expect(current.counts).toStrictEqual({callSites:920,pathVariants:958,registered:958,executable:958,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const legacyQueueClear='view/admin-ts/src/api/legacyQueueClear.ts';

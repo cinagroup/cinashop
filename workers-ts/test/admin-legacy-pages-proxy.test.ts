@@ -19,6 +19,7 @@ function proxy(path:string,method='GET',overrides:Record<string,string>={},targe
 afterEach(()=>vi.restoreAllMocks());
 
 const routes = [
+  'GET /app/wechat/kefu', 'GET /app/wechat/kefu/record/7', 'GET /app/wechat/kefu/chat_list',
   'GET /setting/system_out/info/7', 'PUT /setting/system_out/set_up/7', 'POST /setting/system_out/text_out_url',
   'GET /setting/config/storage/form/2','POST /setting/config/storage/config',
   'GET /setting/config/storage/create/2', 'POST /setting/config/storage/4',
@@ -129,4 +130,19 @@ it('preserves the attachment review and request identity through the same-origin
   expect((await proxy(path,'POST',{...review,Origin:'https://elsewhere.example'})).status).toBe(403);
   expect((await proxy(path,'POST',review)).status).toBe(204);
   expect(upstream).toHaveBeenCalledOnce();
+});
+
+it('passes the exact record version for a supervised dialogue and keeps HEAD in the same authorization domain', async () => {
+  const path = '/app/wechat/kefu/chat_list?service_id=7&record_id=41';
+  const version = '"' + 'c'.repeat(64) + '"';
+  const upstream = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, options) => {
+    expect(String(input)).toBe(worker + '/adminapi' + path);
+    expect(new Headers(options?.headers).get('If-Match')).toBe(version);
+    return new Response(null, { status: 204 });
+  });
+  for (const method of ['GET', 'HEAD']) {
+    expect((await proxy(path, method, { 'If-Match': version })).status).toBe(204);
+    expect((await proxy(path, method, { Origin: 'https://foreign.invalid' })).status).toBe(403);
+  }
+  expect(upstream).toHaveBeenCalledTimes(2);
 });

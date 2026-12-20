@@ -732,6 +732,15 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("'real_name' => '" + label + "'");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + url]).toBe('AdminLegacyMerchantShipment.' + handler);
   }
+  for (const [suffix, line, action, handler] of [
+    ['record/:id', 417, 'chat_user', 'records'], ['chat_list', 419, 'chat_list', 'dialogue'],
+  ] as const) {
+    const path = '/adminapi/app/wechat/kefu/' + suffix;
+    const target = 'v1.message.service.StoreService/' + action;
+    expect(routes.admin.find(row => row.method === 'GET' && row.path === path)).toMatchObject({ line, target });
+    expect(lines[line - 1]).toContain("Route::get('wechat/kefu/" + suffix + "', '" + target + "')");
+    expect(snapshot.surfaces.admin.addedExecutable['GET ' + path]).toBe('AdminServiceConversation.' + handler);
+  }
   const clearQueue = '/adminapi/queue/del/wrong_queue/:id/:type';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === clearQueue)).toMatchObject({ line:1675, target:'v1.other.queue.Queue/del_wrong_queue' });
   expect(lines[1674].trim()).toBe("Route::get('del/wrong_queue/:id/:type', 'v1.other.queue.Queue/del_wrong_queue')->option(['real_name' => '清除异常任务队列']);");

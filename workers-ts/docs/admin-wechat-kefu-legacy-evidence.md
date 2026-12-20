@@ -1,6 +1,6 @@
 # 微信客服管理旧路径复核
 
-[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。第六十四批接入[离线客服账号停用](#离线客服账号停用)，第八十二批接入[已停用账号软删除](#已停用账号软删除)。第八十六批接入[添加表单和账号创建](#添加表单和账号创建)。剩余三条及原始复核见文末。
+[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。第六十四批接入[离线客服账号停用](#离线客服账号停用)，第八十二批接入[已停用账号软删除](#已停用账号软删除)。第八十六批接入[添加表单和账号创建](#添加表单和账号创建)。第二百零二批接入[接待记录和对话审阅](#接待记录和对话审阅)，剩余快捷登录。
 
 ## 平台人员管理
 
@@ -47,9 +47,21 @@
 3. 两个动作均要求平台管理员具备 service_account_create.manage、service_directory.view、service_profile.manage、service.manage、user.view。数字菜单不授予新建权限。[服务](../src/services/admin/AdminLegacyServiceDirectory.ts)先在只读快照复核资格，哈希后在写事务锁内复核。保留已删除记录的账号和 UID，拒绝大小写或去首尾空格后重复的账号。检查接待、访客、消息、转接、话术及素材关联。追加只含新记录编号的 service_create 日志，回查全部新建字段及权限。异常整体回滚。重复绑定返回 404，历史冲突或版本变化返回 409。
 4. [隔离 HTTP 测试](../test/admin-legacy-service-create-http.test.ts)覆盖授权、候选过滤、重复提交、密码校验、审计后数据漂移和撤权回滚。未验证真实登录发令牌、原生多连接竞争和外部扫码。
 
-## 仍缺的三项
+## 接待记录和对话审阅
 
-聊天双方及聊天记录两项、快捷登录保留待核。账号重新启用和其他编辑字段未开放。以下保留首次复核时的依据与缺口。
+[路由快照](../audit/legacy-route-authority.json)第 417、419 源行及 [setting.js 管理端调用](../audit/express-author-source-binding-20261026.json)第 470 至 493 行区分按客服编号列出接待记录和查看对话。已确认参数中的客服编号和两个 GET 动作。以下查询字段、选择版本、脱敏与权限是 TS 端的接入合同，未取得旧页面完整报文。
+
+- [后台客服页](../../view/admin-ts/src/pages/kefu/KefuList.vue)为获授权的管理员显示[接待记录审阅](../../view/admin-ts/src/components/ServiceConversationReview.vue)。[客户端](../../view/admin-ts/src/api/serviceConversation.ts)从平台客服目录选择人员，再选会话。身份变化、变更选择或请求失败时清理过期结果，禁止发送消息。保留管理员原来的 `/service/sessions`、`/service/chat` 和 `/service/send` 限制。未签发客服身份。
+- 两条接口只允许平台管理员，普通角色需同时具备 `service.view`、`user.view`、`service_directory.view` 和独立的 `service_record.view`。对话另需 `service_dialogue.view`。数字菜单 319 和历史路径不自动授予。GET、HEAD 均校验身份，禁止覆盖主体或方法、重复查询键及请求正文，响应禁止缓存。
+- `GET /adminapi/app/wechat/kefu/record/:id` 的 id 为客服行号。返回当前有效接待记录编号、客服编号、在线状态、未读数 `mssage_num`、消息类型、开始及更新时间、选择版本。可按 online 和 unread 的 0 或 1 筛选。按更新时间、记录编号降序。不给出顾客 UID、账号、联系方式、头像或最后消息预览。
+- `GET /adminapi/app/wechat/kefu/chat_list` 以 service_id、record_id 及带双引号的 If-Match 版本定位接待关系。版本绑定操作人和登录版本、客服、接待记录和顾客版本。按消息主键倒序，可用 msn_type 1–7 过滤。两条读取都返回 list、count、page、limit，默认每页 20，最多 50，最大偏移 5000。
+- [审阅服务](../src/services/admin/AdminServiceConversation.ts)使用限时、可重复读的只读事务。按[接待关系](../src/services/kefu/KefuOwnership.ts)将 user_id 解析为客服 UID、to_uid 为顾客 UID。拒绝已停用或重复绑定的客服，排除游客、商户、无效用户、其他客服、重复归属及混入商户消息的记录。消息仅限双方的双向平台记录。转接复制会重写发送方，方向表示客服侧或顾客侧，不能据此断定原发言客服。查询不消费未读。
+- 只投影限定长度和字符的普通文字。联系方式、凭证特征、长数字、链接或标记等命中筛选规则时隐藏正文。图片、语音、商品、订单等消息只显示类型、方向、时间和已读状态。自由文本过滤无法保证识别所有个人信息，故保留单独的对话权限。没有把原始消息授权给普通客服目录角色。
+- [HTTP 测试](../test/admin-service-conversation-http.test.ts)使用合成的客服、顾客、消息与角色，核对越权、转接、版本、分页、脱敏和未读数。[页面测试](../test/admin-service-conversation-frontend.test.ts)覆盖真实调用顺序、独立权限、选择变化及过期响应。未访问真实用户会话。
+
+## 剩余快捷登录与原始证据
+
+快捷登录保留待核。账号重新启用和其他编辑字段未开放。以下保留首次复核时的依据与缺口。
 
 | 旧动作 | 已有证据和缺项 |
 | --- | --- |

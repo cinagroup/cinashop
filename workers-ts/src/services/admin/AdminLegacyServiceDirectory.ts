@@ -49,6 +49,7 @@ const platform = (deleted: 0 | 1) => and(person, gt(staff.id, 0), eq(staff.merId
     and other.is_del=0 and other.id<>${staff.id})`);
 
 const active = and(platform(0), eq(staff.accountStatus, 1));
+export { active as activeDirectoryStaff, person as ordinaryDirectoryUser };
 
 // Names are shared with the transfer selector. Do not expose fallback login
 // identifiers or contact information in either the directory or the form.

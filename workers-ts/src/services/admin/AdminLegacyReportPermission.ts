@@ -156,6 +156,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/user/user/extend_info/:id', group: 'user', key: 'user_profile_choices.manage', label: '修改用户自定义单选资料' },
   { path: '/adminapi/agent/stair/order', group: 'distribution', key: 'promoter_orders.view', label: '查看平台推广员下级付款订单' },
   { path: '/adminapi/app/wechat/kefu', group: 'service', key: 'service_directory.view', label: '查看平台客服人员' },
+  { path: '/adminapi/app/wechat/kefu/record/:id', group: 'service', key: 'service_record.view', label: '查看平台客服接待记录' },
+  { path: '/adminapi/app/wechat/kefu/chat_list', group: 'service', key: 'service_dialogue.view', label: '审阅平台客服脱敏对话' },
   { path: '/adminapi/app/wechat/kefu/:id', group: 'service', key: 'service_account_delete.manage', label: '软删除已停用且无接待记录的平台客服', method: 'DELETE' },
   { path: '/adminapi/app/wechat/kefu/add', group: 'service', key: 'service_account_create.manage', label: '为已核实用户新建平台客服账号' },
   { path: '/adminapi/app/wechat/kefu/create', group: 'service', key: 'service_profile.manage', label: '选择客服候选用户和修改客服展示昵称' },
