@@ -171,6 +171,14 @@ it('records pending delivery, cancellation and return receipts without reporting
     ] as const) {
       const rows = () => f.db.select().from(erpOperation).where(eq(erpOperation.kind, kind));
       for (let attempt = 1; attempt <= 2; attempt++) {
+        if (kind === 'refund-receive' && attempt === 2) {
+          // Extra corroborating fields must not create a new business key.
+          const lines = [{...items[0],so_id:ref.so_id}];
+          vi.mocked(ErpProviderClient.prototype.post)
+            .mockResolvedValueOnce({has_next:false,orders:[{...ref,...logistics,status:'sent',ts:1,items:lines}]})
+            .mockResolvedValueOnce({has_next:false,datas:[{...ref,io_id:3,as_id:4,status:'received',ts:1,
+              outer_as_id:'ref-2',items:lines}]});
+        }
         const response = await post(kind, payload);
         const body = await response.json();
         expect(response.status, JSON.stringify(body)).toBe(503);
@@ -267,6 +275,8 @@ it('rejects shop and item ownership mismatches before provider queries or journa
     expect((await post('cancel',{so_id:ref.so_id})).status).toBe(409);
     provider.mockResolvedValueOnce({has_next:false,orders:[{...order,items:[...items,{...items[0],outer_oi_id:'row-B'}]}]});
     expect((await post('deliver',{...delivery,items:[{sku_id:'SAMPLE',qty:1}]})).status).toBe(409);
+    provider.mockResolvedValueOnce({has_next:false,orders:[{...order,items:[{...items[0],so_id:'wrong-parent'}]}]});
+    expect((await post('deliver',delivery)).status).toBe(409);
     const warehouse={...ref,io_id:3,as_id:4,status:'received',ts:1};
     for(const datas of [[warehouse,{...warehouse,io_id:5}],
       ...[{qty:1},{outer_oi_id:'row-B'},{raw_so_id:'other'}].map(part=>[{...warehouse,items:[{...items[0],...part}]}])]){
@@ -478,4 +488,22 @@ it('binds committed stock replays to the full provider snapshot, SKU mapping and
     expect((await stock()).status).toBe(409);
     expect(await state()).toEqual(remapped);
   }, code);
+});
+
+it.each([
+  ['external refund number', {outer_as_id:'other-refund'}],
+  ['receipt order line', {items:[{...items[0],so_id:'other-order'}]}],
+  ['conflicting order aliases', {items:[{...items[0],so_id:'other-order',raw_so_id:ref.so_id}]}],
+] as const)('rejects a contradictory ERP return %s without claiming a receipt',async (_name,change)=>{
+  await withConnection(async()=>{
+    const before=await f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    const provider=vi.mocked(ErpProviderClient.prototype.post);
+    const order={...ref,...logistics,status:'sent',ts:1};
+    const receipt={...ref,io_id:3,as_id:4,status:'received',ts:1,outer_as_id:'ref-2',...change};
+    provider.mockResolvedValueOnce({has_next:false,orders:[order]}).mockResolvedValueOnce({has_next:false,datas:[receipt]});
+    const response=await post('refund-receive',{...ref,as_id:4,action_name:'确认收货',outer_as_id:'ref-2'});
+    expect(response.status).toBe(409);
+    expect(await response.text()).not.toMatch(/other-refund|other-order|ref-2|operation_id|pending_order_mapping/u);
+    expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(before);
+  });
 });

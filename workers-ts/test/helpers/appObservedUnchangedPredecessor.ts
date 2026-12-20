@@ -342,7 +342,19 @@ if(erpReplay.length!==2 || erpReplay.some((row,i)=>
  ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint))
  ||JSON.stringify(erpReplay[1].predecessor)!==JSON.stringify(erpOriginal[2].current))
  throw Error('App ERP replay predecessor scope differs');
-const erpMembers=immutable([...erpReplay,...erpOriginal.filter(row=>row.index!==3378)]);
+const receiptRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-receipt-predecessor-20261220.json'));
+if(sha(receiptRaw)!=='4c46a324e75779b4115ed6c07cb5cba02887f7b7f0fd98dee2f348c4b97f0415')
+ throw Error('App ERP receipt proof differs');
+const receiptRows=immutable(JSON.parse(decodeMembershipAuditBytes(receiptRaw)) as typeof orderMembers);
+const erpReceipt=receiptRows[0];
+if(receiptRows.length!==1 || erpReceipt.index!==3378 || erpReceipt.chunkStart!==3360
+ ||erpReceipt.file!==erpReplay[1].file ||erpReceipt.chunkEntriesSha256!==erpReplay[1].chunkEntriesSha256
+ ||erpReceipt.predecessorCommit!=='341c84f6a3cee5bdcc080bdf8e6224cafd0d4ce0'
+ ||erpReceipt.predecessorTree!=='34f58521a189f04975b8867d5c2f62568580ea5d'
+ ||JSON.stringify(erpReceipt.current)!==JSON.stringify(erpReceipt.checkpoint)
+ ||JSON.stringify(erpReceipt.predecessor)!==JSON.stringify(erpReplay[1].current))
+ throw Error('App ERP receipt predecessor scope differs');
+const erpMembers=immutable([erpReplay[0],erpReceipt,...erpOriginal.filter(row=>row.index!==3378)]);
 const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
 if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
  throw Error('App city cancellation proof differs');
@@ -417,7 +429,10 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
- if(row===erpReplay[1])return applyObservedInverse(predecessor,erpOriginal[2],'ERP provider facts');
+ if(row===erpReceipt){
+  const replay=applyObservedInverse(predecessor,erpReplay[1],'ERP receipt');
+  return applyObservedInverse(replay,erpOriginal[2],'ERP provider facts');
+ }
  const wechat=inventoryMembers.find(member=>member===row && [3758,3765].includes(member.index));
  if(wechat?.appOriginal)return applyObservedInverse(predecessor,{...row,...wechat.appOriginal},'WeChat base selection');
  const env=loginMembers.find(member=>member===row && member.index===2547);
