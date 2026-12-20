@@ -229,7 +229,7 @@ const d313UnchangedInputs = new Set([
   'view/supplier-ts/package.json',
   'view/supplier-ts/src/router.ts',
 ]);
-export const isMembershipInput = (file: string) => file === d309LegacyController || d313UnchangedInputs.has(file) || membershipInputs.some(item => item.file === file);
+export const isMembershipInput = (file: string) => file === 'workers-ts/test/admin-permission.test.ts' || file === d309LegacyController || d313UnchangedInputs.has(file) || membershipInputs.some(item => item.file === file);
 
 // The declaration-only change predates the inventory query's CHAR(8) fix.
 // Restore that exact declaration image before comparing emitted code.
@@ -269,6 +269,17 @@ export function projectMembershipInput(file: string, source: string): string {
   if (file === subscriptionLottery.auth.file) source = reverse(subscriptionLottery.auth, source);
   if (file === unionWitness.auth.file) source = reverse(unionWitness.auth, source);
   if (file === firstBinding.auth.file) source = reverse(firstBinding.auth, source);
+  // Undo the review version only after matching the complete current controller.
+  if (file === 'workers-ts/src/controllers/api/v1/AdminCrudController.ts') source = reverse({
+    file, current: {"bytes": 111890, "sha256": "07c35cfa27907b45f4a688cc5d83350f2018ce01903027f9c706563aa11a33f5", "gitBlobSha1": "7427a6f3224a620a067eeca1ab084f9dd6cb27af"},
+    predecessor: proof.membershipInputs[2].current,
+    inverseEdits: [{"start": 1500, "removeBytes": 107, "restoreUtf8": ""}, {"start": 68486, "removeBytes": 41, "restoreUtf8": ""}, {"start": 68575, "removeBytes": 71, "restoreUtf8": ""}, {"start": 69384, "removeBytes": 176, "restoreUtf8": "  await new UserWithdrawalService(c.get(\"container\")).review(id, status, body.fail_msg);\n"}],
+  }, source);
+  if (file === 'workers-ts/test/admin-permission.test.ts') source = reverse({
+    file, current: {"bytes": 63163, "sha256": "9020ede2f071c7cc12fc2aa2786067953b8171dd8002a5ac8f34a505c0cfacaa", "gitBlobSha1": "92e0494c116ce4816bddb35ba18b701255fb92c4"},
+    predecessor: {"bytes": 62783, "sha256": "0e909d50e58a7c05b239c5af04f46102aa5448b9e4d6499ceb40c74801a41d2f", "gitBlobSha1": "7d6c5f0772ed28183ca1d7dd96ddba2a5cdc62b5"},
+    inverseEdits: [{"start": 23201, "removeBytes": 476, "restoreUtf8": "      expect(requiredAdminPermission(\"GET\", \"/adminapi/supplier/supplier/login/4\")).toBeNull();\n"}],
+  }, source);
   const row = membershipInputs.find(item => item.file === file);
   return row ? reverse(row, source) : source;
 }

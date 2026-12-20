@@ -609,7 +609,19 @@ function stageInputs(stage: string) {
       continue;
     }
     const source = file === 'view/admin-ts/src/pages/finance/ExtractReview.vue'
-      ? reverseMembershipAuditInput(bytes, {
+      ? reverseMembershipAuditInput(reverseMembershipAuditInput(bytes, {
+          file, current: {"bytes": 8659, "sha256": "eb8ac600a74cdb0e7d5b6042d3a80b913017a80c1851a0be50f830d6a1c905a2", "gitBlobSha1": "e44ef0dc1daf7d69d2ad7a5d51be5fc55d252d20"},
+          inverseEdits: [
+            {"start": 116, "after": ["type ReviewItem = ExtractItem & { reviewVersion?: string };\n", "const currentRow = ref<ReviewItem | null>(null);\n"], "before": ["const currentRow = ref<ExtractItem | null>(null);\n"]},
+            {"start": 156, "after": ["async function audit(row: ReviewItem, status: number) {\n"], "before": ["async function audit(row: ExtractItem, status: number) {\n"]},
+            {"start": 158, "after": ["  const decision = { status, reviewVersion: row.reviewVersion };\n", "  if (!previewMode && !/^[a-f0-9]{64}$/.test(decision.reviewVersion ?? \"\")) {\n", "    ElMessage.error(\"提现记录版本缺失，请刷新列表\");\n", "    return;\n", "  }\n"], "before": []},
+            {"start": 166, "after": ["      `确认通过用户「${row.nickname || row.account || row.uid}」的 ¥${row.extractPrice} 提现申请？收款人 ${row.realName}，账号 ${row.extractNumber}。`,\n"], "before": ["      `确认通过用户「${row.nickname || row.account || row.uid}」的 ¥${row.extractPrice} 提现申请？`,\n"]},
+            {"start": 175, "after": ["    await apiAdminExtractStatus(row.id, decision);\n"], "before": ["    await apiAdminExtractStatus(row.id, { status });\n"]},
+            {"start": 185, "after": ["function openReject(row: ReviewItem) {\n", "  if (!previewMode && !/^[a-f0-9]{64}$/.test(row.reviewVersion ?? \"\")) {\n", "    ElMessage.error(\"提现记录版本缺失，请刷新列表\");\n", "    return;\n", "  }\n", "  currentRow.value = { ...row };\n"], "before": ["function openReject(row: ExtractItem) {\n", "  currentRow.value = row;\n"]},
+            {"start": 199, "after": ["    const decision = {\n", "      reviewVersion: currentRow.value.reviewVersion,\n"], "before": ["    await apiAdminExtractStatus(currentRow.value.id, {\n"]},
+            {"start": 203, "after": ["    };\n", "    await apiAdminExtractStatus(currentRow.value.id, decision);\n"], "before": ["    });\n"]}
+          ],
+        }, {"bytes": 8073, "sha256": "871e6a9b91a6e9300c2e4fb830126231344b8ba64846fb531816393cd23eb2a5", "gitBlobSha1": "afd2ea2f3407054f029e0d87021276daf9e2ec85"}), {
           file, current: {"bytes": 8073, "sha256": "871e6a9b91a6e9300c2e4fb830126231344b8ba64846fb531816393cd23eb2a5", "gitBlobSha1": "afd2ea2f3407054f029e0d87021276daf9e2ec85"},
           inverseEdits: [
             {"start": 45, "after": ["        <el-table-column label=\"操作\" width=\"305\" fixed=\"right\">\n"], "before": ["        <el-table-column label=\"操作\" width=\"200\" fixed=\"right\">\n"]},

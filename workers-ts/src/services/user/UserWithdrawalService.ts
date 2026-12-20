@@ -3,7 +3,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { withTx, type Container, type DbClient } from "@/lib/di";
 import { systemConfig, user, userBrokerage, userExtract, userMoney, userRecharge } from "@/models/schema";
 import { normalizeConfigScalar, parseConfigInteger } from "@/utils/config";
-import { ApiException, NotFoundException, ValidateException } from "@/utils/errors";
+import { ApiException, HttpApiException, NotFoundException, ValidateException } from "@/utils/errors";
 import { centsToDecimal, decimalToCents } from "@/services/order/OrderBrokerageService";
 import { authorizeWithdrawalApplication, readWithdrawalApplicationConfig } from "./UserWithdrawalApplicationPolicy";
 import { recordWithdrawalEffects } from "@/services/user/WithdrawalEffectsService";
@@ -122,6 +122,15 @@ async function fingerprint(uid: number, input: ReturnType<typeof normalizedInput
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (v) => v.toString(16).padStart(2, "0")).join("");
 }
 
+async function originalPayee(row: typeof userExtract.$inferSelect, nickname: string) {
+  const { uid, extractType, requestKey, realName, bankCode, bankName, bankAddress, alipayCode, wechat, qrcodeUrl } = row;
+  const amountCents = decimalToCents(row.extractPrice) + decimalToCents(row.extractFee);
+  const input = { extractType, amountCents, requestKey, realName, bankCode, bankName, bankAddress, alipayCode, wechat, qrcodeUrl };
+  if (await fingerprint(uid, input) === row.requestHash) return true;
+  // apply() fills an omitted name with the account nickname after hashing.
+  return realName === nickname && await fingerprint(uid, { ...input, realName: "" }) === row.requestHash;
+}
+
 async function transactionBounds(tx: DbClient) {
   await tx.execute(sql`SET LOCAL lock_timeout = '3s'`);
   await tx.execute(sql`SET LOCAL statement_timeout = '15s'`);
@@ -203,7 +212,8 @@ export class UserWithdrawalService {
   }
 
   /** Manual review, not an external payout. Reject restores gross with a compensating credit. */
-  async review(id: number, status: number, message: unknown = "") {
+  async review(id: number, status: number, message: unknown = "",
+    confirmPayee?: (row: typeof userExtract.$inferSelect) => boolean) {
     if (!Number.isSafeInteger(id) || id <= 0 || ![1, 2, -1].includes(status)) throw new ValidateException("审核参数错误");
     const rejected = status === 2 || status === -1;
     const finalStatus = rejected ? -1 : 1;
@@ -225,6 +235,11 @@ export class UserWithdrawalService {
       if (account.isDel !== 0 || account.deleteTime !== null) {
         throw new ValidateException("提现用户已注销，需人工核对");
       }
+      // Older callers have no list version. A corrected application keeps its
+      // original fingerprint for replay, so it must be reviewed from a fresh list.
+      if (confirmPayee ? !confirmPayee(request) :
+          request.requestKey && request.requestHash && !await originalPayee(request, account.nickname))
+        throw new HttpApiException("收款资料已变化，请刷新列表并重新审核", 409, 409);
       if (!rejected && request.extractType === "weixin") {
         // Only a single explicit manual configuration permits this decision.
         // Do not infer a manual payout from a missing or ambiguous setting.

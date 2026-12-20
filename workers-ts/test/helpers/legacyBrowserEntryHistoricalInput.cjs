@@ -70,6 +70,14 @@ function projectLegacyProviderReader(file,source){
   if(file!==couponReader)return source;
   if(typeof source!=='string')throw Error('Coupon window reader complete current source differs');
   // Restore the 3243dc3b reader before its independent supplier selector.
+  const permissionReader=Buffer.from(source,'utf8');
+  if(!matches(permissionReader,{"bytes": 39411, "sha256": "afe309ac87063db92f4b05462ab4652446a6fe5e5bb7da5ff8fc1444daee4051", "gitBlobSha1": "059d0eb921404e4a9469988bbf5741d0e94b48c9"})||decode(permissionReader)!==source)
+    throw Error('Coupon window reader complete current source differs');
+  source=decode(Buffer.concat([permissionReader.subarray(0,22174),permissionReader.subarray(22229)]));
+  const reviewReader=Buffer.from(source,'utf8');
+  if(!matches(reviewReader,{"bytes": 39356, "sha256": "ec2480430b960bd1ca657384ad7fdf77edea00d7a3273d8445047ac289b91b84", "gitBlobSha1": "7bfa94c46f5c2e6f9d0807a2b48a2f808b801606"})||decode(reviewReader)!==source)
+    throw Error('Coupon window reader complete current source differs');
+  source=decode(Buffer.concat([reviewReader.subarray(0,25107),reviewReader.subarray(26477)]));
   const consentReader=Buffer.from(source,'utf8');
   if(!matches(consentReader,{"bytes": 37986, "sha256": "a7add17d4c4b3915141037bf8a1804e03f2dbd3c246ae073cbfb101b86b0be8f", "gitBlobSha1": "c6274bbf9caf6c0ae3a205c41035b4bc35dbe4c5"})||decode(consentReader)!==source)
     throw Error('Coupon window reader complete current source differs');

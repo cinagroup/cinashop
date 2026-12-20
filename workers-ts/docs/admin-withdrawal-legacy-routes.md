@@ -5,8 +5,8 @@
 | 方法和旧路径 | 权限 | 输入与结果 |
 | --- | --- | --- |
 | GET `/adminapi/finance/extract` | `extract.view` | 采用[提现目录合同](admin-withdrawal-directory-contract.md)的查询、列表、统计和媒体可用性字段。HEAD 同权。 |
-| PUT `/adminapi/finance/extract/adopt/:id` | `extract.manage` | 接受空 JSON 对象或数值 `status=1`，登记人工审核通过。 |
-| PUT `/adminapi/finance/extract/refuse/:id` | `extract.manage` | 要求 `fail_msg` 非空，最多 255 个字符。可附数值 `status=2` 或 `-1`，最终状态为 `-1`。 |
+| PUT `/adminapi/finance/extract/adopt/:id` | `extract.manage` | 原资料可接受空 JSON 对象或数值 `status=1`，登记人工审核通过。[更正后需版本](#收款资料更正后的审核)。 |
+| PUT `/adminapi/finance/extract/refuse/:id` | `extract.manage` | 要求 `fail_msg` 非空，最多 255 个字符。可附数值 `status=2` 或 `-1`，最终状态为 `-1`。[更正后需版本](#收款资料更正后的审核)。 |
 | GET `/adminapi/finance/extract/remark/:id` | `extract.manage` | `UserExtract/remarkForm` 返回内部备注编辑表单，HEAD 同权。 |
 | PUT `/adminapi/finance/extract/remark/:id` | `extract.manage` | `UserExtract/remarkUpdate` 仅接收 `mark` 和隐藏的 `revision`，保存成功返回 `data: null`。 |
 
@@ -17,6 +17,14 @@
 微信人工通过要求平台 `brokerage_type` 只有一条明确的手工配置 `0`。缺失、歧义、自动或异常配置均不允许标记成功。审核在锁内使用 `FOR SHARE` 重新读取配置，沿用现有 Admin 的 `system_config` 读写权限。测试以独立内存角色核验该锁，不改授权计划。处理器不调用打款、消息投递或支付服务。
 
 [合成测试](../test/admin-withdrawal-legacy-http.test.ts)覆盖两套统计范围、权限、非法输入、审核重放、缺失扣款、受限配置锁及操作日志失败导致的整笔回滚。
+
+## 收款资料更正后的审核
+
+[审核列表](../src/controllers/api/v1/AdminCrudController.ts)的 `GET /adminapi/extract/list` 及 `/api/admin/extract/list` 在每行提供 `reviewVersion`。它绑定审核员、密码版本、会话到期时间、申请、原金额和收款字段。与提现目录的媒体 `revision` 及资料更正表单的 `revision` 分开。审核通过和拒绝两种操作都可在 JSON 正文传 `reviewVersion`，旧版 PUT 和新版 POST 共用同一核对逻辑。
+
+[资料更正](admin-finance-and-point-form-evidence.md#申请人确认的收款资料更正)保留初次申请的请求指纹。[审核服务](../src/services/user/UserWithdrawalService.ts)锁定申请后，核对页面提交的[版本](../src/services/admin/WithdrawalReviewVersion.ts)。旧客户端没带版本时，对带原请求键和指纹的申请重算初次申请内容，兼容申请时未填姓名而以昵称补全的情形。无法还原原指纹或提供的版本不匹配时返回 409，要求刷新列表。无请求指纹的历史申请无法走资料更正，保留原审核流程。已完成的同结果重放不产生新流水。
+
+[后台页面](../../view/admin-ts/src/pages/finance/ExtractReview.vue)打开确认框时保留当时的版本。通过前可核对姓名和账号。拒绝确认使用打开时的申请快照。[合成测试](../test/admin-withdrawal-correction-http.test.ts)覆盖新旧两条审核链、过期页面、其他管理员、丢失版本、刷新后提交和结果重放。人工通过只记一笔净出账，拒绝只退回一笔原佣金。
 
 ## 备注的归属和适用范围
 

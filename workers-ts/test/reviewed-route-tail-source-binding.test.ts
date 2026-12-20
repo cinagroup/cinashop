@@ -274,6 +274,8 @@ describe('reviewed current route tail retains dated proofs and proves real curre
         contents = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(dated); restored.add(source.file);
         for (const changed of [dated, Buffer.concat([physical, Buffer.from('\n')]), physical.subarray(1)])
           expect(() => projectReviewedRouteTailReportSource(source.file, changed)).toThrow();
+      } else if (source.file === 'view/admin-ts/src/pages/agent/AgentList.vue') {
+        contents = projectAdminLegacyOperationsPredecessor(source.file, readNative(source.file));
       } else contents = read(source.file);
       expect(sha(peelMessageCenterSourceIfPresent(source.file,contents).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
     }

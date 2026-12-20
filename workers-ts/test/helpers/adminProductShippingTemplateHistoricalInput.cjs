@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== 'c2ff8b16d4cc38a5d129fcdbb7e9a10c52f118bd5a312bc564f2f6b6349212fd') {
+if (sha(operationsRaw) !== 'a083fd71feb2710cfb7de54bbe74aaab9b251d1e53bad8eb96cf6cd111b20126') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -141,9 +141,9 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[38].predecessor.sha256 !== '512c97f46b0ef63c0ce4c4a545b19689dc66f40a652bac8a0206a016b386e3c8'
   || operations.sources[37].predecessor.sha256 !== '8a05057e9f2b9ceea427fc4b0498c49ef272369c57940eba0aa402f22ddb8b25'
   || operations.sources[36].predecessor.sha256 !== '025898377ebe141648a0852f0bacb5711c3cf5a8adc3e5653cd7a48ddc7d1348'
-  || operations.sources[35].current.sha256 !== 'd7e1eb587b4ddbd7faa883b67a8c2d2c6996e17838ba080fe32710fd7372a322'
+  || operations.sources[35].current.sha256 !== '6b3f21a207dc834c46765941227c03fae1267d98f2109fc7fecc350f78bdd2f2'
   || JSON.stringify(operations.sources[35].predecessor) !== JSON.stringify(proof.sources[5].current)
-  || operations.sources[34].current.sha256 !== '9f1642285749f23135deef25257dd240e32ebca7ea092b67d25c1da8ef9c50de'
+  || operations.sources[34].current.sha256 !== '5a11afea7c516b5217758f82d471589ed3a27ab2dba01710524940ce1954defc'
   || operations.sources[34].predecessor.sha256 !== '303a18924f8f79f71d27a2e9310dcca3c08e97da0f4aad083355ba94524d3389'
   || operations.sources[34].inverseEdits.length !== 2 || operations.sources[34].inverseEdits.some(edit => edit.beforeBase64 !== '')
   || operations.sources[33].predecessor.sha256 !== 'a5fdb80796e76709a917f32b2df41551fcd2e939edf71bd0958711dfa6c1628b'
@@ -268,7 +268,18 @@ function projectAdminLegacyOperationsPredecessor(file, source) {
   const beforeCancellation = projectSource(file, beforeStoreLogin, {sources:[cancelRoute]}, 'Consumer cancellation');
   const beforeSwitch = projectSource(file, beforeCancellation, accountSwitch, 'Consumer switch');
   const previous = projectSource(file, beforeSwitch, consumer, 'Consumer coupon and image');
-  return projectSource(file, previous, operations, 'Admin legacy operations');
+  const dated = projectSource(file, previous, operations, 'Admin legacy operations');
+  if (file === operations.sources[35].file) {
+    const prior = previous.replace("      } else if (source.file === 'view/admin-ts/src/pages/agent/AgentList.vue') {\n        contents = projectAdminLegacyOperationsPredecessor(source.file, readNative(source.file));\n", '');
+    if (sha(Buffer.from(prior)) !== 'd7e1eb587b4ddbd7faa883b67a8c2d2c6996e17838ba080fe32710fd7372a322')
+      throw Error('Route tail agent predecessor differs');
+  }
+  if (file === operations.sources[34].file) {
+    const decision = previous.replace('status, body, c.env.APP_KEY);', 'status, body);');
+    if (sha(Buffer.from(decision)) !== '9f1642285749f23135deef25257dd240e32ebca7ea092b67d25c1da8ef9c50de')
+      throw Error('Withdrawal decision controller predecessor differs');
+  }
+  return dated;
 }
 
 // The provider reader consumes these bytes before the browser history,

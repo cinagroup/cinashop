@@ -1,6 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { systemAttachment, systemConfig, systemLog, systemRole, user, userBrokerage, userExtract, storeOrderOutbox } from '@/models/schema';
+import { WITHDRAWAL_APPLICATION_NOTICE_SQL } from '@/migrations/withdrawalApplicationNotice';
+import { WITHDRAWAL_EFFECTS_SQL } from '@/migrations/withdrawalEffects';
+import { systemMessage, capitalFlow, orderNotificationDelivery, systemAttachment, systemConfig, systemLog, systemRole, user, userBrokerage, userExtract, storeOrderOutbox } from '@/models/schema';
 import { UserWithdrawalService } from '@/services/user/UserWithdrawalService';
 import { createToken, md5 } from '@/utils/jwt';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
@@ -15,9 +17,12 @@ const details = { real_name: '张小某', extract_number: '2345678901234567', ba
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>, owner: string, other: string, service: UserWithdrawalService, id: number, request: string;
 beforeAll(async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(Error('unexpected network')));
-  f = await adminLegacyHttp([user, userBrokerage, userExtract, systemConfig, systemLog, systemAttachment, storeOrderOutbox],
+  f = await adminLegacyHttp([user, userBrokerage, userExtract, systemConfig, systemLog, systemAttachment, storeOrderOutbox, capitalFlow, orderNotificationDelivery, systemMessage],
     [full, grant, 'extract.manage', 'extract.view', '728', full + ',728', full + ',order.view']);
   session.mockReturnValue(f.session);
+  await f.exec(WITHDRAWAL_EFFECTS_SQL);
+  await f.exec(WITHDRAWAL_APPLICATION_NOTICE_SQL);
+  await f.exec('CREATE UNIQUE INDEX correction_outbox_key ON store_order_outbox(event_key)');
   service = new UserWithdrawalService(f.session.container);
   owner = 'Bearer ' + (await createToken(7,'api',md5('test'),f.env.APP_KEY)).token;
   other = 'Bearer ' + (await createToken(8,'api',md5('test'),f.env.APP_KEY)).token;
@@ -27,7 +32,7 @@ afterAll(async () => {
   finally { vi.unstubAllGlobals(); await f?.close(); }
 });
 beforeEach(async () => {
-  await f.exec('TRUNCATE "user", user_brokerage, user_extract, system_config, system_log, system_attachment, store_order_outbox RESTART IDENTITY');
+  await f.exec('TRUNCATE "user", user_brokerage, user_extract, system_config, system_log, system_attachment, store_order_outbox, capital_flow RESTART IDENTITY');
   await f.db.update(systemRole).set({ rules: full }).where(eq(systemRole.id, 8100));
   await f.db.insert(user).values([7,8].map(uid => ({ uid, pwd: 'test', brokeragePrice: '100.00' })));
   await f.db.insert(systemConfig).values(Object.entries({ user_extract_min_price: '1.00', user_extract_max_price: '999.00',
@@ -144,4 +149,38 @@ it.each(['alipay','weixin'])('checks live %s manual mode and the exact owner and
     await f.db.update(systemConfig).set({ value: '1' }).where(eq(systemConfig.menuName,'brokerage_type'));
     expect((await admin()).status).not.toBe(200);
   }
+});
+
+it.each([['legacy',1],['modern',1],['legacy',2],['modern',2]] as const)(
+  'blocks %s decision %s from a list opened before correction', async (kind, status) => {
+  const version = async () => {
+    const res = await f.request('/adminapi/extract/list',full);
+    const json = await res.json<{data:{list:{id:number;reviewVersion:string}[]}}>();
+    return json.data.list.find(row => row.id === id)!.reviewVersion;
+  };
+  const decide = async (reviewVersion?: string, role = full) => {
+    const legacy = kind === 'legacy';
+    const res = await f.request(legacy ? base + (status === 1 ? 'adopt/' : 'refuse/') + id : '/adminapi/extract/status/' + id,
+      role, legacy ? 'PUT' : 'POST', JSON.stringify({ status, reviewVersion, fail_msg: status === 2 ? '资料不符' : undefined }));
+    return res.json<{status:number}>();
+  };
+  const stale = await version();
+  expect((await admin(await approved(), 'save')).status).toBe(200);
+  const before = await state();
+  expect((await decide(stale)).status).toBe(409);
+  expect(stale).toMatch(/^[a-f0-9]{64}$/);
+  expect((await decide()).status).toBe(409);
+  const fresh = await version();
+  expect(fresh).not.toEqual(stale);
+  expect((await decide(fresh, 'extract.manage')).status).toBe(409);
+  expect(await state()).toEqual(before);
+  expect(await f.db.select().from(capitalFlow)).toEqual([]);
+  expect((await decide(fresh)).status).toBe(200);
+  const after = await state();
+  expect(after.rows[0]).toMatchObject({status:status === 1 ? 1 : -1, realName:details.real_name});
+  expect((await decide(fresh)).status).toBe(200);
+  expect(await state()).toEqual(after);
+  expect(await f.db.select().from(capitalFlow)).toHaveLength(status === 1 ? 1 : 0);
+  expect(after.debit.filter(row => row.type === 'extract_fail')).toHaveLength(status === 1 ? 0 : 1);
+  expect(after.accounts[0].brokeragePrice).toBe(status === 1 ? '90.00' : '100.00');
 });

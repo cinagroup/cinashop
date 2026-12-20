@@ -4,26 +4,30 @@ import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { afterEach, expect, it, vi } from 'vitest';
 
-async function mount(side: 'admin' | 'uniapp', name: string, props: object) {
+async function mount(side: 'admin' | 'uniapp', name: string, props: object, adapter?: (config: any) => Promise<unknown>) {
   const root = resolve(import.meta.dirname, '../../view/' + side + '-ts');
   const require = createRequire(resolve(root, 'package.json'));
   const { parse, compileScript, compileTemplate } = require('@vue/compiler-sfc');
-  const filename = resolve(root, 'src/components/' + name + '.vue');
+  const page = name === 'ExtractReview';
+  const filename = resolve(root, (page ? 'src/pages/finance/' : 'src/components/') + name + '.vue');
   const parent = side === 'admin' ? 'finance/ExtractReview' : 'user/withdrawalReceipt';
-  expect(readFileSync(resolve(root, 'src/pages/' + parent + '.vue'), 'utf8')).toContain('<' + name);
+  if (!page) expect(readFileSync(resolve(root, 'src/pages/' + parent + '.vue'), 'utf8')).toContain('<' + name);
   const { descriptor, errors } = parse(readFileSync(filename, 'utf8'), { filename });
   expect(errors).toEqual([]);
   const script = compileScript(descriptor, { id: name });
   expect(compileTemplate({ source: descriptor.template.content, filename, id: name,
     compilerOptions: { bindingMetadata: script.bindings } }).errors).toEqual([]);
   const bundle = await build({ absWorkingDir: root, bundle: true, platform: 'node', format: 'cjs',
-    alias: { '@': resolve(root, 'src') }, write: false, external: ['vue','pinia','axios','vue-router'],
+    alias: { '@': resolve(root, 'src') }, write: false, external: ['vue','pinia','axios','vue-router','element-plus','*.vue'],
     define: { 'import.meta.env.DEV': 'false' },
     stdin: { loader: 'ts', resolveDir: root, contents: script.content +
       "\nexport { useAuthStore } from '@/stores/auth';" +
       (side === 'admin' ? "export { default as http } from '@/utils/request';" : '') } });
   const mod = { exports: {} as any };
-  new Function('require','module','exports',bundle.outputFiles[0].text)(require,mod,mod.exports);
+  const confirm = vi.fn(async (_message:string) => {}), error = vi.fn();
+  const load = (file:string) => file === 'element-plus' ? { ElMessageBox:{ confirm }, ElMessage:{ error, success:vi.fn() } }
+    : file.endsWith('.vue') ? {} : require(file);
+  new Function('require','module','exports',bundle.outputFiles[0].text)(load,mod,mod.exports);
   const { default: component, http, useAuthStore } = mod.exports;
   const { createRenderer, reactive, proxyRefs } = require('vue');
   const renderer = createRenderer({ createComment: () => ({}), insert() {}, remove() {}, parentNode: () => null, nextSibling: () => null });
@@ -33,15 +37,16 @@ async function mount(side: 'admin' | 'uniapp', name: string, props: object) {
     panel = proxyRefs(component.setup(reactive(props), { expose() {}, emit }));
     return () => null;
   } });
-  if (side === 'admin') app.provide(require('vue-router').routeLocationKey, reactive({ fullPath: '/finance/extract' }));
+  if (side === 'admin') app.provide(require('vue-router').routeLocationKey, reactive({ fullPath: '/finance/extract', query:{} }));
   app.use(require('pinia').createPinia());
   const auth = useAuthStore();
   if (side === 'admin') {
     auth.userInfo = { id: 81, level: 1 };
     auth.uniqueAuth = ['extract.manage'];
   }
+  if (adapter) http.defaults.adapter = adapter;
   app.mount({});
-  return { app, auth, panel, emit, http };
+  return { app, auth, panel, emit, http, confirm, error };
 }
 afterEach(() => vi.unstubAllGlobals());
 const confirmation = 'a'.repeat(150), id = 11, expires = () => Math.floor(Date.now()/1000) + 600;
@@ -150,5 +155,36 @@ it('disables correction when the channel is unavailable and allows a fresh attem
     panel.reset();
     await panel.open();
     expect(request).toHaveBeenCalledTimes(2);
+  } finally { app.unmount(); }
+});
+
+it('sends the version seen when opening each approval or refusal and blocks missing versions', async () => {
+  vi.stubGlobal('localStorage',{ getItem:(key:string) => key === 'admin_token' ? 'session' : null });
+  vi.stubGlobal('window', { dispatchEvent:vi.fn() });
+  const calls: any[] = [];
+  const version = 'd'.repeat(64);
+  const { app, panel, confirm, error } = await mount('admin','ExtractReview',{},async config => {
+    if (config.method === 'post') calls.push(JSON.parse(config.data));
+    return { config, status:200, data:{status:200, data:config.method === 'get' ? {list:[],total:0} : null} };
+  });
+  try {
+    const row = { id, uid:7, extractPrice:'9.75', realName:details.real_name, extractNumber:details.extract_number };
+    await panel.audit(row, 1);
+    panel.openReject(row);
+    expect(error).toHaveBeenCalledTimes(2);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(panel.rejectVisible).toBe(false);
+    const original = { ...row, reviewVersion:version };
+    confirm.mockImplementationOnce(async message => {
+      expect(message).toContain(details.extract_number);
+      original.reviewVersion = 'e'.repeat(64);
+    });
+    await panel.audit(original, 1);
+    panel.openReject(original);
+    original.reviewVersion = 'f'.repeat(64);
+    panel.rejectReason = '资料需核对';
+    await panel.confirmReject();
+    expect(calls).toEqual([{status:1, reviewVersion:version},
+      {status:2, reviewVersion:'e'.repeat(64), fail_msg:'资料需核对'}]);
   } finally { app.unmount(); }
 });
