@@ -8,6 +8,9 @@ import { historyEntries, historyLabel, readWorkHistory } from '@/services/admin/
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import { assertAdminConfirmation } from '@/middleware/private-confirmed-admin-get';
 import { chatVersion, deletionTag, deleteChatTemplate } from '@/services/admin/AdminWorkChatTemplateDelete';
+import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { reminderInput, remindGroup } from '@/services/admin/AdminWorkReminder';
+import { authorizeReminder, reminderScope } from '@/services/admin/AdminWorkReminderScope';
 import { jsonOk } from '@/utils/json';
 
 // Lists may be imported as CSV or JSON arrays. Count entries, including
@@ -42,7 +45,10 @@ function detail(type: 0 | 1) {
       }).from(template).where(and(eq(template.id, Number(raw)), eq(template.type, type))).limit(1);
       if (!row) throw new NotFoundException('未找到该类型的群发记录');
       const { users, include, exclude, failed, content, stamp, ...metadata } = row;
-      return { tag: stamp ? deletionTag(c.env,actor,live,row,stamp) : undefined, data: { ...metadata, name: historyLabel(metadata.name), assigned_member_count: historyEntries(users), include_label_count: historyEntries(include),
+      const review=c.req.header('X-Admin-Confirmed')==='review-work-reminder:'+type+':'+raw;
+      if (review) authorizeReminder(live);
+      const reminder=review ? (await reminderScope(db,c.env,actor,{id:row.id,type},Math.floor(Date.now()/1000))).review : null;
+      return { tag: stamp ? deletionTag(c.env,actor,live,row,stamp) : undefined, data: { ...metadata, ...(reminder ? {reminder} : {}), name: historyLabel(metadata.name), assigned_member_count: historyEntries(users), include_label_count: historyEntries(include),
         exclude_label_count: historyEntries(exclude), failed_recipient_count: historyEntries(failed), ...preview(content),
         catalog_authority: 'postgresql_imported_history', remote_write_authority: 'not_migrated_requires_idempotent_outbox',
         pii_display: 'masked' } };
@@ -86,4 +92,15 @@ export async function remove(c:Context<AppHonoEnv>) {
   const actor={id:c.get('adminId')??0,authVersion:c.get('socketAuthVersion')??'',expiresAt:c.get('socketTokenExp')??0};
   return jsonOk(c,await deleteChatTemplate(c.get('container'),actor,c.env,id,c.req.header('If-Match')??'',
     c.req.header('Idempotency-Key')??''));
+}
+
+export async function remind(c:Context<AppHonoEnv>) {
+  const req=c.req.raw;
+  if (['x-admin-id','x-supplier-id','x-tenant-id','x-store-id','x-merchant-id','x-http-method-override',
+    'x-method-override','x-original-method','x-http-method'].some(h=>req.headers.has(h)))
+    throw new ValidateException('群发提醒请求无效');
+  const input=reminderInput(await legacyWriteBody(req,512),c.req.header('Idempotency-Key')??'',c.req.header('If-Match')??'');
+  assertAdminConfirmation(req,'X-Admin-Confirmed',['remind-group',input.type,input.id,input.task_id,input.requestId].join(':'));
+  const actor={id:c.get('adminId')??0,authVersion:c.get('socketAuthVersion')??'',expiresAt:c.get('socketTokenExp')??0};
+  return jsonOk(c,await remindGroup(c.get('container'),actor,c.env,input));
 }

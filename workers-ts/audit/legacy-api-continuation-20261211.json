@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "ae93cda3e80bba32ab517c14875bdb6d57c75e16abf9b726409b6b5fbb3d8e7c",
+  "adminRoutesSha256": "836efb8a603fff800127c726845766db57050ad308209c0ad85e33f75a0c1021",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3733,
-    "matched": 1776,
-    "executableMatched": 1755,
+    "ts": 3734,
+    "matched": 1777,
+    "executableMatched": 1756,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 112
+    "actionableMissing": 111
   },
   "adminClient": {
-    "callSites": 900,
-    "pathVariants": 938,
-    "registered": 938,
-    "executable": 938,
+    "callSites": 903,
+    "pathVariants": 941,
+    "registered": 941,
+    "executable": 941,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1792,
-        "matched": 1055,
-        "executableMatched": 1040,
+        "ts": 1793,
+        "matched": 1056,
+        "executableMatched": 1041,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 98
+        "actionableMissing": 97
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -602,6 +602,7 @@
         "POST /adminapi/work/channel/cate": "AdminWorkCategory.add",
         "POST /adminapi/work/channel/code/bactch/cate": "AdminWorkCategory.move",
         "POST /adminapi/work/client/count": "AdminWorkClientCount.count",
+        "POST /adminapi/work/group_template/sendMessage": "AdminWorkTemplateHistory.remind",
         "PUT /adminapi/agent/spread": "AdminPromoterDirectory.setParent",
         "PUT /adminapi/agent/stair/delete_spread/:uid": "AdminPromoterDirectory.unlink",
         "PUT /adminapi/agent/stair/delete_system_spread/:uid": "AdminPromoterDirectory.revoke",
@@ -802,7 +803,6 @@
         "POST /adminapi/system/timer/update/:id",
         "POST /adminapi/user/user_level/save_task",
         "POST /adminapi/work/channel/code",
-        "POST /adminapi/work/group_template/sendMessage",
         "POST /adminapi/work/group_template_chat",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/serve/sms/sign",
@@ -815,9 +815,6 @@
         "PUT /adminapi/user/user_level/set_task_show/:id/:is_show"
       ],
       "openContractSubsetByDocument": {
-        "admin-legacy-work-directory.md": [
-          "POST /adminapi/work/group_template/sendMessage"
-        ],
         "admin-legacy-sign-day-contract.md": [
           "GET /adminapi/setting/group_data/:id",
           "GET /adminapi/setting/order_data/:id",

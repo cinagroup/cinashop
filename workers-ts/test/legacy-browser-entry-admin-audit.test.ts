@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('66b0824f9f9011dad0459b96fb027cf8e97e398f37ccaa06a9a55b27b79e6150');
+  expect(sha(prior)).toBe('52161bcd6fb43d9025c6df43c50e57db49abc1c2ea83910f2599f924cabc6a65');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,20 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:903,pathVariants:941,registered:941,executable:941,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const reminderFile='view/admin-ts/src/api/workGroupReminder.ts';
+  expect(current.frontendSources.filter(row=>row.file===reminderFile)).toStrictEqual([
+    {file:reminderFile,sha256:sha(readFileSync(resolve(root,reminderFile)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===reminderFile)).toStrictEqual([
+    {line:25,method:'GET',matchedRoute:'/work/group_template/:id',matchedHandler:'AdminWorkTemplateHistory.client'},
+    {line:26,method:'GET',matchedRoute:'/work/group_template_chat/:id',matchedHandler:'AdminWorkTemplateHistory.chat'},
+    {line:52,method:'POST',matchedRoute:'/work/group_template/sendMessage',matchedHandler:'AdminWorkTemplateHistory.remind'},
+  ].map(row=>({...row,source:reminderFile,path:row.matchedRoute.replace(':id',':param'),registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==reminderFile);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==reminderFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=3;
   expect(current.counts).toStrictEqual({callSites:900,pathVariants:938,registered:938,executable:938,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const chatFile='view/admin-ts/src/api/workChatTemplateDelete.ts';

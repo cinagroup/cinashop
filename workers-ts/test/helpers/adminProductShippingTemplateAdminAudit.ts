@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 934342, sha256: '85a1eed1d24525dcebf453539fe583b8c42a1719f837b3271f66fa9b193647a3',
-    gitBlobSha1: '97cf79721ec857b3f3925a2b9596d27ab4201ff7',
+    bytes: 935721, sha256: 'b41a1b6ccc44148afbdbb361278b5a8e8421d9c5e6fce479d67b7afadc1351ed',
+    gitBlobSha1: 'a759f7a42945fd8652bc6b500830189ec6bd51b9',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,16 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const reminderClient = 'view/admin-ts/src/api/workGroupReminder.ts';
+  const reminderCalls = report.calls.filter(row=>row.source===reminderClient);
+  if (report.frontendSources.filter(row=>row.file===reminderClient).length!==1
+    || reminderCalls.some(row=>row.availability!=='executable' || row.path!==row.matchedRoute?.replace(':id',':param'))
+    || reminderCalls.map(row=>row.method+' '+row.path+'='+row.matchedHandler).join(',')!==
+      'GET /work/group_template/:param=AdminWorkTemplateHistory.client,GET /work/group_template_chat/:param=AdminWorkTemplateHistory.chat,POST /work/group_template/sendMessage=AdminWorkTemplateHistory.remind')
+    throw Error('Admin work reminder calls differ');
+  report.calls=report.calls.filter(row=>row.source!==reminderClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==reminderClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=3;
   const chatClient = 'view/admin-ts/src/api/workChatTemplateDelete.ts';
   const chatCalls = report.calls.filter(row=>row.source===chatClient);
   if (report.frontendSources.filter(row=>row.file===chatClient).length!==1 || chatCalls.length!==2

@@ -47,3 +47,14 @@
 - [删除事务](../src/services/admin/AdminWorkChatTemplateDelete.ts)把管理员、会话、编号以及包含隐藏字段的完整行版本绑定到 ETag。只允许未发送、无失败信息、未关联投递的 type=1 模板。立即发送的历史记录要求计划时间为 0，定时发送要求执行时仍未到期。拒绝无效类型和失败记录。写操作再次比对行版本，删除、校验、回执及权限复查在同一事务完成。成功返回 id、type、request_id、replayed。原请求同会话重放不会重复删除，编号已复用或请求冲突时拒绝。审计记录不含内容及收件人。
 - 新增[可选外键前置 SQL](../scripts/admin-work-chat-template-reference.sql)，不自动执行。必须在导入完成后由所有者安装，存在孤立关系时停止。受限外键保护并发插入的消息关系。[权限审计](../src/migrations/adminWorkChatDelete.ts)要求同时选择 ADMIN_WORK_DELIVERY_READER 和 ADMIN_WORK_CHAT_DELETE，限当前管理端登录，验证模板表结构、直接 DELETE 授权及不可级联的引用约束。默认运行角色仍只读，本次没有执行任何真实授权。
 - [合成测试](../test/admin-work-chat-delete-http.test.ts)覆盖角色、菜单、版本冲突、发送状态、关联引用、缺失外键、回执失败回滚、重放以及 Axios 客户端。没有验证真实多连接并发或企业微信远端行为。
+
+## 提醒成员完成群发
+
+[旧路由第 167 行](../audit/legacy-route-authority.json#L4786)将 POST `/adminapi/work/group_template/sendMessage` 指向 GroupTemplate/sendMessage。[归档路由](../audit/bargain-records-source-binding-20261027.json)标注“提醒发送”，[页面调查](../scripts/admin-work-frontend-parity-audit.ts#L136)覆盖客户和客户群。未取得旧方法体及请求和响应样本。下列为当前管理端显式确认协议，不声称兼容未验证的旧请求体。只提醒员工，不创建群发、不代替员工向客户发送消息。
+
+- [管理端](../../view/admin-ts/src/api/workGroupReminder.ts)按类型读取本地模板详情，带 X-Admin-Confirmed 值 `review-work-reminder:类型:模板编号`。普通详情没有提醒数据。额外的 reminder 含 issued_at、revision 和 choices。每个仍有待发送成员的消息只返回首条本地任务编号 task_id、待发送人数 pending 和总人数 members。多条消息时必须选择一条，再确认人数。
+- POST 仅接受 JSON 整数 id、type、task_id、issued_at。类型 0 为客户，1 为客户群。If-Match 传带双引号的 revision，Idempotency-Key 传小写 UUID v4，X-Admin-Confirmed 为 `remind-group:类型:模板编号:任务编号:请求号`。成功回传 id、type、task_id、request_id、replayed、reminded。客户端不接触企业标识、消息标识、员工标识或凭据。
+- [范围检查](../src/services/admin/AdminWorkReminderScope.ts)要求平台身份，非超级管理员须同时有 work_history.view、enterprise_wechat.manage、work_group_reminder.manage。数字菜单不能授予提醒权。默认关闭。须将 WECHAT_WORK_GROUP_REMINDER_CORP_ID 绑定到核验过的历史企业，WECHAT_WORK_EXTERNAL_CONTACT_FULL_VISIBILITY 为 verified，并具备独立客户联系密钥。沿用对应历史读取前提、[投递表只读权限](../src/migrations/adminWorkDailyReader.ts)和平台权限写事务的授权及日志权限。未增加默认数据库授权。
+- 仅接受 send_type 为 1 的模板，最多 32 条消息、2000 项任务。按消息去重，拒绝跨模板关联及不唯一、停用或跨企业成员。按[安装 SQL](../audit/product-unit-author-source-binding-20261026.json)核对员工任务 0 未发送、2 已发送。版本绑定会话、企业、凭据、模板和任务，确认期限五分钟。服务端按[群发成员任务接口](https://s.apifox.cn/apidoc/docs-site/406014/api-10061654)逐页核对完整员工集合和状态，不一致就终止。
+- [提醒写入](../src/services/admin/AdminWorkReminder.ts)在管理员写锁内复查权限、版本、额度及请求号，将意图提交到 system_log 后才调用[提醒接口](https://s.apifox.cn/apidoc/docs-site/406014/api-53308121)。同一企业同一消息跨管理员在滚动 24 小时最多三次。网络调用期间不持有数据库事务，远端状态仍可能在核对后变化。成功回执另行提交。相同请求可回放已确认结果，缺失回执或结果不明时返回 409 并阻止该消息再次提醒，须人工核对。保留意图及回执是防重前提。额度耗尽返回 429，历史目录不可信返回 404，缺少显式企业配置或远端读取失败返回 503。
+- [合成测试](../test/admin-work-group-reminder-http.test.ts)使用隔离数据库和模拟企微传输，覆盖两种对象、换号、取消确认、撤权、重复请求、在途请求、分页不完整、超额和回执丢失。未使用真实凭据或发出外部提醒。

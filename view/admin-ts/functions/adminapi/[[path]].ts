@@ -12,6 +12,7 @@ const legacyOperations = new Set([
   "POST /is_captcha", "GET /ajcaptcha", "GET /captcha_pro", "POST /ajcheck",
   "GET /setting/config/storage", "POST /setting/system_out/text_out_url",
   "POST /setting/city/save", "POST /setting/config/upload",
+  "POST /work/group_template/sendMessage",
   "DELETE /system/backup/del_file", "GET /backup/download", "GET /system/backup/file_list", "GET /system/backup", "GET /system/backup/read", "GET /system/file",
   "GET /setting/group/create", "POST /setting/group",
   "GET /notify/sms/is_login", "GET /notify/sms/data", "GET /notify/sms/number", "GET /notify/sms/temp",
@@ -26,6 +27,7 @@ function legacyOperation(method: string, pathname: string) {
   if (!pathname.startsWith("/adminapi/")) return false;
   const key = method + " " + pathname.slice("/adminapi".length);
   return legacyOperations.has(key)
+    || /^GET \/work\/group_template\/[1-9]\d{0,9}$/.test(key)
     || /^(?:GET|DELETE) \/work\/group_template_chat\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/setting\/system_out\/info\/[1-9]\d{0,9}$/.test(key)
     || /^PUT \/setting\/system_out\/set_up\/[1-9]\d{0,9}$/.test(key)

@@ -1,4 +1,5 @@
 import type { Env } from "@/env";
+import { parseLevelActivationJson as parseUniqueJson } from "@/services/admin/AdminLevelActivationInput";
 import {
   copyCorpTagCreateRequest,
   isCorpTagCreateResponse,
@@ -296,7 +297,9 @@ async function readBoundedJson(
   }
   let value: unknown;
   try {
-    value = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes));
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes);
+    value = operation === "external_group_tasks" || operation === "external_group_reminder"
+      ? parseUniqueJson(text) : JSON.parse(text);
   } catch {
     throw responseFailure(operation, response, UNAVAILABLE_PROVIDER_CODE);
   }
@@ -440,6 +443,31 @@ export class EnterpriseWechatProviderClient {
       scope: "external-contact",
       maxResponseBytes: 512 * 1024,
     }, { query });
+  }
+
+  async groupMessageTasks(messageId: string, next?: string): Promise<JsonRecord> {
+    const name = "external_group_tasks";
+    const msgid = requiredIdentifier(messageId, name, 64), cursor = optionalCursor(next, name);
+    return this.authorized({ name, path: "/cgi-bin/externalcontact/get_groupmsg_task",
+      method: "POST", scope: "external-contact" }, { body: { msgid, limit: 100, ...(cursor ? {cursor} : {}) } });
+  }
+
+  /** One network write per durable intent. Even an expired token response
+   * must not silently send another notification under the same receipt. */
+  async remindGroupMessage(messageId: string, admit: () => Promise<void>): Promise<void> {
+    const name = "external_group_reminder";
+    const msgid = requiredIdentifier(messageId, name, 64);
+    const credential = await this.accessToken("external-contact", name);
+    const url = new URL("/cgi-bin/externalcontact/remind_groupmsg_send", PROVIDER_ORIGIN);
+    url.searchParams.set("access_token", credential.token);
+    await admit();
+    try {
+      const { response, data } = await this.fetchJson(url, name, {
+        method: "POST", body: { msgid }, maxResponseBytes: 4096,
+      });
+      if (response.status === 200 && data.errcode === 0) return;
+    } catch { /* An ambiguous write must be reconciled, never retried. */ }
+    throw new EnterpriseWechatProviderError("unknown", name, UNAVAILABLE_PROVIDER_CODE, 0);
   }
 
   async externalGroupChat(chatId: string): Promise<JsonRecord> {

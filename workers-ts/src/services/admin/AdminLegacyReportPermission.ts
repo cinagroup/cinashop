@@ -161,6 +161,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/supplier/order/express/:id', group: 'order', key: 'supplier_order_tracking.view', label: '查看供应商订单运单' },
   { path: '/adminapi/order/express/:id', group: 'order', key: 'order_tracking.view', label: '查看平台自营订单运单' },
   { path: '/adminapi/work/welcome/:id', group: 'enterprise_wechat', key: 'work_welcome_detail.view', label: '读取当前企业的欢迎语内容与附件', method: 'GET' },
+  { path: '/adminapi/work/group_template/sendMessage', group: 'enterprise_wechat', key: 'work_group_reminder.manage', label: '提醒员工完成企业群发', method: 'POST' },
   { path: '/adminapi/work/group_template_chat/:id', group: 'enterprise_wechat', key: 'work_chat_template_delete.manage', label: '删除未发送客户群群发模板', method: 'DELETE' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_history.view', label: '查看企微历史详情' },
   { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },
@@ -464,6 +465,7 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  if (path==='/adminapi/work/group_template/sendMessage') return method.toUpperCase()==='POST' ? 'work_group_reminder.manage' : null;
   // The directory manager can request local removal. Deletion additionally
   // requires explicit history and delete grants inside the write transaction.
   if (path.startsWith('/adminapi/work/group_template_chat/') && method.toUpperCase()==='DELETE') {

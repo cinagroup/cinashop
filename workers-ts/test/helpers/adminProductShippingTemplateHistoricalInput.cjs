@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '704670b69b9d947f0fb08d3fa2ba473ca95ed024fb131b2acec664b4160c48d4') {
+if (sha(operationsRaw) !== '6ee323817769b7e92835580f947b93e02bb6ddc1b22000999dad640c45d5dad1') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -110,6 +110,8 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
     'view/admin-ts/src/pages/order/OrderDetail.vue','workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts',
     'view/admin-ts/src/pages/system/ExternalApi.vue','view/admin-ts/src/pages/product/ProductList.vue',
     'view/admin-ts/src/pages/user/UserList.vue','view/admin-ts/src/pages/operations/EnterpriseWechat.vue'])
+  || operations.reminderProvider.file !== 'workers-ts/src/services/work/EnterpriseWechatProviderClient.ts'
+  || operations.reminderProvider.predecessor.sha256 !== '7ab6ba753b0a97c76056d556a7fdd15882442f23d07748c65502cd358c8e70dd'
   || operations.sources[41].predecessor.sha256 !== 'c2764c476f5a8d7fdb34e21a47edf1056e12b827d35e66271e0ad104b2e5fad2'
   || operations.sources[40].predecessor.sha256 !== '5a03db8aa47bfebc9a210330d41c4d108788accbb98a681ece55b8afecb54974'
   || operations.sources[39].predecessor.sha256 !== '81fc3a5f4ef0e497f5303b5c5816edd6158ae6b571f1670f9c5b83d88baab776'
@@ -155,7 +157,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[18].predecessor.sha256 !== 'ab5890fba413ee7b4ec420b04eb929a6a6e477888e37156b5e4e91b56121b9c7'
   || operations.sources[17].predecessor.sha256 !== '13c3c28311981575d0259aad2526b6ee00feb993d8c83045dcc58f13403a7bb6'
   || operations.sources[15].predecessor.sha256 !== 'fa5e87dad17a3bd8413b5d04703f1c26785cd1e7eac3f0446a4f024d60fa7f97'
-  || operations.report.insertions.length !== 594
+  || operations.report.insertions.length !== 595
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
@@ -175,6 +177,10 @@ if (consumer.schema !== 'consumer-coupon-image-predecessor/v1'
   || staff.predecessor.sha256 !== proof.sources[2].current.sha256)
   throw Error('Consumer coupon and image predecessor scope differs');
 
+// The transport reader runs before the generic browser predecessor chain.
+function projectReminderProviderPredecessor(file, source) {
+  return projectSource(file, source, {sources:[operations.reminderProvider]}, 'Work reminder provider');
+}
 function projectAdminLegacyOperationsPredecessor(file, source) {
   const previous = projectSource(file, source, consumer, 'Consumer coupon and image');
   return projectSource(file, previous, operations, 'Admin legacy operations');
@@ -356,7 +362,7 @@ function readAdminProductShippingTemplateReportProof() {
 
 module.exports = {
   readConsumerRouteProof: () => structuredClone(consumerRoute),
-  projectChatDeletePredecessor, projectLiveInsertPredecessor, projectLiveRoomGoodsPredecessor, projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
+  projectReminderProviderPredecessor, projectChatDeletePredecessor, projectLiveInsertPredecessor, projectLiveRoomGoodsPredecessor, projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,

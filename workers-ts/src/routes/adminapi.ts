@@ -471,6 +471,7 @@ adminapiRoutes.get("/work/group_template/memberList/:id", privateExactAdminRead,
 adminapiRoutes.get("/work/group_template/clientList/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.clientList);
 adminapiRoutes.get("/work/group_template_chat/groupChatOwnerList/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.groupChatOwnerList);
 adminapiRoutes.get("/work/group_template_chat/groupChatList/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.groupChatList);
+adminapiRoutes.post("/work/group_template/sendMessage", privateExactAdminWrite, adminAuth, AdminWorkTemplateHistory.remind);
 adminapiRoutes.get("/work/group_template/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.client);
 adminapiRoutes.get("/work/group_template_chat/getOwnerChatList", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.groupsByOwner);
 adminapiRoutes.delete("/work/group_template_chat/:id", privateExactAdminWrite, adminAuth, AdminWorkTemplateHistory.remove);

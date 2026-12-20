@@ -11,7 +11,7 @@
 
     <el-alert
       title="目录同步与主动发送保持关闭"
-      description="成员/客户同步、渠道码变更、主动欢迎语、打标签、群发与朋友圈投递均未开放。欢迎语存储与实际发送分开管理；后置动作人工处置提交尚未开放；待确认请求须单独核实。其他导入目录的人员标识、手机号和邮箱默认脱敏；欢迎语目录按当前管理范围显示成员标识与名称。"
+      description="成员/客户同步、渠道码变更、主动欢迎语、打标签、群发与朋友圈投递均未开放。授权管理员可核对历史任务并提醒待发送成员。欢迎语存储与实际发送分开管理；后置动作人工处置提交尚未开放；待确认请求须单独核实。其他导入目录的人员标识、手机号和邮箱默认脱敏；欢迎语目录按当前管理范围显示成员标识与名称。"
       type="warning"
       show-icon
       :closable="false"
@@ -106,9 +106,10 @@
               <span v-else>{{ displayValue(row[column.key]) }}</span>
             </template>
           </el-table-column>
-          <el-table-column v-if="activeSection === 'template' && !isEnterpriseWechatPreview() && rows.some(mayRemoveChat)" label="本地记录" width="130">
+          <el-table-column v-if="activeSection === 'template' && !isEnterpriseWechatPreview() && (rows.some(mayRemoveChat) || rows.some(mayRemind))" label="操作" width="130">
             <template #default="{ row }">
-              <el-button v-if="mayRemoveChat(row)" text type="danger" :disabled="removing" @click="reviewRemoval(row)">核对并移除</el-button>
+              <el-button v-if="mayRemind(row)" text type="primary" :disabled="templateBusy" @click="reviewTemplateAction(row, true)">核对并提醒</el-button>
+              <el-button v-if="mayRemoveChat(row)" text type="danger" :disabled="templateBusy" @click="reviewTemplateAction(row)">核对并移除</el-button>
             </template>
           </el-table-column>
           <el-table-column v-if="activeSection === 'moment'" label="详情" width="110">
@@ -131,7 +132,8 @@
               <dd>{{ column.kind === "time" ? formatTime(row[column.key], activeSection === "template" && column.key === "update_time") : activeSection === "channel" && column.key === "skip_verify" ? channelVerificationText(row[column.key]) : column.kind === "bool" ? (row[column.key] ? "是" : "否") : activeSection === "channel" && column.key === "type" ? channelTypeText(row[column.key]) : activeSection === "template" && column.key === "type" ? templateTargetText(row[column.key]) : activeSection === "template" && column.key === "client_type" ? templateClientText(row[column.key]) : displayValue(row[column.key]) }}</dd>
             </template>
           </dl>
-          <el-button v-if="activeSection === 'template' && !isEnterpriseWechatPreview() && mayRemoveChat(row)" text type="danger" :disabled="removing" @click="reviewRemoval(row)">核对并移除本地模板</el-button>
+          <el-button v-if="activeSection === 'template' && !isEnterpriseWechatPreview() && mayRemind(row)" text type="primary" :disabled="templateBusy" @click="reviewTemplateAction(row, true)">核对并提醒成员</el-button>
+          <el-button v-if="activeSection === 'template' && !isEnterpriseWechatPreview() && mayRemoveChat(row)" text type="danger" :disabled="templateBusy" @click="reviewTemplateAction(row)">核对并移除本地模板</el-button>
           <el-button v-if="activeSection === 'moment'" text @click="openMomentDetail(row)">查看详情</el-button>
         </article>
         <el-empty v-if="!rows.length && !loading" description="暂无已导入记录" />
@@ -302,6 +304,7 @@ import { createWelcomeCrudTransport } from "@/api/welcomeCrudTransport";
 import { createContactActionReader, type ActionContext } from '@/api/contactActionRead';
 import { readScopedWelcomeList, type ScopedWelcomeRow } from "@/api/welcomeScopedList";
 import { createLatestResultGate } from "@/utils/latestResultGate";
+import { mayRemind, remindMembers } from "@/api/workGroupReminder";
 import { mayRemoveChat, removeLocalChat } from "@/api/workChatTemplateDelete";
 import { getToken } from "@/utils/auth";
 import { ElMessage } from "element-plus";
@@ -582,7 +585,7 @@ watch(() => [actionFilters.status, actionFilters.actionType], () => {
   actionsGate.invalidate(); actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null; actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';
 }, { flush: 'sync' });
 function clearViews() {
-  removal?.abort(); removal = undefined; removing.value = false;
+  templateAction?.abort(); templateAction = undefined; templateBusy.value = false;
   clearMomentDetail(); rowsGate.invalidate(); actionsGate.invalidate(); summaryGate.invalidate();
   filters.templateType = WORK_GROUP_TEMPLATE_ALL; filters.clientType = ""; filters.templateTimeMode = ""; filters.templateDateRange = null; clearChannelCategories(); clearWelcome(); welcomeUserids.value = ""; welcomeTransport.invalidateSession();
   rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
@@ -601,25 +604,29 @@ onBeforeUnmount(() => {
   mounted = false; stopRoute(); sessionEpoch.dispose();
   momentDetailGate.dispose(); rowsGate.dispose(); channelCategoriesGate.dispose(); actionsGate.dispose(); summaryGate.dispose(); welcomeGate.dispose(); clearViews();
 });
-const removing = ref(false);
-let removal: AbortController | undefined;
-async function reviewRemoval(row: EnterpriseWechatRow) {
+const templateBusy = ref(false);
+let templateAction: AbortController | undefined;
+async function reviewTemplateAction(row: EnterpriseWechatRow, remind = false) {
   const context = readContext();
-  if (!context || removing.value || loading.value || isEnterpriseWechatPreview()) return;
+  if (!context || templateBusy.value || loading.value || isEnterpriseWechatPreview()) return;
   const controller = new AbortController();
-  const active = () => mounted && removal === controller && context === readContext()
+  const active = () => mounted && templateAction === controller && context === readContext()
     && activeSection.value === "template" && rows.value.includes(row);
-  removal = controller;
-  removing.value = true;
+  templateAction = controller;
+  templateBusy.value = true;
   try {
-    if (await removeLocalChat(row, active, controller.signal) && active()) {
+    if (remind) {
+      const status = await remindMembers(row, active, controller.signal);
+      if (active() && status === "confirmed") ElMessage.success("企业微信已确认提醒请求");
+      if (active() && status === "complete") ElMessage.info("该模板没有待发送成员");
+    } else if (await removeLocalChat(row, active, controller.signal) && active()) {
       ElMessage.success("本地未发送模板已移除");
       await loadRows(page.value);
     }
   } catch {
-    if (active()) ElMessage.error("无法确认本地移除结果，请刷新目录并核对发送记录。");
+    if (active()) ElMessage.error(remind ? "无法确认提醒结果，请先核对企微任务，避免重复提醒。" : "无法确认本地移除结果，请刷新目录并核对发送记录。");
   } finally {
-    if (removal === controller) { removing.value = false; removal = undefined; }
+    if (templateAction === controller) { templateBusy.value = false; templateAction = undefined; }
   }
 }
 async function loadRows(targetPage = 1) {

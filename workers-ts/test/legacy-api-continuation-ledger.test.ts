@@ -453,6 +453,10 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[1881]).toContain("Route::put('config/storage/status/:id', 'v1.system.config.SystemStorage/status')");
   expect(routes.admin.filter(row=>row.method==='PUT' && row.path==='/adminapi/setting/config/storage/status/:id'))
     .toMatchObject([{line:1882,target:'v1.system.config.SystemStorage/status'}]);
+  expect(lines[166].trim()).toBe("Route::post('group_template/sendMessage', 'GroupTemplate/sendMessage')->option(['real_name' => '提醒发送']);");
+  expect(routes.admin.filter(row=>row.method==='POST' && row.path==='/adminapi/work/group_template/sendMessage'))
+    .toMatchObject([{line:167,target:'GroupTemplate/sendMessage'}]);
+  expect(snapshot.surfaces.admin.addedExecutable['POST /adminapi/work/group_template/sendMessage']).toBe('AdminWorkTemplateHistory.remind');
   expect(lines[198].trim()).toBe("Route::resource('group_template_chat', 'GroupTemplate')->except(['create', 'edit', 'update'])->option([");
   expect(routes.admin.find(row=>row.method==='DELETE' && row.path==='/adminapi/work/group_template_chat/:id'))
     .toMatchObject({line:199,target:'GroupTemplate'});
