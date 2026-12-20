@@ -88,7 +88,11 @@ export function parseErpCallback(kind:ErpCallbackKind,value:unknown):ErpCallback
     erpOnly(row,['datas']);if(!Array.isArray(row.datas)||!row.datas.length||row.datas.length>200)throw new BadRequestException('ERP 库存行数量无效');
     const result=row.datas.map(item=>{
       const data=erpObject(item);erpOnly(data,['qty','shop_id','sku_id','shop_sku_id','i_id','id','modified']);
-      return {code:erpText(data.sku_id,'ERP SKU',50),quantity:erpInteger(data.qty,'ERP 库存',0),shopId:erpInteger(data.shop_id,'ERP 店铺'),
+      // The inventory endpoint takes one comma-separated sku_ids string.
+      // Reject ambiguous elements instead of changing their identity on send.
+      const code=erpText(data.sku_id,'ERP SKU',50);
+      if(code.includes(',') || code!==code.trim())throw new BadRequestException('ERP 库存 SKU 无效');
+      return {code,quantity:erpInteger(data.qty,'ERP 库存',0),shopId:erpInteger(data.shop_id,'ERP 店铺'),
         modified:data.modified===undefined?'':erpText(data.modified,'ERP 库存版本',64,true),sourceId:data.id===undefined?'':String(erpInteger(data.id,'ERP 库存行'))};
     });
     const keys=result.map(item=>`${item.shopId}:${item.code}`);if(new Set(keys).size!==keys.length)throw new BadRequestException('ERP 库存行重复');

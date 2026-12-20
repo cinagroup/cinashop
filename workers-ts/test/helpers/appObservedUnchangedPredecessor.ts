@@ -391,7 +391,19 @@ if(stockTime.length!==2 || stockTime.some((row,i)=>
  ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint))
  ||JSON.stringify(stockTime[0].predecessor)!==JSON.stringify(erpOriginal[3].current))
  throw Error('App ERP inventory time scope differs');
-const erpMembers=immutable([erpReplay[0],erpReceipt,...stockTime,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
+const stockLedgerRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-stock-ledger-predecessors-20261220.json'));
+if(sha(stockLedgerRaw)!=='6f0801db805cba4c15d72b6463bced777b0a72c066a11708e3c92683f637d099')
+ throw Error('App ERP inventory ledger proof differs');
+const stockLedger=immutable(JSON.parse(decodeMembershipAuditBytes(stockLedgerRaw)) as typeof orderMembers);
+if(stockLedger.length!==2 || stockLedger.some((row,i)=>
+ row.index!==[3374,3382][i] || row.chunkStart!==3360 || row.chunkEntriesSha256!==stockTime[1].chunkEntriesSha256
+ ||row.file!=='workers-ts/src/services/erp/'+['ErpInput','ErpStockService'][i]+'.ts'
+ ||row.predecessorCommit!=='9b67dabd36ec2958e5bf031f598f2503178fd8fa'
+ ||row.predecessorTree!=='c2c87125eefc26f180b96be42829a77de8de75db'
+ ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint))
+ ||JSON.stringify(stockLedger[1].predecessor)!==JSON.stringify(stockTime[1].current))
+ throw Error('App ERP inventory ledger scope differs');
+const erpMembers=immutable([erpReplay[0],erpReceipt,stockTime[0],...stockLedger,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
 const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
 if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
  throw Error('App city cancellation proof differs');
@@ -453,6 +465,7 @@ const reviewMigration:ObservedByteEdits=immutable({
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? stockLedger.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockTime.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? cancelRows.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -469,6 +482,7 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
+ if(row===stockLedger[1])return projectObservedByteEdits(predecessor,stockTime[1],'ERP inventory time');
  if(row===stockTime[0])return applyObservedInverse(predecessor,erpOriginal[3],'ERP dispatcher');
  if(row===stockTime[1]){
   const stockReader=operationsProof.members.find(item=>item.index===3382 && item.file===row.file);

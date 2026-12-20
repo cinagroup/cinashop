@@ -63,7 +63,8 @@ export class ErpStockService {
       if(selected.length!==targets.length||products.length!==productIds.length||products.some(row=>row.type!==0||row.relationId!==0||row.productType!==0||row.isDel!==0)
         ||selected.some(row=>row.type!==0||row.isRetired!==0||!targets.some(item=>item.id===row.id&&item.productId===row.productId&&item.code===row.code)))throw erpConflict('ERP 商品资格已变化');
       assertFreshStock(observedAt);
-      const expectedSkus=new Map(allSkus.map(row=>[row.id,{...row}]));let updated=0;
+      const expectedSkus=new Map(allSkus.map(row=>[row.id,{...row}]));
+      const ledger=new Map<number,typeof storeProductStockRecord.$inferSelect>();
       for(const target of targets){
         const before=selected.find(row=>row.id===target.id)!;const delta=target.quantity-before.stock;
         const sumStock=delta>0?before.sumStock+delta:before.sumStock;
@@ -74,7 +75,8 @@ export class ErpStockService {
         if(!saved||erpCanonical(saved)!==erpCanonical(expected))throw erpConflict('ERP 库存写入不一致');
         const record={storeId:0,productId:before.productId,unique:before.unique,costPrice:before.cost,number:Math.abs(delta),pm:delta>0?1:0,addTime:Math.floor(Date.now()/1000)};
         const [audit]=await tx.insert(storeProductStockRecord).values(record).returning();
-        if(!audit||Object.entries(record).some(([key,value])=>audit[key as keyof typeof audit]!==value))throw erpConflict('ERP 库存流水写入不一致');updated++;
+        if(!audit||ledger.has(audit.id)||Object.entries(record).some(([key,value])=>audit[key as keyof typeof audit]!==value))throw erpConflict('ERP 库存流水写入不一致');
+        ledger.set(audit.id,audit);
       }
       const expectedProducts=new Map(products.map(row=>[row.id,{...row}]));
       for(const product of products){const stock=[...expectedSkus.values()].filter(row=>row.productId===product.id&&row.type===0&&row.isRetired===0).reduce((sum,row)=>sum+row.stock,0);
@@ -82,7 +84,14 @@ export class ErpStockService {
         const expected={...product,stock,isSold:stock>0?0:1};expectedProducts.set(product.id,expected);
         const [written]=await tx.update(storeProduct).set({stock,isSold:expected.isSold}).where(eq(storeProduct.id,product.id)).returning();
         if(!written||erpCanonical(written)!==erpCanonical(expected))throw erpConflict('ERP 商品库存写入不一致');}
-      const completed=await this.operations.complete(tx,admission,{updated});
+      const completed=await this.operations.complete(tx,admission,{updated:ledger.size});
+      // Later writes can trigger changes after INSERT RETURNING. Check exactly
+      // this operation's ledger rows before accepting the completion receipt.
+      if(ledger.size){
+        const records=await tx.select().from(storeProductStockRecord).where(inArray(storeProductStockRecord.id,[...ledger.keys()]));
+        if(records.length!==ledger.size||records.some(row=>!ledger.has(row.id)||erpCanonical(row)!==erpCanonical(ledger.get(row.id))))
+          throw erpConflict('ERP 库存流水最终回读不一致');
+      }
       const freshSkus=await tx.select().from(storeProductAttrValue).where(inArray(storeProductAttrValue.productId,productIds)).orderBy(asc(storeProductAttrValue.id));
       const freshProducts=await tx.select().from(storeProduct).where(inArray(storeProduct.id,productIds)).orderBy(asc(storeProduct.id));
       if(freshSkus.length!==expectedSkus.size||freshSkus.some(row=>erpCanonical(row)!==erpCanonical(expectedSkus.get(row.id)))

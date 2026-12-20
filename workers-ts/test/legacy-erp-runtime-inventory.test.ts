@@ -554,3 +554,83 @@ it.each([
     } finally { step.mockRestore(); clock.mockRestore(); }
   }, code);
 });
+
+it.each([
+  [74, 'AUDIT-CHANGE', 'UPDATE store_product_stock_record SET number = number + 1 WHERE product_id = NEW.id'],
+  [75, 'AUDIT-REMOVE', 'DELETE FROM store_product_stock_record WHERE product_id = NEW.id'],
+] as const)('rolls back a late stock ledger mutation for SKU %i before acknowledging ERP', async (id, code, change) => {
+  await f.db.insert(storeProduct).values({ id, stock: 1 });
+  await f.db.insert(storeProductAttrValue).values({ id, productId: id, code, stock: 1, sumStock: 3, unique: 'item00' + id });
+  const state = async () => ({
+    ledger: await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId, id)),
+    products: await f.db.select().from(storeProduct).where(eq(storeProduct.id, id)),
+    skus: await f.db.select().from(storeProductAttrValue).where(eq(storeProductAttrValue.id, id)),
+  });
+  const receipts = async () => (await f.db.select().from(erpOperation).where(eq(erpOperation.kind, 'stock')))
+    .filter(row => row.scope?.skuRows?.some(sku => sku.id === id));
+  const stock = () => post('stock', { datas: [{ shop_id: 9, sku_id: code, qty: 6 }] });
+  await withConnection(async () => {
+    const before = await state();
+    await f.exec(`CREATE FUNCTION erp_change_ledger() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN ${change}; RETURN NEW; END $$;
+      CREATE TRIGGER erp_change_ledger AFTER UPDATE ON store_product
+      FOR EACH ROW EXECUTE FUNCTION erp_change_ledger()`);
+    try {
+      expect((await stock()).status).toBe(409);
+      expect(await state()).toEqual(before);
+      expect(await receipts()).toMatchObject([{state:'observed',completedAt:null,businessResult:null}]);
+    } finally { await f.exec('DROP TRIGGER erp_change_ledger ON store_product; DROP FUNCTION erp_change_ledger()'); }
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 125000);
+    try {
+      expect((await stock()).status).toBe(200);
+      expect((await stock()).status).toBe(200);
+      expect((await state()).ledger).toMatchObject([{productId:id,unique:'item00'+id,number:5,pm:1}]);
+      expect(await receipts()).toMatchObject([{state:'business_committed',businessResult:{updated:1}}]);
+    } finally { clock.mockRestore(); }
+  }, code);
+});
+
+it('rejects ambiguous inventory selectors before any ERP lookup or operation', async () => {
+  await withConnection(async () => {
+    const before = await f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    for (const sku_id of ['SKU-A,SKU-B', ',SKU-A', '  ', 'SKU-A ']) {
+      const reply = await post('stock', { datas: [{shop_id:9,sku_id:'SAMPLE',qty:6}, {shop_id:9,sku_id,qty:1}] });
+      expect(reply.status, sku_id).toBe(400);
+    }
+    expect(ErpOperationService.prototype.snapshot).not.toHaveBeenCalled();
+    expect(ErpProviderClient.prototype.post).not.toHaveBeenCalled();
+    expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(before);
+  });
+});
+
+it('checks the complete stock ledger for a mixed batch and writes nothing for unchanged counts', async () => {
+  const productId = 76;
+  const rows = [
+    { id: 76, code: 'BATCH-A', stock: 1 },
+    { id: 77, code: 'BATCH-B', stock: 8 },
+    { id: 78, code: 'BATCH-C', stock: 6 },
+  ];
+  await f.db.insert(storeProduct).values({id:productId,stock:15});
+  await f.db.insert(storeProductAttrValue).values(rows.map(row=>({
+    ...row,productId,sumStock:10,unique:'item00'+row.id,
+  })));
+  await withConnection(async () => {
+    const provider = vi.mocked(ErpProviderClient.prototype.post);
+    const send = async (ts: number) => {
+      provider.mockResolvedValueOnce({has_next:false,inventorys:rows.map(({code})=>({
+        sku_id:code,qty:8,order_lock:2,ts,virtual_qty:0,purchase_qty:0,in_qty:0,return_qty:0,
+        lock_qty:0,customize_qty_1:0,customize_qty_2:0,customize_qty_3:0,
+      })).reverse()});
+      return post('stock',{datas:rows.map(({code})=>({shop_id:9,sku_id:code,qty:6}))});
+    };
+    for (const ts of [5,5,6]) expect((await send(ts)).status).toBe(200);
+    const receipts=(await f.db.select().from(erpOperation).where(eq(erpOperation.kind,'stock')))
+      .filter(row=>row.scope?.skuRows?.some(sku=>sku.productId===productId));
+    expect(receipts.map(row=>row.businessResult?.updated).sort()).toEqual([0,2]);
+    expect(await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId,productId))
+      .orderBy(storeProductStockRecord.id)).toMatchObject([
+        {unique:'item0076',number:5,pm:1},{unique:'item0077',number:2,pm:0},
+      ]);
+    expect(await f.db.select().from(storeProduct).where(eq(storeProduct.id,productId))).toMatchObject([{stock:18}]);
+  });
+});
