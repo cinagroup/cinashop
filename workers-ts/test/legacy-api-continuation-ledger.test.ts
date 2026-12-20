@@ -771,6 +771,11 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row => row.method === 'GET' && row.path === deleteTimer)).toMatchObject({ line:2157, target:'v1.system.SystemTimer/delete' });
   expect(lines[2156].trim()).toBe("Route::get('timer/del/:id', 'v1.system.SystemTimer/delete')->option(['real_name' => '定时任务删除']);");
   expect(snapshot.surfaces.admin.addedExecutable['GET ' + deleteTimer]).toBe('AdminLegacyTimerDeletion.remove');
+  const kefuLoginPath = '/adminapi/app/wechat/kefu/login/:id';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === kefuLoginPath)).toMatchObject({
+    line:401,target:'v1.message.service.StoreService/keufLogin'});
+  expect(lines[400]).toContain("Route::get('wechat/kefu/login/:id', 'v1.message.service.StoreService/keufLogin')");
+  expect(snapshot.surfaces.admin.addedExecutable['GET '+kefuLoginPath]).toBe('AdminKefuLogin.entry');
   const removalPath = '/adminapi/user/user/:id';
   expect(routes.admin.find(row => row.method === 'DELETE' && row.path === removalPath)).toMatchObject({line:2324,target:'v1.user.user'});
   expect(lines[2323]).toContain("Route::resource('user', 'v1.user.user')");

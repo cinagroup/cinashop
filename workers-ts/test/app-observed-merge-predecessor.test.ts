@@ -183,3 +183,19 @@ it('restores the exact point record page at 457 and rejects unreviewed source ch
   expect(project(native)).toBe(entries[457][1]);
   expect(() => project(Buffer.concat([native,Buffer.from(' ')]))).toThrow();
 });
+
+it.each([800,821,822,3384])('binds the selected Kefu login source and its exact App neighbors at %i', index=>{
+  const [file,digest]=entries[index];
+  const path=resolve(root,file), start=index-index%32;
+  const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);
+  const project=(live:Uint8Array,accepted:Uint8Array)=>projectAppObservedUnchangedDigest(file,start,live,accepted,{observed_unchanged});
+  expect(project(native,checkpoint)).toBe(digest);
+  expect(()=>project(native.subarray(1),checkpoint)).toThrow();
+  expect(()=>project(native,checkpoint.subarray(1))).toThrow();
+  expect(()=>project(native.subarray(1),checkpoint.subarray(1))).toThrow();
+  if(index===821 || index===822) {
+    expect(sha(native)).not.toBe(sha(checkpoint));
+    expect(()=>project(native,native)).toThrow();
+    expect(()=>project(checkpoint,checkpoint)).toThrow();
+  }
+});

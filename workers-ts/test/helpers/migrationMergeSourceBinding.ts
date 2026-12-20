@@ -144,15 +144,7 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   const userDirectorySuccessor=parent==='main'&&name==='workers-ts/src/services/admin/AdminUserListService.ts';
   if(!adminAuthor&&!unchangedCheckpointSuccessor&&!fabRegistrySuccessor&&!userDirectorySuccessor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
   const text=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);
-  // The user-filter suite now replays the verified live-to-dated inventory.
-  // Reverse only its import before the original whole-file merge check.
-  let physical=text;
-  if (parent==='main' && name==='workers-ts/test/admin-user-filter-source-binding.test.ts') {
-    if (sha(text)!=='6707915f215bf8e399a0957b73e82df8f5894edc6e1d202f9b14c2f36ec4d410')
-      throw Error('User filter replay harness differs');
-    physical=text.replace("from './helpers/migrationMergeMainReplay'", "from './helpers/migrationMergeMainReport'");
-  }
-  const input=adminAuthor?projectAdminAuthorInput(name,physical):projectMigrationMergeInput(name,physical);
+  const input=adminAuthor?projectAdminAuthorInput(name,text):projectMigrationMergeInput(name,text);
   const original=projectMigrationMergeSource(name,input,parent);
   const previous=accepted?projectAcceptedCheckpointSource(name,original):original;
   return typeof value==='string'?previous:Buffer.from(previous,'utf8');

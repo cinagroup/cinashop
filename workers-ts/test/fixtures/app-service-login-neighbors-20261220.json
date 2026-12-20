@@ -1,0 +1,107 @@
+[
+  {
+    "index": 821,
+    "chunkStart": 800,
+    "chunkEntriesSha256": "52743bad60b15fcf996d872b2faf2a07ac2a4c9c378ac81fff6beb9619d9f86c",
+    "predecessorCommit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+    "predecessorTree": "edca4f82a05e63729386916e360560f656ebdc0a",
+    "checkpoint": {
+      "bytes": 88966,
+      "sha256": "f3942b09397cbc1af936385b43076ccc01318017295df5e459545b1953e84006",
+      "gitBlobSha1": "be90905be7b0211d027c9e0e505175b0f82552e8"
+    },
+    "file": "view/pc-ts/package-lock.json",
+    "current": {
+      "bytes": 88962,
+      "sha256": "13e4cf414219d9d88647a86ebc59dd698908c4640b6b08c1296006e33781e9d5",
+      "gitBlobSha1": "6204effb9c058792b2f709ada3cec8d08a1be69e"
+    },
+    "predecessor": {
+      "bytes": 88415,
+      "sha256": "35c901fc59d8fc30714c5036b0cb0a0979db1a853a9b465e7ead2430e769d9ee",
+      "gitBlobSha1": "5272a0fb53487b68ddc4fc98947b3f39116d9a14"
+    },
+    "inverseEdits": [
+      {
+        "offset": 17064,
+        "afterBytes": 373,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 45915,
+        "afterBytes": 234,
+        "beforeUtf8": "      \"version\": \"1.0.2\",\n      \"resolved\": \"https://registry.npmmirror.com/balanced-match/-/balanced-match-1.0.2.tgz\",\n      \"integrity\": \"sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==\",\n"
+      },
+      {
+        "offset": 46168,
+        "afterBytes": 86,
+        "beforeUtf8": "      \"license\": \"MIT\"\n"
+      },
+      {
+        "offset": 46299,
+        "afterBytes": 238,
+        "beforeUtf8": "      \"version\": \"2.1.7\",\n      \"resolved\": \"https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.1.7.tgz\",\n      \"integrity\": \"sha512-uZbew1NqdmPDTMJ8ah1y+b+9QEJrfkXFk3RcTQw3X0jW/xRUvFKsg1CfQdSYGdTbXZWExtU3J3ccxtnfw1Fi0g==\",\n"
+      },
+      {
+        "offset": 46604,
+        "afterBytes": 92,
+        "beforeUtf8": "        \"balanced-match\": \"^1.0.0\"\n"
+      },
+      {
+        "offset": 58211,
+        "afterBytes": 240,
+        "beforeUtf8": "      \"version\": \"1.16.1\",\n      \"resolved\": \"https://registry.npmjs.org/follow-redirects/-/follow-redirects-1.16.1.tgz\",\n      \"integrity\": \"sha512-FNvFGzoMLWmE6Yj9spb/zjd7yiNCHiAW9/Tg9CXrQ8wuu32HtlJOwWO11OJafl5FfY3DxTdQ0vj42zU1kvv5jg==\",\n"
+      },
+      {
+        "offset": 67939,
+        "afterBytes": 228,
+        "beforeUtf8": "      \"version\": \"9.0.9\",\n      \"resolved\": \"https://registry.npmmirror.com/minimatch/-/minimatch-9.0.9.tgz\",\n      \"integrity\": \"sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==\",\n"
+      },
+      {
+        "offset": 68186,
+        "afterBytes": 34,
+        "beforeUtf8": "      \"license\": \"ISC\",\n"
+      },
+      {
+        "offset": 68244,
+        "afterBytes": 90,
+        "beforeUtf8": "        \"brace-expansion\": \"^2.0.2\"\n"
+      },
+      {
+        "offset": 68362,
+        "afterBytes": 29,
+        "beforeUtf8": "        \"node\": \">=16 || 14 >=14.17\"\n"
+      }
+    ]
+  },
+  {
+    "index": 822,
+    "chunkStart": 800,
+    "chunkEntriesSha256": "52743bad60b15fcf996d872b2faf2a07ac2a4c9c378ac81fff6beb9619d9f86c",
+    "predecessorCommit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+    "predecessorTree": "edca4f82a05e63729386916e360560f656ebdc0a",
+    "checkpoint": {
+      "bytes": 1036,
+      "sha256": "61d966fc1a0227e458d15b804e9ec03591d421f6ea31543141befc3dfc4b3895",
+      "gitBlobSha1": "759178c6e9bec27876b75c1b63cd2f7660fa2620"
+    },
+    "file": "view/pc-ts/package.json",
+    "current": {
+      "bytes": 1037,
+      "sha256": "f511e391373e9547b1346c2a9d26dbb812475abff8c5a3390ae2f883d930e999",
+      "gitBlobSha1": "1c378865d7d40f6a982a511dffcfbcf208ebe163"
+    },
+    "predecessor": {
+      "bytes": 973,
+      "sha256": "f117b3529d99f483010f2e996a603dcf545c6a8be283e1aa873cc35772f576ef",
+      "gitBlobSha1": "058e91b11ba66aa0e4244145e9c1308529c9bcb2"
+    },
+    "inverseEdits": [
+      {
+        "offset": 934,
+        "afterBytes": 97,
+        "beforeUtf8": "    \"follow-redirects\": \"1.16.1\"\n"
+      }
+    ]
+  }
+]

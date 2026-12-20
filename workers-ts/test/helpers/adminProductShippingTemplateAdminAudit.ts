@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(live: Buffer): Buffer {
   verifyMembershipImage(live, {
-    bytes: 951120, sha256: 'b476f8eac0470fc40c92a2dd2678286217e60eea3a28000274be107a26113849',
-    gitBlobSha1: '9f2d873b1203fb802a1a5d7324e408aab4c91b9b',
+    bytes: 951781, sha256: 'c09509ab450dce207e06d23cf69d8a92e1c184b983fc1560becbf14ff95165fa',
+    gitBlobSha1: '2d70a1fd686b68c9c4771ced571e7773f34d2f46',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -88,10 +88,19 @@ export function restoreConsumerRouteReport(live: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 951120, sha256: '4b38d21d1486ad5199ce888d11c97d26181e181ae5340be043f2d9dcf49e2663',
-    gitBlobSha1: 'b08e58b9f6a1cab563b15a1b740a86fa9e6efef2',
+    bytes: 951781, sha256: '3d9f35c554531daa336c84a0877f4d0f56401e3e35b43dcab00652602c095835',
+    gitBlobSha1: '388874e5a34f4808ecefe53a4540be7f5d86b0e9',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const serviceEntryClient = 'view/admin-ts/src/api/serviceLogin.ts';
+  const serviceEntryCalls = report.calls.filter(row => row.source === serviceEntryClient);
+  if (serviceEntryCalls.length !== 1 || serviceEntryCalls[0].method !== 'GET' || serviceEntryCalls[0].path !== '/app/wechat/kefu/login/:param'
+    || serviceEntryCalls[0].matchedRoute !== '/app/wechat/kefu/login/:id' || serviceEntryCalls[0].matchedHandler !== 'AdminKefuLogin.entry'
+    || serviceEntryCalls[0].availability !== 'executable' || report.frontendSources.filter(row => row.file === serviceEntryClient).length !== 1)
+    throw Error('Service login caller differs');
+  report.calls = report.calls.filter(row => row.source !== serviceEntryClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== serviceEntryClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const removalClient = 'view/admin-ts/src/api/userRemoval.ts';
   const removalCalls = report.calls.filter(row => row.source === removalClient);
   if (removalCalls.length !== 1 || removalCalls[0].method !== 'DELETE' || removalCalls[0].path !== '/user/user/:param'

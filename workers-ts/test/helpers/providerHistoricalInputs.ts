@@ -322,7 +322,19 @@ export function projectCatalogueAddressHistoricalInput(file:string,source:string
 export function projectMigrationMergeInput(file: string, source: string): string {
   // The avatar reader changed on the checkpoint side. The mini-program
   // provider changed on main. Each parent must start at its exact merge image.
-  const predecessor = file === 'workers-ts/test/supplier-order-generations.test.ts'
+  // Both the parent reader and the direct merge suite must verify the
+  // identical physical harness before undoing its single import change.
+  if (file === 'workers-ts/test/admin-user-filter-source-binding.test.ts') {
+    if (sha(Buffer.from(source)) !== '6707915f215bf8e399a0957b73e82df8f5894edc6e1d202f9b14c2f36ec4d410')
+      throw Error('User filter replay harness complete current source differs');
+    const previous = source.replace("from './helpers/migrationMergeMainReplay'", "from './helpers/migrationMergeMainReport'");
+    if (sha(Buffer.from(previous)) !== '4f7f447bca5cd64e51996bf3cd5bf2281eecdae09543225abce2dc224e5f83c7')
+      throw Error('User filter replay predecessor differs');
+    return previous;
+  }
+  const predecessor = file === 'workers-ts/src/services/kefu/KefuAuthService.ts'
+    ? { index: 3384, digest: '1a2346307a1e2ec81ee329332a3cd7ae2ee457add7eba5c4e54322cd35220d7b' }
+    : file === 'workers-ts/test/supplier-order-generations.test.ts'
     ? { index: 5706, digest: '655a8b79a36ca14781a9db7375cf4778e3c6db28c0925ddd68403520cfcaaa33' }
     : file === 'workers-ts/src/services/content/DiyHomeCompatibilityService.ts'
     ? { index: 3312, digest: 'e8ced587eb2e0ea684279352f0e1aee1c8008354bb402284391f28523e1be8d0' }

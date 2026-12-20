@@ -65,7 +65,7 @@
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
 
-## 小程序和公众号原有 40 项，剩余 5 项
+## 小程序和公众号原有 40 项，剩余 2 项
 
 以下保留第八批的调查范围。第 167 批补入[有签发依据的回复码下载](admin-wechat-content-legacy-contract.md#回复二维码下载)。第 173 批补入[小程序和公众号模板同步](admin-legacy-wechat-template-writes.md#同步微信账号的模板编号)。当前清单仍有推送、卡片保存、客服代登录和两项会话查询。
 
@@ -75,7 +75,7 @@
 | `app/routine/info` 和 `download`，2 | 421、423 指向 getDownloadInfo、downloadTemp。[旧 app.js](../audit/wechat-menu-author-source-binding-20261027.json)第 156–175 行区分 routineInfo 无参 GET 取下载页数据与 routineDownload 携带 data 的 POST。[小程序配置](php-ts-wechat-routine-20261029.md)只拥有五项字段。第 163 批接入[小程序下载页和源码包](#小程序下载页和源码包)，不在请求中构建或发布小程序。 |
 | `app/wechat_qrcode`，2 | 365、366 的 save 和 info 涉及回复正文、素材授权及申请永久码。[渠道合同](admin-wechat-qrcode-legacy-contract.md)的目录只投影票据存在性。 |
 | `app/wechat/code_reply/:id`、`push` 和 `card`，4 | 377、397、475、477。[内容合同](admin-wechat-content-legacy-contract.md#保留缺项和验证)区分二维码状态及生成，卡片单项配置与历史分页也不同。缺票据展示、远程制卡及发送授权，不能把队列调用当成读取。 |
-| `app/wechat/kefu`，11 | 399–419。[客服身份边界](admin-wechat-kefu-legacy-evidence.md)区分账号目录、表单、增改删及启停、代登录和私聊。缺商户归属、人员管理或监督权限及脱敏合同。管理员令牌不能替代客服身份。 |
+| `app/wechat/kefu`，11 | 399–419。[客服身份边界](admin-wechat-kefu-legacy-evidence.md)区分账号目录、表单、增改删及启停、代登录和私聊。第 209 批接入[指定客服独立登录](admin-wechat-kefu-legacy-evidence.md#指定客服独立登录)。管理员令牌不能替代客服身份。当前 app 组仍缺公众号 card 和 push 两个 POST。 |
 | `app/wechat/{speechcraft,speechcraftcate}`，3 | 445、455 的两项 create 和分类 edit。[话术合同](admin-speechcraft-legacy-write-contract.md)记录当前浏览器初始化表单。缺服务端表单字段、规则和提交动作。 |
 
 ## 短信和服务平台仍缺依据的 26 项

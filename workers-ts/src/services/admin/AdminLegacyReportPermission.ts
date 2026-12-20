@@ -162,6 +162,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/user/user/extend_info/:id', group: 'user', key: 'user_profile_choices.manage', label: '修改用户自定义单选资料' },
   { path: '/adminapi/agent/stair/order', group: 'distribution', key: 'promoter_orders.view', label: '查看平台推广员下级付款订单' },
   { path: '/adminapi/app/wechat/kefu', group: 'service', key: 'service_directory.view', label: '查看平台客服人员' },
+  { path: '/adminapi/app/wechat/kefu/login/:id', group: 'service', key: 'service_login.view', label: '打开指定平台客服独立登录页' },
   { path: '/adminapi/app/wechat/kefu/record/:id', group: 'service', key: 'service_record.view', label: '查看平台客服接待记录' },
   { path: '/adminapi/app/wechat/kefu/chat_list', group: 'service', key: 'service_dialogue.view', label: '审阅平台客服脱敏对话' },
   { path: '/adminapi/app/wechat/kefu/:id', group: 'service', key: 'service_account_delete.manage', label: '软删除已停用且无接待记录的平台客服', method: 'DELETE' },
@@ -720,6 +721,12 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path.startsWith(couponType)) {
     const valid = [':type', '0', '1', '2'].includes(path.slice(couponType.length));
     return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'coupon_template.manage' : null;
+  }
+  const loginTarget = '/adminapi/app/wechat/kefu/login/';
+  if (path.startsWith(loginTarget)) {
+    const id = path.slice(loginTarget.length);
+    return ['GET','HEAD'].includes(method.toUpperCase()) && (id === ':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647))
+      ? 'service_login.view' : null;
   }
   const disable = '/adminapi/app/wechat/kefu/set_status/';
   if (path.startsWith(disable)) {

@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 6402,
-        "sha256": "b2b85aa4aa26e1cd12bdfa8a6c6a605ca4a234acb3a9b251f010194f77075285",
-        "gitBlobSha1": "74027146c90e4370de889eb4e76d6848eaa8a051"
+        "bytes": 6468,
+        "sha256": "63b6e6f0767f6ee100072e10335185f0cb77d384f646128a5ef80ac8495935ee",
+        "gitBlobSha1": "b2696a0e8ca3f1a8e644450c52c1495a3ad4f660"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 4167,
+          "afterBytes": 4233,
           "beforeUtf8": ""
         },
         {
-          "offset": 4601,
+          "offset": 4667,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 4822,
+          "offset": 4888,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 4904,
+          "offset": 4970,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -927,6 +927,34 @@
           "offset": 898,
           "afterBytes": 273,
           "beforeUtf8": "    async login(account: string, pwd: string): Promise<void> {\n      const result = await apiAdminLogin(account, pwd);\n"
+        }
+      ]
+    },
+    {
+      "index": 800,
+      "chunkStart": 800,
+      "chunkEntriesSha256": "52743bad60b15fcf996d872b2faf2a07ac2a4c9c378ac81fff6beb9619d9f86c",
+      "file": "view/kefu-ts/src/router/index.ts",
+      "current": {
+        "bytes": 1658,
+        "sha256": "2c8cc7505ade169d594fced1d5decb57db105eb14653fa5d5681055cd633b165",
+        "gitBlobSha1": "4c2e56c723951962f607549c0493b73587247536"
+      },
+      "predecessor": {
+        "bytes": 1520,
+        "sha256": "80b78a25de260855ff9a57765cd2337ffc6e52790883f5370d936b0db4e84fc3",
+        "gitBlobSha1": "d413020b6fcc9277cb63acec790440ab12ac92c5"
+      },
+      "inverseEdits": [
+        {
+          "offset": 249,
+          "afterBytes": 89,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1189,
+          "afterBytes": 49,
+          "beforeUtf8": ""
         }
       ]
     },
@@ -4430,6 +4458,39 @@
           "offset": 7282,
           "afterBytes": 59,
           "beforeUtf8": "        path: \"/adminapi/flow/set_mark/:id\",\n"
+        }
+      ]
+    },
+    {
+      "index": 3384,
+      "chunkStart": 3360,
+      "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+      "file": "workers-ts/src/services/kefu/KefuAuthService.ts",
+      "current": {
+        "bytes": 4705,
+        "sha256": "c2f912c01d4bf5586ed791b7a19363c53aaf7530f1a8f5f90597ea04e1ac422e",
+        "gitBlobSha1": "a063cf17c8a8fd687f29872763ae34e2f98d3e9b"
+      },
+      "predecessor": {
+        "bytes": 4440,
+        "sha256": "53f97267e05abfe3db4611900f3342f73930f5506d5633ed4859dc22e9bcad2a",
+        "gitBlobSha1": "cf1dfd7f85c4b5ff001b57744fec78ae96065af1"
+      },
+      "inverseEdits": [
+        {
+          "offset": 70,
+          "afterBytes": 59,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 639,
+          "afterBytes": 131,
+          "beforeUtf8": "  \"APP_KEY\" | \"UPSTASH_REDIS_URL\" | \"UPSTASH_REDIS_TOKEN\"\n"
+        },
+        {
+          "offset": 3473,
+          "afterBytes": 133,
+          "beforeUtf8": ""
         }
       ]
     },

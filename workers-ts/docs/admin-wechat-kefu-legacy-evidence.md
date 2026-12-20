@@ -1,6 +1,6 @@
 # 微信客服管理旧路径复核
 
-[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。第六十四批接入[离线客服账号停用](#离线客服账号停用)，第八十二批接入[已停用账号软删除](#已停用账号软删除)。第八十六批接入[添加表单和账号创建](#添加表单和账号创建)。第二百零二批接入[接待记录和对话审阅](#接待记录和对话审阅)，剩余快捷登录。
+[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。第六十四批接入[离线客服账号停用](#离线客服账号停用)，第八十二批接入[已停用账号软删除](#已停用账号软删除)。第八十六批接入[添加表单和账号创建](#添加表单和账号创建)。第二百零二批接入[接待记录和对话审阅](#接待记录和对话审阅)。第二百零九批接入[指定客服独立登录](#指定客服独立登录)，不支持管理员免密代登。
 
 ## 平台人员管理
 
@@ -72,3 +72,12 @@
 | `POST /`、`PUT /:id`、`DELETE /:id`、`PUT /set_status/:id/:status` | 缺少人员管理角色、账户归属、密码生命周期、状态切换对会话和在线状态的影响、撤权及删除的完整合同。当前反馈和话术写入均不授予这些动作。 |
 
 客服工作台的 [转接服务](../src/services/kefu/KefuTransferService.ts) 基于已验证客服的转接目标做选择。这一选择器及其在线条件不能直接用作管理员人员目录，也不能证明管理员能读取离线、停用或跨商户账号。此轮未调用客服登录、会话或外部服务。
+
+## 指定客服独立登录
+
+[路由记录](../audit/legacy-route-authority.json#L5866)第 401 行指向 StoreService/keufLogin。[签入的 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 749 至 754 行以客服编号发起 GET。原快捷登录的响应和代理授权范围没有完整证据。第 209 批提供指定账号的独立登录流程，保留现有客服密码验证和令牌隔离。
+
+1. 在[接待记录](../../view/admin-ts/src/components/ServiceConversationReview.vue)中选择客服后，具有 service_login.view 的平台管理员可以打开该客服的登录入口。页面沿用接待审阅权限。[入口 GET](../src/controllers/api/v1/AdminKefuLoginController.ts)要求平台身份，普通管理员需同时有 service.view、service_directory.view、service_login.view。数字菜单不能授予后者。只接受规范编号，不接受查询、正文、跨站、身份覆盖及预取。
+2. 在只读快照核验平台客服、绑定用户及账号唯一性，拒绝异常、禁用或重复绑定。PUBLIC_KEFU_ORIGIN 须为同时获全局及客服允许的规范 HTTPS 源。返回 origin、service_id、expires_at 和 target。[目标摘要](../src/services/kefu/KefuLoginTarget.ts)绑定客服、用户版本、站点及到期时间，有效期最多 120 秒且不超过管理员会话期限。它仅限定将要登录的账号，在有效期内可重新提交密码，没有登录授权能力。
+3. [管理端](../../view/admin-ts/src/components/ServiceLogin.vue)通过独立窗口打开客服端 /service-login，将目标放入 URL 片段。不会转发管理员令牌、密码、跳转地址或代理凭据。[登录页](../../view/kefu-ts/src/pages/ServiceLoginPage.vue)拒绝覆盖已登录的客服。用户在客服端自行输入账号和密码，通过现有受限流的 POST /kefuapi/login 传 service_target。[签发前](../src/services/kefu/KefuAuthService.ts)核验密码及目标，拒绝跨账号、过期和身份变更。成功后只在客服窗口保存客服会话并进入工作台。普通登录不需要该字段。
+4. [合成测试](../test/admin-kefu-login-http.test.ts)覆盖管理员 JWT、受限目录、两端会话、密码校验、客服 JWT 和失败边界。使用隔离数据库及限流和令牌存储替身，未连接生产服务。

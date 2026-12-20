@@ -78,6 +78,7 @@ import * as AdminLegacyProductCopyConfig from '@/controllers/api/v1/AdminLegacyP
 import * as AdminCardFile from '@/controllers/api/v1/AdminVirtualCardFileController';
 import * as AdminLegacyProductActivity from '@/controllers/api/v1/AdminLegacyProductActivityController';
 import * as AdminServiceConversation from '@/controllers/api/v1/AdminServiceConversationController';
+import * as AdminKefuLogin from '@/controllers/api/v1/AdminKefuLoginController';
 import * as AdminServiceDirectory from '@/controllers/api/v1/AdminLegacyServiceDirectoryController';
 import * as AdminLegacyReturnApproval from '@/controllers/api/v1/AdminLegacyReturnApprovalController';
 import * as AdminLegacyRefundDecision from '@/controllers/api/v1/AdminLegacyRefundDecisionController';
@@ -1531,6 +1532,7 @@ adminapiRoutes.post("/lottery/record/deliver/:id", adminAuth, AdminLotteryContro
 
 // ─── 客服 (M10) ─────────────────────────────────────────────
 adminapiRoutes.get("/app/wechat/kefu", privateExactAdminRead, adminAuth, AdminServiceDirectory.list);
+adminapiRoutes.get("/app/wechat/kefu/login/:id", privateExactAdminRead, adminAuth, AdminKefuLogin.entry);
 adminapiRoutes.get("/app/wechat/kefu/record/:id", privateExactAdminRead, adminAuth, AdminServiceConversation.records);
 adminapiRoutes.get("/app/wechat/kefu/chat_list", privateExactAdminRead, adminAuth, AdminServiceConversation.dialogue);
 adminapiRoutes.get("/app/wechat/kefu/add", privateExactAdminRead, adminAuth, AdminServiceDirectory.add);

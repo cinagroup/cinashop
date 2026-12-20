@@ -21,6 +21,7 @@
       </div>
       <div class="column">
         <h3>接待记录 · {{ recordCount }}</h3>
+        <ServiceLogin v-if="agent" :key="agent.id" :id="agent.id" />
         <el-checkbox v-model="unread" :disabled="!agent" @change="agent && loadRecords(agent, 1)">仅看有未读消息的记录</el-checkbox>
         <button v-for="r in records" :key="r.id" :aria-pressed="r.id === selected?.id" :disabled="!canRead"
           @click="loadMessages(r, 1)">
@@ -53,6 +54,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import ServiceLogin from '@/components/ServiceLogin.vue';
 import { mayReviewService, reviewAgents, serviceRecords, serviceDialogue,
   type ReviewAgent, type ServiceDialogue, type ServiceRecord } from '@/api/serviceConversation';
 
