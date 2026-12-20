@@ -190,6 +190,28 @@ it('refuses a missing installation and a missing binding without touching the ca
   expect(await read()).toEqual(initial);
 });
 
+it('protects a renamed bound ID while preserving receipts for a different deleted auto_show row',async()=>{
+  const url='/adminapi/system/timer/del/3', key=crypto.randomUUID();
+  const request=(revision?:string)=>call(url,{'Idempotency-Key':key,
+    'X-Admin-Confirmed':'timer-delete:3:'+(revision??'preview')+':'+key,
+    ...(revision?{'If-Match':'"'+revision+'"'}:{})},deletion);
+  await f.exec('update system_timer set is_open=0 where id=3');
+  const review=await request();
+  expect(review).toMatchObject({status:200,data:{preview:true,id:3}});
+  expect(await request(review.data.revision)).toMatchObject({status:200,data:{replayed:false}});
+  await f.exec("update system_timer set is_del=0,is_open=1 where id=5");
+  const switchKey=crypto.randomUUID(), pause=base+'5/0';
+  const offer=await call(pause,headers(switchKey,undefined,0,5));
+  expect(offer).toMatchObject({status:200,data:{id:5,managed:false}});
+  expect(await call(pause,headers(switchKey,offer.data.revision,0,5))).toMatchObject({status:200,data:{managed:true}});
+  expect(await request(review.data.revision)).toMatchObject({status:200,data:{replayed:true}});
+  await f.exec("update system_timer set mark='renamed' where id=5");
+  const before=await read(), next=crypto.randomUUID();
+  expect((await call('/adminapi/system/timer/del/5',{'Idempotency-Key':next,
+    'X-Admin-Confirmed':'timer-delete:5:preview:'+next},deletion)).status).toBe(409);
+  expect(await read()).toEqual(before);
+});
+
 it('mounts the admin form, requires the exact task mark and retries a lost receipt once',async()=>{
   const record={id:3,mark:'auto_show',name:'自动上下架商品',is_open:1,type:1,cycle:'1',worker_job:'product_auto_shelf'};
   const admin = resolve(import.meta.dirname, '../../view/admin-ts');

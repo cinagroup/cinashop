@@ -172,7 +172,7 @@
 
 [服务](../src/services/admin/AdminLegacyTimerDeletion.ts)将会话、主键、请求号、行版本和原始记录绑定到确认版本。在同一事务内核对授权、数据库函数及权限，按版本锁定记录，写入删除标记与操作日志，再复核结果。日志中的签名支持同会话原键重试。回执缺失时不推断成功。
 
-[可选安装 SQL](../src/migrations/adminLegacyTimerDeletion.ts)须由专用非登录所有者在单一事务安装，所有者读取源表且只能更新 `is_del`。管理员运行角色保留目录表只读权限，仅额外需要 `cinashop_timer` 模式 USAGE 和 `remove_closed_v1(integer,text,jsonb)` 的 EXECUTE。未安装或核验失败时拒绝删除。此批只在[隔离合成测试](../test/admin-legacy-timer-deletion-http.test.ts)中安装，未改启动迁移或真实角色。
+[可选安装 SQL](../src/migrations/adminLegacyTimerDeletion.ts)须由专用非登录所有者在单一事务安装，所有者读取源表且只能更新 `is_del`。管理员运行角色保留目录表只读权限，另需 `cinashop_timer` 模式 USAGE 和 `remove_closed_v1(integer,text,jsonb)` 的 EXECUTE。如已安装[商品自动上下架开关](#商品自动上下架开关)，还需使用其模式并读取绑定表。按绑定的任务 ID 保护当前记录，标识改名后仍拒绝删除，同标识的其他历史 ID 可重放原删除回执。未安装或核验失败时拒绝删除。此批只在[隔离合成测试](../test/admin-legacy-timer-deletion-http.test.ts)中安装，未改启动迁移或真实角色。
 
 ## 清除旧异常任务队列
 

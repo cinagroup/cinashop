@@ -33,9 +33,13 @@ async function target(tx:DbClient,id:number) {
   const [row]=rows;
   if(rows.length!==1 || typeof row.name!=='string' || !row.name.trim() || typeof row.mark!=='string'
     || !/^[A-Za-z0-9_.:-]{1,50}$/u.test(row.mark)) throw conflict();
-  if (row.mark==='auto_show' && await shelfTimerInstalled(tx)) {
-    const [binding]=await tx.execute(sql`SELECT timer IS NULL AS independent FROM ONLY cinashop_shelf_timer.binding WHERE singleton`);
-    if (binding?.independent!==true) throw conflict();
+  if (await shelfTimerInstalled(tx)) {
+    // The catalog mark can drift. Protect the adopted ID even if it was renamed,
+    // without invalidating deletion receipts for other historical auto_show rows.
+    const [binding]=await tx.execute(sql`SELECT timer IS NULL OR (
+      jsonb_typeof(timer->'id')='number' AND timer->>'id'<>${String(id)}
+    ) AS unrelated FROM ONLY cinashop_shelf_timer.binding WHERE singleton`);
+    if (binding?.unrelated!==true) throw conflict();
   }
   return row;
 }
