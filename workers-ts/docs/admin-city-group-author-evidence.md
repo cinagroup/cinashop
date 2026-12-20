@@ -57,4 +57,13 @@
 
 ## 撤销新增运营图片组
 
-第一百五十四批在[运营图片组创建合同](admin-legacy-group-catalog.md#撤销本次创建的空组)下接入 `DELETE /adminapi/setting/group/:id`，只撤销同一会话新建且尚未投入使用的六种图片组定义。旧资源的通用删除仍缺依据。既有组、旧回执和历史条目保持受保护。此分类仍待补 `GET /adminapi/setting/city/clean_cache`，没有发现能对应旧命名空间和覆盖范围的地区缓存。
+第一百五十四批在[运营图片组创建合同](admin-legacy-group-catalog.md#撤销本次创建的空组)下接入 `DELETE /adminapi/setting/group/:id`，只撤销同一会话新建且尚未投入使用的六种图片组定义。旧资源的通用删除仍缺依据。既有组、旧回执和历史条目保持受保护。当时未发现旧地区缓存的命名空间。第一百七十二批依据现有商城的公开响应缓存接入下述清理操作，十项入口都有受限的可执行实现。
+
+## 商城地区缓存清理
+
+第 1806 行 `GET /adminapi/setting/city/clean_cache` 和旧 `cityCleanCacheApi()` 证实清理动作及无参数请求。未取得 PHP 的缓存键、原始回执或手工清理后的保证。当前[商城地址选择器](../../view/uniapp-ts/src/api/addressBook.ts)通过 `/api/city` 按父级从 `city_area` 取子项。[公开控制器](../src/controllers/api/v1/PublicController.ts)原有浏览器 300 秒、共享缓存 1800 秒的策略。迁移端清理这个目录的带标签共享缓存，不能清浏览器已有副本、其他 CDN、未带标签的旧响应、后台目录或 `system_city` 运费树。
+
+- [后台请求模块](../../view/admin-ts/src/api/cityCache.ts)要求确认文字、UUIDv4 请求号和原登录会话。无查询、无正文，`Idempotency-Key` 是请求号，`X-Admin-Confirmed` 是 `clear-city-cache:` 加请求号。不会自动重试。普通平台管理员需同时具有 `config.manage`、`city_definition.manage`、`city_cache.manage`，禁止事业部、数字菜单代授、预取和跨站请求。旧调用端需要补确认头。此次提供调用模块，未增加后台按钮。
+- [标签和清理服务](../src/services/system/CityAreaCache.ts)使用每个部署独立的 `CITY_CACHE_NAMESPACE`。仅对规范的公开地区读取加 `cinashop-city-area-v1-` 加命名空间的 [Cache-Tag](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-tags/)。旧调用的非规范 pid 保留原返回规则并禁止缓存。实际缓存还取决于站点规则。另需 `CITY_CACHE_ZONE_ID` 和仅对目标区域授权清理的 `CITY_CACHE_PURGE_TOKEN`。未配置则后台清理返回 503。没有改部署配置。
+- [清理服务](../src/services/admin/AdminSystemCache.ts)在管理员写事务内先记录操作意图，再次校验权限后才发出一次固定地址、单个标签的 [Cloudflare API 请求](https://developers.cloudflare.com/api/resources/cache/methods/purge/)。等待上游时不持有事务。回执只确认受理，返回 `request_id`、`scope=city_area` 和 `accepted=true`，不推算命中数。响应无效、超时、权限变化或回执写入失败都不报成功。操作记录只存请求标识、阶段和目标摘要。同一管理员同一请求号保留记录期间返回 409。只有 planned 或结果为 unconfirmed 时，上游可能已受理，需核对后再决定是否重发。
+- [本地联测](../test/admin-city-cache-http.test.ts)使用隔离数据库、真实鉴权和合成 HTTP 回执，覆盖标签范围、客户端、缺配置、撤权、重复提交、审计失败和异常回包。托管 PG16 夹具仅补上对已有权限边界的断言，未在本机模拟托管身份，未访问真实缓存服务。

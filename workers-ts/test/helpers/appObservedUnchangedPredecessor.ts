@@ -241,7 +241,7 @@ if(categoryMembers.length!==categoryScope.length || categoryMembers.some((row,i)
 // The inventory page, application mount and SKU service share their original
 // groups with these earlier changes. Verify all 32 members in each group.
 const inventoryRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-inventory-neighbors-20261219.json'));
-if(sha(inventoryRaw)!=='7afe91e5ca6af0de35c8f60c4ce1cf017d046c7c9e5104a25061a2997e5b0438')
+if(sha(inventoryRaw)!=='47f6502207033ce5331c39922a592eb5b525847e53a9da065e73aa5c356d5f6c')
  throw Error('App inventory neighbor proof differs');
 const inventoryMembers=immutable(JSON.parse(decodeMembershipAuditBytes(inventoryRaw)) as typeof orderMembers);
 const inventoryScope=[
@@ -254,6 +254,8 @@ const inventoryScope=[
  [3609,3584,'workers-ts/src/services/store/StoreManagerOrderOperationService.ts'],
  [3739,3712,'workers-ts/src/services/user/UserFinanceService.ts'],
  [3742,3712,'workers-ts/src/services/user/UserSegmentationService.ts'],
+ [2476,2464,'workers-ts/src/controllers/api/v1/StoreOrderWriteoffController.ts'],
+ [2495,2464,'workers-ts/src/controllers/out/OutApiController.ts'],
 ] as const;
 if(inventoryMembers.length!==inventoryScope.length || inventoryMembers.some((row,i)=>{
  const [index,chunk,file]=inventoryScope[i];

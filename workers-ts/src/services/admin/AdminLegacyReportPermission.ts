@@ -17,6 +17,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/setting/config/storage/:id', group: 'attachment', key: 'storage_delete.manage', label: '删除停用的历史云存储记录', method: 'DELETE' },
   { path: '/adminapi/setting/city/del/:city_id', group: 'config', key: 'city_removal.manage', label: '撤销新建的未使用地区', method: 'DELETE' },
   { path: '/adminapi/setting/city/save', group: 'config', key: 'city_definition.manage', label: '维护平台行政区划', method: 'POST' },
+  { path: '/adminapi/setting/city/clean_cache', group: 'config', key: 'city_cache.manage', label: '清除平台地区缓存', method: 'GET' },
   { path: '/adminapi/system/refresh_cache/cache', group: 'system', key: 'system_cache.manage', label: '清除平台系统缓存', method: 'GET' },
   { path: '/adminapi/system/backup/file_list', group: 'system', key: 'database_backups.view', label: '查看数据库备份文件目录' },
   { path: '/adminapi/system/backup', group: 'system', key: 'database_catalog.view', label: '查看商城数据表和字段结构' },
@@ -444,6 +445,7 @@ export function legacyReportPermission(method: string, path: string): string | n
   const recharge = /^\/adminapi\/finance\/recharge\/(:id|[1-9]\d{0,9})(\/refund_edit)?$/u.exec(path);
   if (recharge) return (recharge[1] === ':id' || Number(recharge[1]) <= 2147483647)
     && method.toUpperCase() === (recharge[2] ? 'GET' : 'PUT') ? 'recharge_order.refund' : null;
+  if (path === '/adminapi/setting/city/clean_cache') return method.toUpperCase() === 'GET' ? 'city_cache.manage' : null;
   if (path === '/adminapi/system/refresh_cache/cache') return method.toUpperCase() === 'GET' ? 'system_cache.manage' : null;
   if (path.startsWith('/adminapi/setting/city/del/')) {
     const id = path.slice('/adminapi/setting/city/del/'.length);

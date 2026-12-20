@@ -1,3 +1,5 @@
+import type { Env } from '@/env';
+import { prepareCityAreaPurge } from '@/services/system/CityAreaCache';
 import { createHash } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
@@ -64,9 +66,11 @@ async function plan(cache:Cache, deadline:number) {
   return {names:[...names],more:false};
 }
 
-export async function clearSystemCache(container:Container, actor:AdminAuthorityActor, cache:Cache, requestId:string) {
-  const path = '/system/refresh_cache/cache/' + requestId;
-  const entries = (db:DbClient) => db.select().from(systemLog).where(and(eq(systemLog.type,'system_cache'),
+function cacheJournal(container:Container, actor:AdminAuthorityActor, path:string, options: {
+  type:string; page:string; grant:string; authorize:(live:AdminAuthorityLiveActor) => void;
+}) {
+  const { type, page, grant, authorize } = options;
+  const entries = (db:DbClient) => db.select().from(systemLog).where(and(eq(systemLog.type,type),
     eq(systemLog.path,path),eq(systemLog.adminId,actor.id))).orderBy(systemLog.id).limit(3);
   const check = (prior?:string) => adminReadSnapshot(container,async ({db}) => {
     authorize(await loadAdminAuthorityReadActor(db,actor,grant));
@@ -79,7 +83,7 @@ export async function clearSystemCache(container:Container, actor:AdminAuthority
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${path}))`);
     const rows = await entries(tx);
     if (prior ? rows.length !== 1 || rows[0].action !== prior : rows.length !== 0) throw conflict();
-    await recordLegacyMutation(tx,{adminId:actor.id,type:'system_cache',path,method:'GET',page:'清除系统缓存',action});
+    await recordLegacyMutation(tx,{adminId:actor.id,type,path,method:'GET',page,action});
     const saved = await entries(tx);
     if (saved.length !== rows.length + 1 || saved.at(-1)?.action !== action ||
       (prior && (saved[0].action !== prior || saved[0].id !== rows[0].id))) throw conflict();
@@ -87,6 +91,13 @@ export async function clearSystemCache(container:Container, actor:AdminAuthority
     await assertAdminLegacyProductReadDeadline(tx,actor);
   });
 
+  return {check, record};
+}
+
+export async function clearSystemCache(container:Container, actor:AdminAuthorityActor, cache:Cache, requestId:string) {
+  const {check, record} = cacheJournal(container,actor,'/system/refresh_cache/cache/' + requestId,{
+    type:'system_cache',page:'清除系统缓存',grant,authorize,
+  });
   await check();
   if (!cache || typeof cache.list !== 'function' || typeof cache.delete !== 'function') throw unavailable();
   const deadline = Math.min(Date.now() + 20000,actor.expiresAt * 1000);
@@ -109,4 +120,35 @@ export async function clearSystemCache(container:Container, actor:AdminAuthority
   await record(`${state}:${cleared}:${digest}`,claim);
   if (state === 'interrupted') throw unavailable();
   return {request_id:requestId,cleared,more};
+}
+
+export async function clearCityCache(container: Container, actor: AdminAuthorityActor, env: Env, requestId: string) {
+  const permission = 'city_cache.manage';
+  const { check, record } = cacheJournal(container, actor, '/setting/city/clean_cache/' + requestId, {
+    type: 'city_cache', page: '清除地区缓存', grant: permission,
+    authorize(live) {
+      if (live.divisionId !== 0 || (live.level !== 0 &&
+        ![permission, 'city_definition.manage', 'config.manage'].every(key => live.keys.has(key))))
+        throw new AuthException('无权清理平台地区缓存', ApiErrorCode.ERR_AUTH);
+    },
+  });
+  await check();
+  const purge = prepareCityAreaPurge(env);
+  const digest = createHash('sha256').update(purge.scope).digest('hex');
+  const claim = 'planned:' + digest;
+  await record(claim);
+  await check(claim);
+  const abort = new AbortController();
+  let accepted = false;
+  try {
+    const deadline = Math.min(Date.now() + 8000, actor.expiresAt * 1000);
+    accepted = await bounded(deadline, () => purge.send(abort.signal));
+  } catch {
+    // Even a timeout can follow successful submission. Never retry this key.
+  } finally {
+    abort.abort();
+  }
+  await record((accepted ? 'accepted:' : 'unconfirmed:') + digest, claim);
+  if (!accepted) throw new ServiceUnavailableException('地区缓存清理未确认，请核对操作记录');
+  return { request_id: requestId, accepted: true, scope: 'city_area' };
 }

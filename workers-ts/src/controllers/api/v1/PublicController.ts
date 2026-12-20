@@ -16,6 +16,7 @@ import { PublicHotwordService } from "@/services/product/PublicHotwordService";
 import { SearchDiscoveryReadService } from "@/services/product/SearchDiscoveryReadService";
 import { PublicBrandingService } from "@/services/system/PublicBrandingService";
 import { PublicBootstrapCompatibilityService } from "@/services/system/PublicBootstrapCompatibilityService";
+import { cityAreaTag } from "@/services/system/CityAreaCache";
 import { PublicLocationStoreService } from "@/services/system/PublicLocationStoreService";
 import { readAgreementByType } from "@/services/user/PublicAgreementService";
 
@@ -163,9 +164,19 @@ function publicLocationStoreService(c: C) {
 /** GET /api/city — lazy city-area children used by the legacy address picker. */
 export async function city(c: C) {
   try {
-    c.header("Cache-Control", "public, max-age=300, s-maxage=1800");
-    return jsonOk(c, await publicLocationStoreService(c).city(c.req.query("pid") ?? "0"));
+    const children = await publicLocationStoreService(c).city(c.req.query("pid") ?? "0");
+    // Keep the legacy root fallback for invalid pid values, but never cache
+    // aliases, ambiguous queries or protected routes sharing this handler.
+    if (c.req.path === "/api/city" && /^(?:|\?pid=(?:0|[1-9]\d{0,9}))$/.test(new URL(c.req.url).search)) {
+      c.header("Cache-Control", "public, max-age=300, s-maxage=1800");
+      const tag = cityAreaTag(c.env);
+      if (tag) c.header("Cache-Tag", tag);
+    } else {
+      c.header("Cache-Control", "private, no-store");
+    }
+    return jsonOk(c, children);
   } catch (error) {
+    c.header("Cache-Control", "private, no-store");
     if (error instanceof ValidateException) return jsonFail(c, error.message);
     throw error;
   }

@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "8fdd1f67d11749c70fd88d54ca5eab04967eaee17d75ed1a0844d1d4fbdc937d",
+  "adminRoutesSha256": "c436157465076e17b82867969dbbe4c5b6e17869d3c31f01f0b38d0f45fc85eb",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3709,
-    "matched": 1752,
-    "executableMatched": 1731,
+    "ts": 3710,
+    "matched": 1753,
+    "executableMatched": 1732,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 136
+    "actionableMissing": 135
   },
   "adminClient": {
-    "callSites": 873,
-    "pathVariants": 911,
-    "registered": 911,
-    "executable": 911,
+    "callSites": 874,
+    "pathVariants": 912,
+    "registered": 912,
+    "executable": 912,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1768,
-        "matched": 1031,
-        "executableMatched": 1016,
+        "ts": 1769,
+        "matched": 1032,
+        "executableMatched": 1017,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 122
+        "actionableMissing": 121
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -349,6 +349,7 @@
         "GET /adminapi/setting/admin/logout": "AdminLegacyLogout.logout",
         "GET /adminapi/setting/city/:id/edit": "AdminCityDefinition.edit",
         "GET /adminapi/setting/city/add/:parent_id": "AdminCityDefinition.add",
+        "GET /adminapi/setting/city/clean_cache": "AdminSystemCache.clearCity",
         "GET /adminapi/setting/config": "AdminLegacyConfigDefinition.list",
         "GET /adminapi/setting/config/:id/edit": "AdminLegacyConfigDefinition.edit",
         "GET /adminapi/setting/config/create": "AdminLegacyConfigDefinition.createForm",
@@ -733,7 +734,6 @@
         "GET /adminapi/serve/record",
         "GET /adminapi/serve/sms/open",
         "GET /adminapi/serve/sms_config/edit_basics",
-        "GET /adminapi/setting/city/clean_cache",
         "GET /adminapi/setting/config/storage/create/:type",
         "GET /adminapi/setting/config/storage/form/:type",
         "GET /adminapi/setting/config/storage/save_type/:type",
@@ -948,9 +948,6 @@
           "PUT /adminapi/system/backup/backup",
           "PUT /adminapi/system/backup/optimize",
           "PUT /adminapi/system/backup/repair"
-        ],
-        "admin-city-group-author-evidence.md": [
-          "GET /adminapi/setting/city/clean_cache"
         ],
         "admin-finance-and-point-form-evidence.md": [
           "GET /adminapi/finance/extract/:id/edit",

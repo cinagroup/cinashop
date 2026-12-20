@@ -1923,7 +1923,8 @@ adminapiRoutes.get("/setting/shipping_templates/:id/edit", AdminShippingReadComp
 adminapiRoutes.get("/setting/shipping_templates/city_list", AdminShippingReadCompatibility.privateResponse, adminAuth, AdminShippingReadCompatibility.cities);
 adminapiRoutes.post("/setting/shipping_templates/save/:id", privateExactAdminSave, adminAuth, AdminLegacyShippingTemplate.save);
 adminapiRoutes.delete("/setting/shipping_templates/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyShippingTemplate.remove);
-// Separate city_area child definitions; never the system_city shipping tree or old author/cache routes.
+// Separate city_area child definitions and address picker cache, never the system_city shipping tree.
+adminapiRoutes.get("/setting/city/clean_cache", AdminSystemCache.confirmCity, adminAuth, AdminSystemCache.clearCity);
 adminapiRoutes.get("/setting/city/add/:parent_id", AdminCityDefinition.privateRead, adminAuth, AdminCityDefinition.add);
 adminapiRoutes.get("/setting/city/:id/edit", AdminCityDefinition.privateRead, adminAuth, AdminCityDefinition.edit);
 adminapiRoutes.post("/setting/city/save", privateExactAdminWrite, adminAuth, AdminCityDefinition.save);

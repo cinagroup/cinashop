@@ -145,8 +145,18 @@ it("reads the exact bounded city_area definition projection under live config au
       expect(r.body.status,bad).toBe(400);expect(r.body.data).toBeNull();
     }
     for(const [method,url] of [["GET","/adminapi/setting/city/add/0"],["GET","/adminapi/setting/city/"+p+"/edit"],
-      ["POST","/adminapi/setting/city/save"],["DELETE","/adminapi/setting/city/del/"+p],["GET","/adminapi/setting/city/clean_cache"],
-      ["POST",path+p],["PUT",path+p],["DELETE",path+p],["PATCH",path+p]])
+      ["POST","/adminapi/setting/city/save"],["DELETE","/adminapi/setting/city/del/"+p]])
+      expect(await request(url,manager.token,method),url).toMatchObject({cache:"private, no-store",body:{status:400011,data:null}});
+    const purge="/adminapi/setting/city/clean_cache";
+    expect(await request(purge,manager.token)).toMatchObject({cache:"private, no-store",body:{status:400,data:null}});
+    for(const token of [manager.token,oldMixedNumeric.token]){
+      const id=randomUUID();
+      const denied=await app.request(purge,{headers:{Authorization:"Bearer "+token,"Idempotency-Key":id,
+        "X-Admin-Confirmed":"clear-city-cache:"+id}},env);
+      expect(denied.headers.get("Cache-Control")).toBe("private, no-store");
+      expect(await denied.json()).toMatchObject({status:400011,data:null});
+    }
+    for(const [method,url] of [["POST",path+p],["PUT",path+p],["DELETE",path+p],["PATCH",path+p]])
       expect((await request(url,manager.token,method)).body.status,url).toBe(501);
     const head=await app.request(path+p,{method:"HEAD",headers:{Authorization:"Bearer "+viewer.token}},env);
     expect(head.status).toBe(200);expect(head.headers.get("Cache-Control")).toBe("private, no-store");expect(await head.text()).toBe("");

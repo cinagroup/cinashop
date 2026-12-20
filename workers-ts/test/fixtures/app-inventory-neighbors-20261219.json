@@ -513,5 +513,80 @@
         "beforeUtf8": "          .select({ id: userLabel.id })\n"
       }
     ]
+  },
+  {
+    "index": 2476,
+    "chunkStart": 2464,
+    "chunkEntriesSha256": "e418273fe38c60e058aa183bfea50001f9e69d665cdb6c7c0d39d9964a9583ba",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 6482,
+      "sha256": "ed15bc8157492ea3a2fc0759a322dbfd70f58ef3e3d60e277743acf2d8299e60",
+      "gitBlobSha1": "60ddeaf21741bb3e7eb9f810cb931a5bb0381c2c"
+    },
+    "file": "workers-ts/src/controllers/api/v1/StoreOrderWriteoffController.ts",
+    "current": {
+      "bytes": 6482,
+      "sha256": "ed15bc8157492ea3a2fc0759a322dbfd70f58ef3e3d60e277743acf2d8299e60",
+      "gitBlobSha1": "60ddeaf21741bb3e7eb9f810cb931a5bb0381c2c"
+    },
+    "predecessor": {
+      "bytes": 6002,
+      "sha256": "3ecdaeaa779b7ab8f06fb959073f685a2a788f37d304e0104a9e64f936e93deb",
+      "gitBlobSha1": "acc719cc7d9725e82cd6558f1a18e2bd11096626"
+    },
+    "inverseEdits": [
+      {
+        "offset": 279,
+        "afterBytes": 154,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2752,
+        "afterBytes": 263,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3105,
+        "afterBytes": 89,
+        "beforeUtf8": "  return jsonOk(c, rows);\n"
+      }
+    ]
+  },
+  {
+    "index": 2495,
+    "chunkStart": 2464,
+    "chunkEntriesSha256": "e418273fe38c60e058aa183bfea50001f9e69d665cdb6c7c0d39d9964a9583ba",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 10794,
+      "sha256": "ef0d403d9891fa4821a7c7c61e1213da78faf05b0afb5ee53005c2445df7164e",
+      "gitBlobSha1": "7f5c85d18439d983b77c98b887be45d49ff7d9ad"
+    },
+    "file": "workers-ts/src/controllers/out/OutApiController.ts",
+    "current": {
+      "bytes": 10794,
+      "sha256": "ef0d403d9891fa4821a7c7c61e1213da78faf05b0afb5ee53005c2445df7164e",
+      "gitBlobSha1": "7f5c85d18439d983b77c98b887be45d49ff7d9ad"
+    },
+    "predecessor": {
+      "bytes": 10750,
+      "sha256": "21bab85795333324ac30e7684409f0c64b09e7e183efbc245939480f1f639f45",
+      "gitBlobSha1": "d9e1ab165877ea286994f3676de0a3ae8f8f211b"
+    },
+    "inverseEdits": [
+      {
+        "offset": 3721,
+        "afterBytes": 22,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3853,
+        "afterBytes": 22,
+        "beforeUtf8": ""
+      }
+    ]
   }
 ]

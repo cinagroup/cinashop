@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 919052, sha256: '69c1947fb825c8df616e655a1a0bf4794b6abac68166aead60a36943d899105c',
-    gitBlobSha1: 'ffa5b448e757c31fe70782202cfc076c3b00ccdd',
+    bytes: 919712, sha256: 'ea3c1dbb6992ea4b6eb5c5ef31965f67bf61672af9f12d23ca9bf6c8148950b7',
+    gitBlobSha1: 'fb69868cc63b88149c9043c7aa8e050e1dc4026e',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -93,6 +93,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     || login[0].availability !== 'executable') throw Error('SMS login client differs');
   report.calls = report.calls.filter(row => row !== login[0]);
   for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
+  const cityPurge = 'view/admin-ts/src/api/cityCache.ts';
+  const purge = report.calls.filter(row=>row.source===cityPurge);
+  if (report.frontendSources.filter(row=>row.file===cityPurge).length!==1 || purge.length!==1
+    || purge[0].method!=='GET' || purge[0].path!=='/setting/city/clean_cache'
+    || purge[0].availability!=='executable' || purge[0].matchedHandler!=='AdminSystemCache.clearCity')
+    throw Error('Admin city cache client differs');
+  report.calls = report.calls.filter(row=>row.source!==cityPurge);
+  report.frontendSources = report.frontendSources.filter(row=>row.file!==cityPurge);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const delivery = 'view/admin-ts/src/api/membershipCardExport.ts';
   const cardSteps = report.calls.filter(row=>row.source===delivery);
   if (report.frontendSources.filter(row=>row.file===delivery).length!==1

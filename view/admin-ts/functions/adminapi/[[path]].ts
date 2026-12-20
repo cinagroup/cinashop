@@ -16,7 +16,7 @@ const legacyOperations = new Set([
   "GET /notify/sms/is_login", "GET /notify/sms/data", "GET /notify/sms/number", "GET /notify/sms/temp",
   "GET /serve/sms/temps", "GET /serve/sms/apply_record", "GET /serve/export_all", "GET /serve/export_temp",
   "POST /product/copy", "POST /product/crawl/save", "GET /product/product/get_temp_keys",
-  "GET /app/routine/info", "POST /app/routine/download", "GET /system/refresh_cache/cache",
+  "GET /app/routine/info", "POST /app/routine/download", "GET /system/refresh_cache/cache", "GET /setting/city/clean_cache",
   "POST /product/product/import_card/file", "GET /product/product/import_card",
 ]);
 

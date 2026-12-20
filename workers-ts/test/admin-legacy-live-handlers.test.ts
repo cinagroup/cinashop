@@ -231,8 +231,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   for(const [key,handler] of recharge)expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
   const batchExport = 'GET /adminapi/export/memberCard/:id';
   expect(ledger.surfaces.admin.addedExecutable[batchExport]).toBe('AdminLegacyMembership.exportCards');
-  expect(additions).toHaveLength(563);
-  const beforeCards = additions.filter(([key])=>key!==batchExport);
+  const cityCache = 'GET /adminapi/setting/city/clean_cache';
+  expect(ledger.surfaces.admin.addedExecutable[cityCache]).toBe('AdminSystemCache.clearCity');
+  expect(additions).toHaveLength(564);
+  const beforeCityCache = additions.filter(([key])=>key!==cityCache);
+  expect(beforeCityCache).toHaveLength(563);
+  const beforeCards = beforeCityCache.filter(([key])=>key!==batchExport);
   expect(beforeCards).toHaveLength(562);
   const beforeRecharge=beforeCards.filter(([key])=>!recharge.has(key));
   expect(beforeRecharge).toHaveLength(560);

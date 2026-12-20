@@ -23,6 +23,7 @@ function stageInputs(stage: string) {
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
+  const cityPurge = 'view/admin-ts/src/api/cityCache.ts';
   const cardExport = 'view/admin-ts/src/api/membershipCardExport.ts';
   const smsLogin = 'view/admin-ts/src/api/loginSms.ts';
   const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
@@ -40,7 +41,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, cardExport, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, cityPurge, cardExport, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -59,6 +60,12 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior reply code client');
       verifyMembershipImage(bytes, { bytes: 1279, sha256: 'b9367081d202c54de93292abf2ae5c02cbd83ff1d1bc23a36dfa5a3f4489b2b4',
         gitBlobSha1: '50ecdef643cef2199a661223fa89ac6a4b7ae8a9' });
+      continue;
+    }
+    if (file === cityPurge) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior city cache client');
+      verifyMembershipImage(bytes, { bytes: 1245, sha256: 'a641a2bfb44513794be944cf71d01728fa63237000a04866b803d79a603c8dfc',
+        gitBlobSha1: 'b8e074b0a6b9bceeff95beb5a8f7cc0af5fd396e' });
       continue;
     }
     if (file === cardExport) {

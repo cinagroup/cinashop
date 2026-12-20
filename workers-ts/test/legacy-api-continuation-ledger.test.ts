@@ -385,6 +385,9 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/app/routine/download'))
     .toMatchObject({line:423, target:'v1.wechat.RoutineTemplate/downloadTemp'});
   expect(lines[2143].trim()).toBe("Route::get('refresh_cache/cache', 'v1.system.log.Clear/refresh_cache')->option(['real_name' => '清除系统缓存']);");
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/setting/city/clean_cache'))
+    .toMatchObject({line:1806, target:'v1.other.CityArea/clean_cache'});
+  expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/setting/city/clean_cache']).toBe('AdminSystemCache.clearCity');
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/system/refresh_cache/cache'))
     .toMatchObject({line:2144, target:'v1.system.log.Clear/refresh_cache'});
   expect(lines[1548].trim()).toBe("Route::post('crawl/save', 'v1.product.CopyTaobao/save_product')->option(['real_name' => '保存采集商品数据']);");

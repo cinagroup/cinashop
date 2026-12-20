@@ -295,7 +295,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('b90fe62e65f8950399b07b97e0a25dec2ad5eb840e867624dfde934586a310a9');
+  expect(sha(prior)).toBe('8d8774bd56c1bda3f7d5ae13eee5b03f6783d6659fd8d436ad49847cfac1583d');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -309,6 +309,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:874,pathVariants:912,registered:912,executable:912,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const cityPurge = 'view/admin-ts/src/api/cityCache.ts';
+  expect(current.frontendSources.filter(row=>row.file===cityPurge)).toStrictEqual([
+    {file:cityPurge,sha256:sha(readFileSync(resolve(root,cityPurge)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===cityPurge)).toStrictEqual([
+    {method:'GET',path:'/setting/city/clean_cache',line:11,matchedRoute:'/setting/city/clean_cache',
+      matchedHandler:'AdminSystemCache.clearCity',source:cityPurge,registered:true,availability:'executable'},
+  ]);
+  current.calls=current.calls.filter(row=>row.source!==cityPurge);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==cityPurge);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:873,pathVariants:911,registered:911,executable:911,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const delivery = 'view/admin-ts/src/api/membershipCardExport.ts';
