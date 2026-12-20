@@ -88,6 +88,8 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   if (accepted && (name === 'workers-ts/src/services/admin/AdminLevelAuthorService.ts'
     || name === 'workers-ts/test/admin-level-author.test.ts'
     || name === 'workers-ts/src/services/admin/AdminStaffAuthorService.ts'
+    || name === 'view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue'
+    || name === 'view/admin-ts/scripts/helpers/store-author-runtime.cjs'
     // The supplier test now resolves only authenticated missing log origins.
     || name === 'workers-ts/test/supplier-product-label-runtime-source-binding.test.ts')) {
     if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])

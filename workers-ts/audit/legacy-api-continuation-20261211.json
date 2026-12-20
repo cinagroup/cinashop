@@ -8,9 +8,9 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "2cd2deb9f8f2373257c2e278c6000f746aba0b47e1d34ef63fb80cb848519f82",
+  "adminRoutesSha256": "991fd03bf2ebb45e12a7595205aa333945192370b461c5bd88fa46374f2bd537",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
-  "consumerRoutesSha256": "64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd",
+  "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
     "php": 1904,
     "ts": 3110,
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3764,
-    "matched": 1806,
-    "executableMatched": 1785,
+    "ts": 3766,
+    "matched": 1807,
+    "executableMatched": 1786,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 82
+    "actionableMissing": 81
   },
   "adminClient": {
-    "callSites": 932,
-    "pathVariants": 970,
-    "registered": 970,
-    "executable": 970,
+    "callSites": 933,
+    "pathVariants": 971,
+    "registered": 971,
+    "executable": 971,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -51,7 +51,7 @@
       },
       "after": {
         "php": 457,
-        "ts": 1588,
+        "ts": 1589,
         "matched": 456,
         "executableMatched": 450,
         "retired": 1,
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1820,
-        "matched": 1083,
-        "executableMatched": 1068,
+        "ts": 1821,
+        "matched": 1084,
+        "executableMatched": 1069,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 70
+        "actionableMissing": 69
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -415,6 +415,7 @@
         "GET /adminapi/store/store": "AdminLegacyPickupStore.list",
         "GET /adminapi/store/store/address": "StoreAuthor.legacyAddress",
         "GET /adminapi/store/store/get_info/:id": "AdminLegacyPickupStore.detail",
+        "GET /adminapi/store/store/login/:id": "PrimaryStoreLogin.entry",
         "GET /adminapi/store/store/reset_admin/:id": "AdminStoreAccount.form",
         "GET /adminapi/supplier/extract/transfer/:id": "AdminSupplierFinance.supplierExtractTransferForm",
         "GET /adminapi/supplier/flowing_water/fund_record": "AdminSupplierBillScreen.legacyGroups",
@@ -766,7 +767,6 @@
         "GET /adminapi/setting/seckill_data/:id",
         "GET /adminapi/setting/sign_data/:id",
         "GET /adminapi/setting/usermenu_data/:id",
-        "GET /adminapi/store/store/login/:id",
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/scan_list",
         "GET /adminapi/system/clear/:type",
@@ -881,7 +881,6 @@
           "PUT /adminapi/serve/sms/sign"
         ],
         "admin-pending-fulfillment-evidence.md": [
-          "GET /adminapi/store/store/login/:id",
           "GET /adminapi/supplier/order/offline_scan",
           "GET /adminapi/supplier/order/scan_list",
           "POST /adminapi/order/delivery_order/cancel/:id"

@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 6599,
-        "sha256": "2a57aeecef2a178f915efe8859d00c45359083c0231c28cc1e9b0372c76237a4",
-        "gitBlobSha1": "686e4d7871b211ed5b1288755c764e6ee1dee58e"
+        "bytes": 6660,
+        "sha256": "77735a81d51569fc833d17bfb63590effb9d05d3ab1d59ed0efd2f5eb936f301",
+        "gitBlobSha1": "f751f459645a6d87e25014d9913fef54aebb9861"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 4364,
+          "afterBytes": 4425,
           "beforeUtf8": ""
         },
         {
-          "offset": 4798,
+          "offset": 4859,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 5019,
+          "offset": 5080,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 5101,
+          "offset": 5162,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -532,6 +532,34 @@
         {
           "offset": 45542,
           "afterBytes": 165,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 475,
+      "chunkStart": 448,
+      "chunkEntriesSha256": "9f247a3b56db2661b0ab7c17220a349e0e6ca9b581a5723349988b32baee983f",
+      "file": "view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue",
+      "current": {
+        "bytes": 23852,
+        "sha256": "902c9bf4d863db76252d6ec6ae177b4730996c2b9e1b7af85776c0a538700448",
+        "gitBlobSha1": "38be0c675a56a97cce366c7deabdef84d1453785"
+      },
+      "predecessor": {
+        "bytes": 23500,
+        "sha256": "f9469e72ff20fda84f0408f84dbbcd1791300a0ad8eed031faef7ba5f7b4e946",
+        "gitBlobSha1": "2a2c2338f51fa02c9dadb57b1fda9bb4df27a4cf"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2637,
+          "afterBytes": 1818,
+          "beforeUtf8": "        <div v-if=\"state.snapshot && !state.loading\" class=\"store-rows\" aria-label=\"提货点列表\"><article v-for=\"item in rows\" :key=\"item.key\" class=\"store-row\"><div class=\"store-info\"><div class=\"identity\"><img v-if=\"storePreview(item.row.image_preview)\" class=\"store-thumbnail\" :src=\"storePreview(item.row.image_preview)\" :alt=\"`${item.row.name}门店图片`\" /><div><strong>{{ item.row.name || '未命名历史门店' }}</strong><p>#{{ item.row.id }} · {{ item.row.is_del !== 0 ? '回收站' : item.row.is_show === 1 ? '营业中' : item.row.is_show === 0 ? '已停业' : `历史营业状态 ${item.row.is_show}` }}</p></div></div><p>{{ item.row.phone }} · {{ item.row.address }} {{ item.row.detailed_address }}</p><p>营业时间 {{ item.row.day_time || '未填写' }} · 有效距离 {{ item.row.valid_range }} 米</p><p>{{ item.row.introduction || '未填写简介' }}</p></div><div v-if=\"canManage\" class=\"actions\"><el-button :disabled=\"!model.writable() || !!state.editor\" @click=\"item.edit\">编辑提货点</el-button><el-button v-if=\"item.row.is_del === 0\" :disabled=\"!model.writable() || !!state.editor\" @click=\"item.show\">{{ item.row.is_show === 1 ? '设为停业' : '设为营业' }}</el-button><el-button :type=\"item.row.is_del === 0 ? 'danger' : 'success'\" plain :disabled=\"!model.writable() || !!state.editor\" @click=\"item.remove\">{{ item.row.is_del === 0 ? '回收提货点' : '恢复提货点' }}</el-button></div></article><p v-if=\"!visible.length\" class=\"hint empty\">没有符合条件的提货点</p></div>\n"
+        },
+        {
+          "offset": 13826,
+          "afterBytes": 68,
           "beforeUtf8": ""
         }
       ]
@@ -1334,6 +1362,34 @@
           }
         ]
       }
+    },
+    {
+      "index": 1578,
+      "chunkStart": 1568,
+      "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+      "file": "view/uniapp-ts/src/pages/merchant/statistics.vue",
+      "current": {
+        "bytes": 6182,
+        "sha256": "9fea22533880d8cab76bea1c059371ee96f4cf1a50807376642037f61be24ef8",
+        "gitBlobSha1": "69e9c6c1fe4c7d16bc65fb63c32c86a55795b03b"
+      },
+      "predecessor": {
+        "bytes": 6031,
+        "sha256": "13af199aa1c59a05c16a148735bd3696590f12b01711d3dd6380455a73ae49a2",
+        "gitBlobSha1": "b261f3436e108ab150e1b1337907ceec4320d351"
+      },
+      "inverseEdits": [
+        {
+          "offset": 0,
+          "afterBytes": 3053,
+          "beforeUtf8": "<template><MerchantShell title=\"门店经营统计\" :manager=\"manager\"><view class=\"merchant-warning\">本页按当前门店履约订单统计，包含拆单子订单，不含拆单支付头。个人中心的三张卡为订单汇总。</view><view class=\"merchant-controls\"><picker :range=\"periodLabels\" :value=\"periodIndex\" @change=\"changePeriod\"><view class=\"merchant-card\">统计周期：{{ periodLabels[periodIndex] }} ⌄</view></picker><button @tap=\"manager.go('orders')\">管理订单</button></view><view v-if=\"period\" class=\"merchant-card\"><text class=\"merchant-subtitle\">已支付订单金额</text><text class=\"merchant-amount\">¥{{ period.after_price }}</text><view class=\"merchant-divider\" /><text>{{ period.increase_time }} {{ period.increase_time_status === 1 ? '增长' : '下降' }} {{ period.growth_rate }}%</text></view><view v-if=\"period\" class=\"merchant-grid\"><view class=\"merchant-metric\"><text class=\"merchant-amount\">{{ period.after_number }}</text><text>已支付订单数</text></view><view class=\"merchant-metric\"><text class=\"merchant-amount\">{{ period.after_pay_number }}</text><text>付款人数</text></view><view class=\"merchant-metric\"><text class=\"merchant-amount\">{{ period.today_visits }}</text><text>门店商品访问量</text></view></view><view class=\"merchant-card\" style=\"margin-top:24rpx\"><text class=\"merchant-subtitle\">销售金额趋势</text><view v-if=\"chart.length\" class=\"merchant-chart\" data-merchant=\"trend\"><view v-for=\"point in chart\" :key=\"point.date\" class=\"merchant-chart-column\"><view class=\"merchant-chart-bar\" :style=\"{height:barHeight(point.price)}\" /><text class=\"merchant-chart-label\">{{ point.time }}</text></view></view><view v-else class=\"merchant-muted\">暂无趋势数据</view><view v-for=\"point in chart\" :key=\"`price-${point.date}`\" class=\"merchant-row merchant-muted\"><text>{{ point.date }}</text><text>¥{{ point.price }} · {{ point.num }} 单</text></view></view><view v-if=\"summary\" class=\"merchant-card\"><text class=\"merchant-subtitle\">当前门店订单</text><view class=\"merchant-grid\"><view v-for=\"card in summaryCards\" :key=\"card.label\" class=\"merchant-metric merchant-click\" @tap=\"manager.go('orders',{status:card.status})\"><text class=\"merchant-amount\">{{ card.count }}</text><text>{{ card.label }}</text></view></view></view><view class=\"merchant-card\"><text class=\"merchant-subtitle\">本月每日明细</text><view class=\"merchant-table-row merchant-table-head\"><text>日期</text><text>订单数</text><text>销售额</text><text>商品访问</text></view><view v-for=\"row in daily\" :key=\"row.date\" class=\"merchant-table-row\"><text>{{ row.time }}</text><text>{{ row.count }}</text><text>¥{{ row.price }}</text><text>{{ row.visit }}</text></view><text v-if=\"!daily.length\" class=\"merchant-muted\">本月暂无明细</text><button v-if=\"hasMore\" class=\"merchant-full-button\" :disabled=\"paging\" @tap=\"more\">{{ paging ? '读取中…' : '加载更多明细' }}</button></view></MerchantShell></template>\n"
+        },
+        {
+          "offset": 3114,
+          "afterBytes": 83,
+          "beforeUtf8": ""
+        }
+      ]
     },
     {
       "index": 1819,

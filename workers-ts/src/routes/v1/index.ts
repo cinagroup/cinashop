@@ -2760,3 +2760,5 @@ v1Routes.post('/switch_h5', AccountSwitch.privateResponse, authMiddleware({ forc
 import * as AccountCancellation from '@/controllers/api/v1/AccountCancellationController';
 v1Routes.post('/cancel/user/prepare', AccountCancellation.privateResponse, authMiddleware({ force: true, readOnly: true }), AccountCancellation.prepare);
 v1Routes.get('/cancel/user', AccountCancellation.privateResponse, AccountCancellation.confirm);
+import * as PrimaryStoreLogin from '@/controllers/api/v1/PrimaryStoreLoginController';
+v1Routes.post('/store/manager/order/login', PrimaryStoreLogin.privateLogin, managerAuth, PrimaryStoreLogin.login);

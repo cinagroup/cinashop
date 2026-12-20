@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '5bcf7ea7d26166183df9711c35402f13eb9140cd17192395202ba94dbf573f91') {
+if (sha(operationsRaw) !== 'c81f01365f1f9f78fd17d62bd2784904a3f7d6ac98f311f001914073065efc2d') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -114,7 +114,11 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
     'view/admin-ts/src/pages/setting/CityDeliveryRecords.vue','workers-ts/src/services/admin/AdminCityDeliveryRecordService.ts',
     'view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue','view/admin-ts/src/pages/kefu/KefuList.vue',
     'view/admin-ts/src/pages/marketing/IntegralLog.vue','view/admin-ts/src/pages/supplier/SupplierDirectory.vue',
-    'view/admin-ts/src/pages/express/ExpressList.vue'])
+    'view/admin-ts/src/pages/express/ExpressList.vue',
+    'view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue',
+    'view/admin-ts/scripts/helpers/store-author-runtime.cjs'])
+  || operations.sources[52].predecessor.sha256 !== '2be4a5af8b890c29e69a415bd1f8fbaf7f5ed4a6177a506d2bec044e2d540abf'
+  || operations.sources[51].predecessor.sha256 !== 'f9469e72ff20fda84f0408f84dbbcd1791300a0ad8eed031faef7ba5f7b4e946'
   || operations.sources[50].predecessor.sha256 !== '793f7ea9743d53fb2bb1d5e9e8fa6cea4b3cde78aad53ad1bf6789da361ccfd5'
   || operations.sources[49].predecessor.sha256 !== 'f2b5f37a7464ac0e9ebd784186a3ce14bf652b452d18304508e4213fde2b3431'
   || operations.sources[48].predecessor.sha256 !== '287b8b9b716c046e8ecc981499d030af67fc39a25c162a88617e0337fde76950'
@@ -171,7 +175,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[18].predecessor.sha256 !== 'ab5890fba413ee7b4ec420b04eb929a6a6e477888e37156b5e4e91b56121b9c7'
   || operations.sources[17].predecessor.sha256 !== '13c3c28311981575d0259aad2526b6ee00feb993d8c83045dcc58f13403a7bb6'
   || operations.sources[15].predecessor.sha256 !== 'fa5e87dad17a3bd8413b5d04703f1c26785cd1e7eac3f0446a4f024d60fa7f97'
-  || operations.report.insertions.length !== 622
+  || operations.report.insertions.length !== 623
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
@@ -219,6 +223,16 @@ if (cancellation.schema !== 'consumer-account-cancellation-predecessor/v1'
   || cancelRoute.inverseEdits[0].beforeBase64 !== '' || settings.file !== 'view/uniapp-ts/src/pages/user/settings.vue'
   || settings.inverseEdits.length !== 2 || settings.inverseEdits.some(row => row.beforeBase64 !== ''))
   throw Error('Consumer cancellation predecessor scope differs');
+const loginRaw = readFileSync(resolve(__dirname, '../fixtures/primary-store-login-route-predecessor-20261220.json'));
+if (sha(loginRaw) !== 'a5d8bf3a4307e1c963a9ddde4e7653b26f82f912732860d8a5aa683813d60902') throw Error('Primary store route proof differs');
+const storeLogin = JSON.parse(decode(loginRaw));
+const [loginRoute] = storeLogin.sources;
+if (storeLogin.schema !== 'primary-store-login-route-predecessor/v1' || storeLogin.sources.length !== 1
+  || storeLogin.predecessorCommit !== '9fae5215319128719852ae9a8e8b2bd68232e534'
+  || storeLogin.predecessorTree !== '2e9943665cc1ca0cf9513873d83d3cf22b612011'
+  || loginRoute.file !== cancelRoute.file || JSON.stringify(loginRoute.predecessor) !== JSON.stringify(cancelRoute.current)
+  || loginRoute.inverseEdits.length !== 1 || loginRoute.inverseEdits[0].offset !== cancelRoute.current.bytes
+  || loginRoute.inverseEdits[0].beforeBase64 !== '') throw Error('Primary store route predecessor scope differs');
 function projectCancellationRuntime(file, source) {
   return projectSource(file, source, {sources:[settingsRuntime]}, 'Consumer cancellation settings runtime');
 }
@@ -245,7 +259,8 @@ function projectAdminLegacyOperationsPredecessor(file, source) {
       gitBlobSha1:'9c071e0ab3f5b06ebf46d858f0df0f54a27c915e'})) throw Error('Design reader complete predecessor differs');
     return decode(prior);
   }
-  const beforeCancellation = projectSource(file, source, {sources:[cancelRoute]}, 'Consumer cancellation');
+  const beforeStoreLogin = projectSource(file, source, storeLogin, 'Primary store login');
+  const beforeCancellation = projectSource(file, beforeStoreLogin, {sources:[cancelRoute]}, 'Consumer cancellation');
   const beforeSwitch = projectSource(file, beforeCancellation, accountSwitch, 'Consumer switch');
   const previous = projectSource(file, beforeSwitch, consumer, 'Consumer coupon and image');
   return projectSource(file, previous, operations, 'Admin legacy operations');

@@ -42,7 +42,12 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const cancelRaw = read('test/fixtures/consumer-account-cancellation-predecessor-20261220.json');
   expect(sha(cancelRaw)).toBe('e86fb167aea864b375accc9ab3fc08283be3adbea8c320ba00c74a8a35b76b77');
   const [cancelRoute] = JSON.parse(decoder.decode(cancelRaw)).sources;
-  expect(cancelRoute.current.sha256).toBe(sha(consumer));
+  const storeRaw = read('test/fixtures/primary-store-login-route-predecessor-20261220.json');
+  expect(sha(storeRaw)).toBe('a5d8bf3a4307e1c963a9ddde4e7653b26f82f912732860d8a5aa683813d60902');
+  const [storeRoute] = JSON.parse(decoder.decode(storeRaw)).sources;
+  expect(storeRoute.current.sha256).toBe(sha(consumer));
+  expect(storeRoute.predecessor).toStrictEqual(cancelRoute.current);
+  expect(cancelRoute.current.sha256).toBe(sha(consumer.subarray(0, cancelRoute.current.bytes)));
   expect(cancelRoute.predecessor).toStrictEqual(switchRoute.current);
   expect(switchRoute.current.sha256).toBe(sha(consumer.subarray(0, switchRoute.current.bytes)));
   expect(switchRoute.predecessor).toStrictEqual(route.current);
@@ -59,6 +64,8 @@ it('reconciles the frozen authority with every method, handler and surface delta
     "import * as AccountCancellation from '@/controllers/api/v1/AccountCancellationController';",
     "v1Routes.post('/cancel/user/prepare', AccountCancellation.privateResponse, authMiddleware({ force: true, readOnly: true }), AccountCancellation.prepare);",
     "v1Routes.get('/cancel/user', AccountCancellation.privateResponse, AccountCancellation.confirm);",
+    "import * as PrimaryStoreLogin from '@/controllers/api/v1/PrimaryStoreLoginController';",
+    "v1Routes.post('/store/manager/order/login', PrimaryStoreLogin.privateLogin, managerAuth, PrimaryStoreLogin.login);",
   ]);
   const consumerActions = {
     'GET /api/cancel/user': 'AccountCancellation.confirm',
@@ -310,11 +317,16 @@ it('reconciles the frozen authority with every method, handler and surface delta
     expect(routes.admin.some(row => row.method + ' ' + row.path === key)).toBe(false);
     delete additions[key];
   }
+  const supportPosts = ['/api/cancel/user/prepare','/api/store/manager/order/login'];
+  for (const path of supportPosts) {
+    expect(routes.api.some(row=>row.method==='POST' && row.path===path)).toBe(false);
+    expect(consumerActions).not.toHaveProperty('POST '+path);
+  }
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
     expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions, ...archiveActions, ...loginActions, ['GET ' + visitPath]: 'SupplierCustomerRead.visits', ['GET ' + videoKeys]: 'SupplierVideo.tempKeys' } : name === 'api' ? consumerActions : {});
-    expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 3 : name === 'api' ? 1 : 0), matched: before.matched + inserted.length,
+    expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 3 : name === 'api' ? supportPosts.length : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);
     expect(after.matched).toBe(after.unavailable + after.executableMatched);
@@ -781,6 +793,11 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row => row.method === 'GET' && row.path === deleteTimer)).toMatchObject({ line:2157, target:'v1.system.SystemTimer/delete' });
   expect(lines[2156].trim()).toBe("Route::get('timer/del/:id', 'v1.system.SystemTimer/delete')->option(['real_name' => '定时任务删除']);");
   expect(snapshot.surfaces.admin.addedExecutable['GET ' + deleteTimer]).toBe('AdminLegacyTimerDeletion.remove');
+  const storeLoginPath = '/adminapi/store/store/login/:id';
+  expect(routes.admin.find(row=>row.method==='GET' && row.path===storeLoginPath)).toMatchObject({
+    line:1229,target:'v1.store.SystemStore/storeLogin'});
+  expect(lines[1228]).toContain("Route::get('store/login/:id', 'v1.store.SystemStore/storeLogin')");
+  expect(snapshot.surfaces.admin.addedExecutable['GET '+storeLoginPath]).toBe('PrimaryStoreLogin.entry');
   const supplierLoginPath = '/adminapi/supplier/supplier/login/:id';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === supplierLoginPath)).toMatchObject({
     line:2407,target:'v1.supplier.SystemSupplier/supplierLogin'});

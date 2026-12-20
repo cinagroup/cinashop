@@ -46,6 +46,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/system/backup', group: 'system', key: 'database_catalog.view', label: '查看商城数据表和字段结构' },
   { path: '/adminapi/product/product/thorough/:id', group: 'product', key: 'product_purge.manage', label: '彻底删除回收站自营商品', method: 'DELETE' },
   { path: '/adminapi/product/product/import_card', group: 'product', key: 'product_card_import.manage', label: '解析平台商品卡密文件' },
+  { path: '/adminapi/store/store/login/:id', group: 'store', key: 'store_login.manage', label: '申请门店主管理员登录码', method: 'GET' },
   { path: '/adminapi/store/store/reset_admin/:id', group: 'store', key: 'store_account.manage', label: '创建或重置门店管理员账号' },
   { path: '/adminapi/store/erp/shop', group: 'store', key: 'erp_shop.view', label: '查询平台 ERP 门店目录' },
   { path: '/adminapi/order/refund_integral/:id', group: 'refund', key: 'order_integral_refund.manage', label: '核对和补退自营订单抵扣积分' },
@@ -727,6 +728,12 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path.startsWith(couponType)) {
     const valid = [':type', '0', '1', '2'].includes(path.slice(couponType.length));
     return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'coupon_template.manage' : null;
+  }
+  const storeLogin = '/adminapi/store/store/login/';
+  if (path.startsWith(storeLogin)) {
+    const id = path.slice(storeLogin.length);
+    return ['GET','HEAD'].includes(method.toUpperCase()) && (id === ':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647))
+      ? 'store_login.manage' : null;
   }
   const supplierLogin = '/adminapi/supplier/supplier/login/';
   if (path.startsWith(supplierLogin)) {

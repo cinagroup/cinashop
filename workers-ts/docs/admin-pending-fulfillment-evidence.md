@@ -141,7 +141,7 @@
 | 旧行号 | 方法与路径 | 证据与边界 |
 | --- | --- | --- |
 | 1223 | `GET /adminapi/store/erp/shop` | 第 144 批依据已签入的旧服务接入[ERP 门店目录](#erp-门店目录)。读取平台授权的远端目录，未更改本地提货点和门店绑定。 |
-| 1229 | `GET /adminapi/store/store/login/:id` | [供应商目录合同](admin-supplier-directory-application-agreement-contract.md)明确旧空密码捷径可能绕过停用状态。第 2407 行的供应商入口已接入[主账号独立登录](admin-supplier-directory-application-agreement-contract.md#供应商主账号独立登录)。门店仍缺代登录授权、目标主账号停用检查、一次性交接、会话注销和审计，不签发替代令牌。 |
+| 1229 | `GET /adminapi/store/store/login/:id` | [供应商目录合同](admin-supplier-directory-application-agreement-contract.md)明确旧空密码捷径可能绕过停用状态。第 2407 行的供应商入口已接入[主账号独立登录](admin-supplier-directory-application-agreement-contract.md#供应商主账号独立登录)。第 216 批接入[门店主管理员登录](#门店主管理员登录)，使用一次性登录码、独立商城会话和门店密码。 |
 | 1231、1233 | `GET /adminapi/store/store/reset_admin/:id`<br>`POST /adminapi/store/store/reset_admin/:id` | 第 145 批已接入[门店管理员凭据](#门店管理员凭据)。独立授权和二次确认，仅写指定门店的管理员账号，不代登录。 |
 | 2467 | `GET /adminapi/supplier/order/delivery/list` | [平台配送员目录](../src/services/store/StoreOperationsService.ts#L731)不能证明平台代某供应商查询时可列的配送员。缺供应商和门店、人员及启用状态的联查规则，不能返回全平台姓名和电话。 |
 | 2534、2536 | `GET /adminapi/supplier/order/offline_scan`<br>`GET /adminapi/supplier/order/scan_list` | 两项均指向平台 `v1.order.OtherOrder`。[平台收银合同](admin-offline-order-read.md)的 `type=0/1` 区分原始码与海报，列表的 [`other_order.type=3`](../src/services/admin/AdminOfflineOrderReadService.ts#L88) 是独立线下消费。[表结构](../src/models/schema/paid_membership.ts#L87)含门店和店员，缺供应商外键。未证实供应商可见平台全量收款或共用收款入口，也没有供应商收款主体、码归属和结算凭据映射。不能直接复制平台码、拉取小程序码或将商品线下支付代入。 |
@@ -332,3 +332,15 @@
 - 签名绑定调用者、凭据版本、会话截止、门店和店员快照。按平台权限、ERP 范围、店员写入、门店和店员表的顺序加锁。锁内重新核对角色、版本及所有未删除店员的账号唯一性，忽略大小写和两端空格。创建时不绑定顾客，更新仅改账号和密码散列。审计与写入同事务，回读完整字段。相同表单和凭据重试只确认原回执。账号、密码和密码散列均不入审计。
 - [普通店员编辑](../src/services/admin/AdminStaffAuthorService.ts)禁止转移主管理员的用户或门店，也不能恢复其停用或核销权限。现行[移动端管理](../src/services/store/StoreManagerScope.ts)以顾客 UID 识别身份。这里没有签发登录令牌、重置顾客密码或接入旧收银端会话。旧会话撤销和代登录仍需单独的身份合同。当前后台页面未发现这两个请求的调用，本批只接入 API。调用方应保留表单返回的 revision，用同一令牌提交并在重试时保持原字段。
 - [HTTP 回归](../test/admin-store-administrator-http.test.ts)通过受限角色和合成数据核对表单、越权、跨店、重复提交、旧版本、凭据保密和审计失败回滚。单连接测试未模拟多个原生 PG 会话竞争。
+
+## 门店主管理员登录
+
+[已签入的 SystemStore](../audit/store-author-source-binding-20261026.json)第 320 至 330 行按门店 ID 选择 level 为 0、is_admin 为 1 的店员，再以空密码调用门店登录。第 216 批保留目标门店和主管理员的选择，改由主管理员在自己的商家端验证身份。旧调用方需要适配两端流程，不能凭平台令牌取得店员或顾客令牌。
+
+1. [后台提货点列表](../../view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue)在营业门店提供[确认申请](../../view/admin-ts/src/components/PrimaryStoreLogin.vue)。[GET /adminapi/store/store/login/:id](../src/controllers/api/v1/PrimaryStoreLoginController.ts)要求同源管理员 Bearer 和 X-Admin-Confirmed 值 `store-login:<门店编号>`。平台普通管理员同时需要 store.manage 与 store_login.manage。沿用平台超级管理员规则，拒绝事业部、数字菜单代授、导航、预取、HEAD、参数、正文和身份覆盖。
+2. [服务](../src/services/store/PrimaryStoreLogin.ts)按门店唯一选择未删除的主管理员。门店必须营业且启用门店功能，账号需有效、全局唯一，具有主管、核销及订单权限，并绑定有效商城用户。未绑定用户的账号即使已设置密码也不能使用。仅接受现行账号格式及成本 10 至 12 的 bcrypt 密码。事务内记录申请，回读审计并复核角色与目标。审计记载申请，不代表已经登录。
+3. 事务提交后在 Redis 以 NX 写入一次性校验值，期限最长 120 秒且不超过发起会话截止时间。返回 store_id、code 和 expires_at。随机码仅在页面内存展示，管理员应仅交给该店主管理员。缓存键绑定码和 UID，缓存值绑定门店、店员、版本和管理范围。缓存错误不下发登录码，申请记录保留。关闭页面清除显示，未消费的码到期失效。
+4. 主管理员先用自己的商城账号登录，在[门店经营统计](../../view/uniapp-ts/src/pages/merchant/statistics.vue)输入登录码和门店密码。[商家端](../../view/uniapp-ts/src/components/merchantOrders/PrimaryStoreLogin.vue)以当前用户令牌 POST `/api/store/manager/order/login`，只发送 code 和 password。此辅助请求单独计入 TS 路由。一次性取删校验值，每码只有一次验证机会。错误用户无法消耗他人的码。密码验证前后在两个只读快照中复核当前用户、门店和主管理员，不跨密码计算持有事务。失败后须重新申请。
+5. 验证成功返回 actor_uid、staff_id、store_id，商家端核对所选身份后重新读取门店上下文和统计，沿用[移动端管理权限](../src/services/store/StoreManagerScope.ts)。此流程不创建收银台会话，不增加原有用户权限，也不改变普通店员的登录方式。平台端不接触门店密码。
+
+[HTTP 回归](../test/admin-store-login-http.test.ts)使用合成 JWT、PGlite 和一次性缓存替身。另见[后台页面](../../view/admin-ts/scripts/primary-store-login-runtime.test.cjs)与[商家端](../../view/uniapp-ts/scripts/primary-store-login-runtime.test.cjs)测试。未连接真实门店、Redis 或外部服务。

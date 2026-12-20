@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(613);
+  expect(additions).toHaveLength(614);
+  const storeLogin = 'GET /adminapi/store/store/login/:id';
+  expect(ledger.surfaces.admin.addedExecutable[storeLogin]).toBe('PrimaryStoreLogin.entry');
+  const beforeStoreLogin = additions.filter(([key])=>key!==storeLogin);
+  expect(beforeStoreLogin).toHaveLength(613);
   const record = 'GET /adminapi/serve/record';
   expect(ledger.surfaces.admin.addedExecutable[record]).toBe('AdminServeExpress.records');
-  const beforeRecord = additions.filter(([key]) => key !== record);
+  const beforeRecord = beforeStoreLogin.filter(([key]) => key !== record);
   expect(beforeRecord).toHaveLength(612);
   const directStorage = 'GET /adminapi/setting/config/storage/save_type/:type';
   expect(ledger.surfaces.admin.addedExecutable[directStorage]).toBe('AdminDirectStorage.restore');

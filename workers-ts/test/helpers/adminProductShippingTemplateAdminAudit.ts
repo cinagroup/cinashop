@@ -77,18 +77,28 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 953793, sha256: 'c5036d740ad481dc5eb843fc145a9970889e51c9acf28cbf2d5ba665b3ea03e5',
-    gitBlobSha1: 'd1045496c9b43ae483fa8298aa60310fa5072189',
+    bytes: 954458, sha256: '37a85d8dfa11fc2e683d6329b9521ef2773cdcdb0d45f67d878e0beadbd848c1',
+    gitBlobSha1: '56d46ac6eb2b4209410b71453dbee83ab1a4afe5',
   });
-  const cancellation = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
+  const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
+  const storeRoot = storeEntry.backend.rootRouteSources[2];
+  if (storeRoot?.file !== 'workers-ts/src/routes/v1/index.ts' || storeRoot.sha256 !== 'bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036')
+    throw Error('Primary store login report differs');
+  storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
+  const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
+  verifyMembershipImage(previousReport, {
+    bytes: 954458, sha256: '035f5b906c4798b06d4d8dee52ece61b6cd27262e136ab6d79a7e11714c27b72',
+    gitBlobSha1: '0286aac3950eff153d6c92b07053ff1864dc55d7',
+  });
+  const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
   if (root?.file !== 'workers-ts/src/routes/v1/index.ts' || root.sha256 !== '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd')
     throw Error('Consumer cancellation report differs');
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 953793, sha256: '31ba0c17a880d78a04df2b619c3386853991d9c2dd4cbe4489e0b061f4de3ee4',
-    gitBlobSha1: '58c661ff3f9363f7ccd998c429b3908e88a5273f',
+    bytes: 954458, sha256: '911553984e103ab86068b4dd9b4946c8c41d6b623bf1577874b19e7d78607947',
+    gitBlobSha1: '388e1a61a378a2acefe2682a64543186f8c8a308',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -98,10 +108,19 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 953793, sha256: '4be90f9f80f3352426c5e00003cea697cdfd90788097670f9bc2f5d8d6322f24',
-    gitBlobSha1: '7a13f858e1864afdc343552132ad57f6f448215b',
+    bytes: 954458, sha256: '936542cd40d660b87b873bcd6cd6cb0188d433c76dca569ad07b9c5b8d2b3e96',
+    gitBlobSha1: 'a15ff9d7960a009e08f1bf353394ecc0808e53af',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const storeLoginClient = 'view/admin-ts/src/api/primaryStoreLogin.ts';
+  const storeLogin = report.calls.filter(row => row.source === storeLoginClient);
+  if (storeLogin.length !== 1 || storeLogin[0].method !== 'GET' || storeLogin[0].path !== '/store/store/login/:param'
+    || storeLogin[0].matchedRoute !== '/store/store/login/:id' || storeLogin[0].matchedHandler !== 'PrimaryStoreLogin.entry'
+    || storeLogin[0].availability !== 'executable' || report.frontendSources.filter(row => row.file === storeLoginClient).length !== 1)
+    throw Error('Store login caller differs');
+  report.calls = report.calls.filter(row => row.source !== storeLoginClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== storeLoginClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const usageClient = 'view/admin-ts/src/api/onePassUsage.ts';
   const usage = report.calls.filter(row => row.source === usageClient);
   if (usage.length !== 1 || usage[0].method !== 'GET' || usage[0].path !== '/serve/record'

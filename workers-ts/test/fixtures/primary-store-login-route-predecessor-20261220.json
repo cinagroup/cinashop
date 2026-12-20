@@ -1,0 +1,27 @@
+{
+  "schema": "primary-store-login-route-predecessor/v1",
+  "predecessorCommit": "9fae5215319128719852ae9a8e8b2bd68232e534",
+  "predecessorTree": "2e9943665cc1ca0cf9513873d83d3cf22b612011",
+  "sources": [
+    {
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "current": {
+        "bytes": 202426,
+        "sha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
+        "gitBlobSha1": "c6fb863ed4ca87a807c433aaac8f042ec2363935"
+      },
+      "predecessor": {
+        "bytes": 202224,
+        "sha256": "64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd",
+        "gitBlobSha1": "31a90420af03cd11b91ad89937f8da77d9b4f6ab"
+      },
+      "inverseEdits": [
+        {
+          "offset": 202224,
+          "afterBase64": "aW1wb3J0ICogYXMgUHJpbWFyeVN0b3JlTG9naW4gZnJvbSAnQC9jb250cm9sbGVycy9hcGkvdjEvUHJpbWFyeVN0b3JlTG9naW5Db250cm9sbGVyJzsKdjFSb3V0ZXMucG9zdCgnL3N0b3JlL21hbmFnZXIvb3JkZXIvbG9naW4nLCBQcmltYXJ5U3RvcmVMb2dpbi5wcml2YXRlTG9naW4sIG1hbmFnZXJBdXRoLCBQcmltYXJ5U3RvcmVMb2dpbi5sb2dpbik7Cg==",
+          "beforeBase64": ""
+        }
+      ]
+    }
+  ]
+}

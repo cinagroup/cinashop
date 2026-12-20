@@ -192,7 +192,7 @@ it('restores the exact point record page at 457 and rejects unreviewed source ch
   expect(() => project(Buffer.concat([native,Buffer.from(' ')]))).toThrow();
 });
 
-it.each([800,821,822,3384,45,534,961,972,1020,1041,2497,2526,3700,3704,3707])('binds the Kefu and supplier login sources and their exact App neighbors at %i', index=>{
+it.each([800,821,822,3384,45,534,961,972,1020,1041,2497,2526,3700,3704,3707,475,1578,1568,1569,1570,1573,1576,1580,1581,1582,1585,1587,1589,1591,1596])('binds the Kefu, store and supplier login sources and their exact App neighbors at %i', index=>{
   const [file,digest]=entries[index];
   const path=resolve(root,file), start=index-index%32;
   const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);
@@ -201,7 +201,7 @@ it.each([800,821,822,3384,45,534,961,972,1020,1041,2497,2526,3700,3704,3707])('b
   expect(()=>project(native.subarray(1),checkpoint)).toThrow();
   expect(()=>project(native,checkpoint.subarray(1))).toThrow();
   expect(()=>project(native.subarray(1),checkpoint.subarray(1))).toThrow();
-  if(index===821 || index===822) {
+  if(index===821 || index===822 || index===475 || index===1568) {
     expect(sha(native)).not.toBe(sha(checkpoint));
     expect(()=>project(native,native)).toThrow();
     expect(()=>project(checkpoint,checkpoint)).toThrow();
