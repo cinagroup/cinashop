@@ -299,6 +299,7 @@ async function readBoundedJson(
   try {
     const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes);
     value = operation === "external_group_tasks" || operation === "external_group_reminder"
+      || operation === "external_group_create" || operation === "external_group_chat_get"
       || operation === "external_contact_way_create" || operation === "external_contact_way_get"
       ? parseUniqueJson(text) : JSON.parse(text);
   } catch {
@@ -444,6 +445,31 @@ export class EnterpriseWechatProviderClient {
       scope: "external-contact",
       maxResponseBytes: 512 * 1024,
     }, { query });
+  }
+
+  /** Create a staff assignment, never an unrestricted group broadcast.
+   * A write is attempted exactly once after admission, including on token expiry. */
+  async assignGroupMessage(sender: string, chats: string[], content: string, admit: () => Promise<void>): Promise<string> {
+    const name = "external_group_create";
+    const valid = (s: unknown) => typeof s === "string" && s !== "0" && /^[A-Za-z0-9_-]{1,64}$/u.test(s);
+    const ids = [...chats];
+    if (!valid(sender) || !ids.length || ids.length > 10 || !ids.every(valid) || new Set(ids).size !== ids.length
+      || typeof content !== "string" || !content.trim() || utf8Bytes(content) > 4000 || /\p{Cs}/u.test(content))
+      throw new EnterpriseWechatProviderError("terminal", name, -1, 0);
+    const credential = await this.accessToken("external-contact", name);
+    const url = new URL("/cgi-bin/externalcontact/add_msg_template", PROVIDER_ORIGIN);
+    url.searchParams.set("access_token", credential.token);
+    await admit();
+    try {
+      const { response, data } = await this.fetchJson(url, name, {
+        method: "POST", maxResponseBytes: 4096,
+        body: { chat_type: "group", sender, chat_id_list: ids, text: { content } },
+      });
+      if (response.status === 200 && data.errcode === 0 && typeof data.msgid === "string" && valid(data.msgid)
+        && (!Object.hasOwn(data, "fail_list") || (Array.isArray(data.fail_list) && !data.fail_list.length)))
+        return data.msgid;
+    } catch { /* The remote assignment may already exist. */ }
+    throw new EnterpriseWechatProviderError("unknown", name, UNAVAILABLE_PROVIDER_CODE, 0);
   }
 
   async groupMessageTasks(messageId: string, next?: string): Promise<JsonRecord> {

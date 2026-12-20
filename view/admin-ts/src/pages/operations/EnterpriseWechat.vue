@@ -11,7 +11,7 @@
 
     <el-alert
       title="目录同步与主动发送保持关闭"
-      description="成员/客户同步、主动欢迎语、打标签、群发与朋友圈投递均未开放。授权管理员可创建渠道码，也可核对历史任务并提醒待发送成员。欢迎语存储与实际发送分开管理；后置动作人工处置提交尚未开放；待确认请求须单独核实。其他导入目录的人员标识、手机号和邮箱默认脱敏；欢迎语目录按当前管理范围显示成员标识与名称。"
+      description="成员/客户同步、主动欢迎语、打标签与朋友圈投递均未开放。授权管理员可创建渠道码和指定群主的客户群文本任务，也可核对历史任务并提醒待发送成员。欢迎语存储与实际发送分开管理；后置动作人工处置提交尚未开放；待确认请求须单独核实。其他导入目录的人员标识、手机号和邮箱默认脱敏；欢迎语目录按当前管理范围显示成员标识与名称。"
       type="warning"
       show-icon
       :closable="false"
@@ -49,6 +49,7 @@
           </template>
         </el-select>
         <template v-if="activeSection === 'template'">
+          <WorkChatCreate v-if="!isEnterpriseWechatPreview()" ref="chatCreator" :context="readContext" @saved="loadRows(1)" />
           <el-select v-model="filters.templateType" clearable placeholder="全部群发对象" @change="loadRows(1)">
             <el-option label="全部群发对象" :value="WORK_GROUP_TEMPLATE_ALL" />
             <el-option label="客户群发" :value="0" />
@@ -305,6 +306,7 @@ import { createWelcomeCrudTransport } from "@/api/welcomeCrudTransport";
 import { createContactActionReader, type ActionContext } from '@/api/contactActionRead';
 import { readScopedWelcomeList, type ScopedWelcomeRow } from "@/api/welcomeScopedList";
 import { createLatestResultGate } from "@/utils/latestResultGate";
+import WorkChatCreate from "./WorkChatCreate.vue";
 import WorkChannelCreate from "./WorkChannelCreate.vue";
 import { mayRemind, remindMembers } from "@/api/workGroupReminder";
 import { mayRemoveChat, removeLocalChat } from "@/api/workChatTemplateDelete";
@@ -586,8 +588,10 @@ watch(() => [activeSection.value, filters.keyword, filters.status, filters.categ
 watch(() => [actionFilters.status, actionFilters.actionType], () => {
   actionsGate.invalidate(); actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null; actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';
 }, { flush: 'sync' });
+const chatCreator = ref<InstanceType<typeof WorkChatCreate>>();
 const channelCreator = ref<InstanceType<typeof WorkChannelCreate>>();
 function clearViews() {
+  chatCreator.value?.reset();
   channelCreator.value?.reset();
   templateAction?.abort(); templateAction = undefined; templateBusy.value = false;
   clearMomentDetail(); rowsGate.invalidate(); actionsGate.invalidate(); summaryGate.invalidate();

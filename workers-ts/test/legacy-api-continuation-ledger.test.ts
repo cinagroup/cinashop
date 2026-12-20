@@ -458,6 +458,9 @@ it('checks the original action labels against the archived Admin source as well 
     .toMatchObject([{line:167,target:'GroupTemplate/sendMessage'}]);
   expect(snapshot.surfaces.admin.addedExecutable['POST /adminapi/work/group_template/sendMessage']).toBe('AdminWorkTemplateHistory.remind');
   expect(lines[198].trim()).toBe("Route::resource('group_template_chat', 'GroupTemplate')->except(['create', 'edit', 'update'])->option([");
+  expect(routes.admin.filter(row=>row.method==='POST' && row.path==='/adminapi/work/group_template_chat'))
+    .toMatchObject([{line:199,target:'GroupTemplate',kind:'resource'}]);
+  expect(snapshot.surfaces.admin.addedExecutable['POST /adminapi/work/group_template_chat']).toBe('AdminLegacyWorkDirectory.createTemplate');
   expect(routes.admin.find(row=>row.method==='DELETE' && row.path==='/adminapi/work/group_template_chat/:id'))
     .toMatchObject({line:199,target:'GroupTemplate'});
   expect(snapshot.surfaces.admin.addedExecutable['DELETE /adminapi/work/group_template_chat/:id']).toBe('AdminWorkTemplateHistory.remove');

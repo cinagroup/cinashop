@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(587);
+  expect(additions).toHaveLength(588);
+  const chatCreate = 'POST /adminapi/work/group_template_chat';
+  expect(ledger.surfaces.admin.addedExecutable[chatCreate]).toBe('AdminLegacyWorkDirectory.createTemplate');
+  const beforeChatCreate = additions.filter(([key])=>key!==chatCreate);
+  expect(beforeChatCreate).toHaveLength(587);
   const channelCreate = 'POST /adminapi/work/channel/code';
   expect(ledger.surfaces.admin.addedExecutable[channelCreate]).toBe('AdminLegacyWorkDirectory.createChannel');
-  const beforeChannelCreate = additions.filter(([key])=>key!==channelCreate);
+  const beforeChannelCreate = beforeChatCreate.filter(([key])=>key!==channelCreate);
   expect(beforeChannelCreate).toHaveLength(586);
   const reminder = 'POST /adminapi/work/group_template/sendMessage';
   expect(ledger.surfaces.admin.addedExecutable[reminder]).toBe('AdminWorkTemplateHistory.remind');

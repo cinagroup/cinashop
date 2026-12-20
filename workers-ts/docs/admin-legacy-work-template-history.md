@@ -58,3 +58,16 @@
 - 仅接受 send_type 为 1 的模板，最多 32 条消息、2000 项任务。按消息去重，拒绝跨模板关联及不唯一、停用或跨企业成员。按[安装 SQL](../audit/product-unit-author-source-binding-20261026.json)核对员工任务 0 未发送、2 已发送。版本绑定会话、企业、凭据、模板和任务，确认期限五分钟。服务端按[群发成员任务接口](https://s.apifox.cn/apidoc/docs-site/406014/api-10061654)逐页核对完整员工集合和状态，不一致就终止。
 - [提醒写入](../src/services/admin/AdminWorkReminder.ts)在管理员写锁内复查权限、版本、额度及请求号，将意图提交到 system_log 后才调用[提醒接口](https://s.apifox.cn/apidoc/docs-site/406014/api-53308121)。同一企业同一消息跨管理员在滚动 24 小时最多三次。网络调用期间不持有数据库事务，远端状态仍可能在核对后变化。成功回执另行提交。相同请求可回放已确认结果，缺失回执或结果不明时返回 409 并阻止该消息再次提醒，须人工核对。保留意图及回执是防重前提。额度耗尽返回 429，历史目录不可信返回 404，缺少显式企业配置或远端读取失败返回 503。
 - [合成测试](../test/admin-work-group-reminder-http.test.ts)使用隔离数据库和模拟企微传输，覆盖两种对象、换号、取消确认、撤权、重复请求、在途请求、分页不完整、超额和回执丢失。未使用真实凭据或发出外部提醒。
+
+## 创建客户群群发任务
+
+路由快照第 199 行将 POST `/adminapi/work/group_template_chat` 指向 GroupTemplate。[旧页面调查](../scripts/admin-work-frontend-parity-audit.ts#L155)有群主、群聊、消息与时间选择。没有完整旧方法体及回包样本。[当前表单](../../view/admin-ts/src/pages/operations/WorkChatCreate.vue)支持单群主、显式选群的即时文本任务。定时、媒体附件、跨群主拆单和个人客户群发不在此协议中。`POST /adminapi/work/group_template` 沿用原有不可用处理。
+
+[群发请求示例](https://s.apifox.cn/apidoc/docs-site/406014/api-10061297)和 [SDK 字段说明](https://grep.cpanauthors.org/source/QQ-weixin-work/lib/QQ/weixin/work/externalcontact.pm?offset=540&q=JSON)用于核对外部请求和回执。指定群列表涉及终端支持，必须另行核验。未连接真实企业或部署迁移。
+
+* 默认关闭。单独安装[不可变记录表](../src/migrations/adminWorkChatCreate.ts)并具备相应访问权后，`WECHAT_WORK_CHAT_CREATE_CORP_ID` 须等于唯一平台配置 `wechat_work_corpid`，且有外部联系人应用凭据。`WECHAT_WORK_CHAT_EXPLICIT_LIST`、`WECHAT_WORK_DIRECTORY_FULL_VISIBILITY`、`WECHAT_WORK_EXTERNAL_CONTACT_FULL_VISIBILITY`、`WECHAT_WORK_GROUP_CHAT_CURRENT_AUTHORITY` 和 `WECHAT_WORK_MEMBER_CURRENT_AUTHORITY` 均须为 `verified`。历史群聊查询不能给新任务授权。
+* 仅限平台管理员。非超级管理员同时需要 `work_chat_template_create.manage`、`enterprise_wechat.manage` 和 `work_history.view`。普通 GET 仍读取历史。同路径 GET 带 `X-Admin-Confirmed` 值 `review-work-chat` 才签发当前目录选项。群和群主必须满足完整性及在职状态，排除同名歧义、无效标签和不完整记录。超过 1000 条拒绝签发，不返回截断目录。
+* [POST](../src/controllers/api/v1/AdminLegacyWorkDirectoryController.ts) 严格接收 name、content、groups 和 issued_at。名称限 100 且需可安全展示，正文限 4000 UTF-8 字节，1 至 10 个群必须同属一名群主。确认头为 `create-work-chat:请求号`，请求号沿用 `Idempotency-Key` 的 UUID，`If-Match` 绑定签名版本。新提交限五分钟。写入前逐群从企微读取完整群资料，检查群主、群名、创建时间、状态、成员数与外部联系人。群成员在企微确认前仍可能变化，不保证固定个人名单。
+* [提交服务](../src/services/admin/AdminWorkChatCreate.ts)先在事务内保存 type=1、client_type=1、template_type=0、send_type=2 的模板及核准记录。提交后才调用一次 `add_msg_template`。确认 msgid、无失败项并回读唯一待处理群主任务后，在另一事务保存模板关系、待办、审计和回执。send_type=1 仅表示任务已下发，群主仍需确认发送。未写入客户群送达明细。
+* 相同会话和目录版本下原请求号可复用成功回执，同号改内容拒绝。24 小时内完全相同的群主、群集合和正文禁止再次创建。失去权限、超时、部分失败、任务不匹配或回执写入失败后，已有核准记录保留，未确认记录阻止继续创建，需人工核对。不会自动重发或尝试全群发送。
+* [合成 HTTP 测试](../test/admin-work-chat-create-http.test.ts)使用隔离数据库和模拟企微传输，覆盖确认、权限撤销、并发、重复 JSON 键、回执失败及管理端 Axios 调用。

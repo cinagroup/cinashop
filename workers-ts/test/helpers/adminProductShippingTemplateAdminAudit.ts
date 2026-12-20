@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 936720, sha256: 'e1c5676527c355b3d4e31e7fbdb3ea37b08fe9454db57faac16d432a09854cff',
-    gitBlobSha1: '7a2904c328975721f374d23af874992f19986d7b',
+    bytes: 937748, sha256: '587c0f67c30c8dad0d41f7af8425434b2ae0568beda631b8a48c9e8070ef90b6',
+    gitBlobSha1: '8d080902484f74e13d188490247b174cf5b6bb4b',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -160,6 +160,16 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     throw Error('Admin first delivery client differs');
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const chatCreateClient = 'view/admin-ts/src/api/workChatCreate.ts';
+  const chatCreateCalls = report.calls.filter(row=>row.source===chatCreateClient);
+  if (report.frontendSources.filter(row=>row.file===chatCreateClient).length!==1 || chatCreateCalls.length!==2
+    || chatCreateCalls.some(row=>row.availability!=='executable' || row.path!=='/work/group_template_chat' || row.path!==row.matchedRoute)
+    || chatCreateCalls[0].method!=='GET' || chatCreateCalls[0].matchedHandler!=='AdminLegacyWorkDirectory.templates'
+    || chatCreateCalls[1].method!=='POST' || chatCreateCalls[1].matchedHandler!=='AdminLegacyWorkDirectory.createTemplate')
+    throw Error('Admin work group chat creation calls differ');
+  report.calls=report.calls.filter(row=>row.source!==chatCreateClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==chatCreateClient);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const channelClient = 'view/admin-ts/src/api/workChannelCreate.ts';
   const channelCalls = report.calls.filter(row=>row.source===channelClient);

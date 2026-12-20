@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('d5fe51a72cbb224e8b26d9e197079dc922ec4a3e26373388a78fe9df15d5d245');
+  expect(sha(prior)).toBe('04f732f73d681d6297434861346aa966feaf2eb359db70ae60971963bfb7ec1f');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,20 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:907,pathVariants:945,registered:945,executable:945,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const chatCreateFile='view/admin-ts/src/api/workChatCreate.ts';
+  expect(current.frontendSources.filter(row=>row.file===chatCreateFile)).toStrictEqual([
+    {file:chatCreateFile,sha256:sha(readFileSync(resolve(root,chatCreateFile)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===chatCreateFile)).toStrictEqual([
+    {line:21,method:'GET',matchedHandler:'AdminLegacyWorkDirectory.templates'},
+    {line:42,method:'POST',matchedHandler:'AdminLegacyWorkDirectory.createTemplate'},
+  ].map(row=>({...row,source:chatCreateFile,path:'/work/group_template_chat',matchedRoute:'/work/group_template_chat',
+    registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==chatCreateFile);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==chatCreateFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:905,pathVariants:943,registered:943,executable:943,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const channelCreateFile='view/admin-ts/src/api/workChannelCreate.ts';

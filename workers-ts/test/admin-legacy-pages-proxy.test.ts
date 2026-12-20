@@ -28,7 +28,7 @@ const routes = [
   'GET /setting/city/add/0','GET /setting/city/8/edit','POST /setting/city/save','DELETE /setting/city/del/8',
   'POST /setting/config/upload','GET /setting/config/storage/domain/4','POST /setting/config/storage/domain/4',
   'GET /setting/config/storage','PUT /setting/config/storage/status/42',
-  'DELETE /setting/config/storage/1','GET /work/channel/code','POST /work/channel/code','POST /work/group_template/sendMessage','GET /work/group_template/1','GET /work/group_template_chat/1','DELETE /work/group_template_chat/1','DELETE /system/backup/del_file','GET /backup/download','GET /system/backup/file_list','GET /system/backup','GET /system/backup/read',
+  'DELETE /setting/config/storage/1','GET /work/channel/code','POST /work/channel/code','GET /work/group_template_chat','POST /work/group_template_chat','POST /work/group_template/sendMessage','GET /work/group_template/1','GET /work/group_template_chat/1','DELETE /work/group_template_chat/1','DELETE /system/backup/del_file','GET /backup/download','GET /system/backup/file_list','GET /system/backup','GET /system/backup/read',
   'GET /system/file','GET /setting/group/create','POST /setting/group','DELETE /setting/group/3',
   'GET /notify/sms/is_login','GET /notify/sms/data','GET /notify/sms/number','GET /serve/sms/temps','GET /serve/sms/apply_record',
   'GET /notify/sms/temp','POST /product/copy','POST /product/crawl','POST /product/crawl/save','GET /product/product/get_temp_keys',
