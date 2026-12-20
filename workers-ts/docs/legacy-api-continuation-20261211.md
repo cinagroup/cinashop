@@ -86,7 +86,7 @@
 | 管理端 ERP 导入及系统清理 | 2 | [SPU 上传](admin-pending-growth-evidence.md#商品导入与清理的证据边界)缺实际派发、覆盖与重试合同，[按类型清理](admin-legacy-v4-crosscheck.md#业务核对)缺保留和恢复范围 |
 | 管理端代管和供应商自用收银 | 4 | [代管](admin-pending-fulfillment-evidence.md)及[自用](supplier-api-remaining-evidence.md#线下收银2-项未接入)各两项，缺收款主体与供应商的可靠映射 |
 | 管理端和供应商测试入口 | 3 | [管理端 index](admin-pending-common-evidence.md#管理端通用组)及[供应商 index、code](supplier-api-remaining-evidence.md)缺多店版处理目标正文和调用证据 |
-| ERP | 8 | [静态漏扫](admin-pending-common-evidence.md#erp-的八条静态缺项)另列运行时验证。已有七条存在授权或回调处理，商品同步仍返回 503，不能将静态余数等同于未注册数量 |
+| ERP 运行时 | 8 | [静态漏扫](admin-pending-common-evidence.md#erp-的八条静态缺项)另列运行时验证。已有七条存在授权或回调处理，商品同步仍返回 503，不能将静态余数等同于未注册数量 |
 
 ## 第二百五十四批的实际变更
 
