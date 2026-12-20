@@ -18,6 +18,7 @@
       :closable="false"
     />
 
+    <RouteDirectory />
     <MarketingStockWarm />
     <div class="summary-grid">
       <el-card shadow="never"><span>定时目录</span><strong>{{ timerCount }}</strong></el-card>
@@ -146,6 +147,7 @@ import ShelfTimerSwitch from '@/components/ShelfTimerSwitch.vue';
 import { maySwitchShelfTimer, shelfGrants } from '@/api/shelfTimer';
 import LegacyTimerDeletion from '@/components/LegacyTimerDeletion.vue';
 import { mayDeleteLegacyTimer } from '@/api/legacyTimerDeletion';
+import RouteDirectory from '@/components/RouteDirectory.vue';
 import { useAuthStore } from '@/stores/auth';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ElMessage } from "element-plus";

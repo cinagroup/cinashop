@@ -37,7 +37,7 @@ const routes = [
   'POST /setting/config/upload','GET /setting/config/storage/domain/4','POST /setting/config/storage/domain/4',
   'GET /setting/config/storage','PUT /setting/config/storage/status/42',
   'DELETE /setting/config/storage/1','GET /work/channel/code','POST /work/channel/code','GET /work/group_template_chat','POST /work/group_template_chat','POST /work/group_template/sendMessage','GET /work/group_template/1','GET /work/group_template_chat/1','DELETE /work/group_template_chat/1','PUT /system/backup/backup','POST /system/backup/import','PUT /system/backup/optimize','PUT /system/backup/repair','DELETE /system/backup/del_file','GET /backup/download','GET /system/backup/file_list','GET /system/backup','GET /system/backup/read',
-  'GET /system/file','GET /setting/group/create','POST /setting/group','DELETE /setting/group/3',
+  'GET /r','GET /system/file','GET /setting/group/create','POST /setting/group','DELETE /setting/group/3',
   'GET /notify/sms/is_login','GET /notify/sms/data','GET /notify/sms/number','GET /serve/sms/temps','GET /serve/sms/apply_record',
   'GET /notify/sms/temp','POST /product/copy','POST /product/crawl','POST /product/crawl/save','GET /product/product/get_temp_keys',
   'GET /finance/recharge/1/refund_edit','PUT /finance/recharge/1','DELETE /finance/recharge/1','GET /app/wechat/code_reply/12','GET /app/routine/info','POST /app/routine/download',
@@ -96,7 +96,7 @@ it('never converts foreign or ambiguous browser headers into a same-origin opera
 it.each(['GET /order/delivery_order/cancel/11','POST /order/delivery_order/cancel/01','PUT /order/delivery_order/cancel/11','GET /system/timer/save','POST /system/timer/update/01','PUT /system/timer/update/3',
   'GET /system/timer/set_show/03/0','GET /system/timer/set_show/3/2','POST /system/timer/set_show/3/0',
   'POST /user/user/syncUsers','GET /user/user/syncUsers/extra','GET /product/crawl','POST /product/crawl/extra','PUT /setting/system_out/set_up/07','GET /setting/system_out/text_out_url','POST /setting/system_out/set_up/7',
-  'GET /queue/again/do_queue/11/6','GET /queue/stop/wrong_queue/011','POST /queue/stop/wrong_queue/11','GET /queue/again/do_queue/11/09','POST /queue/again/do_queue/11/10','GET /queue/again/do_queue/011/7','POST /queue/again/do_queue/11/7',
+  'POST /r','GET /r/1','GET /queue/again/do_queue/11/6','GET /queue/stop/wrong_queue/011','POST /queue/stop/wrong_queue/11','GET /queue/again/do_queue/11/09','POST /queue/again/do_queue/11/10','GET /queue/again/do_queue/011/7','POST /queue/again/do_queue/11/7',
   'GET /setting/config/storage/synch/2','PUT /setting/config/storage/synch/02','PUT /setting/config/storage/synch/5',
   'GET /setting/config/storage/save_type/2','GET /setting/config/storage/save_type/01','GET /setting/config/storage/form/02','POST /setting/config/storage/Config','POST /setting/config/storage/02','GET /setting/config/storage/create/8',
   'GET /order/pay_offline/100','POST /supplier/order/pay_offline/01','POST /login','GET /extract/notifications/socket','GET /new_push','GET /setting/group/4',
@@ -166,4 +166,14 @@ it('preserves the item refund quote and original actor and operation through Pag
   expect(String(url)).toBe(worker + '/adminapi/order/open/refund/7');
   expect(options?.redirect).toBe('manual');
   for (const [key, value] of Object.entries(bound)) expect(new Headers(options?.headers).get(key)).toBe(value);
+});
+
+it('keeps the implicit directory HEAD on the same private mount as GET', async () => {
+  const upstream = vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(null,{status:204}));
+  expect((await proxy('/r?limit=1','HEAD')).status).toBe(204);
+  expect(upstream).toHaveBeenCalledOnce();
+  const [url,options] = upstream.mock.calls[0]!;
+  expect(String(url)).toBe(worker+'/adminapi/r?limit=1');
+  expect(options?.method).toBe('HEAD');
+  expect(options?.body ?? null).toBeNull();
 });

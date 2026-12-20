@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/r', group: 'legacy_runtime', key: 'route_directory.view', label: '查看本人权限下的后台路由地址' },
   { path: '/adminapi/marketing/point_record', group: 'integral_log', key: 'point_record.view', label: '查阅积分流水内部备注' },
   { path: '/adminapi/marketing/point_record/remark/:id', group: 'integral_log', key: 'point_record_remark.manage', label: '修改积分流水内部备注', method: 'POST' },
   { path: '/adminapi/live/room/add', group: 'live_broadcast', key: 'live_room_create.manage', label: '创建微信直播间', method: 'POST' },

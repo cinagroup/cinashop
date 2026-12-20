@@ -7,6 +7,7 @@ const WORKERS_API = "https://cinashop-api.cinagroup.workers.dev";
 // These handlers are mounted exclusively on adminapiRoutes. Match the
 // reviewed method and complete path, leaving modern aliases and sockets alone.
 const legacyOperations = new Set([
+  "GET /r", "HEAD /r",
   "POST /user/member_batch/save/0",
   "POST /login/secure", "POST /verify", "POST /mobile_login", "POST /reset_pwd",
   "POST /is_captcha", "GET /ajcaptcha", "GET /captcha_pro", "POST /ajcheck",

@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(622);
+  expect(additions).toHaveLength(623);
+  const routeDirectory='GET /adminapi/r';
+  expect(ledger.surfaces.admin.addedExecutable[routeDirectory]).toBe('AdminRouteDirectory.list');
+  const beforeRouteDirectory=additions.filter(([key])=>key!==routeDirectory);
+  expect(beforeRouteDirectory).toHaveLength(622);
   const stopQueue='GET /adminapi/queue/stop/wrong_queue/:id';
   expect(ledger.surfaces.admin.addedExecutable[stopQueue]).toBe('AdminManualQueueRetry.stop');
-  const beforeStop=additions.filter(([key])=>key!==stopQueue);
+  const beforeStop=beforeRouteDirectory.filter(([key])=>key!==stopQueue);
   expect(beforeStop).toHaveLength(621);
   const retry='GET /adminapi/queue/again/do_queue/:id/:type';
   expect(ledger.surfaces.admin.addedExecutable[retry]).toBe('AdminManualQueueRetry.retry');

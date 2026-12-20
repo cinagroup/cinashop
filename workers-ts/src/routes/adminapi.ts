@@ -65,6 +65,7 @@ import * as AdminLegacyUserProfile from '@/controllers/api/v1/AdminLegacyUserPro
 import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyNotificationWriteController';
 import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyProductAttributesController';
 import * as AdminSupplierDelivery from '@/controllers/api/v1/AdminSupplierDeliveryController';
+import { createAdminRouteDirectory } from '@/controllers/api/v1/AdminRouteDirectoryController';
 import * as AdminManualQueueRetry from '@/controllers/api/v1/AdminManualQueueRetryController';
 import * as AdminLegacyQueueClear from '@/controllers/api/v1/AdminLegacyQueueClearController';
 import * as AdminShelfSchedule from '@/controllers/api/v1/AdminShelfScheduleController';
@@ -360,6 +361,7 @@ export const adminapiRoutes = new Hono<{
   Variables: AppVariables;
 }>();
 const adminAuth = adminRuntimeAuthMiddleware();
+const AdminRouteDirectory = createAdminRouteDirectory(() => adminapiRoutes.routes, adminAuth);
 for (const path of ['/product/generate_attr/*', '/product/product/:id', '/product/del/:id', '/product/product/verify/*', '/product/product/remove/*', '/product/product/get_verify/*', '/product/product/set_verify/*', '/product/brand', '/product/brand/*', '/brand/*', '/product/category', '/product/category/*', '/category/*',
   '/setting/group_data', '/setting/group_data/*', '/setting/operational_group_data', '/setting/operational_group_data/*', '/erp/connections', '/erp/connections/*',
   '/freight/express', '/freight/express/*',
@@ -399,6 +401,7 @@ adminapiRoutes.get("/extract/notifications/socket", adminAuth, (c) => upgradeSta
 
 // Direct runtime table grants remain read-only. Their PHP executors
 // depended on Redis/ThinkPHP Jobs and are not Cloudflare runtime authorities.
+adminapiRoutes.get("/r", privateExactAdminRead, adminAuth, AdminRouteDirectory.list);
 adminapiRoutes.get("/system/file", privateExactAdminRead, adminAuth, AdminFileSnapshot.list);
 adminapiRoutes.post("/system/hot_product_stock", privateExactAdminWrite, adminAuth, AdminMarketingStock.warm);
 adminapiRoutes.post("/system/replace_site_url", privateExactAdminWrite, adminAuth, AdminUploadOrigin.replace);

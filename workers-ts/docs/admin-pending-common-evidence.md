@@ -11,7 +11,7 @@
 | 数量 | 旧动作 | 已知事实与需要补的证据 |
 | ---: | --- | --- |
 | 8 | GET `login/info`、`ajcaptcha`、`captcha_pro`，POST `ajcheck`、`login/secure`、`mobile_login`、`reset_pwd`、`verify` | [旧请求](../test/fixtures/php-admin-source/src/api/common.js)只给出滑块验证的方法和透传参数。已接入登录页展示、滑块、[图片验证码](#平台和供应商登录图片验证码)。已接入[密码和短信双重验证](#后台密码和短信双重验证)。第 181 批补入[短信登录与密码重置](#管理员短信登录与重置密码)，独立授权且不跳过验证码。 |
-| 2 | GET `index`、`r` | 旧清单第 51 和 53 行目标为 Test/index 和 Test/rule。方法名称不足以确认响应、可访问环境或已退役。 |
+| 2 | GET `index`、`r` | 旧清单第 51 和 53 行目标为 Test/index 和 Test/rule。第 239 批依据第 53 行的业务名称接入[后台路由地址](#后台路由地址)。index 只有测试地址的说明，仍缺业务行为和响应证据。 |
 | 2 | GET `jnotice`、`menusList` | [消息调用](../test/fixtures/php-admin-source/src/api/common.js#L44)是无参数读取，未给出消息分组、已读范围和角色过滤。Common/menusList 与 SystemMenus/menus 的目标不同，缺少可对照的树字段、选项范围和调用方样本。 |
 | 10 | GET `auth`、`check_auth`、`crmeb_copyright`、`crmeb_order/:orderId`、`crmeb_product`、`crmeb_verify`，POST `auth_apply`、`crmeb_login`、`crmeb_order`、`crmeb_pay` | 商业授权与服务商交易缺站点主体、授权范围、服务商订单归属、签名和回执合同。后台登录、公开展示配置、商城订单均不能代替服务商授权。未发起真实请求。 |
 | 1 | POST `copyright` | 展示键已确认，写入涉及的授权条件、允许字段、图片归属、缓存失效与审计尚待确认。 |
@@ -192,3 +192,11 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 [整单服务](../src/services/erp/ErpPendingParcel.ts)独立核对绑定到当前本地单号的操作回执和订单历史。发货时发现已绑定的取消或审核历史，取消时发现已绑定的发货或发货历史，均返回 409。即使其中一条记录缺失，另一条也会阻止冲突写入。已发货订单退出待发货集合后，取消路径仍先核对其历史。履约事务与取消审核在最终回执写入后再次检查，避免同一事务中的后续写入造成两种相反结果。
 
 [合成回归](../test/legacy-erp-runtime-inventory.test.ts)分别复现了审核后误发货、发货后记录无范围取消和回执触发器写入取消历史。修复后验证原历史、订单、商品、通知和回执均未变化，已提交发货仍可正常重试。没有绑定本地订单的处理中观察不阻止后续有效发货。
+
+## 后台路由地址
+
+[已签入的旧路由源](../audit/bargain-records-source-binding-20261027.json)中 route/admin.php 第 53 行将 `GET /adminapi/r` 标为“查看路由地址”。没有 Test/rule 的响应快照或旧访问范围证明。迁移采用下列受限合同，不开放匿名调试，也不将其他 Test 方法类推为健康检查。
+
+[后台运行历史页](../../view/admin-ts/src/components/RouteDirectory.vue)按需查询[当前后台注册目录](../src/controllers/api/v1/AdminRouteDirectoryController.ts)。平台管理员在一致的只读事务内复查登录、有效期和分部，普通角色须同时具备 `legacy_runtime.view` 和独立的 `route_directory.view`。旧数字菜单不能授予后者。仅纳入本路由器带管理员鉴权且有明确基础权限映射的模板，按本人实时权限筛选。返回 `list[{method,path}]` 和筛选后 `count`，按地址和方法排序。只表示基础权限与注册关系。业务前提、附加权限和运行时可用性仍以目标接口为准。页面不发起目标操作，关闭、修改条件或身份变更即清空结果。
+
+查询支持大写方法、最长 120 字符的地址子串、正整数页码和每页 1 到 100 条，默认第 1 页每页 20 条。拒绝冒用租户、方法覆盖、正文、重复键、额外字段和错误编码。目录不包含公开登录、通配兜底、其他接口域、控制器名称或实际请求参数。见[合成 HTTP 与页面测试](../test/admin-route-directory-http.test.ts)。

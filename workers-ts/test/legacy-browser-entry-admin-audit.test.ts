@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('d6d795a45e7970a9f7d6f61e9ee88a099a30a002bfdf40284d52246f1db1c411');
+  expect(sha(prior)).toBe('040a486126936bd2827e4c2d97fbcbbcb7c3698e5cb334a2d16cf1e66dd5ea87');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const routeDirectory='view/admin-ts/src/api/routeDirectory.ts';
+  const routeDirectoryCall={method:'GET',path:'/r',source:routeDirectory,line:7,registered:true,
+    matchedRoute:'/r',matchedHandler:'AdminRouteDirectory.list',availability:'executable'};
+  expect(current.counts).toStrictEqual({callSites:943,pathVariants:981,registered:981,executable:981,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===routeDirectory)).toStrictEqual([
+    {file:routeDirectory,sha256:sha(readFileSync(resolve(root,routeDirectory)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===routeDirectory)).toStrictEqual([routeDirectoryCall]);
+  current.calls=current.calls.filter(row=>row.source!==routeDirectory);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==routeDirectory);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]--;
   const waybillQueue='view/admin-ts/src/api/queueWaybill.ts';
   const waybillCalls=[
     {method:'GET',path:'/queue/stop/wrong_queue/:param',source:waybillQueue,line:30,registered:true,

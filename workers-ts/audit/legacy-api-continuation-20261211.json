@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "9c555b3ec69ba4bd26b9724bf5dd008d38b395fe555649647bd0da4a2a20b5e6",
+  "adminRoutesSha256": "768f3afdfa20154b573d3ad2aab92ee8c7cf040fe1171e41c105b3b121286d22",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3774,
-    "matched": 1815,
-    "executableMatched": 1794,
+    "ts": 3775,
+    "matched": 1816,
+    "executableMatched": 1795,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 73
+    "actionableMissing": 72
   },
   "adminClient": {
-    "callSites": 942,
-    "pathVariants": 980,
-    "registered": 980,
-    "executable": 980,
+    "callSites": 943,
+    "pathVariants": 981,
+    "registered": 981,
+    "executable": 981,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1829,
-        "matched": 1092,
-        "executableMatched": 1077,
+        "ts": 1830,
+        "matched": 1093,
+        "executableMatched": 1078,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 61
+        "actionableMissing": 60
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -354,6 +354,7 @@
         "GET /adminapi/queue/again/do_queue/:id/:type": "AdminManualQueueRetry.retry",
         "GET /adminapi/queue/del/wrong_queue/:id/:type": "AdminLegacyQueueClear.clear",
         "GET /adminapi/queue/stop/wrong_queue/:id": "AdminManualQueueRetry.stop",
+        "GET /adminapi/r": "AdminRouteDirectory.list",
         "GET /adminapi/refund/agree/:order_id": "AdminLegacyReturnApproval.platform",
         "GET /adminapi/refund/refund/:id": "AdminLegacyRefundForm.platformReview",
         "GET /adminapi/serve/export_all": "AdminServeExpress.companies",
@@ -760,7 +761,6 @@
         "GET /adminapi/notify/sms/logout",
         "GET /adminapi/notify/sms/price",
         "GET /adminapi/notify/sms/public_temp",
-        "GET /adminapi/r",
         "GET /adminapi/serve/dump_open",
         "GET /adminapi/serve/info",
         "GET /adminapi/serve/meal_list",
@@ -836,7 +836,6 @@
           "GET /adminapi/crmeb_verify",
           "GET /adminapi/download",
           "GET /adminapi/index",
-          "GET /adminapi/r",
           "POST /adminapi/auth_apply",
           "POST /adminapi/copyright",
           "POST /adminapi/crmeb_login",
