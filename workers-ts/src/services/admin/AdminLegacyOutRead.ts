@@ -6,6 +6,7 @@ import { NotFoundException, ValidateException } from '@/utils/errors';
 import { assertAdminAuthoritySession, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { parseLevelActivationJson } from './AdminLevelActivationInput';
 import { interfaceNameTag } from './AdminLegacyOutInterfaceName';
+import { pushEditor, type PushContext } from './AdminOutPush';
 import { accountEditTag } from './AdminLegacyOutAccount';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 
@@ -142,7 +143,7 @@ async function interfaceInfo(db: DbClient, id: number) {
 }
 
 export function adminLegacyOutRead(container: Container, actor: AdminAuthorityActor, query: URLSearchParams,
-  operation: 'accounts' | 'account' | 'interfaces' | 'interface', id: number, key: string) {
+  operation: 'accounts' | 'account' | 'interfaces' | 'interface', id: number, key: string, push?: PushContext) {
   if (operation !== 'accounts' && query.size) throw new ValidateException('当前读取不接受筛选条件');
   return adminReadSnapshot(container, async ({ db }) => {
     const live = await loadAdminAuthorityReadActor(db, actor, 'external_api.view');
@@ -151,7 +152,8 @@ export function adminLegacyOutRead(container: Container, actor: AdminAuthorityAc
       : operation === 'interfaces' ? await interfaces(db) : await interfaceInfo(db, id);
     const etag = operation === 'account' ? await accountEditTag(db, id, actor, live, key)
       : operation === 'interface' ? await interfaceNameTag(db, id, actor, live, key) : undefined;
+    const editor = operation === 'account' && push ? await pushEditor(db, id, actor, live, push) : undefined;
     assertAdminAuthoritySession(actor);
-    return { result, etag };
+    return { result: editor ? { ...result, push_editor: editor } : result, etag };
   });
 }

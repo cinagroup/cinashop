@@ -10,7 +10,7 @@ const legacyOperations = new Set([
   "POST /user/member_batch/save/0",
   "POST /login/secure", "POST /verify", "POST /mobile_login", "POST /reset_pwd",
   "POST /is_captcha", "GET /ajcaptcha", "GET /captcha_pro", "POST /ajcheck",
-  "GET /setting/config/storage",
+  "GET /setting/config/storage", "POST /setting/system_out/text_out_url",
   "POST /setting/city/save", "POST /setting/config/upload",
   "GET /backup/download", "GET /system/backup/file_list", "GET /system/backup", "GET /system/backup/read", "GET /system/file",
   "GET /setting/group/create", "POST /setting/group",
@@ -26,6 +26,8 @@ function legacyOperation(method: string, pathname: string) {
   if (!pathname.startsWith("/adminapi/")) return false;
   const key = method + " " + pathname.slice("/adminapi".length);
   return legacyOperations.has(key)
+    || /^GET \/setting\/system_out\/info\/[1-9]\d{0,9}$/.test(key)
+    || /^PUT \/setting\/system_out\/set_up\/[1-9]\d{0,9}$/.test(key)
     || /^POST \/(?:supplier\/)?order\/pay_offline\/[1-9]\d{0,9}$/.test(key)
     || key === 'POST /live/room/add'
     || key === 'POST /live/goods/add'

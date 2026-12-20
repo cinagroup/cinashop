@@ -613,6 +613,49 @@
       ]
     },
     {
+      "index": 540,
+      "chunkStart": 512,
+      "chunkEntriesSha256": "d7555095f9b82f74d115a8e3ff36dd3e91bc949fa9093842f97ced59c35b722e",
+      "file": "view/admin-ts/src/pages/system/ExternalApi.vue",
+      "current": {
+        "bytes": 23588,
+        "sha256": "3753576503212e386b65901b41bd333833bc0bdcb0506802a8b0bc3c01a0896d",
+        "gitBlobSha1": "902842a0cf11e50601ae71697427b161647b5017"
+      },
+      "predecessor": {
+        "bytes": 23251,
+        "sha256": "512c97f46b0ef63c0ce4c4a545b19689dc66f40a652bac8a0206a016b386e3c8",
+        "gitBlobSha1": "074de9da1a923b92b865adc452742cae6c0de443"
+      },
+      "inverseEdits": [
+        {
+          "offset": 369,
+          "afterBytes": 65,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3671,
+          "afterBytes": 495,
+          "beforeUtf8": "            <el-table-column label=\"操作\" width=\"220\" fixed=\"right\"><template #default=\"{ row }\"><el-button link type=\"primary\" @click=\"openAccount(row)\">编辑</el-button><el-button link :type=\"row.status === 1 ? 'warning' : 'success'\" @click=\"toggleStatus(row)\">{{ row.status === 1 ? '禁用' : '启用' }}</el-button><el-button link type=\"danger\" @click=\"removeAccount(row)\">删除</el-button></template></el-table-column>\n"
+        },
+        {
+          "offset": 4717,
+          "afterBytes": 387,
+          "beforeUtf8": "            <div class=\"mobile-actions\"><el-button size=\"small\" @click=\"openAccount(row)\">编辑</el-button><el-button size=\"small\" @click=\"toggleStatus(row)\">{{ row.status === 1 ? '禁用' : '启用' }}</el-button><el-button size=\"small\" type=\"danger\" plain @click=\"removeAccount(row)\">删除</el-button></div>\n"
+        },
+        {
+          "offset": 12410,
+          "afterBytes": 64,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 13054,
+          "afterBytes": 66,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 548,
       "chunkStart": 544,
       "chunkEntriesSha256": "454ec03dcc0e51b623a3a3ab5896c227d945ec382f28cc0e66c56e005a56fbac",

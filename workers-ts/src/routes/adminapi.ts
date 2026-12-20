@@ -157,6 +157,7 @@ import { privateLegacyTheme } from "@/middleware/private-legacy-theme";
 import * as AdminLegacyMemberDesign from "@/controllers/api/v1/AdminLegacyMemberDesignController";
 import * as AdminMarketingStatus from "@/controllers/api/v1/AdminLegacyMarketingStatusController";
 import * as AdminLegacyUserAccount from "@/controllers/api/v1/AdminLegacyUserAccountController";
+import * as AdminOutPush from "@/controllers/api/v1/AdminOutPushController";
 import * as AdminLegacyOutAccount from "@/controllers/api/v1/AdminLegacyOutAccountController";
 import * as AdminLegacyOutInterface from "@/controllers/api/v1/AdminLegacyOutInterfaceController";
 import * as AdminLegacyOutRead from "@/controllers/api/v1/AdminLegacyOutReadController";
@@ -1183,6 +1184,8 @@ adminapiRoutes.post("/system/form/save/:id", privateExactAdminSave, adminAuth, A
 adminapiRoutes.delete("/system/form/del/:id", privateExactAdminWrite, adminAuth, AdminLegacySystemForm.remove);
 adminapiRoutes.get("/system/form/data/:id", privateExactAdminRead, adminAuth, AdminLegacySystemForm.data);
 adminapiRoutes.get("/system/form/set_show/:id/:is_show", AdminLegacySystemForm.privateStatus, adminAuth, AdminLegacySystemForm.status);
+adminapiRoutes.put("/setting/system_out/set_up/:id", privateExactAdminWrite, adminAuth, AdminOutPush.save);
+adminapiRoutes.post("/setting/system_out/text_out_url", privateExactAdminWrite, adminAuth, AdminOutPush.probe);
 adminapiRoutes.post("/setting/system_out/save", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.create);
 adminapiRoutes.post("/setting/system_out/update/:id", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.update);
 adminapiRoutes.put("/setting/system_out/set_status/:id/:status", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.status);

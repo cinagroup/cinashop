@@ -15,7 +15,7 @@
 - SQL 仅投影账号 ID、AppID、描述、状态、权限编号、时间与凭据状态。哈希标记、明文重复列存在标记及推送配置标记在 SQL 内计算。密码、密钥、登录 IP、外部账号和推送地址不会进入 DTO。账号授权列表最多读取 64 KiB 并使用既有 `parseOutRules`。AppID 是现有管理端展示和用于搜索的公开识别符。
 - 接口目录最多 2048 行，超限拒绝整次查询。沿用运行时 `outRuntimeStatus`。仅返回已识别的本地模板及两条本地认证路由的路径。外部 URL、协议相对地址和未知模板的地址留空。不向返回地址发起请求。
 - 详情文档各字段最多 64 KiB。示例仅保留允许的字段结构、类型和有限的演示值。未知键、历史自由文本和凭据值不会作为示例回显。非法、重复键或超大 JSON 字段返回 null。现代接口维持原有 DTO。
-- 账号管理见下节。配置推送、测试外部 URL 缺少可安全执行的调用合同。显示名变更、接口目录保存和软删除分别见下文。
+- 账号管理见下节。第一百八十四批接入[受控推送设置与令牌测试](#受控推送设置与令牌测试)。显示名变更、接口目录保存和软删除分别见下文。
 
 本地 `test/admin-legacy-out-read-http.test.ts` 使用合成表、真实 JWT 与路由验证查询、权限隔离、结果投影、错误边界、无写入及无网络调用。该测试不访问真实账号或外部服务。
 
@@ -60,3 +60,21 @@
 - 成功返回 id、request_id、replayed。重复请求复核原操作、当前权限及落库版本，不重复插入或删除。审计后核对目录、授权引用和期限，冲突返回 409，事务失败整笔回滚。凭据与文档原文不写入审计。
 - [独立角色检查](../src/migrations/adminCatalogWriters.ts)的 ADMIN_OUT_CATALOG_WRITER 核对新增、序列 USAGE、名称、说明、五列文档和软删除列，拒绝整表 UPDATE、DELETE 及身份或地址列修改。ADMIN_GROUP_AND_OUT_CATALOG_WRITERS 同时要求数据组两列。改名专用和默认配置不接纳扩权。目标 PG16 尚需单独授权和验收。
 - [HTTP 合成测试](../test/admin-legacy-out-catalog-http.test.ts)覆盖读写和删除、停用账号、跨页遗留引用、目录竞争、重复请求、仅列授权、操作回滚和现有账号保存交错。[权限测试](../test/admin-group-metadata-writer.test.ts)覆盖独立授权、超额列权限、序列与委托范围。单连接交错测试不证明多个真实连接的锁等待顺序。
+
+## 受控推送设置与令牌测试
+
+签入的 [admin.php 与 setting.js](../audit/pc-base-author-source-binding-20261028.json)分别在 2023、2025 行和 876–895 行标明设置推送接口和测试令牌。前者用 data.id 组成 PUT 路径，后者向固定路径 POST。依据[导入结构](../migrations/0075_external_api.sql)中开关、令牌地址和五种业务回调实现。未取得旧控制器的完整报文与客户认证协议。以下为本次 TS 约定。旧客户端需适配，不能再提交明文密码和任意 URL。
+
+- [后台账户页](../../view/admin-ts/src/pages/system/ExternalApi.vue)桌面和移动列表可打开[推送设置](../../view/admin-ts/src/components/OutPushSettings.vue)。仅允许平台管理员。非超级管理员同时需要 external_api.manage、external_account.manage 和 external_push.manage。旧菜单编号不授予新增能力。所有路径均在 `/adminapi/setting/system_out` 下。
+- GET `info/:id` 保留原有读取。仅对有上述权限的人返回 push_editor。只显示当前开关、已填事件、可选事件及凭据 request_id、revision、expires_at。此处的凭据只用于后台操作，绑定会话、账号行版本、配置和最多十分钟有效期。无符合条件的目标时仍可关闭开关。
+- POST `text_out_url` 只接收 id 和上述三项凭据。[处理器](../src/controllers/api/v1/AdminOutPushController.ts)要求无查询、同源和最多 2048 字节的 UTF-8 JSON。禁止身份或方法覆盖。先在管理员写事务内建立请求记录，释放事务后再访问预设令牌地址。在独立事务内复核授权、账号与版本，写入验证结果。已受理的请求重试时仅核对回执。存在受理记录且结果不明时返回 409，不自动再次取令牌。缺少目标返回 503，验证失败返回业务状态 502。不回传或存储令牌。
+- PUT `set_up/:id` 的正文另含 push_open 和 events。路径与正文编号必须相同。开关 1 要求同一表单验证成功，选择至少一个可用事件。用预设地址替换令牌和选中事件的地址，清空未选事件。开关 0 要求空事件列表，只关闭开关并保留原配置。禁用账号或有历史推送账号、密码的记录不能开启。未删除记录才可操作。[事务服务](../src/services/admin/AdminOutPush.ts)锁定账号，核对权限、受影响列、其他字段与签名回执。触发器干扰、审计失败和版本冲突回滚。重试核对原提交与结果行。不会签发、轮换或修改对外 API 访问密钥。
+- [调用模块](../../view/admin-ts/src/api/outPush.ts)不传入外部凭据或地址，响应丢失后沿用原请求。会话变化时取消未完成的页面操作。两个新入口保持独立于现代 `/system_out` 路径。
+
+### 目标和令牌合同
+
+[目标校验](../src/services/admin/OutPushTarget.ts)仅接受服务端私密绑定 OUT_PUSH_TARGETS 中的 JSON 数组，最多 64 个目标。每项由唯一账号 id、唯一 appid、client_id、client_secret、token_url 和 callbacks 组成。id 与 appid 须同时吻合。callbacks 是 user_update_push、order_create_push、order_pay_push、refund_create_push、refund_cancel_push 的非空子集。值必须为与令牌地址同源、不同于令牌地址的完整 HTTPS 路径。禁止端口、查询、片段、用户信息、IP 字面量和跳转。仅可预置经审核的公共服务，域名归属、解析和出站网络限制需要在接入前核实。不会由数据库或前端选择出站地址。
+
+本次采用 [OAuth 2.0 客户端凭据流程](https://www.rfc-editor.org/rfc/rfc6749#section-4.4) 的 Basic 认证，超时 8 秒，限 16 KiB 的 JSON 响应且要求有效 Bearer 令牌。凭据始终在服务端。仅测试获取令牌，保存开关不发送用户、订单或售后数据。运行时仍返回 push_runtime=not_migrated、delivery_active=false。真实事件投递仍须按 OUT-005 核实客户协议、签名、事件版本、事务发件箱、去重和对账。未改运行授权、未配置真实凭据。
+
+[隔离测试](../test/admin-out-push-http.test.ts)使用合成账号与模拟目标，核对归属、权限、响应丢失、重定向、超限、历史凭据、重新授权、目标变更与审计回滚。未验证真实客户接口或原生 PG16 多连接争用。

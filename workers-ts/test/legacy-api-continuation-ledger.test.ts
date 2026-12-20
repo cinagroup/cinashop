@@ -333,6 +333,16 @@ it('checks the original action labels against the archived Admin source as well 
   expect(sha(Buffer.from(file.raw_utf8))).toBe('8350eca9e328ed615cea117089589274d7e262324b979af588a714415f522652');
   const lines = file.raw_utf8.split('\n');
   for (const [line, method, suffix, action, label, handler] of [
+    [2023,'PUT','set_up/:id','outSetUpSave','设置推送接口','save'],
+    [2025,'POST','text_out_url','textOutUrl','测试获取token接口','probe'],
+  ] as const) {
+    const path = '/adminapi/setting/system_out/' + suffix, target = 'v1.out.SystemOut/' + action;
+    expect(lines[line-1]).toContain(`Route::${method.toLowerCase()}('system_out/${suffix}', '${target}')`);
+    expect(lines[line-1]).toContain(`'real_name' => '${label}'`);
+    expect(routes.admin.find(row=>row.method===method && row.path===path)).toMatchObject({line,target});
+    expect(snapshot.surfaces.admin.addedExecutable[method+' '+path]).toBe('AdminOutPush.'+handler);
+  }
+  for (const [line, method, suffix, action, label, handler] of [
     [1864,'GET','create/:type','create','获取云存储创建表单','form'],
     [1878,'POST',':type','save','保存云存储数据','save'],
   ] as const) {

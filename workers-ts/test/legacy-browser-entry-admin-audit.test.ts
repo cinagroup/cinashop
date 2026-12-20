@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('fe2923cbfc5f60aa023b4a727a1ca2d3db8bee6957c2cc41b6cbc5a290c70999');
+  expect(sha(prior)).toBe('ea00656f674f847b5164852d97692d32e9dc704dc316c69244040835d3215234');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,20 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:895,pathVariants:933,registered:933,executable:933,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const pushFile='view/admin-ts/src/api/outPush.ts';
+  expect(current.frontendSources.filter(row=>row.file===pushFile)).toStrictEqual([
+    {file:pushFile,sha256:sha(readFileSync(resolve(root,pushFile)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===pushFile)).toStrictEqual([
+    {line:18,method:'GET',path:'/setting/system_out/info/:param',matchedHandler:'AdminLegacyOutRead.accountInfo'},
+    {line:36,method:'POST',path:'/setting/system_out/text_out_url',matchedHandler:'AdminOutPush.probe'},
+    {line:46,method:'PUT',path:'/setting/system_out/set_up/:param',matchedHandler:'AdminOutPush.save'},
+  ].map(row=>({...row,source:pushFile,matchedRoute:row.path.replace(':param',':id'),registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==pushFile);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==pushFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=3;
   expect(current.counts).toStrictEqual({callSites:892,pathVariants:930,registered:930,executable:930,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const registrationFile='view/admin-ts/src/api/storageCreation.ts';

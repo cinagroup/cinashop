@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "05b63f3a693335c307d03f47e4ba2f3d9f45e69d306810ca076a30dccf598b91",
+  "adminRoutesSha256": "00f64ded7e95052eb6dc20ce85103280e8a123028f6dac308f0c10a2fa8b5931",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3727,
-    "matched": 1770,
-    "executableMatched": 1749,
+    "ts": 3729,
+    "matched": 1772,
+    "executableMatched": 1751,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 118
+    "actionableMissing": 116
   },
   "adminClient": {
-    "callSites": 892,
-    "pathVariants": 930,
-    "registered": 930,
-    "executable": 930,
+    "callSites": 895,
+    "pathVariants": 933,
+    "registered": 933,
+    "executable": 933,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1786,
-        "matched": 1049,
-        "executableMatched": 1034,
+        "ts": 1788,
+        "matched": 1051,
+        "executableMatched": 1036,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 104
+        "actionableMissing": 102
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -571,6 +571,7 @@
         "POST /adminapi/setting/sign_data": "AdminLegacySignDay.create",
         "POST /adminapi/setting/system_out/interface/save/:id": "AdminLegacyOutInterface.save",
         "POST /adminapi/setting/system_out/save": "AdminLegacyOutAccount.create",
+        "POST /adminapi/setting/system_out/text_out_url": "AdminOutPush.probe",
         "POST /adminapi/setting/system_out/update/:id": "AdminLegacyOutAccount.update",
         "POST /adminapi/setting/usermenu_data": "AdminUserMenuGroup.create",
         "POST /adminapi/store/store/:id": "AdminLegacyPickupStore.save",
@@ -662,6 +663,7 @@
         "PUT /adminapi/setting/sign_data/set_status/:id/:status": "AdminLegacySignDay.status",
         "PUT /adminapi/setting/system_out/interface/edit_name": "AdminLegacyOutInterface.rename",
         "PUT /adminapi/setting/system_out/set_status/:id/:status": "AdminLegacyOutAccount.status",
+        "PUT /adminapi/setting/system_out/set_up/:id": "AdminOutPush.save",
         "PUT /adminapi/setting/usermenu_data/:id": "AdminUserMenuGroup.update",
         "PUT /adminapi/setting/usermenu_data/set_status/:id/:status": "AdminUserMenuGroup.status",
         "PUT /adminapi/store/store/set_show/:id/:is_show": "AdminLegacyPickupStore.show",
@@ -793,7 +795,6 @@
         "POST /adminapi/serve/sms_config/save_basics",
         "POST /adminapi/serve/update_phone",
         "POST /adminapi/setting/config/storage/config",
-        "POST /adminapi/setting/system_out/text_out_url",
         "POST /adminapi/system/backup/import",
         "POST /adminapi/system/hot_product_stock",
         "POST /adminapi/system/replace_site_url",
@@ -806,7 +807,6 @@
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/serve/sms/sign",
         "PUT /adminapi/setting/config/storage/synch/:type",
-        "PUT /adminapi/setting/system_out/set_up/:id",
         "PUT /adminapi/system/backup/backup",
         "PUT /adminapi/system/backup/optimize",
         "PUT /adminapi/system/backup/repair",
@@ -841,10 +841,6 @@
           "GET /adminapi/app/wechat/kefu/chat_list",
           "GET /adminapi/app/wechat/kefu/login/:id",
           "GET /adminapi/app/wechat/kefu/record/:id"
-        ],
-        "admin-legacy-out-read.md": [
-          "POST /adminapi/setting/system_out/text_out_url",
-          "PUT /adminapi/setting/system_out/set_up/:id"
         ],
         "legacy-api-continuation-20261211.md": [
           "GET /adminapi/queue/again/do_queue/:id/:type",

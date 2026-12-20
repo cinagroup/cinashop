@@ -253,13 +253,20 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(579);
+  expect(additions).toHaveLength(581);
+  const push = new Map([
+    ['POST /adminapi/setting/system_out/text_out_url','AdminOutPush.probe'],
+    ['PUT /adminapi/setting/system_out/set_up/:id','AdminOutPush.save'],
+  ]);
+  for (const [key,handler] of push) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  const beforePush = additions.filter(([key])=>!push.has(key));
+  expect(beforePush).toHaveLength(579);
   const storageCreation = new Map([
     ['GET /adminapi/setting/config/storage/create/:type','AdminStorageCreation.form'],
     ['POST /adminapi/setting/config/storage/:type','AdminStorageCreation.save'],
   ]);
   for (const [key,handler] of storageCreation) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  const beforeCreation = additions.filter(([key])=>!storageCreation.has(key));
+  const beforeCreation = beforePush.filter(([key])=>!storageCreation.has(key));
   expect(beforeCreation).toHaveLength(577);
   const offline = new Map([
     ['POST /adminapi/order/pay_offline/:id', 'AdminLegacyOfflinePayment.confirm'],
