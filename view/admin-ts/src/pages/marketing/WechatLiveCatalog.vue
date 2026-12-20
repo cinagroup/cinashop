@@ -11,7 +11,7 @@
 
     <el-alert
       title="微信远程写操作仍受保护"
-      description="本页已支持本地显示、详情、删除及主播资料管理；创建微信直播间、提交或删除微信商品等远程非幂等操作尚未迁移，需先建立耐久 outbox。"
+      description="获授权的管理员可在商品详情里确认撤回或重新提审。创建直播间、新增和删除微信商品仍未开放。"
       type="warning"
       show-icon
       :closable="false"
@@ -21,7 +21,7 @@
       <article><span>直播间</span><strong>{{ counts.rooms }}</strong><small>本地目录</small></article>
       <article><span>直播商品</span><strong>{{ counts.goods }}</strong><small>审核通过可本地展示</small></article>
       <article><span>主播</span><strong>{{ counts.anchors }}</strong><small>本地管理 + 角色同步</small></article>
-      <article class="boundary"><span>运行边界</span><strong>本地管理 + 只读同步</strong><small>无微信资源写入</small></article>
+      <article class="boundary"><span>运行边界</span><strong>本地管理 + 只读同步</strong><small>提审与撤回需单独确认</small></article>
     </section>
 
     <el-card shadow="never" class="catalog-card">
@@ -47,7 +47,7 @@
           <el-select v-if="activeTab === 'goods'" v-model="goodsStatus" aria-label="筛选审核状态" @change="resetAndLoad">
             <el-option label="全部审核状态" :value="99" />
             <el-option label="审核通过" :value="1" />
-            <el-option label="审核中" :value="0" />
+            <el-option label="未审核或审核中" :value="0" />
             <el-option label="审核失败" :value="-1" />
           </el-select>
           <el-input v-model="keyword" clearable :placeholder="searchPlaceholder" aria-label="搜索直播目录" @clear="resetAndLoad" @keyup.enter="resetAndLoad">
@@ -124,10 +124,15 @@
         <el-descriptions v-if="goodsDetail" :column="1" border>
           <el-descriptions-item label="商品">{{ goodsDetail.name }}</el-descriptions-item>
           <el-descriptions-item label="平台商品 ID">{{ goodsDetail.product_id }}</el-descriptions-item>
+          <el-descriptions-item v-if="goodsDetail.audit_id" label="微信审核单">{{ goodsDetail.audit_id }}</el-descriptions-item>
           <el-descriptions-item label="微信 goods_id">{{ goodsDetail.goods_id || '-' }}</el-descriptions-item>
           <el-descriptions-item label="价格">¥{{ goodsDetail.price }}<span v-if="goodsDetail.price_type === 2"> — ¥{{ goodsDetail.price2 }}</span></el-descriptions-item>
           <el-descriptions-item label="状态">{{ goodsStatusText(goodsDetail.audit_status) }} · {{ goodsDetail.is_show ? '本地展示' : '本地隐藏' }}</el-descriptions-item>
         </el-descriptions>
+        <el-button v-if="goodsDetail && reviewable(goodsDetail) && canReview" :loading="reviewing"
+          :disabled="detailLoading" type="primary" @click="confirmReview">
+          {{ goodsDetail.audit_status === 1 ? "撤回审核" : "重新提审" }}
+        </el-button>
       </div>
     </el-dialog>
 
@@ -145,7 +150,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { reviewable, reviewConfirmation, submitReview } from "@/api/liveGoodsReview";
+import { getAdminSession, getToken } from "@/utils/auth";
+import { useAuthStore } from "@/stores/auth";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   apiWechatLiveAnchorDelete,
@@ -188,11 +196,44 @@ const goodsDialog = ref(false);
 const anchorDialog = ref(false);
 const anchorSaving = ref(false);
 const roomDetail = ref<WechatLiveRoom | null>(null);
-const goodsDetail = ref<WechatLiveGood | null>(null);
+const goodsDetail = ref<(WechatLiveGood & { audit_id?: number }) | null>(null);
+const auth = useAuthStore();
+const reviewing = ref(false);
+const reviewRequest = new AbortController();
+onBeforeUnmount(() => reviewRequest.abort());
+const canReview = computed(() => !!auth.userInfo && !!auth.token && (auth.userInfo.level === 0 ||
+  ["live_broadcast.manage", "live_goods_review.manage"].every(key => auth.uniqueAuth.includes(key))));
+let detailVersion = 0;
+
+async function confirmReview() {
+  const row = goodsDetail.value;
+  if (!row || !reviewable(row) || !canReview.value || reviewing.value || detailLoading.value) return;
+  const key = crypto.randomUUID(), confirmed = reviewConfirmation(row, key);
+  const session = localStorage.getItem("admin_session"), token = getToken();
+  const current = () => !reviewRequest.signal.aborted && session && session === localStorage.getItem("admin_session")
+    && token && token === getToken() && token === auth.token && getAdminSession()?.userInfo.id === auth.userInfo?.id;
+  if (!current()) return ElMessage.warning("登录状态已变化，请刷新页面");
+  const label = row.audit_status === 1 ? "撤回审核" : "重新提审";
+  reviewing.value = true;
+  try {
+    try {
+      await ElMessageBox.confirm(`确定为「${row.name}」${label}？微信商品 ${row.goods_id}，审核单 ${row.audit_id}。`,
+        "确认微信直播操作", { confirmButtonText: label, cancelButtonText: "取消", type: "warning" });
+    } catch { return; }
+    if (!current() || !canReview.value || !goodsDialog.value || goodsDetail.value !== row) return;
+    const saved = await submitReview(row, key, confirmed, reviewRequest.signal);
+    if (!current()) return;
+    if (goodsDetail.value === row) Object.assign(row, saved);
+    ElMessage.success(saved.audit_status === 1 ? "已重新提审" : "已撤回审核");
+    if (activeTab.value === "goods") await loadActive();
+  } catch {
+    if (current()) ElMessage.error("未确认审核结果，请先核对微信记录，勿重复提交");
+  } finally { reviewing.value = false; }
+}
 const anchorForm = reactive<WechatLiveAnchorInput>({ id: 0, name: "", wechat: "", phone: "", cover_img: "" });
 
 const tabTitle = computed(() => ({ rooms: "直播间状态", goods: "直播商品审核", anchors: "主播资料" })[activeTab.value]);
-const tabNote = computed(() => ({ rooms: "可查看详情、切换本地展示或本地删除；状态由队列从微信读取。", goods: "审核状态只读同步；审核通过后可切换本地展示。", anchors: "支持本地资料管理，并只读核对、同步微信主播角色。" })[activeTab.value]);
+const tabNote = computed(() => ({ rooms: "可查看详情、切换本地展示或本地删除；状态由队列从微信读取。", goods: "可在详情中核对审核单。审核通过后可切换本地展示。", anchors: "支持本地资料管理，并只读核对、同步微信主播角色。" })[activeTab.value]);
 const searchPlaceholder = computed(() => ({ rooms: "名称、主播或微信号", goods: "名称、商品 ID", anchors: "姓名、微信号或手机号" })[activeTab.value]);
 const activeCount = computed(() => counts[activeTab.value]);
 const mobileRows = computed<CatalogRow[]>(() => ({ rooms: rooms.value, goods: goods.value, anchors: anchors.value })[activeTab.value]);
@@ -217,7 +258,7 @@ function roomTone(status: number): "danger" | "warning" | "info" {
 function goodsStatusText(status: number) {
   if (status === 2) return "审核通过";
   if (status === 3) return "审核失败";
-  return "审核中";
+  return status === 0 ? "未审核" : status === 1 ? "审核中" : "未知状态";
 }
 
 function goodsTone(status: number): "success" | "danger" | "warning" {
@@ -265,12 +306,17 @@ async function openRoomDetail(id: number) {
 }
 
 async function openGoodsDetail(id: number) {
+  if (reviewing.value) return;
+  const version = ++detailVersion;
   goodsDialog.value = true;
   goodsDetail.value = null;
   detailLoading.value = true;
-  try { goodsDetail.value = await apiWechatLiveGoodsDetail(id); }
-  catch (error) { goodsDialog.value = false; ElMessage.error(errorText(error, "直播商品详情加载失败")); }
-  finally { detailLoading.value = false; }
+  try {
+    const detail = await apiWechatLiveGoodsDetail(id);
+    if (version === detailVersion && detail.id === id) goodsDetail.value = detail;
+  } catch (error) {
+    if (version === detailVersion) { goodsDialog.value = false; ElMessage.error(errorText(error, "直播商品详情加载失败")); }
+  } finally { if (version === detailVersion) detailLoading.value = false; }
 }
 
 async function toggleRoom(row: WechatLiveRoom) {

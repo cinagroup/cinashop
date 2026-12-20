@@ -111,12 +111,16 @@ describe('D313 exact production and historical-workflow successor input binding'
    gitBlobSha1:'1e1181f25ae0a0bbd12d6ca27793b66a66db3a13',
   });
   expect(providerReader('./'+file,live)).toBe(live);
-  for(const start of [19923,22221,23119,27628,34528,34820]){
+  for(const start of [19923,22221,23119,27628,28140,28488,34528,34820,34877,35169]){
    const changed=Buffer.from(live);
    changed[start]^=1;
    expect(()=>providerReader(file,changed.toString())).toThrow('complete current source differs');
   }
-  for(const invalid of [dated,live+'\ud800',live.slice(1)]){
+  const previous=Buffer.from(live);
+  const earlier=Buffer.concat([previous.subarray(0,28140),previous.subarray(28489)]);
+  expect(image(earlier)).toEqual({bytes:36036,sha256:'545698d793fc1122fe22dd408f959ef8fc0d1c555519cdc505d08e8f034d4a1d',
+   gitBlobSha1:'e5aa601acd2beb040c6ab4d4a3842ae0c18941e5'});
+  for(const invalid of [decode(earlier),dated,live+'\ud800',live.slice(1)]){
    expect(()=>couponReader(file,invalid)).toThrow('Coupon window reader complete current source differs');
   }
  });

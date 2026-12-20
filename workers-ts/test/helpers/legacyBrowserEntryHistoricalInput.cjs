@@ -61,11 +61,19 @@ const providerReaderImage={
   bytes:36036,sha256:'545698d793fc1122fe22dd408f959ef8fc0d1c555519cdc505d08e8f034d4a1d',
   gitBlobSha1:'e5aa601acd2beb040c6ab4d4a3842ae0c18941e5',
 };
+// The live goods and official QR readers add exactly two signed merge selections.
+const liveProviderReaderImage={
+  bytes:36385,sha256:'a1896db2b2adc1d357aa96e128b7c53786055519af5f60681685cc34b13e0612',
+  gitBlobSha1:'22b099a1d128869b872353602fca4f41415f43dd',
+};
 function projectLegacyProviderReader(file,source){
   if(file!==couponReader)return source;
   if(typeof source!=='string')throw Error('Coupon window reader complete current source differs');
-  const bytes=Buffer.from(source,'utf8');
-  if(!matches(bytes,providerReaderImage)||decode(bytes)!==source)
+  const current=Buffer.from(source,'utf8');
+  if(!matches(current,liveProviderReaderImage)||decode(current)!==source)
+    throw Error('Coupon window reader complete current source differs');
+  const bytes=Buffer.concat([current.subarray(0,28140),current.subarray(28489)]);
+  if(!matches(bytes,providerReaderImage))
     throw Error('Coupon window reader complete current source differs');
   const dated=Buffer.concat([
     bytes.subarray(0,19923),bytes.subarray(20936,22221),bytes.subarray(23040,23119),

@@ -293,6 +293,7 @@ import * as AdminFullGift from "@/controllers/api/v1/AdminFullGiftController";
 import * as AdminWechatContentController from "@/controllers/api/v1/AdminWechatContentController";
 import * as AdminWechatQrcodeController from "@/controllers/api/v1/AdminWechatQrcodeController";
 import * as AdminLegacyRuntimeController from "@/controllers/api/v1/AdminLegacyRuntimeController";
+import * as AdminLiveGoodsReview from '@/controllers/api/v1/AdminLiveGoodsReviewController';
 import * as WechatLiveController from "@/controllers/api/v1/WechatLiveController";
 import * as AdminOutApiController from "@/controllers/api/v1/AdminOutApiController";
 import * as AdminWelcomeRead from "@/controllers/api/v1/AdminWelcomeReadController";
@@ -393,6 +394,8 @@ adminapiRoutes.get("/live/room/list", adminAuth, WechatLiveController.adminRooms
 adminapiRoutes.get("/live/room/detail/:id", adminAuth, WechatLiveController.adminRoomDetail);
 adminapiRoutes.get("/live/room/set_show/:id/:is_show", adminAuth, WechatLiveController.adminRoomShow);
 adminapiRoutes.delete("/live/room/del/:id", adminAuth, WechatLiveController.adminRoomDelete);
+adminapiRoutes.get("/live/goods/audit/:id", AdminLiveGoodsReview.confirmAudit, adminAuth, AdminLiveGoodsReview.audit);
+adminapiRoutes.get("/live/goods/resestAudit/:id", AdminLiveGoodsReview.confirmWithdrawal, adminAuth, AdminLiveGoodsReview.withdraw);
 adminapiRoutes.get("/live/goods/list", adminAuth, WechatLiveController.adminGoods);
 adminapiRoutes.get("/live/goods/detail/:id", adminAuth, WechatLiveController.adminGoodsDetail);
 adminapiRoutes.get("/live/goods/set_show/:id/:is_show", adminAuth, WechatLiveController.adminGoodsShow);

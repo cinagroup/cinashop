@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/live/goods/audit/:id', group: 'live_broadcast', key: 'live_goods_review.manage', label: '重新提审或撤回直播商品', method: 'GET' },
   { path: '/adminapi/notify/sms/is_login', group: 'notification', key: 'sms_login.view', label: '验证平台一号通短信账号登录状态' },
   { path: '/adminapi/notify/sms/data', group: 'notification', key: 'sms_account.view', label: '查看短信账号状态与签名' },
   { path: '/adminapi/notify/sms/number', group: 'notification', key: 'sms_quota.view', label: '查看短信剩余条数' },
@@ -446,6 +447,11 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  if (path.startsWith('/adminapi/live/goods/audit/') || path.startsWith('/adminapi/live/goods/resestAudit/')) {
+    const id = path.split('/')[5];
+    return method.toUpperCase() === 'GET' && path.split('/').length === 6 &&
+      (id === ':id' || (/^[1-9]\d{0,9}$/.test(id) && Number(id) <= 2147483647)) ? 'live_goods_review.manage' : null;
+  }
   if (path.startsWith('/adminapi/export/memberCard/') && method.toUpperCase() !== 'GET') return null;
   const recharge = /^\/adminapi\/finance\/recharge\/(:id|[1-9]\d{0,9})(\/refund_edit)?$/u.exec(path);
   if (recharge) return (recharge[1] === ':id' || Number(recharge[1]) <= 2147483647)
