@@ -41,6 +41,7 @@ function legacyOperation(method: string, pathname: string) {
     || /^PUT \/setting\/system_out\/set_up\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/queue\/del\/wrong_queue\/[1-9]\d{0,9}\/(?:[1-9]|10)$/.test(key)
     || /^GET \/system\/timer\/del\/[1-9]\d{0,9}$/.test(key)
+    || /^GET \/order\/delivery_order\/cancelForm\/[1-9]\d{0,9}$/.test(key)
     || /^DELETE \/order\/delivery_order\/[1-9]\d{0,9}$/.test(key)
     || /^POST \/order\/shipment_cancel_order\/[1-9]\d{0,9}$/.test(key)
     || /^POST \/(?:supplier\/)?order\/pay_offline\/[1-9]\d{0,9}$/.test(key)

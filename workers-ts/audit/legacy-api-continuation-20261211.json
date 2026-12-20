@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "4c7f09c88c14f7d96921ae2e3fb477ec3a641e0d8d10cd6ac3eac13f957b5605",
+  "adminRoutesSha256": "a6712231c1ba097e239ba7cce334d9dd5c483d9eae0367cb2cad573ed3063420",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3755,
-    "matched": 1798,
-    "executableMatched": 1777,
+    "ts": 3756,
+    "matched": 1799,
+    "executableMatched": 1778,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 90
+    "actionableMissing": 89
   },
   "adminClient": {
-    "callSites": 925,
-    "pathVariants": 963,
-    "registered": 963,
-    "executable": 963,
+    "callSites": 926,
+    "pathVariants": 964,
+    "registered": 964,
+    "executable": 964,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -95,12 +95,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1813,
-        "matched": 1076,
-        "executableMatched": 1061,
+        "ts": 1814,
+        "matched": 1077,
+        "executableMatched": 1062,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 77
+        "actionableMissing": 76
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -320,6 +320,7 @@
         "GET /adminapi/notify/sms/record": "AdminLegacyNotification.smsRecords",
         "GET /adminapi/notify/sms/temp": "AdminOnePassSms.notificationTemplates",
         "GET /adminapi/notify/sms/temp/create": "AdminLegacyNotification.smsApplicationForm",
+        "GET /adminapi/order/delivery_order/cancelForm/:id": "AdminCityCancelForm.form",
         "GET /adminapi/order/delivery_order/info/:id": "AdminCityDeliveryRecords.detail",
         "GET /adminapi/order/delivery_order/list": "AdminCityDeliveryRecords.records",
         "GET /adminapi/order/distribution/:id": "AdminLegacyOrderDistribution.form",
@@ -752,7 +753,6 @@
         "GET /adminapi/notify/sms/logout",
         "GET /adminapi/notify/sms/price",
         "GET /adminapi/notify/sms/public_temp",
-        "GET /adminapi/order/delivery_order/cancelForm/:id",
         "GET /adminapi/queue/again/do_queue/:id/:type",
         "GET /adminapi/queue/stop/wrong_queue/:id",
         "GET /adminapi/r",
@@ -893,7 +893,6 @@
           "PUT /adminapi/serve/sms/sign"
         ],
         "admin-pending-fulfillment-evidence.md": [
-          "GET /adminapi/order/delivery_order/cancelForm/:id",
           "GET /adminapi/store/store/login/:id",
           "GET /adminapi/supplier/order/offline_scan",
           "GET /adminapi/supplier/order/scan_list",

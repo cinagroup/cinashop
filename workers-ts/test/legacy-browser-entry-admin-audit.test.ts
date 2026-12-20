@@ -309,7 +309,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('364b148aa74f3de625fe8fa6185dc343530ff895b54ff7cd62b3e5adf1f19078');
+  expect(sha(prior)).toBe('b3e9cf220cf54d720b5c2170724353386be2112e83984bf21c48e61cbb4fdb04');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -323,6 +323,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:926,pathVariants:964,registered:964,executable:964,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const reasons='view/admin-ts/src/api/cityCancelForm.ts';
+  expect(current.frontendSources.filter(row=>row.file===reasons)).toStrictEqual([
+    {file:reasons,sha256:sha(readFileSync(resolve(root,reasons)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===reasons)).toStrictEqual([{
+    source:reasons,line:22,method:'GET',path:'/order/delivery_order/cancelForm/:param',registered:true,
+    matchedRoute:'/order/delivery_order/cancelForm/:id',matchedHandler:'AdminCityCancelForm.form',availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==reasons);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==reasons);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:925,pathVariants:963,registered:963,executable:963,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const points='view/admin-ts/src/api/pointRecord.ts';

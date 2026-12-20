@@ -21,13 +21,17 @@ const categories = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixture
 
 const erp = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-erp-neighbors-20261220.json'), 'utf8')) as typeof proof.members;
 
+const work = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-customer-work-neighbors-20261220.json'), 'utf8')) as typeof proof.members;
+
+const cancellation = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-city-cancel-form-predecessor-20261220.json'), 'utf8')) as typeof proof.members;
+
 const replay = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-erp-replay-predecessors-20261220.json'), 'utf8')) as typeof proof.members;
 
 const login = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-login-neighbors-20261219.json'), 'utf8')) as typeof proof.members;
 
 const inventory = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-inventory-neighbors-20261219.json'), 'utf8')) as typeof proof.members;
 
-it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory, ...login, ...erp, ...replay.filter(row => row.index === 3375)])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
+it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory, ...login, ...erp, ...work, ...cancellation, ...replay.filter(row => row.index === 3375)])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
   const path = resolve(root, file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
   const [name, expected] = Object.entries(original.observed_unchanged)[index]!;
   expect(name).toBe(file);
@@ -97,7 +101,7 @@ it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory,
       .toBe('a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944');
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
   }
-  if ([...orders, ...inventory, ...login, ...erp].some(row => row.file === file)) {
+  if ([...orders, ...inventory, ...login, ...erp, ...work, ...cancellation].some(row => row.file === file)) {
     const badCheckpoint = Buffer.from(checkpoint);
     badCheckpoint[badCheckpoint.length - 1] ^= 1;
     expect(() => project(native, badCheckpoint)).toThrow('native and checkpoint images differ');

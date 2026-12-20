@@ -1,0 +1,367 @@
+[
+  {
+    "index": 3334,
+    "chunkStart": 3328,
+    "chunkEntriesSha256": "310d7e13e7fd2606592ac418e213c1f8864fa0eaea149bd7d28971c3798ea041",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 27899,
+      "sha256": "04900d16c3ca48f4896c4197fe683e408fe676d92bd5f715d6dfe4b617e7beb5",
+      "gitBlobSha1": "b2f64c7b8c4b143c49267b35afc427d14a68e463"
+    },
+    "file": "workers-ts/src/services/customer-work/CustomerWorkCashierService.ts",
+    "current": {
+      "bytes": 27899,
+      "sha256": "04900d16c3ca48f4896c4197fe683e408fe676d92bd5f715d6dfe4b617e7beb5",
+      "gitBlobSha1": "b2f64c7b8c4b143c49267b35afc427d14a68e463"
+    },
+    "predecessor": {
+      "bytes": 27773,
+      "sha256": "a1af0ce996da2bf6e0b27985a2af47377ae9e038993e2df7e6be3a3fe2129613",
+      "gitBlobSha1": "fa88a0d3de61c90bfac3def1d71c2b9bd775f439"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 88,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 16697,
+        "afterBytes": 155,
+        "beforeUtf8": "  return withTx(container,async tx=>{await assertCashierSecondCardOriginCatalog(tx);await lockRequest(tx,actor,key);\n"
+      }
+    ]
+  },
+  {
+    "index": 3335,
+    "chunkStart": 3328,
+    "chunkEntriesSha256": "310d7e13e7fd2606592ac418e213c1f8864fa0eaea149bd7d28971c3798ea041",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 9277,
+      "sha256": "49cf57ef2d7fd63e1cbd01d167db07e801019d651cd831cdae922652aac78b25",
+      "gitBlobSha1": "bcdcdfaad8b343d03141b534feb2bd6c2abfd965"
+    },
+    "file": "workers-ts/src/services/customer-work/CustomerWorkFinancialOperationRequest.ts",
+    "current": {
+      "bytes": 9277,
+      "sha256": "49cf57ef2d7fd63e1cbd01d167db07e801019d651cd831cdae922652aac78b25",
+      "gitBlobSha1": "bcdcdfaad8b343d03141b534feb2bd6c2abfd965"
+    },
+    "predecessor": {
+      "bytes": 9120,
+      "sha256": "524d1c21222331909f8dbadbf01a3bd2ef09aa613d67cdac2952506de26462d6",
+      "gitBlobSha1": "b1e00f6c8416c2526dcd9f6ab347a077ccc49fb2"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 88,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8173,
+        "afterBytes": 69,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3337,
+    "chunkStart": 3328,
+    "chunkEntriesSha256": "310d7e13e7fd2606592ac418e213c1f8864fa0eaea149bd7d28971c3798ea041",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 25402,
+      "sha256": "9dc7247f73069956e9d1da395b412a21a31168ee5a60bd806fad0bc1059193ad",
+      "gitBlobSha1": "e026c60431492bfff4b30120ef3b313bc04df321"
+    },
+    "file": "workers-ts/src/services/customer-work/CustomerWorkFinancialService.ts",
+    "current": {
+      "bytes": 25722,
+      "sha256": "0f5b76dc77e0a33700ca27fe37d9375b2ee8f03583a7177f2ade7f97fd14c598",
+      "gitBlobSha1": "981508eb1b81b401211d5bef49f237bab715b23d"
+    },
+    "predecessor": {
+      "bytes": 25170,
+      "sha256": "7b80b392b05f5eb16bb4901c6d528bafa7a9fb016fb44287f7427b30dbe79e41",
+      "gitBlobSha1": "be552f49714f5e4c43163576cca386fc16a94c60"
+    },
+    "inverseEdits": [
+      {
+        "offset": 438,
+        "afterBytes": 90,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 1461,
+        "afterBytes": 98,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2414,
+        "afterBytes": 124,
+        "beforeUtf8": "import {authorizeCustomerOperationOwner,freezeCustomerActor,type CustomerJson} from './CustomerWorkOperationRequest';\n"
+      },
+      {
+        "offset": 6395,
+        "afterBytes": 1280,
+        "beforeUtf8": " async offline(ctx:FinancialContext,value:unknown){return this.ledger.local('confirm_offline',ctx,value,async(tx,_scope,p,order)=>{await this.action(tx,p,order);if(await hasInitiatedAssistedProviderPayment(tx,order.orderId))throw new ValidateException('扫码支付已发起，请先核对原交易');assertMarketingOfflinePaymentAllowed(order.type,'customer-work');await assertPinkOrderPayable(tx,order);const result=await applyStoreOrderPayment(createContainerFromDb(tx),{orderId:order.id,payType:PayType.OFFLINE,authorizeBeforePayment:async(db,current)=>{await authorizeFinancialOperation(db,p);fact(current.id===order.id&&current.uid===order.uid&&current.storeId===order.storeId&&current.supplierId===order.supplierId&&current.pid===0&&!current.isDel&&!current.isSystemDel,'线下收款订单归属已变化');},audit:this.audit(p)});const actual=(await tx.select().from(storeOrder).where(eq(storeOrder.id,order.id)).limit(1))[0];fact(result.outcome==='paid'&&!!result.outbox&&!!actual&&actual.paid===1&&actual.payType===PayType.OFFLINE);await this.outbox(tx,'order.paid:'+order.id,order.id,'order.paid',{orderId:order.id,orderNo:order.orderId},result.outbox!.id);return{outcome:'offline-paid',evidence:{outbox_id:result.outbox!.id,verified:true}};});}\n"
+      },
+      {
+        "offset": 17166,
+        "afterBytes": 767,
+        "beforeUtf8": "    else {fact(refund.refundType===3&&refund.refuseReason===body.reason);await this.outbox(tx,'order.refund.refused.notice:'+refund.id,order.id,'order.refund.refused.notice',{orderId:order.id,orderNo:order.orderId,refundId:refund.id,userId:refund.uid,payPrice:order.payPrice});const claim=readRefundQuantityReservation(refund);if(claim){const held=await tx.execute<{id:number;refund_num:number}>(sql`SELECT id,refund_num FROM public.store_order_cart_info WHERE id IN (${sql.join(claim.items.map(x=>sql`${x.rowId}`),sql`,`)})`);fact(held.length===claim.items.length&&claim.items.every(x=>held.find(y=>y.id===x.rowId)?.refund_num===x.beforeRefundNum));}}\n"
+      },
+      {
+        "offset": 20682,
+        "afterBytes": 1566,
+        "beforeUtf8": " async status(actorValue:CustomerWorkActor,keyValue:unknown,replayed=false):Promise<CustomerFinancialResult>{const actor=freezeCustomerActor(actorValue),key=normalizeOutRequestKey(keyValue),original=await this.ledger.original(actor,key);if(!original)return{receipt:null,replayed,execution:null};const {receipt,p}=original;if(receipt.kind!=='refund_execute'||!['provider-admitted','balance-settled','cash-settled','zero-settled'].includes(receipt.outcome))return{receipt,replayed,execution:null};const body=financialDecision('refund_execute',p.input.payload),execution:CustomerFinancialExecution={version:'customer-work-financial-execution-v1',request_key:key,request_hash:receipt.request_hash,refund_id:body.refund_id,status:'UNKNOWN',completed:false,verified:false,can_resume:false};return withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ`);await lockFinancialRequest(tx,actor.uid,key,false);await authorizeCustomerOperationOwner(tx,actor);const refunds=await tx.select().from(storeOrderRefund).where(eq(storeOrderRefund.id,body.refund_id)).limit(2),orders=await tx.select().from(storeOrder).where(eq(storeOrder.id,receipt.order_id)).limit(2);if(refunds.length!==1||orders.length!==1)return{receipt,replayed,execution};const refund=refunds[0],order=orders[0];if(refund.orderId!==body.refund_no||refund.storeOrderId!==order.id||refund.refundPrice!==body.refund_price||refund.uid!==order.uid||refund.storeId!==order.storeId||refund.supplierId!==order.supplierId)return{receipt,replayed,execution};\n"
+      },
+      {
+        "offset": 23559,
+        "afterBytes": 930,
+        "beforeUtf8": "   if(!await this.providerBinding(tx,receipt,refund,order))return{receipt,replayed,execution};const payment=(await tx.select().from(storeOrderRefundPayment).where(eq(storeOrderRefundPayment.refundId,refund.id)).limit(1))[0];if(!['CREATED','REQUESTING','PROCESSING','SUCCESS','CLOSED','ABNORMAL','FAILED','UNKNOWN'].includes(payment.providerStatus))return{receipt,replayed,execution};execution.status=payment.providerStatus as CustomerFinancialExecution['status'];execution.verified=true;if(payment.providerStatus==='SUCCESS'){try{await verifyFinancialCompletedRefund(tx,refund);execution.completed=true;}catch(error){if(!(error instanceof ValidateException))throw error;execution.status='UNKNOWN';execution.verified=false;}}\n"
+      }
+    ]
+  },
+  {
+    "index": 3339,
+    "chunkStart": 3328,
+    "chunkEntriesSha256": "310d7e13e7fd2606592ac418e213c1f8864fa0eaea149bd7d28971c3798ea041",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 15133,
+      "sha256": "9f5fa35c1a9f2687e488efb86cde0ae6b0a963e613a00e8e6796a68efcbb3433",
+      "gitBlobSha1": "929ad69201a3f6d58754296c300dc6a5f77df3bb"
+    },
+    "file": "workers-ts/src/services/customer-work/CustomerWorkFulfillmentRead.ts",
+    "current": {
+      "bytes": 15133,
+      "sha256": "9f5fa35c1a9f2687e488efb86cde0ae6b0a963e613a00e8e6796a68efcbb3433",
+      "gitBlobSha1": "929ad69201a3f6d58754296c300dc6a5f77df3bb"
+    },
+    "predecessor": {
+      "bytes": 15108,
+      "sha256": "f3080fff85b2bb300cb1c6a2b45fc61025ad6b1befaddd0aa0f74013ac893aa1",
+      "gitBlobSha1": "3ec6ef7437205c6426c335a8ed5d64610fcb677a"
+    },
+    "inverseEdits": [
+      {
+        "offset": 13357,
+        "afterBytes": 1036,
+        "beforeUtf8": "  const actions={remark:operation.ready?customerWorkAvailable():customerWorkUnavailable(operation.reason||'工作台写权限尚未验收'),manual_delivery:reason?customerWorkUnavailable(reason):customerWorkAvailable(),split_delivery:reason?customerWorkUnavailable(reason):order.productType===3?customerWorkUnavailable('手工虚拟商品须整单交付'):customerWorkAvailable(),electronic_waybill:reason?customerWorkUnavailable(reason):order.shippingType!==1||order.productType!==0?customerWorkUnavailable('当前订单不支持电子面单'):electronicReady?customerWorkAvailable():customerWorkUnavailable('电子面单尚未配置完整'),city_delivery:reason?customerWorkUnavailable(reason):order.productType!==0?customerWorkUnavailable('虚拟商品不能同城配送'):![1,3].includes(order.shippingType)?customerWorkUnavailable('当前订单不支持同城配送'):city.providers.some(p=>p.available)?customerWorkAvailable():customerWorkUnavailable('同城配送平台、站点或回调尚未验收')};\n"
+      }
+    ]
+  },
+  {
+    "index": 3341,
+    "chunkStart": 3328,
+    "chunkEntriesSha256": "310d7e13e7fd2606592ac418e213c1f8864fa0eaea149bd7d28971c3798ea041",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 15332,
+      "sha256": "0d466ad71b4399332688a63b0a15e1976861e9474c4aecf70ef3979cdd3a97e2",
+      "gitBlobSha1": "316fd9b6cd6054bc848da8a3f538f220eac940c4"
+    },
+    "file": "workers-ts/src/services/customer-work/CustomerWorkOperationRequest.ts",
+    "current": {
+      "bytes": 15332,
+      "sha256": "0d466ad71b4399332688a63b0a15e1976861e9474c4aecf70ef3979cdd3a97e2",
+      "gitBlobSha1": "316fd9b6cd6054bc848da8a3f538f220eac940c4"
+    },
+    "predecessor": {
+      "bytes": 14688,
+      "sha256": "8f2eff42463cec44eb781e31c4cea10bccd84cec8dcd12167991ec8f6c0d1a12",
+      "gitBlobSha1": "3007e09b7b51a53ac14f8d630292aa79f2376119"
+    },
+    "inverseEdits": [
+      {
+        "offset": 6143,
+        "afterBytes": 372,
+        "beforeUtf8": "export async function authorizeCustomerOperationOwner(tx:DbClient,value:CustomerWorkActor){\n  const actor=freezeCustomerActor(value),rows=await tx.select({uid:user.uid,status:user.status,isDel:user.isDel,deleteTime:user.deleteTime,digest:sql<string>`md5(${user.pwd})`}).from(user).where(eq(user.uid,actor.uid)).limit(1).for('share',{noWait:true});\n"
+      },
+      {
+        "offset": 6786,
+        "afterBytes": 620,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3343,
+    "chunkStart": 3328,
+    "chunkEntriesSha256": "310d7e13e7fd2606592ac418e213c1f8864fa0eaea149bd7d28971c3798ea041",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 21312,
+      "sha256": "bd41e95802f6c7ed1f3b8f6e484b5f1502adce98d02a2c8d580a0be3e533e38a",
+      "gitBlobSha1": "f432a00f3ce1e4ee01e5992b465c019af8fd3fe8"
+    },
+    "file": "workers-ts/src/services/customer-work/CustomerWorkOrdinaryCashierService.ts",
+    "current": {
+      "bytes": 21312,
+      "sha256": "bd41e95802f6c7ed1f3b8f6e484b5f1502adce98d02a2c8d580a0be3e533e38a",
+      "gitBlobSha1": "f432a00f3ce1e4ee01e5992b465c019af8fd3fe8"
+    },
+    "predecessor": {
+      "bytes": 21179,
+      "sha256": "eeaed9c505624fe8e803adac27e418ab02b3539d9b4d965ad9d9537dbfd60bb9",
+      "gitBlobSha1": "3d02c8d162669a19d0f9dfeb7265bc40bd5c5e63"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 88,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 17761,
+        "afterBytes": 45,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3348,
+    "chunkStart": 3328,
+    "chunkEntriesSha256": "310d7e13e7fd2606592ac418e213c1f8864fa0eaea149bd7d28971c3798ea041",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 12072,
+      "sha256": "758def6ff25a3c616777adfcb9e737228e86d0b3063839f3cd7bd336a3d17b89",
+      "gitBlobSha1": "fdc52792d8b5ea9f576553f1ce99aaced7796a61"
+    },
+    "file": "workers-ts/src/services/customer-work/CustomerWorkScope.ts",
+    "current": {
+      "bytes": 12072,
+      "sha256": "758def6ff25a3c616777adfcb9e737228e86d0b3063839f3cd7bd336a3d17b89",
+      "gitBlobSha1": "fdc52792d8b5ea9f576553f1ce99aaced7796a61"
+    },
+    "predecessor": {
+      "bytes": 9930,
+      "sha256": "63623cb6afa59825147f3cde8fdc7e3307557025ef82d999f75cfc11043ed44a",
+      "gitBlobSha1": "aae663a66871f1d162f9954c256438ff80e0118c"
+    },
+    "inverseEdits": [
+      {
+        "offset": 242,
+        "afterBytes": 128,
+        "beforeUtf8": "import { AuthException, ValidateException,ServiceUnavailableException } from '@/utils/errors';\n"
+      },
+      {
+        "offset": 1352,
+        "afterBytes": 322,
+        "beforeUtf8": "/** PHP CustomerMiddleware's customer is a global mobile-management grant.\n * status is the independent chat switch; neither mer_id, staff nor a manager\n * identity narrows or grants this role. Safe in the caller's READ ONLY snapshot. */\nexport async function readCustomerWorkScope(db: DbClient, uid: number, required = true): Promise<CustomerWorkScope | null> {\n  if (!Number.isSafeInteger(uid) || uid <= 0 || uid > 2147483647) {\n    if (required) throw new AuthException('请登录手机订单工作台');\n    return null;\n  }\n  const rows = await db.select({ service_id: storeService.id, uid: storeService.uid, mer_id: storeService.merId })\n"
+      },
+      {
+        "offset": 1996,
+        "afterBytes": 887,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2910,
+        "afterBytes": 166,
+        "beforeUtf8": "    if (required) throw new AuthException(rows.length ? '手机订单管理身份重复，请先核对' : '当前用户没有手机订单管理权限');\n"
+      },
+      {
+        "offset": 3305,
+        "afterBytes": 801,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4255,
+        "afterBytes": 602,
+        "beforeUtf8": "  if (!/^[a-f0-9]{32}$/.test(actor?.auth_version ?? '') || !Number.isSafeInteger(actor.expires_at) || actor.expires_at <= Math.floor(Date.now() / 1000)) throw new AuthException('手机订单管理会话已失效');\n  const [account] = await db.select({ auth: sql<string>`md5(${user.pwd})` }).from(user).where(eq(user.uid, actor.uid)).limit(1);\n  if (!account || account.auth !== actor.auth_version) throw new AuthException('手机订单管理会话已失效');\n  return (await readCustomerWorkScope(db, actor.uid))!;\n"
+      },
+      {
+        "offset": 5271,
+        "afterBytes": 619,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 11352,
+        "afterBytes": 167,
+        "beforeUtf8": "    if (expectedScope !== undefined && expectedScope !== scope.scope_key) throw new AuthException('手机订单管理身份已变化，请重新读取');\n"
+      },
+      {
+        "offset": 11916,
+        "afterBytes": 137,
+        "beforeUtf8": "  if (fresh.scope_key !== result.scope_key) throw new AuthException('手机订单管理身份已变化，请重新读取');\n"
+      }
+    ]
+  },
+  {
+    "index": 3356,
+    "chunkStart": 3328,
+    "chunkEntriesSha256": "310d7e13e7fd2606592ac418e213c1f8864fa0eaea149bd7d28971c3798ea041",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 29044,
+      "sha256": "59cfc7d3b4197856dc668055cad7d059ffc46c5daf4e1727e479ef2d580322e0",
+      "gitBlobSha1": "f20a024759bb4e4c33448a45aa33e5a30c6fba76"
+    },
+    "file": "workers-ts/src/services/customer-work/CustomerWorkWriteoffService.ts",
+    "current": {
+      "bytes": 29044,
+      "sha256": "59cfc7d3b4197856dc668055cad7d059ffc46c5daf4e1727e479ef2d580322e0",
+      "gitBlobSha1": "f20a024759bb4e4c33448a45aa33e5a30c6fba76"
+    },
+    "predecessor": {
+      "bytes": 28981,
+      "sha256": "855046347810dc8240336d94bc9bcd454bc373462463442899d8ba141554cb6f",
+      "gitBlobSha1": "65237a466b5dc119063327ae3e424edb334ceebc"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1614,
+        "afterBytes": 80,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3869,
+        "afterBytes": 937,
+        "beforeUtf8": "async function paymentRows(db:DbClient,order:{id:number;orderId:string}){const rows=await db.select({id:storeOrderOutbox.id,eventKey:storeOrderOutbox.eventKey,eventType:storeOrderOutbox.eventType,payload:storeOrderOutbox.payload,aggregateType:storeOrderOutbox.aggregateType,aggregateId:storeOrderOutbox.aggregateId}).from(storeOrderOutbox).where(and(eq(storeOrderOutbox.aggregateId,order.id),eq(storeOrderOutbox.eventType,'order.paid'))).orderBy(asc(storeOrderOutbox.id)).limit(201);fact(rows.length<=1);return Promise.all(rows.map(async row=>{const payload=writeoffRecord(row.payload,['orderId','orderNo']);fact(row.aggregateType==='order'&&row.aggregateId===order.id&&row.eventKey===orderPaidEventKey(order.id)&&payload.orderId===order.id&&payload.orderNo===order.orderId,'原支付事件与真实支付主单不一致');return{row_id:row.id,event_key:row.eventKey,event_type:'order.paid' as const,payload_hash:await outRequestHash(row.payload)};}));}\n"
+      }
+    ]
+  },
+  {
+    "index": 3357,
+    "chunkStart": 3328,
+    "chunkEntriesSha256": "310d7e13e7fd2606592ac418e213c1f8864fa0eaea149bd7d28971c3798ea041",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 4595,
+      "sha256": "e9285912180f8e093bff9fe8312a3d313722c51c5b24f0468e1d13104164ad76",
+      "gitBlobSha1": "844ca305f4a31753082478cffb2aeb1aaa06288f"
+    },
+    "file": "workers-ts/src/services/customer-work/customerFulfillmentAuthority.ts",
+    "current": {
+      "bytes": 4595,
+      "sha256": "e9285912180f8e093bff9fe8312a3d313722c51c5b24f0468e1d13104164ad76",
+      "gitBlobSha1": "844ca305f4a31753082478cffb2aeb1aaa06288f"
+    },
+    "predecessor": {
+      "bytes": 4568,
+      "sha256": "6b160ddbe97a3016bd2fc0ff306c3f1e1d1ba044da14cac0d60e3e101102debc",
+      "gitBlobSha1": "02b0441f891184f484ab12b57a2d5e5df48e97c5"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1699,
+        "afterBytes": 276,
+        "beforeUtf8": "  if(![0,3].includes(order.productType))throw new ValidateException('当前商品须通过自动卡密或独立核销合同交付');\n  if(mode!=='manual'&&order.productType===3)throw new ValidateException('手工虚拟商品须整单虚拟交付');\n"
+      }
+    ]
+  }
+]

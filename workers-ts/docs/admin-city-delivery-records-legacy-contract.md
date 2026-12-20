@@ -24,3 +24,13 @@
 [归档表](../src/migrations/adminCityDeliveryRemoval.ts)由独立所有者按需安装，未接入启动流程。读取角色仅需该模式 USAGE 和表 SELECT，归档角色还需 INSERT。禁止授予建表、改写和清空权限。未安装时原有读取可用，归档关闭。已安装但权限或表结构异常时拒绝操作。客户同城模块若存在，需能读取绑定，沿用发单与回调的配送表锁，不需要写入绑定。未安装该模块时不查询绑定表。
 
 [隔离测试](../test/admin-city-delivery-removal-http.test.ts)运行合成数据库、受限角色、HTTP 和后台组件，覆盖重试、拒绝、事务回滚与费用留存。未在真实库安装，未取得原生 PG16 并发结果。
+
+## 配送取消原因表单
+
+第 206 批接入 `GET /adminapi/order/delivery_order/cancelForm/:id`。[已签入的路由和调用](../audit/express-author-source-binding-20261026.json)中 route/admin.php 第 1450 行和 setting.js 第 1115 行都按配送记录 ID 读取。[取消合同复核](admin-city-delivery-cancellation-contract-review-20261001.md)记录了达达选择原因、UU 填写文字原因的区别。旧表单渲染器的完整响应未取得，现有管理端使用以下字段。
+
+- [HTTP 入口](../src/controllers/api/v1/AdminCityCancelFormController.ts)只接受规范的正 int32 ID、无查询参数和正文的交互式 GET。响应禁止缓存。普通平台管理员需要 `city_delivery_record.view`、`order.manage`、`city_delivery_cancel_form.view`。数字菜单、历史查看权或归档权不能代替新增授权。
+- [读取服务](../src/services/admin/AdminCityCancelForm.ts)在可重复读的只读事务内核对原订单、支付父单、归属、配送尝试、有效绑定、已接单回执、渠道和配置版本。首个回调前还要核对订单配送号，已有有效回调后允许骑手信息更新该字段。只支持有对应发单凭据的未拆分发单，拒绝旧无绑定记录、同号冲突、归属变化、已退款、取货后状态、状态 1、未完成回调和待核对记录。发单状态 0 可无回调，状态 2 和 100 必须与已处理事件及最新水位一致。
+- [达达原因目录](../src/services/delivery/DadaCancellationReasons.ts)按[开放平台订单取消原因](https://newopen.imdada.cn/forward/#/development/file/reasonList)的[公开文档模块](https://crms.imdada.cn/goose/7a03d9dd/scripts/app.js) CancelReasonListView 核对路径、空字符串 body、结果编号和理由。读取时的文档模块 SHA-256 为 `b017102f50e3bfea914bea8ddd9d79d62caa3cc518be9e27bf605aff477d00aa`。请求在事务外发出，禁止跟随重定向，最长 5 秒，响应最多 32 KiB。仅接受 1 至 100 个编号唯一的选项。上游返回后再次核实管理员、配送、回调和配置，任何不一致都不给出目录。UU 只需要文字，不调用外部服务。
+- 响应包含记录 ID、配送编号、渠道、状态和 `fields`。达达提供 `cancel_reason_id` 选择框和 `cancel_reason` 补充说明，UU 提供必填的 `cancel_reason`。`deduct_fee` 为 null，`can_submit` 为 false。用户可以在[配送详情](../../view/admin-ts/src/pages/setting/CityDeliveryRecords.vue)中打开[原因表单](../../view/admin-ts/src/components/CityCancelForm.vue)并复制所选内容。[调用端](../../view/admin-ts/src/api/cityCancelForm.ts)核对会话、渠道、记录及字段。没有费用报价，不请求实际取消，不对原单、配送或资金做任何写入。`POST /adminapi/order/delivery_order/cancel/:id` 仍待核实锁价、超时恢复和费用回执。
+- [合成 HTTP 和组件测试](../test/admin-city-cancel-form-http.test.ts)只使用隔离数据库及模拟渠道。未读取真实商户凭据或调用商户 API。

@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(live: Buffer): Buffer {
   verifyMembershipImage(live, {
-    bytes: 949096, sha256: '771a5e88199d8f065c7a4ced31aba80cc1667b327d299f24befcb50fc7d1deb6',
-    gitBlobSha1: '567433120fe2c0791be6deea6558e5ef98b20ea6',
+    bytes: 949798, sha256: '3a672d922d375e12a5dc1ee1933b34906df88658093f2b322f1077acce12267e',
+    gitBlobSha1: 'd434881e218f61556a5856cf6b5dd20d06275880',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -88,10 +88,19 @@ export function restoreConsumerRouteReport(live: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 949096, sha256: '6240d8de6e2ae81ec2b6a907a2c4dda2f04afc64588e1690acdeaba33316c170',
-    gitBlobSha1: 'fab944ce884c77b7d21a73c8daebf0aee680eaa0',
+    bytes: 949798, sha256: '5e686ba2fe9dc44694a65cc84da6e3b552f665e83daca1d9c2e6aacf709c8147',
+    gitBlobSha1: '93fa235f3f9c107d25bd9ecf6cfd7b3edfb97b9f',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const reasons = 'view/admin-ts/src/api/cityCancelForm.ts';
+  const forms = report.calls.filter(row => row.source === reasons);
+  if (forms.length !== 1 || forms[0].method !== 'GET' || forms[0].path !== '/order/delivery_order/cancelForm/:param'
+    || forms[0].matchedRoute !== '/order/delivery_order/cancelForm/:id' || forms[0].matchedHandler !== 'AdminCityCancelForm.form'
+    || forms[0].availability !== 'executable' || report.frontendSources.filter(row => row.file === reasons).length !== 1)
+    throw Error('City cancellation form caller differs');
+  report.calls = report.calls.filter(row => row.source !== reasons);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== reasons);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
   const reply = report.calls.filter(row => row.source === replyClient);
   if (reply.length !== 1 || reply[0].method !== 'GET' || reply[0].path !== '/app/wechat/code_reply/:param'

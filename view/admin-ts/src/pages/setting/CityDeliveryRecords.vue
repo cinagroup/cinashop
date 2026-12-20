@@ -89,6 +89,8 @@
               <el-descriptions-item label="备注" :span="descriptionColumns">{{ detail.metadata.mark || '未记录' }}</el-descriptions-item>
               <el-descriptions-item label="原因" :span="descriptionColumns">{{ detail.metadata.reason || '未记录' }}</el-descriptions-item>
             </el-descriptions>
+            <CityCancelForm v-if="detailVisible && !detailLoading && !detailError && canReadReasons && [0,2,100].includes(detail.record.status)"
+              :key="[detail.record.id,detail.record.delivery_no,detail.record.status,sessionVersion].join(':')" :record="detail.record" />
             <CityDeliveryRemoval v-if="detailVisible && canArchive && [-1,4,6,10,1000].includes(detail.record.status)"
               :key="detail.record.id" :record="detail.record" @removed="afterArchive" />
             <el-alert v-if="detail.record.issues.length" title="历史记录需要核对" type="warning" :closable="false" show-icon class="detail-issues"><template #default><ul><li v-for="(issue, index) in detail.record.issues" :key="index">{{ cityDeliveryIssueLabel(issue) }}</li></ul></template></el-alert>
@@ -102,6 +104,8 @@
 </template>
 
 <script setup lang="ts">
+import CityCancelForm from '@/components/CityCancelForm.vue';
+import { mayReadCityReasons } from '@/api/cityCancelForm';
 import CityDeliveryRemoval from '@/components/CityDeliveryRemoval.vue';
 import { mayArchiveCityRecord } from '@/api/cityDeliveryRemoval';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -122,6 +126,8 @@ const canView = computed(() => {
     && session.userInfo.id === auth.userInfo.id && session.userInfo.level === auth.userInfo.level
     && (auth.userInfo.level === 0 || auth.uniqueAuth.includes('city_delivery_record.view') && session.uniqueAuth.includes('city_delivery_record.view'));
 });
+const canReadReasons = computed(() => canView.value && mayReadCityReasons() && (auth.userInfo?.level === 0 ||
+  ['order.manage','city_delivery_cancel_form.view'].every(k => auth.uniqueAuth.includes(k))));
 const canArchive = computed(() => canView.value && mayArchiveCityRecord() && (auth.userInfo?.level === 0 ||
   ['order.manage','city_delivery_archive.manage'].every(k => auth.uniqueAuth.includes(k))));
 function afterArchive() {

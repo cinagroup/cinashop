@@ -343,6 +343,38 @@ if(erpReplay.length!==2 || erpReplay.some((row,i)=>
  ||JSON.stringify(erpReplay[1].predecessor)!==JSON.stringify(erpOriginal[2].current))
  throw Error('App ERP replay predecessor scope differs');
 const erpMembers=immutable([...erpReplay,...erpOriginal.filter(row=>row.index!==3378)]);
+const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
+if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
+ throw Error('App city cancellation proof differs');
+const cancelSource=immutable(JSON.parse(decodeMembershipAuditBytes(cancelRaw)) as typeof orderMembers);
+const cancellation=cancelSource[0];
+if(cancelSource.length!==1 || cancellation.file!=='workers-ts/src/services/customer-work/CustomerCityDeliveryService.ts'
+ ||cancellation.index!==3328 ||cancellation.chunkStart!==3328
+ ||cancellation.predecessorCommit!=='c600fb7d1f7cd0e4a54937f274cfa9dfd36d9067'
+ ||cancellation.predecessorTree!=='2441c9d3246b95a0c4dae41670d1bc9f2305316b'
+ ||JSON.stringify(cancellation.current)!==JSON.stringify(cancellation.checkpoint))
+ throw Error('App city cancellation scope differs');
+// The remaining nine edits in this chunk were already present in D336.
+// Each restores the exact original App member from the signed base tree.
+const workRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-customer-work-neighbors-20261220.json'));
+if(sha(workRaw)!=='ddaeb2a86766a9e8b934afe63b85597fd058b576f48072d8fc2e1953ccd447e2')
+ throw Error('App customer work proof differs');
+const workMembers=immutable(JSON.parse(decodeMembershipAuditBytes(workRaw)) as typeof orderMembers);
+const workScope=[
+ [3334,'CustomerWorkCashierService'],[3335,'CustomerWorkFinancialOperationRequest'],[3337,'CustomerWorkFinancialService'],
+ [3339,'CustomerWorkFulfillmentRead'],[3341,'CustomerWorkOperationRequest'],[3343,'CustomerWorkOrdinaryCashierService'],
+ [3348,'CustomerWorkScope'],[3356,'CustomerWorkWriteoffService'],[3357,'customerFulfillmentAuthority'],
+] as const;
+if(workMembers.length!==workScope.length || workMembers.some((row,i)=>
+ row.index!==workScope[i][0] || row.chunkStart!==3328 || row.chunkEntriesSha256!==cancellation.chunkEntriesSha256
+ ||row.file!=='workers-ts/src/services/customer-work/'+workScope[i][1]+'.ts'
+ ||row.predecessorCommit!==productProof.predecessorCommit ||row.predecessorTree!==productProof.predecessorTree
+ // FinancialService's accepted checkpoint is the d715da71 blob before the notification edits.
+ ||JSON.stringify(row.index===3337 ? {
+    bytes:25402,sha256:'9dc7247f73069956e9d1da395b412a21a31168ee5a60bd806fad0bc1059193ad',
+    gitBlobSha1:'e026c60431492bfff4b30120ef3b313bc04df321',
+   }:row.current)!==JSON.stringify(row.checkpoint)))throw Error('App customer work scope differs');
+const cancelRows=immutable([...cancelSource,...workMembers]);
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
 if(sha(operationsRaw)!=='35c0363e5e9afc6741e3fe449a4410f6e12ce0edb7f9f8b51bd870c1c322ab7d')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
@@ -373,6 +405,7 @@ const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? cancelRows.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? erpMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? loginMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? inventoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -585,6 +618,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
     edited===reviewMigration?'review migration':
+    edited && cancelRows.some(row=>row===edited)?'city cancellation and customer work':
     edited && erpMembers.some(row=>row===edited)?'ERP neighbor':
     edited && loginMembers.some(row=>row===edited)?'login neighbor':
     edited && inventoryMembers.some(row=>row===edited)?'inventory neighbor':
@@ -637,7 +671,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
   // The checkpoint reader independently restores later recharge and queue
   // revisions. Pin that exact blob as well as the live and original images.
-  const order=orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited);
+  const order=orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited)??cancelRows.find(row=>row===edited);
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})

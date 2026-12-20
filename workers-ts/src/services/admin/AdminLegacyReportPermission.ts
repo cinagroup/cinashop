@@ -59,6 +59,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/notify/sms/record', group: 'notification', key: 'sms_record.view', label: '查看短信发送时间和记录状态' },
   { path: '/adminapi/notify/sms/temp/create', group: 'notification', key: 'sms_application_form.view', label: '查看短信模板申请表' },
   { path: '/adminapi/order/kuaidi_coms', group: 'waybill', key: 'shipment_catalog.view', label: '查询商家寄件业务类型' },
+  { path: '/adminapi/order/delivery_order/cancelForm/:id', group: 'order', key: 'city_delivery_cancel_form.view', label: '查看同城配送取消原因表单' },
   { path: '/adminapi/order/delivery_order/:id', group: 'order', key: 'city_delivery_archive.manage', label: '归档已结束的同城配送记录', method: 'DELETE' },
   { path: '/adminapi/order/shipment_cancel_order/:id', group: 'waybill', key: 'shipment_cancel.manage', label: '取消平台商家寄件', method: 'POST' },
   { path: '/adminapi/order/price', group: 'waybill', key: 'shipment_quote.view', label: '查询商家寄件金额', method: 'POST' },
