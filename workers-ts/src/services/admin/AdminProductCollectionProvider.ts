@@ -1,3 +1,4 @@
+import { parseLevelActivationJson as uniqueJson } from './AdminLevelActivationInput';
 import type { Env } from '@/env';
 import { ApiException, ServiceUnavailableException } from '@/utils/errors';
 import { collectionPreview } from '../../../../view/common/productCollection';
@@ -43,7 +44,7 @@ async function post(path: 'user/login'|'copy/goods', body: FormData|string, toke
       void reader.cancel().catch(() => undefined);
       throw failure();
     } finally { reader.releaseLock(); }
-    const envelope = object(JSON.parse(raw + decoder.decode()));
+    const envelope = object(uniqueJson(raw + decoder.decode()));
     if (envelope.status !== 200) throw failure();
     return envelope.data;
   } catch { throw failure(); }

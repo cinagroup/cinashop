@@ -494,6 +494,39 @@
       ]
     },
     {
+      "index": 485,
+      "chunkStart": 480,
+      "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
+      "file": "view/admin-ts/src/pages/product/ProductList.vue",
+      "current": {
+        "bytes": 38807,
+        "sha256": "5ef7cd4a20edd99507442ecbf3ea44576b6d16583025dcbdad39e6594dbba8df",
+        "gitBlobSha1": "5e320594f22e9d6186face88bc8f646e0dec5c27"
+      },
+      "predecessor": {
+        "bytes": 38322,
+        "sha256": "81fc3a5f4ef0e497f5303b5c5816edd6158ae6b571f1670f9c5b83d88baab776",
+        "gitBlobSha1": "3c07b0dde35a560783a2f89db7ce28efddd4d8b6"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3508,
+          "afterBytes": 231,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 14869,
+          "afterBytes": 58,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 17396,
+          "afterBytes": 196,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 493,
       "chunkStart": 480,
       "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",

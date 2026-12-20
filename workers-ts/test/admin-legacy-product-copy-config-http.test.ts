@@ -74,6 +74,15 @@ it('binds the zero-argument desktop call, both selector values and the condition
   expect(client.slice(259,264)).toEqual(['export function crawlSaveApi(data) {','return request({',
     'url: `product/crawl/save`,',"method: 'POST',",'data']);
   const sql = source(archive, 'public/install/crmeb.sql', '0096d86464b81935106311e4bb4092b647ab3acaf2bab0febe5695f8f66c593a');
+  expect(sql[8765]).toContain("'product/copy', 'POST', '[]', 0, 0, 0, 1, '/adminproduct/crawl', '', 2, '', 0, 'product-crawl-save'");
+  expect(sql[8766]).toContain("'product/crawl/save', 'POST', '[]', 0, 0, 0, 1, '/adminproduct/crawl/save'");
+  const list = readFileSync(resolve(import.meta.dirname, 'fixtures/php-admin-source/src/pages/product/productList/index.vue'),'utf8');
+  expect(createHash('sha256').update(list).digest('hex')).toBe('5b109cc0e8ce9d810dfc2f07d251d29f3de55a943647e1c8cb25343cb6d76cb1');
+  const page = list.split('\n');
+  expect(page[122]).toContain('product-crawl-save');
+  expect(page[125]).toContain('@click="onCopy"');
+  expect(page.slice(1444,1449).map(line=>line.trim())).toEqual(['onCopy() {','this.$router.push({',
+    'path: "/admin/product/add_product",','query: {type: -1},','});']);
   expect(sql[8387]).toContain("(41, 0, 65, '采集商品配置', 'copy_product'");
   expect(sql[8116]).toContain("(292, 0, 'system_product_copy_type', 'radio', '', 41, '1=>一号通\\n2=>99Api'");
   expect(sql[8097]).toContain("(187, 0, 'copy_product_apikey', 'text', 'input', 41");

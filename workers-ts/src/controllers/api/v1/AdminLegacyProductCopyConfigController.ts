@@ -7,6 +7,7 @@ import { systemLog, systemConfig as config, systemConfigTab as tab } from '@/mod
 import { collectionSaveInput } from '../../../../../view/common/productCollectionSave';
 import { AdminLegacyProductSaveService } from '@/services/admin/AdminLegacyProductSaveService';
 import { OrderOutboxService } from '@/services/order/OrderOutboxService';
+import { crawlSummary } from '../../../../../view/common/productCrawl';
 import { collectionIntent } from '../../../../../view/common/productCollection';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { collectionCredentials, onePassCollector } from '@/services/admin/AdminProductCollectionProvider';
@@ -90,11 +91,13 @@ function previewAction(key:string, actor:AdminAuthorityActor, requestId:string, 
 function checkHeaders(c: Context<AppHonoEnv>) {
   c.header('Referrer-Policy','no-referrer');
   const headers = c.req.raw.headers;
-  if (['x-tenant-id','x-admin-id','x-store-id','x-merchant-id','x-supplier-id','x-http-method-override','x-original-method',
+  const origin = new URL(c.req.url).origin;
+  if (/[?#]/u.test(c.req.url) || (headers.get('origin') ?? origin) !== origin
+    || ['x-tenant-id','x-admin-id','x-store-id','x-merchant-id','x-supplier-id','x-http-method-override','x-original-method',
     'x-method-override','x-http-method','purpose','sec-purpose'].some(h => headers.has(h))
     || (headers.get('sec-fetch-site') ?? 'same-origin') !== 'same-origin') throw new ValidateException('不允许指定采集身份或来源');
 }
-export async function collect(c: Context<AppHonoEnv>) {
+async function fetchPreview(c: Context<AppHonoEnv>, page: string) {
   checkHeaders(c);
   const body = await legacyWriteBody(c.req.raw,2048);
   let intent: ReturnType<typeof collectionIntent>;
@@ -125,7 +128,7 @@ export async function collect(c: Context<AppHonoEnv>) {
       const claiming = state === 'claimed';
       if (claiming ? entries.length > 0 : entries.length !== 1 || entries[0].action !== 'claimed:' + fingerprint) throw conflict();
       const action = state === 'received' ? previewAction(c.env.APP_KEY,actor,request_id,fingerprint,preview) : state + ':' + fingerprint;
-      await recordLegacyMutation(db,{ adminId:actor.id, path, page:'商品采集', type:'product_collect', method:'POST', action });
+      await recordLegacyMutation(db,{ adminId:actor.id, path, page, type:'product_collect', method:'POST', action });
       const saved = await journal(db);
       if (saved.length !== entries.length + 1 || !saved.some(row => row.action === action) ||
         !saved.some(row => row.action === 'claimed:' + fingerprint)) throw conflict();
@@ -138,7 +141,16 @@ export async function collect(c: Context<AppHonoEnv>) {
     throw error;
   });
   await log('received',product);
-  return jsonOk(c,{request_id, url, product});
+  return { request_id, url, product };
+}
+
+export async function collect(c: Context<AppHonoEnv>) {
+  return jsonOk(c, await fetchPreview(c, '商品采集'));
+}
+
+export async function crawl(c: Context<AppHonoEnv>) {
+  const preview = await fetchPreview(c, '获取采集商品数据');
+  return jsonOk(c, { ...preview, summary: crawlSummary(preview.url, preview.product) });
 }
 
 const saveGrant = 'product_collect_save.manage';

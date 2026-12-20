@@ -253,13 +253,17 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(581);
+  expect(additions).toHaveLength(582);
+  const crawl = 'POST /adminapi/product/crawl';
+  expect(ledger.surfaces.admin.addedExecutable[crawl]).toBe('AdminLegacyProductCopyConfig.crawl');
+  const beforeCrawl = additions.filter(([key])=>key!==crawl);
+  expect(beforeCrawl).toHaveLength(581);
   const push = new Map([
     ['POST /adminapi/setting/system_out/text_out_url','AdminOutPush.probe'],
     ['PUT /adminapi/setting/system_out/set_up/:id','AdminOutPush.save'],
   ]);
   for (const [key,handler] of push) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  const beforePush = additions.filter(([key])=>!push.has(key));
+  const beforePush = beforeCrawl.filter(([key])=>!push.has(key));
   expect(beforePush).toHaveLength(579);
   const storageCreation = new Map([
     ['GET /adminapi/setting/config/storage/create/:type','AdminStorageCreation.form'],

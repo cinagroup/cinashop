@@ -58,8 +58,8 @@ beforeEach(async () => {
   await f.db.update(systemRole).set({rules:full}).where(eq(systemRole.id,8100));
 });
 afterAll(async () => { await f?.close(); vi.restoreAllMocks(); });
-async function call(body:unknown, role:string|null=full, headers?:Record<string,string>, suffix = '') {
-  const response = await f.request(path + suffix,role,'POST',typeof body === 'string' ? body : JSON.stringify(body),headers);
+async function call(body:unknown, role:string|null=full, headers?:Record<string,string>, suffix = '', route = path) {
+  const response = await f.request(route + suffix,role,'POST',typeof body === 'string' ? body : JSON.stringify(body),headers);
   expect(response.headers.get('cache-control')).toContain('private, no-store');
   const raw = await response.text();
   expect(raw).not.toMatch(/private-|<script|system_config|system_log|SELECT |Bearer-/i);
@@ -220,4 +220,50 @@ it('drives the Admin client through the real route, rejects swapped receipts and
     provider = async () => { session = 'session2'; return success(item); };
     await expect(collectProduct(request())).rejects.toThrow('采集会话已变化');
   } finally { vi.unstubAllGlobals(); }
+});
+
+const crawl = '/adminapi/product/crawl';
+it('authorizes the legacy fetch separately from saving and rejects aliases, tenant changes and cross-site attempts',async()=>{
+  expect(requiredAdminPermission('POST',crawl)).toBe(grant);
+  expect(requiredAdminPermission('GET',crawl)).toBeNull();
+  for(const role of [null,'customer',...denied]) expect((await call(request(),role,{},'',crawl)).status).not.toBe(200);
+  for(const name of ['x-admin-id','x-supplier-id','x-store-id','x-tenant-id','x-http-method-override','sec-fetch-site','origin','purpose'])
+    expect((await call(request(),full,{[name]:'other'},'',crawl)).status).toBe(400);
+  for(const input of [{url}, {...request(),confirm:false}, {...request(),type:2}, {...request(),url:'https://example.test/item/23'},
+    {...request(),url:url+'?tracking=2'},'{"url":"bad","url":"other"}'])
+    expect((await call(input,full,{},'',crawl)).status).toBe(400);
+  expect((await call(request(),full,{},'?debug=1',crawl)).status).toBe(400);
+  await f.db.update(systemConfig).set({value:'2'});
+  expect((await call(request(),full,{},'',crawl)).status).toBe(503);
+  expect(fetch).not.toHaveBeenCalled();
+  expect(await logs()).toEqual([]);
+});
+
+it('computes SKU price and inventory ranges from the returned combinations and shares claims across both routes',async()=>{
+  const intent=request();
+  provider=async()=>success({...item,price:'111',stock:45,info:{value:[
+    {value1:'红',price:'100.05',stock:2},{value1:'蓝',price:'9.90',stock:4}]}});
+  const result=await call(intent,full,{},'',crawl);
+  expect(result).toMatchObject({status:200,data:{url,request_id:intent.request_id,product:{store_name:item.store_name},
+    summary:{platform:'jd',sku_count:2,lowest_price:'9.90',highest_price:'100.05',stock_total:6}}});
+  expect((await call(intent)).status).toBe(409);
+  expect((await call(intent,full,{},'',crawl)).status).toBe(409);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect((await logs()).map(x=>x.page)).toEqual(['获取采集商品数据','获取采集商品数据']);
+  const other=request();
+  expect((await call(other)).status).toBe(200);
+  expect((await call(other,full,{},'',crawl)).status).toBe(409);
+  expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+it('keeps unknown stock distinct from zero and rejects ambiguous provider replies after consumption',async()=>{
+  provider=async()=>success({store_name:'单规格',price:0});
+  expect((await call(request(),full,{},'',crawl)).data.summary).toEqual({
+    platform:'jd',sku_count:1,lowest_price:'0.00',highest_price:'0.00',stock_total:null});
+  const body=request();
+  provider=async()=>new Response('{"status":400,"status":200,"data":{"store_name":"ambiguous","price":3}}');
+  expect((await call(body,full,{},'',crawl)).status).toBe(502);
+  expect((await call(body)).status).toBe(409);
+  expect((await logs()).at(-1)?.action).toMatch(/^unknown:/u);
+  expect(fetch).toHaveBeenCalledTimes(4);
 });

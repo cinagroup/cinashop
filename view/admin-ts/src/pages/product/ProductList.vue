@@ -61,6 +61,8 @@
         <el-button v-if="canManage" type="primary" @click="$router.push('/product/create')">
           添加商品
         </el-button>
+        <ProductCrawl v-if="canCrawl" :options="filterOptions.categories" :erp-enabled="erpEnabled"
+          :can-save="permission('product_collect_save.manage')" :can-browse="permission('attachment.view')" @saved="stockSaved" />
       </div>
 
       <div v-if="canMutateState" class="batch-toolbar">
@@ -256,6 +258,7 @@ import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from "vue"
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { getToken, getAdminSession } from "@/utils/auth";
+import ProductCrawl from '@/components/ProductCrawl.vue';
 import ProductStockDialog from './ProductStockDialog.vue';
 import ProductRecycleDialog from './ProductRecycleDialog.vue';
 import ProductModerationDialog from './ProductModerationDialog.vue';
@@ -296,6 +299,8 @@ function permission(key: string): boolean {
     (auth.userInfo.level === 0 || auth.uniqueAuth.includes(key) && session.uniqueAuth.includes(key));
 }
 const canView = computed(() => permission("product.view")), canManage = computed(() => canView.value && permission("product.manage"));
+const canCrawl = computed(() => canManage.value && permission('product_collect.manage')
+  && permission('product_copy_config.view') && (permission('config.view') || permission('config.manage')));
 const canReplyView = computed(() => canView.value && (permission("reply.view") || permission("reply.manage")));
 const canMutateState = computed(() => canManage.value && [1, 2].includes(Number(query.type)));
 function copyProduct(row: AdminProductCatalogItem): void {

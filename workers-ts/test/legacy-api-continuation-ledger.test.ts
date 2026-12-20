@@ -459,6 +459,10 @@ it('checks the original action labels against the archived Admin source as well 
   expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/setting/city/clean_cache']).toBe('AdminSystemCache.clearCity');
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/system/refresh_cache/cache'))
     .toMatchObject({line:2144, target:'v1.system.log.Clear/refresh_cache'});
+  expect(lines[1544].trim()).toBe("Route::post('crawl', 'v1.product.CopyTaobao/get_request_contents')->option(['real_name' => '获取采集商品数据']);");
+  expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/product/crawl'))
+    .toMatchObject({line:1545, target:'v1.product.CopyTaobao/get_request_contents'});
+  expect(snapshot.surfaces.admin.addedExecutable['POST /adminapi/product/crawl']).toBe('AdminLegacyProductCopyConfig.crawl');
   expect(lines[1548].trim()).toBe("Route::post('crawl/save', 'v1.product.CopyTaobao/save_product')->option(['real_name' => '保存采集商品数据']);");
   expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/product/crawl/save'))
     .toMatchObject({line:1549, target:'v1.product.CopyTaobao/save_product'});

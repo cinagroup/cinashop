@@ -31,7 +31,7 @@ const routes = [
   'DELETE /setting/config/storage/1','GET /backup/download','GET /system/backup/file_list','GET /system/backup','GET /system/backup/read',
   'GET /system/file','GET /setting/group/create','POST /setting/group','DELETE /setting/group/3',
   'GET /notify/sms/is_login','GET /notify/sms/data','GET /notify/sms/number','GET /serve/sms/temps','GET /serve/sms/apply_record',
-  'GET /notify/sms/temp','POST /product/copy','POST /product/crawl/save','GET /product/product/get_temp_keys',
+  'GET /notify/sms/temp','POST /product/copy','POST /product/crawl','POST /product/crawl/save','GET /product/product/get_temp_keys',
   'GET /finance/recharge/1/refund_edit','PUT /finance/recharge/1','GET /app/wechat/code_reply/12','GET /app/routine/info','POST /app/routine/download',
   'DELETE /live/goods/del/11','POST /live/room/add_goods','POST /live/goods/create','POST /live/goods/add','POST /live/room/add',
   'GET /live/goods/audit/11','GET /live/goods/resestAudit/11',
@@ -84,7 +84,7 @@ it('never converts foreign or ambiguous browser headers into a same-origin opera
   expect(upstream).not.toHaveBeenCalled();
 });
 
-it.each(['PUT /setting/system_out/set_up/07','GET /setting/system_out/text_out_url','POST /setting/system_out/set_up/7',
+it.each(['GET /product/crawl','POST /product/crawl/extra','PUT /setting/system_out/set_up/07','GET /setting/system_out/text_out_url','POST /setting/system_out/set_up/7',
   'POST /setting/config/storage/config','POST /setting/config/storage/02','GET /setting/config/storage/create/8',
   'GET /order/pay_offline/100','POST /supplier/order/pay_offline/01','POST /login','GET /extract/notifications/socket','GET /new_push','GET /setting/group/4',
   'GET /setting/city/add/01','GET /app/routine/info/extra','GET /app/routine/download'])(

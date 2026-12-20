@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 931301, sha256: '8be01fff4f9adaec5fa9f751ee6089f9629365c7b3cf6469bf7a2092fc9801ef',
-    gitBlobSha1: 'a8b138803f2f6c4a9994da32a9c5b5b39364e9a1',
+    bytes: 931951, sha256: '8dfd22d71680fb637e165e82d5b9474bac5334a398ba890e280d9ce6df8d8a7f',
+    gitBlobSha1: '2b40182afcc65d22964b89952746ea9a94966136',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const crawlFile = 'view/admin-ts/src/api/productCrawl.ts';
+  const previewCalls = report.calls.filter(row=>row.source===crawlFile);
+  if (report.frontendSources.filter(row=>row.file===crawlFile).length!==1 || previewCalls.length!==1
+    || previewCalls[0].availability!=='executable' || previewCalls[0].method!=='POST'
+    || previewCalls[0].path!=='/product/crawl' || previewCalls[0].matchedHandler!=='AdminLegacyProductCopyConfig.crawl')
+    throw Error('Admin product crawl calls differ');
+  report.calls=report.calls.filter(row=>row.source!==crawlFile);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==crawlFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const pushFile = 'view/admin-ts/src/api/outPush.ts';
   const pushSteps = report.calls.filter(row=>row.source===pushFile);
   if (report.frontendSources.filter(row=>row.file===pushFile).length!==1

@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('ea00656f674f847b5164852d97692d32e9dc704dc316c69244040835d3215234');
+  expect(sha(prior)).toBe('c141558cc80d1d83bf345de06a1ce9b969a7ad18ca25a654d9c39521c87258f6');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:896,pathVariants:934,registered:934,executable:934,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const crawlFile='view/admin-ts/src/api/productCrawl.ts';
+  expect(current.frontendSources.filter(row=>row.file===crawlFile)).toStrictEqual([
+    {file:crawlFile,sha256:sha(readFileSync(resolve(root,crawlFile)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===crawlFile)).toStrictEqual([
+    {line:12,method:'POST',source:crawlFile,path:'/product/crawl',matchedHandler:'AdminLegacyProductCopyConfig.crawl',
+      matchedRoute:'/product/crawl',registered:true,availability:'executable'},
+  ]);
+  current.calls=current.calls.filter(row=>row.source!==crawlFile);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==crawlFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:895,pathVariants:933,registered:933,executable:933,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const pushFile='view/admin-ts/src/api/outPush.ts';

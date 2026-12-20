@@ -25,6 +25,8 @@
 
 [管理端积分日志](../src/services/admin/AdminIntegralLogService.ts#L45)与[积分统计](../src/services/admin/AdminPointStatisticService.ts#L129)均会读 `user_bill.category='integral'`。两者[分别有只读权限](../src/services/admin/AdminPermissionService.ts#L200)。已有统计与日志调用没有证明独立的 pointRecord 使用同一行 ID。
 
+再次核对[签入的安装表](../audit/product-ensure-author-source-binding-20261026.json)原文第 8856–8857 行，菜单 288、289 明确绑定 marketing/integral 和 marketing/integral/statistics，未绑定 point_record。第 10228 行起的 eb_user_bill 定义了主键 id、分类 category 和备注 mark，但没有单独的管理员备注列。该安装文本没有 point_record 或 pointRecord 记录。因此不从这两个菜单推导新授权，也不通过路由名猜测账单归属。
+
 尤其要区分内部备注和会员可见说明。[会员积分明细](../src/services/user/UserFinanceReadService.ts#L109)按 UID 和积分分类读取流水，直接返回 mark。[客户端请求](../../view/uniapp-ts/src/api/pointsCentre.ts#L68)读取该分页，[会员页](../../view/uniapp-ts/src/pages/user/integralLogs.vue#L9)优先显示 mark，再回退到 title。未经确认把 pointRecordRemark 写入这列，会把后台文字显示给会员。
 
 ## 积分设置的分类边界

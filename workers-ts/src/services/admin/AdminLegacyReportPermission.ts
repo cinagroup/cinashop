@@ -387,6 +387,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/setting/shipping_templates/save/:id', ['POST', 'shipping.manage']],
   ['/adminapi/setting/shipping_templates/del/:id', ['DELETE', 'shipping.manage']],
   ['/adminapi/agent/promoter/apply/del/:id', ['DELETE', 'distribution.manage']],
+  ['/adminapi/product/crawl', ['POST', 'product_collect.manage']],
   ['/adminapi/product/crawl/save', ['POST', 'product_collect_save.manage']],
   ['/adminapi/product/copy', ['POST', 'product_collect.manage']],
   ['/adminapi/product/product/import_card/file', ['POST', 'product_card_import.manage']],

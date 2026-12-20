@@ -31,7 +31,7 @@
 - 先在只读快照检查权限、配置版本和既有记录。取令牌后，在管理员写事务中锁定授权和配置，按请求号加事务锁，重新确认权限、配置和请求号。在 system_log 落实 claimed 后才提交采集请求。管理员编号和请求号相同的重试均返回 409。记录只保存请求号、状态和摘要，不写商品资料、链接原文或密钥。不在数据库事务内等待网络响应。
 - 通过检查的回执记 received，调用失败或结果不符记 unknown 并返回 502。未能通过最终权限或配置检查、日志失败或中断时保留 claimed，不能推断是否已经扣费。须核对提供方记录。去重依赖日志保留且限当前管理员和请求号，不能以更换请求号作为自动重试手段。
 - 成功 data 含 request_id、url 和 product。返回标题、简介、关键词、单位、金额、库存、图片引用、规格项及 variants，金额用两位小数字符串，缺失可选数值返回 null。按 items 检查每行规格选择和唯一性。远端返回来源链接时必须与请求一致。不返回远端 HTML、密钥、审核状态或本地商品标识，不下载图片或写入商品。客户端再次检查会话、请求号、来源与商品字段。
-- [合成 HTTP 测试](../test/admin-product-collection-http.test.ts)使用隔离 PostgreSQL 兼容库和模拟上游。未使用实际账号、第三方数据或采集额度。未验证真实多连接竞争和服务商响应。99Api 的请求和 `POST product/crawl` 的独立动作仍待核对。预览完成后另行调用[采集商品保存](#采集商品保存)。
+- [合成 HTTP 测试](../test/admin-product-collection-http.test.ts)使用隔离 PostgreSQL 兼容库和模拟上游。未使用实际账号、第三方数据或采集额度。未验证真实多连接竞争和服务商响应。第 185 批的独立 `POST product/crawl` 见[采集预览](#采集预览与商品列表)。99Api 的请求协议仍待核对。预览完成后另行调用[采集商品保存](#采集商品保存)。
 
 ## 采集商品保存
 
@@ -43,3 +43,12 @@
 - [商品保存事务](../src/services/admin/AdminLegacyProductSaveService.ts)只允许新建平台下架实物，已有未删除商品占用同一链接时返回 409。使用预览的名称、简介、关键词、单位及规格价格、库存、成本、划线价和条码，缺失可选数值按零处理。单规格缺少 variants 时使用顶层价格和库存。采用快递包邮，详情使用简介或标题文本。拒绝超过商品编辑器容量的字段及不合法的规格。远程图片、详情 HTML、上游运费和审核状态均不写入。素材需先按平台上传流程取得并通过归属检查。
 - 商品、规格、库存、分类、审计、保存回执及事件同事务写入。回执写入后再次核对分类、素材及来源链接的唯一性，提交后才尝试派发事件。成功返回 data.request_id、正整数 id 和 replayed。相同请求重试只返回原保存编号，变更本地选择后重放返回 409。保存不访问上游，不消耗采集额度。
 - [合成测试](../test/admin-product-collection-save-http.test.ts)使用真实路由、JWT、隔离内存 PostgreSQL 兼容库和模拟上游、消息队列。覆盖旧数字菜单、跨账号、来源和素材校验、单规格和多规格、同链接冲突、迟到的会话变化、触发器修改素材归属及上架状态后的回滚。未连真实服务商，未验证真实多连接竞争。
+
+## 采集预览与商品列表
+
+[签入的路由](../audit/legacy-route-authority.json)源行 1545 将 POST `/adminapi/product/crawl` 指向 CopyTaobao/get_request_contents，描述为获取采集商品数据。[安装文本](../audit/product-ensure-author-source-binding-20261026.json)第 8766 行在同一条菜单 182 上保存接口 product/copy、旧地址 /adminproduct/crawl 和权限标记 product-crawl-save。下一条 183 是独立保存动作。[旧商品列表](../test/fixtures/php-admin-source/src/pages/product/productList/index.vue#L123)用该标记显示采集按钮，[onCopy](../test/fixtures/php-admin-source/src/pages/product/productList/index.vue#L1445)转到新增页的 type=-1 模式。旧 JS 实际调用 copy，尚未找到单独调用 crawl 的完整报文。这里按同一采集业务恢复预览，采用以下 TS 字段。
+
+- [处理器](../src/controllers/api/v1/AdminLegacyProductCopyConfigController.ts)按前述一号通权限、授权确认和请求号协议接收 request_id、url、confirm，独立校验来源、查询串和平台身份。只向预设一号通地址提交规范链接。与 copy 共用请求记录和预览签名。两入口交叉提交同一个请求号也只能受理一次。响应字段重复或内容异常时记为 unknown，不重试。没有 99Api 协议依据时拒绝走另一服务商，不用历史密钥替代。
+- 成功返回 request_id、url、product 和 [summary](../../view/common/productCrawl.ts)。多规格按实际 variants 计算平台、规格数、最低价、最高价以及库存总和，未返回的库存以 null 区别于 0。单规格无 variants 时使用顶层数值。摘要不入库。预览不下载外站图片，不执行 HTML，不写入商品。
+- [商品列表](../../view/admin-ts/src/pages/product/ProductList.vue)从工具栏打开[采集对话框](../../view/admin-ts/src/components/ProductCrawl.vue)。只有明确勾选额度确认才能发起一次请求。[调用端](../../view/admin-ts/src/api/productCrawl.ts)复核来源、会话、请求号和摘要。额度状态未知时保留请求编号供核对，不提供自动重发。具有独立保存权限时可选择平台分类和本地轮播图片，有素材查看权限还可使用分页图库。ERP 开启时需补全商品和每个规格的编码。保存使用原 crawl/save，默认所有规格以首张本地图片作封面。保存结果未确认时冻结原内容，重试不再取商品或扣采集额度。
+- [HTTP 测试](../test/admin-product-collection-http.test.ts)覆盖权限、错误源、金额与库存、重复键和跨路径请求号。[组件联测](../test/admin-product-collection-save-http.test.ts)用合成响应串联 Vue、Axios、Worker 和隔离 PostgreSQL 兼容库，模拟保存后丢失响应及切换会话。未使用实际服务商账号、真实商品、采集额度或原生多连接数据库。

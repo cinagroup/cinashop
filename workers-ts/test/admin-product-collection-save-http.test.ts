@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
@@ -156,4 +159,90 @@ it('rolls back a mutation at receipt insertion, then retries the single SKU thro
     expect((await products()).at(-1)).toMatchObject({stock:3,specType:0,isShow:0,soureLink:input.url});
     expect(fetch).not.toHaveBeenCalled();
   } finally { vi.unstubAllGlobals(); }
+});
+
+it('runs the catalog preview and retries an interrupted save through Vue, Axios and the live handlers', async () => {
+  const admin = resolve(import.meta.dirname, '../../view/admin-ts');
+  const require = createRequire(resolve(admin, 'package.json'));
+  const { parse, compileScript, compileTemplate } = require('@vue/compiler-sfc');
+  const filename = resolve(admin, 'src/components/ProductCrawl.vue');
+  const { descriptor, errors } = parse(readFileSync(filename, 'utf8'), { filename });
+  expect(errors).toEqual([]);
+  const script = compileScript(descriptor, { id: 'product-crawl' });
+  expect(compileTemplate({ source: descriptor.template.content, filename, id: 'product-crawl',
+    compilerOptions: { bindingMetadata: script.bindings } }).errors).toEqual([]);
+  const bundle = await build({ absWorkingDir: admin, bundle: true, platform: 'node', format: 'cjs',
+    alias: { '@': resolve(admin, 'src') }, write: false, external: ['axios', 'vue', 'element-plus'],
+    define: { 'import.meta.env.DEV': 'false' },
+    stdin: { loader: 'ts', resolveDir: resolve(filename, '..'), contents: script.content + "\nexport { default as http } from '@/utils/request';" } });
+  const module = { exports: {} };
+  new Function('require', 'module', 'exports', bundle.outputFiles[0].text)((name: string) =>
+    name === 'element-plus' ? { ElMessage: { success: vi.fn() } } : require(name), module, module.exports);
+  const { default: component, http } = module.exports as {
+    default: { setup(props: object, context: object): any };
+    http: { getUri(config: unknown): string; defaults: { adapter?: (config: any) => Promise<unknown> } };
+  };
+  const { createRenderer } = require('vue');
+  const renderer = createRenderer({
+    createComment: () => ({}), insert() {}, remove() {}, parentNode: () => null, nextSibling: () => null,
+  });
+
+  let view: ReturnType<typeof component.setup>;
+  const emit = vi.fn();
+  const app = renderer.createApp({ setup() { view = component.setup({canSave:true,canBrowse:true,options:[],erpEnabled:false}, { expose() {}, emit }); return () => null; } });
+  let token = 'fixture-session';
+  vi.stubGlobal('localStorage',{ getItem:(key:string) => key==='admin_token' ? token : JSON.stringify({
+    userInfo:{ id:8100, level:1, division_id:0 }, uniqueAuth:full.split(','), menus:[],
+  }) });
+  vi.stubGlobal('window',new EventTarget());
+  const writes:string[] = [], calls:string[] = [];
+  const url='https://item.jd.com/123456789.html';
+  next = multi;
+  vi.mocked(fetch).mockClear();
+  const before = await products();
+  http.defaults.adapter = async config => {
+    const uri = http.getUri(config);
+    calls.push(uri);
+    expect(config.headers['Authori-zation']).toBe('Bearer fixture-session');
+    expect(config.method).toBe('post');
+    const data = await post(config.data,full,{},uri);
+    if (uri === path) {
+      writes.push(config.data);
+      if (writes.length===1) throw Error('Synthetic lost receipt');
+    }
+    return {config,data,status:200,headers:{}};
+  };
+  try {
+    app.mount({});
+    view.begin();
+    view.url.value=url;
+    await view.collect();
+    expect(fetch).not.toHaveBeenCalled();
+    view.confirmed.value=true;
+    await view.collect();
+    expect(view.preview.value?.summary).toEqual({platform:'jd',sku_count:2,lowest_price:'19.90',highest_price:'29.90',stock_total:3});
+    await view.collect();
+    expect(await products()).toEqual(before);
+    view.categories.value=[1];
+    view.images.value='1,2';
+    await view.save();
+    expect(view.pending.value).not.toBeNull();
+    expect(await products()).toHaveLength(before.length+1);
+    view.images.value='3';
+    await view.save();
+    expect(writes).toHaveLength(2);
+    expect(writes[0]).toEqual(writes[1]);
+    const rows=await products();
+    expect(rows).toHaveLength(before.length+1);
+    expect(rows.at(-1)).toMatchObject({soureLink:url,stock:3,isShow:0,image:cover});
+    expect(emit).toHaveBeenCalledExactlyOnceWith('saved');
+    view.begin();
+    view.url.value=url;
+    view.confirmed.value=true;
+    token='another-account';
+    await view.collect();
+    expect(view.opened.value).toBe(false);
+    expect(calls).toEqual(['/adminapi/product/crawl',path,path]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  } finally { app.unmount(); vi.unstubAllGlobals(); }
 });
