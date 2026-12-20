@@ -41,7 +41,7 @@
 
 [路由第 1305 行](../audit/legacy-route-authority.json#L9284)和[旧桌面端 setting.js 第 53 至 58 行](../audit/express-author-source-binding-20261026.json#L13)确认 `tempCreateApi()` 无参请求 `GET /adminapi/notify/sms/temp/create`。[ServeServices.php 第 141 至 158 行](../audit/express-author-source-binding-20261026.json#L55)给出申请标题、模板名称、三行正文、模板类型和提交目标。类型默认为 1 验证码，另有 2 通知和 3 推广。正文提示保留 `{$pay_price}` 和 `{$order_id}`，不代入实际订单数据。
 
-[控制器](../src/controllers/api/v1/AdminLegacyNotificationController.ts)按当前动态表单约定返回 `title/action/method/rules`，使用相对于后台根路径的 `notify/sms/temp` 和 `POST`。尚无旧版完整序列化响应。此处只还原空表单，第 1307 行提交仍在待补清单。读取不依赖短信余额或服务商登录，不产生申请、模板或短信发送记录。
+[控制器](../src/controllers/api/v1/AdminLegacyNotificationController.ts)按当前动态表单约定返回 `title/action/method/rules`，使用相对于后台根路径的 `notify/sms/temp` 和 `POST`。尚无旧版完整序列化响应。此处只还原空表单，第 1307 行提交另见[申请操作](#提交短信模板申请)。读取不依赖短信余额或服务商登录，不产生申请、模板或短信发送记录。
 
 本批为普通平台管理员设置独立 `sms_application_form.view` 并要求 `notification.view`。通知管理沿用通知查看继承关系，旧数字菜单不能替代独立权限。事业部和门店身份不可访问。鉴权后在可重复读的只读事务内重新检查当前身份与授权。拒绝正文、查询参数、租户及方法覆盖，HEAD 只返回响应头。成功及拒绝都禁用缓存。[合成 HTTP 测试](../test/admin-legacy-notification-http.test.ts)校验两份签入源码的 SHA-256、字段和权限，断言没有远程请求或目录写入。
 
@@ -79,7 +79,7 @@
 
 - 普通平台管理员需独立 `sms_notification_templates.view` 与 `notification.view`。已有服务平台模板、申请记录和表单权限均不替代前者。复用上节查询前后鉴权和失败处理。
 - 分页、筛选与可用模板相同。data 含 count、page、limit、data。行内仅有 id、title、content、mark、status、temp_type、type、temp_id 和同值 templateid。审核中的记录可无模板号，状态 1 必须有编号。不给出通道、申请关联、账号或其他上游字段。
-- [客户端](../../view/admin-ts/src/api/onePassSms.ts)校验编号、类型文案和会话，向调用方返回明确字段。[测试](../test/admin-onepass-sms-http.test.ts)通过真实路由验证权限隔离、混入申请数据、待审核营销模板、越界查询和角色撤销。`POST /adminapi/notify/sms/temp` 及公共模板仍待核对。
+- [客户端](../../view/admin-ts/src/api/onePassSms.ts)校验编号、类型文案和会话，向调用方返回明确字段。[测试](../test/admin-onepass-sms-http.test.ts)通过真实路由验证权限隔离、混入申请数据、待审核营销模板、越界查询和角色撤销。[申请操作](#提交短信模板申请)另行鉴权，公共模板仍待核对。
 
 ## 短信登录状态
 
@@ -95,3 +95,14 @@
 第 230 批修正[短信目录](../src/services/notification/OnePassSmsDirectory.ts)的账号归属核验。调用[模板申请记录](https://api.crmeb.com/docs/短信服务/API/模板申请记录.html)时，查询由平台配置的短信账号限定。服务方在响应信封、分页数据、单项记录或关联模板中回显账号时，每一处都须与请求一致。缺少非必需回显时仍按约定读取。账号信息接口的账号字段继续必填。应用授权与查询的外层响应如回显应用键，也须完全一致。应用模板查询仍按应用发出。错号、歧义或凭据混入不返回任何部分数据，不把上游原文写入错误。
 
 [隔离测试](../test/admin-onepass-sms-http.test.ts)覆盖跨账号申请、空页、嵌套关联、重复键、空账号、错误应用授权及未回显账号的兼容读取。该核验没有增加远端申请或退出动作。
+
+## 提交短信模板申请
+
+[已签入的路由](../audit/legacy-route-authority.json)第 1307 和 1713 行分别是 POST `/adminapi/notify/sms/temp` 和 POST `/adminapi/serve/sms/apply`。旧表单和 [v6 对照](admin-legacy-v4-crosscheck.md)共同支持 title、content 和 type。标准版 [短信驱动](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/crmeb/services/sms/storage/Yihaotong.php#L170-L195)只用于补充服务请求格式。另一个版本的废弃标记不替代本项目路由。没有旧响应字节样本或真实提供方联测。
+
+- [两个处理器](../src/controllers/api/v1/AdminSmsApplicationController.ts)分别要求显式 `sms_template_apply.manage` 或 `serve_sms_apply.manage`。普通平台管理员同时需要 `notification.manage`、`sms_application_form.view`、`sms_applications.view`。拒绝事业部、门店、数字菜单替代和跨站请求。原 GET 保持独立。
+- 迁移端要求小写 UUID v4 的 `Idempotency-Key`。JSON 或 URL 编码表单最多 8192 字节，只接受三个字段。名称和正文各限 64 和 500 个字符，拒绝首尾空白、控制字符和尖括号。type 取 1 验证码、2 通知、3 推广。上述限制和回执字段是新增约定。
+- [服务](../src/services/notification/OnePassSmsDirectory.ts)只用短信目录的专用配置。授权后确认短信账号一致、状态正常，复核当前权限并提交本地意向，再向 `sms_v2/apply` 发送表单。只有 HTTP 200 和业务 200 且无冲突回显才记录受理，返回 `data.request_id` 和 `data.submitted=true`。编号由客户端生成，仅用于核对这次请求。审核、签名和发送各自独立。
+- 两处提交共享 `system_log` 中的意向与受理记录。按账号和规范化申请内容计算带密钥摘要，正文、令牌和凭据不写入操作日志。管理员权限事务串行决定是否允许发送，远端调用不占数据库事务。同人同号同内容有受理记录时直接回放。换人、换号提交相同内容或同号异参均拒绝。密钥轮换会改变摘要，轮换前须核对未决申请。相同内容即便审核不通过也不会自动重提。
+- 远端失败、结果不明、受理后权限变化或回执无法提交时保留意向，需人工核验，当前没有自动补发或清除意向的入口。[后台组件](../../view/admin-ts/src/components/OnePassSmsApplication.vue)保留本次页面会话中的编号，支持只读分页核对。切换会话、撤权或离开页面后清空正文和记录。重新载入页面不会恢复草稿。
+- [隔离 HTTP 测试](../test/admin-sms-application-http.test.ts)及[页面测试](../test/admin-sms-application-frontend.test.ts)使用合成身份和服务替身，不提交真实模板或发送短信。

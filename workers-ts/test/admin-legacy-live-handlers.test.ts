@@ -253,11 +253,16 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(627);
+  expect(additions).toHaveLength(629);
+  const smsKeys = ['POST /adminapi/notify/sms/temp', 'POST /adminapi/serve/sms/apply'];
+  expect(smsKeys.map(key => ledger.surfaces.admin.addedExecutable[key])).toStrictEqual([
+    'AdminSmsApplication.notification', 'AdminSmsApplication.service']);
+  const beforeSms = additions.filter(([key]) => !smsKeys.includes(key));
+  expect(beforeSms).toHaveLength(627);
   const onePassKeys = ['GET /adminapi/serve/info', 'GET /adminapi/serve/dump_open'];
   expect(onePassKeys.map(key => ledger.surfaces.admin.addedExecutable[key])).toStrictEqual([
     'AdminServeExpress.account', 'AdminServeExpress.dumpOpen']);
-  const beforeAccount = additions.filter(([key]) => !onePassKeys.includes(key));
+  const beforeAccount = beforeSms.filter(([key]) => !onePassKeys.includes(key));
   expect(beforeAccount).toHaveLength(625);
   const promotionModeKey='GET /adminapi/agent/promoter/mode/:type';
   expect(ledger.surfaces.admin.addedExecutable[promotionModeKey]).toBe('AdminPromotionMode.read');

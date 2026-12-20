@@ -4,7 +4,7 @@
 
 ## 后续 SDK 核对
 
-第 243 批依据[平台账号及面单开通状态](admin-pending-integration-evidence.md#一号通平台账号及面单开通状态)接入 1699 和 1719。下表保留原 30 项快照。
+第 243 批依据[平台账号及面单开通状态](admin-pending-integration-evidence.md#一号通平台账号及面单开通状态)接入 1699 和 1719。第 244 批接入 1307 和 1713。下表保留原 30 项快照。
 
 [标准版 v6 的 SmsTemplateApply/save](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/notification/sms/SmsTemplateApply.php#L81-L96)及 [Sms/apply](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Sms.php#L93-L105)均委托短信驱动。[一号通驱动](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/crmeb/services/sms/storage/Yihaotong.php#L170-L195)区分 `v2/sms_v2/apply` 提交与 `v2/sms_v2/applys` 查记录，前者传 title、content、type。两条提交入口需要共享同一账号的请求回执，鉴别重复提交和上游结果不明。只能把申请确认解释为收到请求，审核通过需另行查询。没有实际调用服务商。
 
@@ -13,7 +13,7 @@
 - 397 的图文发送要求表单中的图文编号和逗号拼接的会员编号。多店版目标为图文组控制器。V4 没有提供投递渠道、幂等标识或可追查的消息回执。不能由会员编号直接推断公众号身份。
 - 1699 的平台账号包含 account、phone、consume，以及 sms、query、dump、copy 的 num、surp、open，短信另有 sign。1719 的响应是 `data.isOpen` 布尔值。需要能证明同一平台账号的远端状态，不能从打印机、本地开关、可用模板或短信余额推断。
 - 1701 的 type 按 sms、expr_query、dump、copy 选套餐。1705 带 sign，1707 的 type 为 0 或 1，分别开通查询或复制。后两项虽然使用 GET，均会产生外部变更。账号、验证码、价格和开通结果仍需服务端核验。
-- 1307 和 1713 的模板类型按 1、2、3 分别表示验证码、通知和推广。[一号通接口概况](https://api.crmeb.com/docs/快速入门/API概况.html)列出的 sms_v2/applys 用于申请记录查询。提交操作仍缺提供方写合同。
+- 1307 和 1713 的模板类型按 1、2、3 分别表示验证码、通知和推广。[一号通接口概况](https://api.crmeb.com/docs/快速入门/API概况.html)列出的 sms_v2/applys 用于申请记录查询。第 244 批采用上文 v6 驱动补充提交合同，[申请回执](admin-legacy-notification-catalog.md#提交短信模板申请)只确认服务受理。
 - 726、728 的表单涉及收款账号和金额。手册没有解决[各渠道编辑授权与申请重放](admin-withdrawal-legacy-routes.md)问题。75、77、81 的授权结果同样需要外部凭据来源。
 - 2142 的 type 包括 temp、recycle、store、category、order、kefu、wechat、attachment、article、system。缺少每类的关联范围、保留条件及失败恢复规则，不开放清库。
 - 2240 至 2252 的七个动作都带 V4 废弃标记。[普通等级任务证据](admin-ordinary-level-task-evidence.md)仍缺多店版普通任务的持久化与完成判定。不能借用代理任务表。

@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('aa59d5ba20b7e3457bec07e9054c9bbf954cad12d87cf035e78f1f037fc28138');
+  expect(sha(prior)).toBe('92fa6580cef79efe88c9a3fb269e5fef6f2f06811dc3ba96f33ada78cb050855');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,21 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const smsApplyClient='view/admin-ts/src/api/smsApplication.ts';
+  const smsApplyCalls=[
+    {method:'POST',path:'/notify/sms/temp',source:smsApplyClient,line:21,registered:true,matchedRoute:'/notify/sms/temp',
+      matchedHandler:'AdminSmsApplication.notification',availability:'executable'},
+    {method:'POST',path:'/serve/sms/apply',source:smsApplyClient,line:22,registered:true,matchedRoute:'/serve/sms/apply',
+      matchedHandler:'AdminSmsApplication.service',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:949,pathVariants:987,registered:987,executable:987,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===smsApplyClient)).toStrictEqual([
+    {file:smsApplyClient,sha256:sha(readFileSync(resolve(root,smsApplyClient)))}]);
+  expect(current.calls.filter(row=>row.source===smsApplyClient)).toStrictEqual(smsApplyCalls);
+  current.calls=current.calls.filter(row=>row.source!==smsApplyClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==smsApplyClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=2;
   const accountClient='view/admin-ts/src/api/onePassAccount.ts';
   const accountCalls=[
     {method:'GET',path:'/serve/info',source:accountClient,line:21,registered:true,matchedRoute:'/serve/info',

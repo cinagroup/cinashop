@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "40ca816785698dc28de6041edfd06cc9861ff9a18d9b6e6fed984ecb89e01227",
+  "adminRoutesSha256": "eeac72e7957f6910dd3523041e20110151da5d49a35303b63fb46144a530ca2f",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3779,
-    "matched": 1820,
-    "executableMatched": 1799,
+    "ts": 3781,
+    "matched": 1822,
+    "executableMatched": 1801,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 68
+    "actionableMissing": 66
   },
   "adminClient": {
-    "callSites": 947,
-    "pathVariants": 985,
-    "registered": 985,
-    "executable": 985,
+    "callSites": 949,
+    "pathVariants": 987,
+    "registered": 987,
+    "executable": 987,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1834,
-        "matched": 1097,
-        "executableMatched": 1082,
+        "ts": 1836,
+        "matched": 1099,
+        "executableMatched": 1084,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 56
+        "actionableMissing": 54
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -568,6 +568,7 @@
         "POST /adminapi/marketing/video/comment/save_fictitious": "AdminLegacyShortVideo.publishSample",
         "POST /adminapi/marketing/video/save/:id": "AdminLegacyShortVideo.save",
         "POST /adminapi/mobile_login": "AdminPhoneAccess.login",
+        "POST /adminapi/notify/sms/temp": "AdminSmsApplication.notification",
         "POST /adminapi/order/batch/del_orders": "AdminLegacyOrderDeletion.batch",
         "POST /adminapi/order/delivery_order/cancel/:id": "AdminCityCancelForm.cancel",
         "POST /adminapi/order/dels": "AdminLegacyOrderDeletion.batch",
@@ -583,6 +584,7 @@
         "POST /adminapi/product/crawl": "AdminLegacyProductCopyConfig.crawl",
         "POST /adminapi/product/crawl/save": "AdminLegacyProductCopyConfig.save",
         "POST /adminapi/reset_pwd": "AdminPhoneAccess.reset",
+        "POST /adminapi/serve/sms/apply": "AdminSmsApplication.service",
         "POST /adminapi/setting/city/save": "AdminCityDefinition.save",
         "POST /adminapi/setting/config": "AdminLegacyConfigDefinition.create",
         "POST /adminapi/setting/config/storage/:type": "AdminStorageCreation.save",
@@ -789,7 +791,6 @@
         "POST /adminapi/notify/sms/config",
         "POST /adminapi/notify/sms/pay_code",
         "POST /adminapi/notify/sms/register",
-        "POST /adminapi/notify/sms/temp",
         "POST /adminapi/product/import_erp_product",
         "POST /adminapi/serve/captcha",
         "POST /adminapi/serve/checkCode",
@@ -798,7 +799,6 @@
         "POST /adminapi/serve/opn_express",
         "POST /adminapi/serve/pay_meal",
         "POST /adminapi/serve/register",
-        "POST /adminapi/serve/sms/apply",
         "POST /adminapi/serve/sms_config/save_basics",
         "POST /adminapi/serve/update_phone",
         "POST /adminapi/user/user_level/save_task",
@@ -853,7 +853,6 @@
           "POST /adminapi/notify/sms/config",
           "POST /adminapi/notify/sms/pay_code",
           "POST /adminapi/notify/sms/register",
-          "POST /adminapi/notify/sms/temp",
           "POST /adminapi/serve/captcha",
           "POST /adminapi/serve/checkCode",
           "POST /adminapi/serve/login",
@@ -861,7 +860,6 @@
           "POST /adminapi/serve/opn_express",
           "POST /adminapi/serve/pay_meal",
           "POST /adminapi/serve/register",
-          "POST /adminapi/serve/sms/apply",
           "POST /adminapi/serve/sms_config/save_basics",
           "POST /adminapi/serve/update_phone",
           "PUT /adminapi/serve/sms/sign"

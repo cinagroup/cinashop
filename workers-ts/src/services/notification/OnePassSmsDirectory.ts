@@ -1,3 +1,4 @@
+import { readOnePassEnvelope } from '@/services/waybill/OnePassUsage';
 import { parseLevelActivationJson as parseUniqueJson } from '@/services/admin/AdminLevelActivationInput';
 import type { Env } from '@/env';
 import { ApiException, ServiceUnavailableException } from '@/utils/errors';
@@ -118,16 +119,22 @@ function projectPage(source: Row, input: SmsList, account: string) {
   return { count, data, page, limit };
 }
 
-export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
+export function smsCredentials(env: SmsDirectoryEnv) {
   const key = env.CRMEB_ONEPASS_SMS_ACCESS_KEY, secret = env.CRMEB_ONEPASS_SMS_SECRET_KEY;
   const account = env.CRMEB_ONEPASS_SMS_ACCOUNT;
-  // A missing connection is distinguishable from a broken one. No fallback
-  // to shipping or SMS delivery credentials, and no saved provider session.
-  if (input.kind === 'login' && [key,secret,account].every(value=>value === undefined || value === ''))
-    return { is_login:false };
   if (typeof key !== 'string' || !/^[!-~]{1,512}$/u.test(key) || typeof secret !== 'string'
     || !/^[!-~]{1,512}$/u.test(secret) || typeof account !== 'string' || !/^1[3-9][0-9]{9}$/u.test(account))
     throw new ServiceUnavailableException('平台短信目录未配置');
+  return { key, secret, account };
+}
+
+export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
+  // A missing connection is distinguishable from a broken one. No fallback
+  // to shipping or SMS delivery credentials, and no saved provider session.
+  if (input.kind === 'login' && [env.CRMEB_ONEPASS_SMS_ACCESS_KEY, env.CRMEB_ONEPASS_SMS_SECRET_KEY,
+    env.CRMEB_ONEPASS_SMS_ACCOUNT].every(value=>value === undefined || value === ''))
+    return { is_login:false };
+  const { key, secret, account } = smsCredentials(env);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
@@ -163,4 +170,46 @@ export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
       sign_status:integer(result.sign_status, 1), sign:field(result.sign, 128) });
   } catch { throw bad(); }
   finally { clearTimeout(timeout); }
+}
+
+// Dedicated application transport. The token stays in this closure. Claim the
+// durable operation only after verifying the selected SMS account is active.
+export async function submitOnePassTemplate(env: SmsDirectoryEnv, draft: { title: string; content: string; type: number },
+  authorize: () => Promise<void>, claim: () => Promise<boolean>) {
+  const { key, secret, account } = smsCredentials(env);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const form = new FormData();
+    form.set('access_key', key);
+    form.set('secret_key', secret);
+    const login = await post('user/login', form, controller.signal, { key, account }).catch(() => { throw bad(); });
+    const token = login.access_token;
+    if (typeof token !== 'string' || !/^[!-~]{1,2000}$/u.test(token)) throw bad();
+    await authorize();
+    const profile = await post('sms_v2/info', JSON.stringify({ account }), controller.signal, { key, token, account })
+      .catch(() => { throw bad(); });
+    if (profile.account !== account || profile.status !== 1 || controller.signal.aborted) throw bad();
+    if (!await claim()) return false;
+    const request = new URLSearchParams({ title: draft.title, content: draft.content, type: String(draft.type) });
+    try {
+      if (controller.signal.aborted) throw bad();
+      const response = await fetch(base + 'sms_v2/apply', { method: 'POST', redirect: 'manual', signal: controller.signal,
+        headers: { Authorization: 'Bearer-' + token }, body: request });
+      const result = await readOnePassEnvelope(response, 16384);
+      const data = result.data;
+      // The SDK signals acceptance by status. It can return an empty data
+      // array or no data; never expose an arbitrary provider result or message.
+      const parts = [result];
+      if (data != null && data !== true && !(Array.isArray(data) && data.length === 0)) parts.push(object(data));
+      for (const part of parts) {
+        checkAccountEcho(part, account);
+        if (Object.hasOwn(part, 'access_key') && part.access_key !== key) throw bad();
+        if (Object.hasOwn(part, 'success') && part.success !== true) throw bad();
+      }
+    } catch {
+      throw new ApiException('模板申请结果待核对，请查询一号通申请记录，勿重复提交', 502);
+    }
+    return true;
+  } finally { clearTimeout(timer); }
 }

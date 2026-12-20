@@ -91,7 +91,7 @@ async function read(path:string,role:string|null=full,headers?:Record<string,str
 for(const [path,grant,op] of endpoints){
   it('checks the exact platform role and caller before provider access for '+path,async()=>{
     expect(requiredAdminPermission('GET',path)).toBe(grant);
-    expect(requiredAdminPermission('POST',path)).toBeNull();
+    expect(requiredAdminPermission('POST',path)).toBe(path===notification?'sms_template_apply.manage':null);
     for(const role of [null,'customer',division,view,'notification.manage',grant,numeric,
       ...endpoints.filter(([url])=>url!==path).map(([,key])=>view+','+key)]){
       const result=await read(path,role);
@@ -242,7 +242,7 @@ it('does not retry, follow redirects or pass through failed SMS provider bodies'
 
 it('lists account templates including pending reviews without switching to public or application records',async()=>{
   expect(requiredAdminPermission('GET','/adminapi/notify/sms/public_temp')).toBeNull();
-  expect(requiredAdminPermission('POST',notification)).toBeNull();
+  expect(requiredAdminPermission('POST',notification)).toBe('sms_template_apply.manage');
   for (const suffix of ['?public=1','?status=1','?apply_id=7','?type=1&temp_type=1','?type=4','?limit=101'])
     expect(await read(notification+suffix)).toMatchObject({status:400,data:null});
   expect(fetch).not.toHaveBeenCalled();

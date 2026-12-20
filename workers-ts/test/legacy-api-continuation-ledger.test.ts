@@ -1012,6 +1012,11 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     ['serve/record',1717,'v1.serve.Serve/getRecord'],
   ] as const) expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/' + path))
     .toMatchObject({line,target});
+  for (const [path,line,target] of [
+    ['notify/sms/temp',1307,'v1.notification.sms.SmsTemplateApply/save'],
+    ['serve/sms/apply',1713,'v1.serve.Sms/apply'],
+  ] as const) expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/' + path))
+    .toMatchObject({line,target});
   expect(settings.slice(74,78)).toEqual(['export function serveInfoApi() {','return request({','url: "serve/info",','method: "get",']);
   expect(settings.slice(830,834)).toEqual(['export function serveDumpOpen() {','return request({','url: `serve/dump_open`,','method: "get",']);
   expect(settings[148]).toContain('2= 电子面单，3 = 物流查询');

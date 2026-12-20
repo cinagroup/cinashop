@@ -158,7 +158,7 @@ it('reads the archived desktop SMS application form without looking up a provide
 it('separates the SMS form grant from notification menus, accounts and submissions', async () => {
   for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'])
     expect(requiredAdminPermission(method, sms)).toBe(['GET', 'HEAD'].includes(method) ? grant : null);
-  expect(requiredAdminPermission('POST', '/adminapi/notify/sms/temp')).toBeNull();
+  expect(requiredAdminPermission('POST', '/adminapi/notify/sms/temp')).toBe('sms_template_apply.manage');
   for (const role of [null, 'customer', store, division, grant, other, view, manage, manage + ',17673']) {
     const status = role === null ? ApiErrorCode.ERR_LOGIN : role === 'customer' || role === store
       ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH;

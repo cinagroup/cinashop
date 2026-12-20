@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/notify/sms/temp', group: 'notification', key: 'sms_template_apply.manage', label: '申请通知短信模板', method: 'POST' },
+  { path: '/adminapi/serve/sms/apply', group: 'notification', key: 'serve_sms_apply.manage', label: '申请一号通短信模板', method: 'POST' },
   { path: '/adminapi/agent/promoter/mode/:type', group: 'distribution', key: 'promoter_mode.view', label: '查看推广员已发布的推广方式' },
   { path: '/adminapi/download', group: 'attachment', key: 'attachment_download.view', label: '下载平台素材中心原图' },
   { path: '/adminapi/r', group: 'legacy_runtime', key: 'route_directory.view', label: '查看本人权限下的后台路由地址' },
@@ -422,6 +424,8 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/user/batch_process', ['POST', 'user_batch.manage']],
   ['/adminapi/user/save_give_level/:id', ['PUT', 'user.manage']],
   ['/adminapi/user/user/:id', ['PUT', 'user.manage']],
+  ['/adminapi/notify/sms/temp', ['POST', 'sms_template_apply.manage']],
+  ['/adminapi/serve/sms/apply', ['POST', 'serve_sms_apply.manage']],
   ['/adminapi/setting/notification/save', ['POST', 'notification.manage']],
   ['/adminapi/app/routine/download', ['POST', 'routine_package_download.manage']],
   ['/adminapi/app/routine/:id', ['PUT', 'notification.manage']],

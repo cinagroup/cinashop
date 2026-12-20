@@ -40,6 +40,7 @@ const routes = [
   'GET /agent/promoter/mode/1','GET /agent/promoter/mode/2','GET /agent/promoter/mode/3',
   'GET /download','GET /r','GET /system/file','GET /setting/group/create','POST /setting/group','DELETE /setting/group/3',
   'GET /notify/sms/is_login','GET /notify/sms/data','GET /notify/sms/number','GET /serve/sms/temps','GET /serve/sms/apply_record',
+  'POST /notify/sms/temp','POST /serve/sms/apply',
   'GET /notify/sms/temp','POST /product/copy','POST /product/crawl','POST /product/crawl/save','GET /product/product/get_temp_keys',
   'GET /finance/recharge/1/refund_edit','PUT /finance/recharge/1','DELETE /finance/recharge/1','GET /app/wechat/code_reply/12','GET /app/routine/info','POST /app/routine/download',
   'DELETE /live/goods/del/11','POST /live/room/add_goods','POST /live/goods/create','POST /live/goods/add','POST /live/room/add',
