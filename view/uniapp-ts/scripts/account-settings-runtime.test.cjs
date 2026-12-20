@@ -15,7 +15,7 @@ const stats=uid=>({actor_uid:uid,consistency_key:consistency,design_revision:rev
 function compile(file){
  const sfc=require('@vue/compiler-sfc'),dom=require('@vue/compiler-dom'),descriptor=sfc.parse(fs.readFileSync(file,'utf8'),{filename:file}).descriptor;
  return new Function('Vue',dom.compile(descriptor.template.content,{mode:'function',prefixIdentifiers:true,cacheHandlers:true,bindingMetadata:sfc.compileScript(descriptor,{id:'account-settings-mounted'}).bindings,
- isCustomElement:tag=>['view','text','image','picker','input','scroll-view','swiper','swiper-item','navigator','video'].includes(tag)}).code)(vue);
+ isCustomElement:tag=>['view','text','image','picker','input','checkbox','checkbox-group','scroll-view','swiper','swiper-item','navigator','video'].includes(tag)}).code)(vue);
 }
 function nodes(n,predicate){const result=[];function visit(v){if(predicate(v))result.push(v);for(const c of v.children??[])visit(c);}visit(n);return result;}
 const css=(r,cls)=>nodes(r.tree,n=>String(n.props?.class??'').split(' ').includes(cls)),text=n=>n?.tag==='#comment'?'':(n?.text??'')+(n?.children??[]).map(text).join('');
@@ -63,6 +63,10 @@ function mount(options={}){
    // anonymous reads, but not its separate decoration or navigation handlers.
    r.load(path.join(root,'src/components/diy/DiyGlobalFooter.vue')).default.setup=()=>()=>vue.h('view',{'data-adjacent-footer':true});
  }
+ if(!center){
+   const privacy=path.join(root,'src/components/AccountCancellation.vue');
+   r.load(privacy).default.render=compile(privacy);
+ }
  const component=r.load(componentFile).default;component.render=compile(componentFile);
  const node=tag=>({tag,props:{},children:[],parent:null,text:''});
  const renderer=vue.createRenderer({
@@ -101,6 +105,21 @@ test('actual account settings manifest retains exact ordered 161 predecessors pl
 });
 test('actual signed settings page shows only fixed four destinations plain text, no account profile or remote action',async()=>{
  const r=mount();try{await r.start();validDestinations(r);assert.deepEqual(destinations(r).map(n=>text(n)),LABELS.map(x=>x+'›'));assert.equal(login(r).length,0);assert.doesNotMatch(text(r.tree),/手机号|昵称|UID|注销|支付|清除缓存/u);assert.equal(css(r,'settings-logout').length,1);assert.deepEqual(r.logoutIO,[]);assert.deepEqual(urls(r),[]);assert.deepEqual(r.writes,[]);}finally{r.finish();}
+});
+test('privacy requires a deliberate action, never verifies on open, and discards the form on session replacement',async()=>{
+ const r=mount();
+ try{
+   await r.start();
+   const entry=css(r,'cancellation')[0];
+   assert.equal(text(entry),'账号与隐私');
+   tap(nodes(entry,n=>n.tag==='button')[0]);await tick();
+   assert.match(text(r.tree),/永久注销当前账号/u);
+   assert.equal(nodes(entry,n=>n.tag==='input').length,1);
+   assert.deepEqual(r.logoutIO,[]);assert.deepEqual(r.writes,[]);
+   r.auth.setLogin('replacement',12);await tick();
+   assert.equal(text(css(r,'cancellation')[0]),'账号与隐私');
+   assert.doesNotMatch(text(r.tree),/注销/u);
+ }finally{r.finish();}
 });
 for(const [i,label] of LABELS.entries())test('signed settings explicit '+label+' opens only existing canonical destination once',async()=>{
  const r=mount();try{await r.start();const item=destinations(r)[i],old=handler(item);replay(old,native(lease(item)));replay(old);await tick();assert.deepEqual(urls(r),[TARGETS[i]]);assert.ok(destinations(r).every(n=>n.props.disabled));assert.deepEqual(r.writes,[]);}finally{r.finish();}

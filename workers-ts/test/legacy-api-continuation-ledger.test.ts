@@ -39,7 +39,12 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const switchRaw = read('test/fixtures/consumer-account-switch-predecessor-20261220.json');
   expect(sha(switchRaw)).toBe('21d33c31b9d583109bb0e6b14f4a539e9a5e3cb403416a960b7e275dd32fa87f');
   const [switchRoute] = JSON.parse(decoder.decode(switchRaw)).sources;
-  expect(switchRoute.current.sha256).toBe(sha(consumer));
+  const cancelRaw = read('test/fixtures/consumer-account-cancellation-predecessor-20261220.json');
+  expect(sha(cancelRaw)).toBe('e86fb167aea864b375accc9ab3fc08283be3adbea8c320ba00c74a8a35b76b77');
+  const [cancelRoute] = JSON.parse(decoder.decode(cancelRaw)).sources;
+  expect(cancelRoute.current.sha256).toBe(sha(consumer));
+  expect(cancelRoute.predecessor).toStrictEqual(switchRoute.current);
+  expect(switchRoute.current.sha256).toBe(sha(consumer.subarray(0, switchRoute.current.bytes)));
   expect(switchRoute.predecessor).toStrictEqual(route.current);
   expect(route.current.sha256).toBe(sha(consumer.subarray(0, route.current.bytes)));
   expect(sha(consumer.subarray(0, route.predecessor.bytes))).toBe(route.predecessor.sha256);
@@ -51,8 +56,12 @@ it('reconciles the frozen authority with every method, handler and surface delta
     "v1Routes.post('/coupon/receive/batch', authMiddleware({ force: true }), BatchCoupon.receive);",
     "import * as AccountSwitch from '@/controllers/api/v1/AccountSwitchController';",
     "v1Routes.post('/switch_h5', AccountSwitch.privateResponse, authMiddleware({ force: true, readOnly: true }), AccountSwitch.exchange);",
+    "import * as AccountCancellation from '@/controllers/api/v1/AccountCancellationController';",
+    "v1Routes.post('/cancel/user/prepare', AccountCancellation.privateResponse, authMiddleware({ force: true, readOnly: true }), AccountCancellation.prepare);",
+    "v1Routes.get('/cancel/user', AccountCancellation.privateResponse, AccountCancellation.confirm);",
   ]);
   const consumerActions = {
+    'GET /api/cancel/user': 'AccountCancellation.confirm',
     'POST /api/image_base64': 'LegacyImageBase64.convert',
     'POST /api/coupon/receive/batch': 'BatchCoupon.receive',
     'POST /api/switch_h5': 'AccountSwitch.exchange',
@@ -305,7 +314,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
     expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions, ...archiveActions, ...loginActions, ['GET ' + visitPath]: 'SupplierCustomerRead.visits', ['GET ' + videoKeys]: 'SupplierVideo.tempKeys' } : name === 'api' ? consumerActions : {});
-    expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 3 : 0), matched: before.matched + inserted.length,
+    expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 3 : name === 'api' ? 1 : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);
     expect(after.matched).toBe(after.unavailable + after.executableMatched);

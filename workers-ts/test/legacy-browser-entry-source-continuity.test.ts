@@ -103,6 +103,13 @@ describe('D313 exact production and historical-workflow successor input binding'
    expect(()=>leaf(row.file,drift)).toThrow('complete current source differs');
   }
  });
+ it.each(['view/uniapp-ts/src/pages/user/settings.vue','view/uniapp-ts/scripts/account-settings-runtime.test.cjs',
+  'workers-ts/test/helpers/workHistoryAdminAudit.ts'])('rejects stale or altered settings audit inputs for %s',file=>{
+  const live=decode(native(file)),prior=project(file,live);
+  expect(prior).not.toBe(live);
+  for(const invalid of [prior,live+'\n',live.slice(1),live+'\ud800'])
+   expect(()=>project(file,invalid)).toThrow('complete current source differs');
+ });
  it('reconstructs the D331 reader from the verified live image only',()=>{
   const file='workers-ts/test/helpers/providerHistoricalInputs.ts',live=decode(native(file));
   const dated=providerReader(file,live);
@@ -116,7 +123,12 @@ describe('D313 exact production and historical-workflow successor input binding'
    changed[start]^=1;
    expect(()=>providerReader(file,changed.toString())).toThrow('complete current source differs');
   }
-  const physical=Buffer.from(live);
+  const newest=Buffer.from(live);
+  const physical=Buffer.concat([newest.subarray(0,27851),
+   Buffer.from("  const predecessor = file === 'workers-ts/test/supplier-order-generations.test.ts'\n"),newest.subarray(28825)]);
+  expect(image(physical)).toEqual({bytes:36456,sha256:'97ef57fc557861945cf687b49149572dabd8f279d60e60bdcca5e7b61d115d9b',
+   gitBlobSha1:'c5e3215c9bb4cb38dec7870c9c8f279f280d3cac'});
+  expect(()=>providerReader(file,decode(physical))).toThrow('complete current source differs');
   expect(physical.subarray(21899,21970).toString()).toBe("  'workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts',\n");
   const previous=Buffer.concat([physical.subarray(0,21899),physical.subarray(21970)]);
   expect(image(previous)).toEqual({bytes:36385,sha256:'a1896db2b2adc1d357aa96e128b7c53786055519af5f60681685cc34b13e0612',

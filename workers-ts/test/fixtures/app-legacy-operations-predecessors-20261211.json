@@ -1410,6 +1410,34 @@
       ]
     },
     {
+      "index": 1838,
+      "chunkStart": 1824,
+      "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
+      "file": "workers-ts/docs/admin-supplier-directory-application-agreement-contract.md",
+      "current": {
+        "bytes": 6354,
+        "sha256": "54071a2c0cba668761201b9a5104747c3049ef3b33c0af77bdc5dbfdcd28f46e",
+        "gitBlobSha1": "1b6d164f273c71bb7938705da09c26db82df5814"
+      },
+      "predecessor": {
+        "bytes": 4627,
+        "sha256": "ae4a10294c3609bbe93cb3916933c5d36b0751b9cb23957c5c97c2283b2d0bf5",
+        "gitBlobSha1": "357261833ffaecad931fd670d4b08f3086536a0c"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1550,
+          "afterBytes": 984,
+          "beforeUtf8": "供应商目录用独立 `supplier_directory.view/manage`。双 Admin 前缀注册 GET/POST `/supplier/supplier`、GET/PUT/DELETE `/supplier/supplier/:id`、PUT `/supplier/supplier/set_status/:id/:status` 和只读 GET `/supplier/supplier/cities?pid=`；城市数据复用既有地区服务，不受商城开站中间件影响。列表只查未软删供应商并保留停用行，详情返回建档字段及主账号名，绝不返回密码哈希。建档与主账号同事务绑定，并与入驻审核共用全局账号分配锁；编辑空密码保留现值，改密码需确认。写入要求列表/详情的 `expected_revision`，编辑还要求 `expected_account`；状态和删除同样校验版本。删除拒绝存在待处理订单的供应商，将关联供应商账号与商品停用/软删，历史订单及财务记录保留。旧快捷登录路径不开放：原 PHP 空密码通道可绕过停用状态，未来须设计独立代登录授权、一次性交接和管理员审计，不能由目录查看权自动取得。\n"
+        },
+        {
+          "offset": 4575,
+          "afterBytes": 1779,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 1849,
       "chunkStart": 1824,
       "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
@@ -1438,9 +1466,9 @@
       "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
       "file": "workers-ts/docs/cart-computation-contract-20261013.md",
       "current": {
-        "bytes": 18047,
-        "sha256": "9ba887d71ab4e0b8e84c7110aa8ebeb80ee6960d0bbfa591d63b431a9a85c316",
-        "gitBlobSha1": "c6301e7297527a34405100f282f75734eaabd762"
+        "bytes": 18278,
+        "sha256": "86c9128e64907190257ad4e8aaa1d3a2487f28130c748f76dc077de44d8f01fc",
+        "gitBlobSha1": "47b31eaf2c18aaf35ab17d8bee6478348a5a17c0"
       },
       "predecessor": {
         "bytes": 14625,
@@ -1450,7 +1478,7 @@
       "inverseEdits": [
         {
           "offset": 14386,
-          "afterBytes": 3661,
+          "afterBytes": 3892,
           "beforeUtf8": "| `/coupon/receive/batch` | Route target is absent in the readable, non-inheriting StoreCoupons controller. Still unresolved until first-party/runtime evidence supports replacement or retirement; absence alone earns no migration credit. |\n"
         }
       ]

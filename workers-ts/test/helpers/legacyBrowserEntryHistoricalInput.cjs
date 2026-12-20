@@ -69,6 +69,13 @@ const liveProviderReaderImage={
 function projectLegacyProviderReader(file,source){
   if(file!==couponReader)return source;
   if(typeof source!=='string')throw Error('Coupon window reader complete current source differs');
+  // Restore the 3243dc3b reader before its independent supplier selector.
+  const physical=Buffer.from(source,'utf8');
+  if(!matches(physical,{bytes:37346,sha256:'cf65ad0af509bacb140636d5ca1d65d2f5fef297abbf14949c0673c44366efbd',
+    gitBlobSha1:'96a3382ca85907d068f2087199327fbf14c0685a'})||decode(physical)!==source)
+    throw Error('Coupon window reader complete current source differs');
+  source=decode(Buffer.concat([physical.subarray(0,27851),
+    Buffer.from("  const predecessor = file === 'workers-ts/test/supplier-order-generations.test.ts'\n"),physical.subarray(28825)]));
   // Verify the sole new membership selector before restoring the live-goods reader.
   const offline=Buffer.from(source,'utf8');
   if(!matches(offline,{bytes:36456,sha256:'97ef57fc557861945cf687b49149572dabd8f279d60e60bdcca5e7b61d115d9b',
@@ -135,7 +142,21 @@ function projectCombinationWorkflowPredecessor(file,source){
   if(!matches(previous,predecessor))throw Error('Combination workflow complete predecessor differs');
   return decode(previous);
 }
+const {projectCancellationSettings,projectCancellationRuntime}=require('./adminProductShippingTemplateHistoricalInput.cjs');
 function projectLegacyBrowserEntryHistoricalInput(file,source){
+  source=projectCancellationSettings(file,projectCancellationRuntime(file,source));
+  if(file==='workers-ts/test/helpers/workHistoryAdminAudit.ts'){
+    if(typeof source!=='string')throw Error('Work history reader complete current source differs');
+    const bytes=Buffer.from(source,'utf8');
+    if(!matches(bytes,{bytes:3323,sha256:'0dbea65913da5dbace65f6f687cd6d750cedd7fc08202e6f0a9c7209f2c6b200',
+      gitBlobSha1:'20a402d4bcca6887f6a674fa98516a808327de4d'})||decode(bytes)!==source)
+      throw Error('Work history reader complete current source differs');
+    const previous=Buffer.concat([bytes.subarray(100,2603),bytes.subarray(2785)]);
+    if(!matches(previous,{bytes:3041,sha256:'a144551dd22f18adbc4053485110a8196b90dfac9005279701bd47fe11835c1a',
+      gitBlobSha1:'56006006ffcee6006656af90977b3b533940d81d'}))
+      throw Error('Work history reader complete predecessor differs');
+    source=decode(previous);
+  }
   source=projectCombinationWorkflowPredecessor(file,source);
   source=projectCouponWindowReaderPredecessor(file,source);
   const d314=projectAdminCityDeliveryRecordEntryPredecessor(file,source);

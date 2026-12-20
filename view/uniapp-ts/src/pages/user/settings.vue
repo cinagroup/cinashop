@@ -29,6 +29,7 @@
           <view v-if="logoutPhase === 'pending'" class="settings-notice" role="status">正在确认服务器退出结果…</view>
           <view v-if="logoutPhase === 'unknown'" class="settings-notice error" role="alert">服务器退出结果待核对，当前设备登录状态暂未清除。不会自动重复提交。</view>
         </view>
+        <AccountCancellation v-if="mode === 'signed' && !navigating && logoutPhase === 'idle'" />
         <view v-if="mode === 'guest' && logoutPhase === 'revoked'" class="settings-notice" role="status">已退出当前账户</view>
         <view v-if="error" class="settings-notice error" role="alert">{{ error }}</view>
       </template>
@@ -36,6 +37,7 @@
   </ThemePage>
 </template>
 <script setup lang="ts">
+import AccountCancellation from '@/components/AccountCancellation.vue';
 import ThemePage from '@/components/ThemePage.vue';
 import { invokeAccountSettingsAction, useAccountSettings } from '@/composables/useAccountSettings';
 const { actions, mode, routeStatus, navigating, error, logoutActions, logoutConfirmation, logoutPhase, logoutBlocking } = useAccountSettings();

@@ -299,7 +299,8 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
     const prior = d336Source(row.file, source);
     const currentSource = Buffer.from(source);
     if (row.file === 'workers-ts/src/routes/v1/index.ts') {
-      expect(sha(currentSource)).toBe('01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad');
+      expect(sha(currentSource)).toBe('64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd');
+      expect(sha(currentSource.subarray(0, 201883))).toBe('01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad');
       const previous = currentSource.subarray(0, 201671);
       expect(sha(previous)).toBe(row.current.sha256);
       expect(() => d336Source(row.file, previous.toString())).toThrow('complete current source differs');
@@ -1065,6 +1066,8 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   current.frontendSources = current.frontendSources.filter(row => row.file !== client);
   for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 2;
   const route = proof.sources[0]!;
+  expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd' });
+  current.backend.rootRouteSources[2]!.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad' });
   current.backend.rootRouteSources[2]!.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: route.current.sha256 });

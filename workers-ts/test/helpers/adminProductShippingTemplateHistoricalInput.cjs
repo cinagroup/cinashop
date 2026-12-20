@@ -203,12 +203,48 @@ if (accountSwitch.schema !== 'consumer-account-switch-predecessor/v1'
   || switchRoute.inverseEdits[0].beforeBase64 !== '')
   throw Error('Consumer switch predecessor scope differs');
 
+const cancelRaw = readFileSync(resolve(__dirname, '../fixtures/consumer-account-cancellation-predecessor-20261220.json'));
+if (sha(cancelRaw) !== 'e86fb167aea864b375accc9ab3fc08283be3adbea8c320ba00c74a8a35b76b77') throw Error('Consumer cancellation proof differs');
+const cancellation = JSON.parse(decode(cancelRaw));
+const [cancelRoute, settings, settingsRuntime] = cancellation.sources;
+if (cancellation.schema !== 'consumer-account-cancellation-predecessor/v1'
+  || cancellation.predecessorCommit !== 'e96ddc1303cecf67dd5a6684287754784a36b783'
+  || cancellation.predecessorTree !== '143907cf0ec6c5b726002069a4d580c942a28567'
+  || cancellation.sources.length !== 3 || settingsRuntime.file !== 'view/uniapp-ts/scripts/account-settings-runtime.test.cjs'
+  || settingsRuntime.inverseEdits.length !== 3 || cancelRoute.file !== switchRoute.file
+  || JSON.stringify(cancelRoute.predecessor) !== JSON.stringify(switchRoute.current)
+  || cancelRoute.inverseEdits.length !== 1 || cancelRoute.inverseEdits[0].offset !== switchRoute.current.bytes
+  || cancelRoute.inverseEdits[0].beforeBase64 !== '' || settings.file !== 'view/uniapp-ts/src/pages/user/settings.vue'
+  || settings.inverseEdits.length !== 2 || settings.inverseEdits.some(row => row.beforeBase64 !== ''))
+  throw Error('Consumer cancellation predecessor scope differs');
+function projectCancellationRuntime(file, source) {
+  return projectSource(file, source, {sources:[settingsRuntime]}, 'Consumer cancellation settings runtime');
+}
+function projectCancellationSettings(file, source) {
+  return projectSource(file, source, {sources:[settings]}, 'Consumer cancellation settings');
+}
+
 // The transport reader runs before the generic browser predecessor chain.
 function projectReminderProviderPredecessor(file, source) {
   return projectSource(file, source, {sources:[operations.reminderProvider]}, 'Work reminder provider');
 }
 function projectAdminLegacyOperationsPredecessor(file, source) {
-  const beforeSwitch = projectSource(file, source, accountSwitch, 'Consumer switch');
+  // The D309 controller test now verifies the physical design controller
+  // before restoring it. Its own predecessor remains a D313 proof input.
+  if (file === 'workers-ts/test/admin-read-legacy-entry-source-continuity.test.ts') {
+    const bytes = Buffer.from(source, 'utf8');
+    if (!matches(bytes, {bytes:8568, sha256:'d75630dc7eb9cbef49363b9e9bbd1bcaaad81b1f7824a270ffb69e7577250974',
+      gitBlobSha1:'3297b08644910146974409bf1c8df88746b81f8f'}) || decode(bytes) !== source)
+      throw Error('Design reader complete current source differs');
+    const prior = Buffer.concat([bytes.subarray(0,6550),
+      Buffer.from("  const actual=native(controller),text=decode(actual),prior=project(controller,text),priorBytes=Buffer.from(prior,'utf8');\n"),
+      bytes.subarray(6985,8501), Buffer.from('  expect(image(actual)).toEqual(row.current);\n'), bytes.subarray(8559)]);
+    if (!matches(prior, {bytes:8244, sha256:'2b740a0124286c360248df4b8173632f1188f2021c048871f12ea8bbc881b53d',
+      gitBlobSha1:'9c071e0ab3f5b06ebf46d858f0df0f54a27c915e'})) throw Error('Design reader complete predecessor differs');
+    return decode(prior);
+  }
+  const beforeCancellation = projectSource(file, source, {sources:[cancelRoute]}, 'Consumer cancellation');
+  const beforeSwitch = projectSource(file, beforeCancellation, accountSwitch, 'Consumer switch');
   const previous = projectSource(file, beforeSwitch, consumer, 'Consumer coupon and image');
   return projectSource(file, previous, operations, 'Admin legacy operations');
 }
@@ -388,6 +424,7 @@ function readAdminProductShippingTemplateReportProof() {
 }
 
 module.exports = {
+  projectCancellationRuntime, projectCancellationSettings,
   readConsumerRouteProof: () => structuredClone(consumerRoute),
   projectReminderProviderPredecessor, projectChatDeletePredecessor, projectLiveInsertPredecessor, projectLiveRoomGoodsPredecessor, projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,

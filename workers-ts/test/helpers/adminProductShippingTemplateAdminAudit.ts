@@ -75,7 +75,17 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 
 // The switch POST changes only the consumer root. Verify the entire previous
 // report before applying the independent coupon/image and Admin projections.
-export function restoreConsumerRouteReport(live: Buffer): Buffer {
+export function restoreConsumerRouteReport(input: Buffer): Buffer {
+  verifyMembershipImage(input, {
+    bytes: 953165, sha256: 'e6755040f122f1aed9a18c2ab0fd80f78c87242e21738031bff27a853878526a',
+    gitBlobSha1: '48079e9513296fd0f17638c80c1bdf996bd3628e',
+  });
+  const cancellation = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
+  const root = cancellation.backend.rootRouteSources[2];
+  if (root?.file !== 'workers-ts/src/routes/v1/index.ts' || root.sha256 !== '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd')
+    throw Error('Consumer cancellation report differs');
+  root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
+  const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
     bytes: 953165, sha256: '012e49655a93c6ca15a2c7cc7cd43fdce00fdbe898403914f87a55ea91a77fdf',
     gitBlobSha1: 'b3369cbfa2d874fa434ec6513dddfaa6ab48d3ca',

@@ -2757,3 +2757,6 @@ v1Routes.post('/image_base64', LegacyImageBase64.convert);
 v1Routes.post('/coupon/receive/batch', authMiddleware({ force: true }), BatchCoupon.receive);
 import * as AccountSwitch from '@/controllers/api/v1/AccountSwitchController';
 v1Routes.post('/switch_h5', AccountSwitch.privateResponse, authMiddleware({ force: true, readOnly: true }), AccountSwitch.exchange);
+import * as AccountCancellation from '@/controllers/api/v1/AccountCancellationController';
+v1Routes.post('/cancel/user/prepare', AccountCancellation.privateResponse, authMiddleware({ force: true, readOnly: true }), AccountCancellation.prepare);
+v1Routes.get('/cancel/user', AccountCancellation.privateResponse, AccountCancellation.confirm);
