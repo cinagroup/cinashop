@@ -45,3 +45,13 @@
 - [队列签发](../src/services/wechat/OfficialAccountQrcodeService.ts)只为本次微信服务返回的新回复票据写入[归属凭据](../src/services/wechat/ReplyCodeOrigin.ts)。CONFIG_KV 的 `official-reply-origin:` 键与值按两个用途分别以 APP_KEY 对公众号 AppID、回复编号及原始票据计算 HMAC，不保存三项明文。持久保存，无过期时间。写入失败或超时则不发布数据库记录。网络操作在 SQL 发布锁之前结束，原有账号版本和锁内二次比对保持不变。数据库写入失败可留下孤立凭据，凭据单独无法读出图片。
 - 读取时先核对数据库，再查对应凭据，最后重新核对会话、权限、账号和票据。未绑定的历史记录、密钥更换、KV 暂未同步或不可用返回 503。不能按现有配置给历史票据补签。未执行数据回填，也没有声称外部图片始终可访问。
 - [后台](../../view/admin-ts/src/pages/content/WechatContent.vue)打开和刷新弹窗只读。生成须有管理权且单独点击，保留既有 POST，签发结果重新通过只读校验后才展示。关闭弹窗或权限及会话变化时取消读取。见[合成 API 测试](../test/admin-legacy-reply-code-http.test.ts)、[组件测试](../test/admin-legacy-reply-code-frontend.test.ts)及[托管夹具](../hosted-test/admin-wechat-reply-read-compatibility-pg16.spec.ts)。本地没有运行托管专用测试。
+
+## 图文推送的本地收件人核对
+
+[旧路由](../audit/legacy-route-authority.json#L5848)第 397 行指向 WechatNewsCategory/push。[旧调用](../audit/wechat-menu-author-source-binding-20261027.json)的 app.js 第 248 至 258 行 POST 整个表单，[标准版 V4 手册对照](admin-legacy-v4-crosscheck.md)给出 `id` 和逗号连接的 `user_ids`。按控制器归属将 id 解释为本地图文组。以下为迁移端核对规则，尚未验证多店版发送参数和回执。
+
+[本地预检](../src/services/admin/AdminWechatPushAudience.ts)在只读可重复读事务内复核平台管理员密码版本、角色、事业部与有效期。非超级管理员需同时具备 `wechat_content.manage` 与 `user.manage`，本次预检不接受包含数字菜单的角色。复用[组详情](../src/services/admin/AdminLegacyWechatContentService.ts)，要求已启用、所有文章可读且有标题和封面。单次按关注者批查规模限制为 1 至 100 个不同会员，不把空值解释为全体。
+
+会员须在平台有效且只有一条公众号绑定。核对跨渠道 UnionID 归属、关注时间、公众号配置和[回调投影](../src/services/wechat/WechatCallbackService.ts)的账号级最新记录。仅同步导入、只有旧版无账号标记、多个账号争用、处理中或同秒冲突的事件均不通过。采用精确关注时间，资料时间与事件时间有偏差时需重新核验。任一会员缺少证明则拒绝整批。只返回组号、篇数、人数和绑定管理员、配置、图文与受众的摘要。
+
+[合成测试](../test/admin-wechat-push-audience.test.ts)使用隔离 PGlite 和现有回调解析器，禁用外部请求。摘要只供比较。实际派发仍需专用授权、远端当前关注状态和素材归属、持久化幂等任务、接收回执与结果不明时的核对机制。旧 POST 尚未挂载，现代入口保留拒绝行为，未计入新增可执行路由。

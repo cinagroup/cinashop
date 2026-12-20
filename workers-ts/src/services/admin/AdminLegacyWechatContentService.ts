@@ -42,7 +42,7 @@ async function group(tx: DbClient, id: number, lock = false) {
   return result;
 }
 
-async function details(tx: DbClient, id: number) {
+export async function readLocalWechatNewsInSnapshot(tx: DbClient, id: number) {
   const category = await group(tx, id);
   const rows = await tx.select({ id: articles.id, title: articles.title, author: articles.author, synopsis: articles.synopsis,
     content: sql<string>`left(COALESCE(NULLIF(${articles.content}, ''), ${articleContent.content}, ''),200001)`,
@@ -76,7 +76,7 @@ async function checkReplySource(tx: DbClient, reply: NormalizedReplyInput, lock:
     sql`split_part(${groups.newId}, ',', 1)=${String(reply.data.id)}`)).orderBy(asc(groups.id)).limit(1);
   if (!source) throw missing();
   if (lock) await group(tx, source.id, true);
-  const item = (await details(tx, source.id)).articles[0];
+  const item = (await readLocalWechatNewsInSnapshot(tx, source.id)).articles[0];
   const expected = normalizeReplyInput({ key: reply.keys, type: 'news', data: {
     id: item.id, title: item.title, synopsis: item.synopsis, image: item.imageInput, image_input: item.image_input, url: item.url,
   } });
@@ -152,7 +152,7 @@ export class AdminLegacyWechatContentService {
   newsDetail(raw: string | undefined, params: URLSearchParams) {
     if (params.size) throw new ValidateException('图文详情不接受查询参数');
     const id = contentId(raw);
-    return this.read(async tx => ({ info: await details(tx, id) }));
+    return this.read(async tx => ({ info: await readLocalWechatNewsInSnapshot(tx, id) }));
   }
 
   saveNews(body: Record<string, unknown>) {
@@ -160,7 +160,7 @@ export class AdminLegacyWechatContentService {
     return this.write('news-save', async (tx, content) => {
       if (input.id) await group(tx, input.id, true);
       const result = await content.saveNews(body);
-      const saved = await details(tx, result.id);
+      const saved = await readLocalWechatNewsInSnapshot(tx, result.id);
       if (saved.newId !== result.articleIds.join(',') || saved.sort !== input.sort || saved.status !== input.status
         || saved.cateName !== input.articles[0].title || saved.articles.length !== input.articles.length
         || saved.articles.some((row, i) => {
