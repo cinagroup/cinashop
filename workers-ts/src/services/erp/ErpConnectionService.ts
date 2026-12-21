@@ -7,6 +7,7 @@ import { AuthException,BadRequestException,ForbiddenException,HttpApiException,R
 import { erpId,erpInteger,erpObject,erpOnly,erpText } from './ErpInput';
 import { erpCapabilityHash,erpCanonical,erpEqualHash,erpEqualSign,erpOrderedQuery,erpPopSign,erpRandomToken,erpSha256 } from './ErpProtocol';
 import { readErpAuthorization,usableErpAuthorization } from './ErpAuthorization';
+import { erpShopPage } from './ErpShopPage';
 import { ErpProviderClient } from './ErpProviderPolicy';
 import { ErpSecretCodec } from './ErpSecretCodec';
 import { assertErpBindings,assertErpStateReady,erpCallbackOrigin,erpConflict,erpCredentialAad,erpDeadlines,erpPrivateCapabilityUrl,
@@ -260,10 +261,17 @@ export class ErpConnectionService {
       return {config,connection,credential,state,accessToken};
     });
     const requested=[...new Set(bindings.map(binding=>binding.providerShopId))],observed:Array<{shopId:number;name:string}>=[];
-    for(let offset=0;offset<requested.length;offset+=50){const result=await this.provider.query('shops',{...admission.config,accessToken:admission.accessToken},{shop_ids:requested.slice(offset,offset+50),page_index:1,page_size:50},now());
-      if(!Array.isArray(result.shops)||result.has_next===true||result.shops.length>50)throw unavailable();
-      for(const item of result.shops){const shop=erpObject(item),shopId=erpInteger(shop.shop_id,'ERP 店铺');if(!requested.includes(shopId)||observed.some(row=>row.shopId===shopId))throw unavailable();
-        observed.push({shopId,name:erpText(shop.shop_name??'','ERP 店铺名称',128,true)});}}
+    for(let offset=0;offset<requested.length;offset+=50){
+      const batch=requested.slice(offset,offset+50);
+      const result=await this.provider.query('shops',{...admission.config,accessToken:admission.accessToken},
+        {shop_ids:batch,page_index:1,page_size:50},now());
+      let page;
+      try {
+        page=erpShopPage(result,50,[admission.config.appSecret,admission.accessToken]);
+      } catch { throw unavailable(); }
+      if(result.has_next || page.some(shop=>!batch.includes(shop.shop_id)))throw unavailable();
+      for(const shop of page)observed.push({shopId:shop.shop_id,name:shop.shop_name});
+    }
     if(requested.some(idValue=>!observed.some(row=>row.shopId===idValue)))throw new ForbiddenException('ERP 未证实所选店铺的当前归属');
     const hash=erpSha256(erpCanonical(observed.sort((a,b)=>a.shopId-b.shopId)));
     return this.adminTx(actor,ERP_CONNECTION_MANAGE,async tx=>{

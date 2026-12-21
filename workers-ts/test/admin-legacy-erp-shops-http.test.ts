@@ -174,3 +174,17 @@ it('prevents GET or HEAD from using invalid credentials, contradictory settings 
   expect((await read()).status).toBe(503);
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it('blocks an incomplete authorization before directory I/O and discards a page fetched under a different grant', async () => {
+  await f.db.update(erpAuthState).set({ errorCode: 'grant_incomplete' });
+  vi.mocked(fetch).mockResolvedValueOnce(page({ shops }));
+  expect((await read()).status).toBe(503);
+  expect(fetch).not.toHaveBeenCalled();
+  await f.db.update(erpAuthState).set({ errorCode: null });
+  vi.mocked(fetch).mockReset().mockImplementationOnce(async () => {
+    await f.db.update(erpAuthState).set({ codeHash: 'e'.repeat(64) });
+    return page({ shops });
+  });
+  expect(await read()).toMatchObject({ status: 409, data: null });
+  expect(fetch).toHaveBeenCalledTimes(1);
+});

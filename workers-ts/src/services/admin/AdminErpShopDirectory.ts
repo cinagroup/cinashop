@@ -4,7 +4,8 @@ import { systemConfig } from '@/models/schema';
 import { erpAuthState, erpConnection, erpCredential } from '@/models/erp';
 import { assertErpBindings, assertErpStateReady, erpConflict, erpCredentialAad, lockErpConfig,
   lockErpScope, readErpConfig, type ErpEnv } from '@/services/erp/ErpConnectionPolicy';
-import { erpInteger, erpObject, erpText } from '@/services/erp/ErpInput';
+import { usableErpAuthorization } from '@/services/erp/ErpAuthorization';
+import { erpShopPage } from '@/services/erp/ErpShopPage';
 import { erpCanonical, erpSha256 } from '@/services/erp/ErpProtocol';
 import { ErpProviderClient } from '@/services/erp/ErpProviderPolicy';
 import { ErpSecretCodec } from '@/services/erp/ErpSecretCodec';
@@ -54,9 +55,8 @@ async function admission(container: Container, env: ErpEnv, actor: AdminAuthorit
     if (rows.length !== 1 || !['active', 'enrolled'].includes(connection.state) || connection.revokedAt !== null)
       throw unavailable();
     await assertErpBindings(db, connection, config);
-    const [ticket] = await db.select({ version: erpCredential.version, sealed: erpCredential.accessTokenSealed,
-      issued: erpCredential.issuedAt, expires: erpCredential.expiresAt, observation: erpCredential.shopObservationHash,
-      authorization: erpCredential.authStateHash, modified: erpCredential.updatedAt })
+    // Read-only repeatable-read snapshots cannot take FOR SHARE locks.
+    const [grant] = await db.select({ credential: erpCredential, state: erpAuthState })
       .from(erpCredential).innerJoin(erpAuthState, and(eq(erpAuthState.stateHash, erpCredential.authStateHash),
         eq(erpAuthState.connectionId, connection.id), eq(erpAuthState.appKey, config.appKey),
         eq(erpAuthState.credentialFingerprint, config.fingerprint), eq(erpAuthState.state, 'consumed')))
@@ -64,29 +64,13 @@ async function admission(container: Container, env: ErpEnv, actor: AdminAuthorit
         eq(erpCredential.credentialFingerprint, config.fingerprint), eq(erpCredential.state, 'usable'),
         sql`${erpCredential.issuedAt} <= extract(epoch FROM clock_timestamp())
           AND ${erpCredential.expiresAt} > extract(epoch FROM clock_timestamp())`));
-    if (!ticket || ticket.observation !== connection.shopObservationHash) throw unavailable();
-    const version = erpSha256(erpCanonical({ revision: config.revision, connection, ticket }));
+    if (!grant || !usableErpAuthorization(connection, grant.credential, grant.state, Math.floor(Date.now() / 1000)))
+      throw unavailable();
+    const ticket = { version: grant.credential.version, sealed: grant.credential.accessTokenSealed };
+    const version = erpSha256(erpCanonical({ revision: config.revision, connection, grant }));
     await assertAdminLegacyProductReadDeadline(db, actor);
     return { version, config, ticket, connection };
   }).catch(adminAuthorityWriteError);
-}
-
-function shopPage(data: Record<string, unknown>, limit: number, secrets: string[]) {
-  // The legacy driver returns data.datas. The connection binding client
-  // consumes data.shops. Never merge two different views of a page.
-  if (('datas' in data) === ('shops' in data)) throw unavailable();
-  const rows = 'datas' in data ? data.datas : data.shops;
-  if (!Array.isArray(rows) || rows.length > limit || (data.has_next !== undefined && typeof data.has_next !== 'boolean')
-    || (!rows.length && data.has_next)) throw unavailable();
-  const seen = new Set<number>();
-  return rows.map(item => {
-    const row = erpObject(item), shop_id = erpInteger(row.shop_id, 'ERP 店铺');
-    const shop_name = erpText(row.shop_name, 'ERP 店铺名称', 128).trim();
-    if (seen.has(shop_id) || !shop_name || /[<>\u202a-\u202e\u2066-\u2069]/iu.test(shop_name)
-      || secrets.some(secret => shop_name.includes(secret))) throw unavailable();
-    seen.add(shop_id);
-    return { shop_id, shop_name };
-  });
 }
 
 export async function readErpShops(container: Container, env: ErpEnv, actor: AdminAuthorityActor, { page, limit }: Page) {
@@ -99,7 +83,7 @@ export async function readErpShops(container: Container, env: ErpEnv, actor: Adm
   try {
     const data = await new ErpProviderClient().query('shops', { appKey: config.appKey, appSecret: config.appSecret, accessToken },
       { page_index: page, page_size: limit }, Math.floor(Date.now() / 1000));
-    rows = shopPage(data, limit, [config.appSecret, accessToken]);
+    rows = erpShopPage(data, limit, [config.appSecret, accessToken]);
   } catch { throw unavailable(); }
   const after = await admission(container, env, actor);
   if (!after || before.version !== after.version) throw erpConflict('ERP 门店授权已变化，请重新查询');

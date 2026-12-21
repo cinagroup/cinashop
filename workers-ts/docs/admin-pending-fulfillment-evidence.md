@@ -344,3 +344,9 @@
 5. 验证成功返回 actor_uid、staff_id、store_id，商家端核对所选身份后重新读取门店上下文和统计，沿用[移动端管理权限](../src/services/store/StoreManagerScope.ts)。此流程不创建收银台会话，不增加原有用户权限，也不改变普通店员的登录方式。平台端不接触门店密码。
 
 [HTTP 回归](../test/admin-store-login-http.test.ts)使用合成 JWT、PGlite 和一次性缓存替身。另见[后台页面](../../view/admin-ts/scripts/primary-store-login-runtime.test.cjs)与[商家端](../../view/uniapp-ts/scripts/primary-store-login-runtime.test.cjs)测试。未连接真实门店、Redis 或外部服务。
+
+## ERP 门店目录和绑定结果的一致性
+
+旧目录使用 `data.datas`，绑定原先只读 `data.shops`。现在[共享门店页校验](../src/services/erp/ErpShopPage.ts)只接受其中一种，限定数量、整数 ID、名称及分页标志。不能通过名称返回上游访问令牌或应用密钥。只读目录仍允许翻页，遇到授权记录不完整或读取期间变化，丢弃结果。绑定必须在同一批查询内取得且只取得所选门店，不能混合两个批次或接受未读完的结果。
+
+[绑定测试](../test/legacy-erp-authorization-http.test.ts)在授权完成后从旧格式绑定门店，核对连接和凭据的观测摘要。失败时核对连接、凭据、审计记录均未变动。[目录测试](../test/admin-legacy-erp-shops-http.test.ts)另核对不完整授权不访问上游、授权变化不交还门店列表。

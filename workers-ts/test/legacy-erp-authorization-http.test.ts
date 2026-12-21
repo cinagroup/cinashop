@@ -8,7 +8,7 @@ import { errorHandler } from '@/middleware/error';
 import { erpAuthState,erpConnection,erpCredential,erpOperation } from '@/models/erp';
 import { systemAdmin,systemConfig,systemLog,systemMenus,systemRole,systemStore,systemSupplier,storeProduct,storeProductAttrValue,storeProductStockRecord } from '@/models/schema';
 import { erpapiRoutes } from '@/routes/erpapi';
-import { ERP_CALLBACK_METHODS,erpOrderedQuery,erpPushSign,erpPopSign,erpSha256 } from '@/services/erp/ErpProtocol';
+import { ERP_CALLBACK_METHODS,erpCanonical,erpOrderedQuery,erpPushSign,erpPopSign,erpSha256 } from '@/services/erp/ErpProtocol';
 import { createToken,md5 } from '@/utils/jwt';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
 
@@ -299,4 +299,44 @@ it.each(['invalid','changed','late'] as const)('rejects authorization drift (%s)
   }finally{
     if(phase==='late')await f.exec('DROP TRIGGER change_grant ON store_product; DROP FUNCTION change_stock_grant()');
   }
+});
+
+it('binds the verified legacy directory page and returns only the selected shop projection',async()=>{
+  const state=await issue();
+  vi.mocked(fetch).mockResolvedValueOnce(success('binding'));
+  expect(await callback(state,'PRIVATE-code')).toEqual({code:0});
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({code:0,data:{
+    datas:[{shop_id:'8',shop_name:' 平台 ',contact:'PRIVATE-owner'}],has_next:false,
+  }}));
+  const result=await bind(2);
+  expect(result).toMatchObject({status:200,data:{connection:{revision:3,state:'active'}}});
+  expect(result.data.shops).toStrictEqual([{shopId:8,name:'平台'}]);
+  expect(JSON.stringify(result)).not.toContain('PRIVATE');
+  const saved=await connection();
+  expect(saved.bindings).toStrictEqual([{providerShopId:8,storeId:0,supplierId:0}]);
+  expect(saved.shopObservationHash).toBe(erpSha256(erpCanonical(result.data.shops)));
+  expect(await rows()).toMatchObject([{shopObservationHash:saved.shopObservationHash}]);
+});
+const selected={shop_id:8,shop_name:'平台'};
+it.each([
+  ['ambiguous',{shops:[selected],datas:[selected]},503],
+  ['incomplete',{shops:[selected],has_next:true},503],
+  ['invalid pagination',{shops:[selected],has_next:'false'},503],
+  ['duplicate',{shops:[selected,selected]},503],
+  ['unselected',{shops:[{...selected,shop_id:88}]},503],
+  ['missing',{shops:[]},403],
+  ['blank',{shops:[{...selected,shop_name:'  '}]},503],
+  ['markup',{shops:[{...selected,shop_name:'<b>平台</b>'}]},503],
+  ['access token',{shops:[{...selected,shop_name:'平台 PRIVATE-access-binding'}]},503],
+  ['app secret',{shops:[{...selected,shop_name:appSecret}]},503],
+] as const)('refuses a %s shop observation before writing the binding',async(_,data,status)=>{
+  const state=await issue();
+  vi.mocked(fetch).mockResolvedValueOnce(success('binding'));
+  expect(await callback(state,'PRIVATE-code')).toEqual({code:0});
+  const before=[await connection(),await rows(),await logs()];
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({code:0,data}));
+  const result=await bind(2);
+  expect(result.status).toBe(status);
+  expect(JSON.stringify(result)).not.toContain('PRIVATE');
+  expect([await connection(),await rows(),await logs()]).toStrictEqual(before);
 });
