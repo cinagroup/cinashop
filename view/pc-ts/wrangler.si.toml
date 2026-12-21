@@ -1,0 +1,13 @@
+# Standalone storefront. Never attach the shared Pages or API domains here.
+name = "cinashop-shop-si"
+main = "shop-si-worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "shop.cinaseek.si", custom_domain = true }]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
