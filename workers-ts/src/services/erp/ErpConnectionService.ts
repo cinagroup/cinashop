@@ -31,10 +31,12 @@ async function credentialForUpdate(tx:DbClient,id:string){
   const [row]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,id)).limit(1).for('update',{noWait:true});
   return row??null;
 }
-function dto(row:ErpConnectionRow,credential?:ErpCredentialRow) {
-  validateErpConnection(row);return {id:row.id,name:row.name,provider:row.provider,state:row.state,revision:row.revision,app_key:row.appKey,
+function dto(row:ErpConnectionRow,credential?:ErpCredentialRow|null,state?:typeof erpAuthState.$inferSelect,timestamp=now()) {
+  validateErpConnection(row);
+  const authorized=!!credential && usableErpAuthorization(row,credential,state,timestamp);
+  return {id:row.id,name:row.name,provider:row.provider,state:row.state,revision:row.revision,app_key:row.appKey,
     capability_version:row.capabilityVersion,scope_revision:row.scopeRevision,bindings:row.bindings,created_at:row.createdAt,updated_at:row.updatedAt,
-    authorized:credential?.state==='usable'&&(credential.expiresAt>now()),expires_at:credential?.expiresAt??null,needs_reauth:!credential||credential.state!=='usable'||credential.expiresAt<=now()};
+    authorized,expires_at:credential?.expiresAt??null,needs_reauth:!authorized};
 }
 function tokenResponse(value:unknown,issuedAt:number) {
   try {
@@ -98,8 +100,7 @@ export class ErpConnectionService {
       const list=rows.map(row=>{
         const credential=credentials.find(c=>c.connectionId===row.id);
         const state=states.find(s=>s.stateHash===credential?.authStateHash);
-        const authorized=!!credential && usableErpAuthorization(row,credential,state,timestamp);
-        return {...dto(row,credential),authorized,needs_reauth:!authorized};
+        return dto(row,credential,state,timestamp);
       });
       return {list,configuration};
     });
@@ -129,19 +130,27 @@ export class ErpConnectionService {
       if(!before)throw new ForbiddenException('ERP 连接不存在');validateErpConnection(before);
       if(before.revision!==revision||before.state==='revoked')throw erpConflict();
       if(operation==='rotate'&&before.state==='disabled')throw new ForbiddenException('停用 ERP 连接不能轮换回调凭据');
+      // Disable and revoke must remain possible for expired or failed grants.
+      // Snapshot any associated rows before changing the connection itself.
+      const credential=await credentialForUpdate(tx,id);
+      const [state]=credential?await tx.select().from(erpAuthState).where(eq(erpAuthState.stateHash,credential.authStateHash))
+        .limit(1).for('share',{noWait:true}):[];
       const expected:ErpConnectionRow={...before,revision:before.revision+1,updatedAt:now(),updatedBy:actor.id,
         ...(operation==='disable'?{state:'disabled' as const}:operation==='revoke'?{state:'revoked' as const,revokedAt:now(),revokeReason:reason}:
           {capabilityHash:erpCapabilityHash(capability!),capabilityVersion:before.capabilityVersion+1,rotatedAt:now()})};
       const [saved]=await tx.update(erpConnection).set(expected).where(eq(erpConnection.id,id)).returning();
       if(!saved||erpCanonical(saved)!==erpCanonical(expected))throw erpConflict('ERP 连接变更未完整保存');
-      if(operation==='revoke'){
-        const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,id)).limit(1).for('update',{noWait:true});
-        if(credential){const next={...credential,state:'revoked' as const,refreshLeaseHash:null,refreshLeaseExpiresAt:null,updatedAt:now()};
-          const [written]=await tx.update(erpCredential).set(next).where(eq(erpCredential.connectionId,id)).returning();
-          if(!written||erpCanonical(written)!==erpCanonical(next))throw erpConflict('ERP 凭据撤回未完整保存');await exactCredential(tx,next);}
+      let next=credential;
+      if(operation==='revoke' && credential){
+        next={...credential,state:'revoked',refreshLeaseHash:null,refreshLeaseExpiresAt:null,updatedAt:now()};
+        const [written]=await tx.update(erpCredential).set(next).where(eq(erpCredential.connectionId,id)).returning();
+        if(!written||erpCanonical(written)!==erpCanonical(next))throw erpConflict('ERP 凭据撤回未完整保存');
+        await exactCredential(tx,next);
       }
       await this.audit(tx,actor,id,operation);await exactConnection(tx,expected);
-      return {connection:dto(expected),...(capability?{callback_urls:this.urls(origin!,id,capability),capability_once:true}:{})};
+      if(erpCanonical(await credentialForUpdate(tx,id))!==erpCanonical(next))throw erpConflict('ERP 连接凭据已变化');
+      if(state)await exactState(tx,state);
+      return {connection:dto(expected,next,state),...(capability?{callback_urls:this.urls(origin!,id,capability),capability_once:true}:{})};
     });
   }
   async auth(actor:Actor,idValue:unknown){
@@ -289,7 +298,7 @@ export class ErpConnectionService {
       await exactState(tx,state);
       if((await readErpConfig(tx,this.env)).revision!==config.revision || credential.expiresAt<=now())throw erpConflict();
       await assertErpBindings(tx,expected,config);
-      return {connection:dto(expected,next),shops:observed};
+      return {connection:dto(expected,next,state),shops:observed};
     });
   }
 }

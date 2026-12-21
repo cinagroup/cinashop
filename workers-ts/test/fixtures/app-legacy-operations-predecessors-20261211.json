@@ -4857,9 +4857,9 @@
       "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
       "file": "workers-ts/src/services/erp/ErpConnectionService.ts",
       "current": {
-        "bytes": 26284,
-        "sha256": "e763ac34bb792b25efc47737b942262ab07915e759339cb1f7f637de5e00333c",
-        "gitBlobSha1": "06c32d3735e144768707b70a7cfa7bc621642b81"
+        "bytes": 26645,
+        "sha256": "8de063152d2e5ce5a8d8255e40cb5e6ddfcd64f26d28509dd58dffa8d79003c0",
+        "gitBlobSha1": "786f0c749d0f84f1135aa3ae93824f120e4b067a"
       },
       "predecessor": {
         "bytes": 22447,
@@ -4884,107 +4884,127 @@
         },
         {
           "offset": 1752,
-          "afterBytes": 831,
-          "beforeUtf8": ""
+          "afterBytes": 1193,
+          "beforeUtf8": "function dto(row:ErpConnectionRow,credential?:ErpCredentialRow) {\n  validateErpConnection(row);return {id:row.id,name:row.name,provider:row.provider,state:row.state,revision:row.revision,app_key:row.appKey,\n"
         },
         {
-          "offset": 3197,
+          "offset": 3096,
+          "afterBytes": 81,
+          "beforeUtf8": "    authorized:credential?.state==='usable'&&(credential.expiresAt>now()),expires_at:credential?.expiresAt??null,needs_reauth:!credential||credential.state!=='usable'||credential.expiresAt<=now()};\n"
+        },
+        {
+          "offset": 3235,
           "afterBytes": 525,
           "beforeUtf8": "  const row=erpObject(value),access=erpText(row.access_token,'ERP 授权凭据',4096),refresh=erpText(row.refresh_token,'ERP 刷新凭据',4096);\n  const expires=erpInteger(row.expires_in,'ERP 授权有效期',60,366*86400);\n  return {access,refresh,issuedAt,expiresAt:issuedAt+expires,refreshAfter:issuedAt+Math.max(1,expires-Math.min(48*3600,Math.floor(expires/5)))};\n"
         },
         {
-          "offset": 5719,
+          "offset": 5757,
           "afterBytes": 108,
           "beforeUtf8": "      await loadAdminAuthorityLiveActor(tx,actor,permission);\n"
         },
         {
-          "offset": 5931,
+          "offset": 5969,
           "afterBytes": 76,
           "beforeUtf8": "      const result=await work(tx);await loadAdminAuthorityLiveActor(tx,actor,permission);\n"
         },
         {
-          "offset": 6786,
+          "offset": 6824,
           "afterBytes": 193,
           "beforeUtf8": ""
         },
         {
-          "offset": 7306,
+          "offset": 7344,
           "afterBytes": 315,
           "beforeUtf8": "      const credentials=await tx.select().from(erpCredential);\n"
         },
         {
-          "offset": 7961,
-          "afterBytes": 429,
+          "offset": 7999,
+          "afterBytes": 307,
           "beforeUtf8": "      return {list:rows.map(row=>dto(row,credentials.find(value=>value.connectionId===row.id))),configuration};\n"
         },
         {
-          "offset": 13777,
+          "offset": 10934,
+          "afterBytes": 389,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 11929,
+          "afterBytes": 461,
+          "beforeUtf8": "      if(operation==='revoke'){\n        const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,id)).limit(1).for('update',{noWait:true});\n        if(credential){const next={...credential,state:'revoked' as const,refreshLeaseHash:null,refreshLeaseExpiresAt:null,updatedAt:now()};\n          const [written]=await tx.update(erpCredential).set(next).where(eq(erpCredential.connectionId,id)).returning();\n          if(!written||erpCanonical(written)!==erpCanonical(next))throw erpConflict('ERP 凭据撤回未完整保存');await exactCredential(tx,next);}\n"
+        },
+        {
+          "offset": 12480,
+          "afterBytes": 309,
+          "beforeUtf8": "      return {connection:dto(expected),...(capability?{callback_urls:this.urls(origin!,id,capability),capability_once:true}:{})};\n"
+        },
+        {
+          "offset": 14132,
           "afterBytes": 163,
           "beforeUtf8": "      const [readback]=await tx.select().from(erpAuthState).where(eq(erpAuthState.stateHash,saved.stateHash)).limit(1);\n      if(!readback||erpCanonical(readback)!==erpCanonical(saved))throw erpConflict('ERP 授权状态回读不一致');\n"
         },
         {
-          "offset": 14210,
+          "offset": 14565,
           "afterBytes": 508,
           "beforeUtf8": ""
         },
         {
-          "offset": 15703,
+          "offset": 16058,
           "afterBytes": 504,
           "beforeUtf8": "      if(!before||before.state!=='issued'||before.expiresAt<=now()||before.appKey!==config.appKey||!erpEqualHash(before.credentialFingerprint,config.fingerprint))throw new ForbiddenException('ERP 授权状态无效或已使用');\n      const actor:Actor={id:before.actorId,authVersion:before.actorAuthVersion,expiresAt:before.actorExpiresAt};await loadAdminAuthorityLiveActor(tx,actor,ERP_CONNECTION_MANAGE);\n"
         },
         {
-          "offset": 16432,
+          "offset": 16787,
           "afterBytes": 825,
           "beforeUtf8": "      const expected={...before,state:'exchanging' as const,codeHash:erpSha256(code),exchangeLeaseHash:erpSha256(lease),leaseExpiresAt:now()+30};\n"
         },
         {
-          "offset": 17380,
+          "offset": 17735,
           "afterBytes": 680,
           "beforeUtf8": "      const [fresh]=await tx.select().from(erpAuthState).where(eq(erpAuthState.stateHash,stateHash)).limit(1);\n      if(!written||!fresh||erpCanonical(written)!==erpCanonical(expected)||erpCanonical(fresh)!==erpCanonical(expected))throw erpConflict('ERP 授权领取结果不一致');\n      await loadAdminAuthorityLiveActor(tx,actor,ERP_CONNECTION_MANAGE);await exactConnection(tx,connection);assertAdminAuthoritySession(actor);\n      return {actor,config,connection,state:expected};\n"
         },
         {
-          "offset": 18443,
+          "offset": 18798,
           "afterBytes": 139,
           "beforeUtf8": "        if(config.revision!==admission.config.revision||connection.revision!==admission.connection.revision)throw erpConflict();\n"
         },
         {
-          "offset": 18726,
+          "offset": 19081,
           "afterBytes": 396,
           "beforeUtf8": "        if(!stateRow||stateRow.state!=='exchanging'||!erpEqualHash(stateRow.exchangeLeaseHash??'',erpSha256(lease))||stateRow.leaseExpiresAt!<=now()||stateRow.expiresAt<=now())throw erpConflict('ERP 授权领取已过期');\n        const [before]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,connection.id)).limit(1).for('update',{noWait:true});\n"
         },
         {
-          "offset": 20334,
+          "offset": 20689,
           "afterBytes": 1120,
           "beforeUtf8": "        const [freshState]=await tx.select().from(erpAuthState).where(eq(erpAuthState.stateHash,stateHash)).limit(1);\n        if(!written||!freshState||erpCanonical(written)!==erpCanonical(finalState)||erpCanonical(freshState)!==erpCanonical(finalState))throw erpConflict('ERP 授权完成回读不一致');\n        await this.audit(tx,admission.actor,connection.id,'authorize');await exactCredential(tx,saved);await exactConnection(tx,connection);\n"
         },
         {
-          "offset": 22418,
+          "offset": 22773,
           "afterBytes": 294,
           "beforeUtf8": "      const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,id)).limit(1).for('share',{noWait:true});\n      if(!credential||credential.state!=='usable'||credential.expiresAt<=now()||credential.appKey!==config.appKey||!erpEqualHash(credential.credentialFingerprint,config.fingerprint))throw unavailable();\n      return new ErpSecretCodec(this.env).open(credential.accessTokenSealed,erpCredentialAad(connection,credential.version,'access'));\n"
         },
         {
-          "offset": 23281,
+          "offset": 23636,
           "afterBytes": 74,
           "beforeUtf8": "      const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,id)).limit(1).for('share',{noWait:true});\n      if(!credential||credential.state!=='usable'||credential.expiresAt<=now()||!erpEqualHash(credential.credentialFingerprint,config.fingerprint))throw unavailable();\n"
         },
         {
-          "offset": 23507,
+          "offset": 23862,
           "afterBytes": 63,
           "beforeUtf8": "      return {config,connection,credential,accessToken};\n"
         },
         {
-          "offset": 23706,
+          "offset": 24061,
           "afterBytes": 624,
           "beforeUtf8": "    for(let offset=0;offset<requested.length;offset+=50){const result=await this.provider.query('shops',{...admission.config,accessToken:admission.accessToken},{shop_ids:requested.slice(offset,offset+50),page_index:1,page_size:50},now());\n      if(!Array.isArray(result.shops)||result.has_next===true||result.shops.length>50)throw unavailable();\n      for(const item of result.shops){const shop=erpObject(item),shopId=erpInteger(shop.shop_id,'ERP 店铺');if(!requested.includes(shopId)||observed.some(row=>row.shopId===shopId))throw unavailable();\n        observed.push({shopId,name:erpText(shop.shop_name??'','ERP 店铺名称',128,true)});}}\n"
         },
         {
-          "offset": 24732,
+          "offset": 25087,
           "afterBytes": 353,
           "beforeUtf8": "      if(config.revision!==admission.config.revision||before.revision!==revision)throw erpConflict();\n      const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,id)).limit(1).for('update',{noWait:true});\n      if(!credential||erpCanonical(credential)!==erpCanonical(admission.credential)||credential.expiresAt<=now())throw erpConflict();\n"
         },
         {
-          "offset": 25885,
-          "afterBytes": 385,
+          "offset": 26240,
+          "afterBytes": 391,
           "beforeUtf8": "      await this.audit(tx,actor,id,'bind-shops');await exactCredential(tx,next);await exactConnection(tx,expected);return {connection:dto(expected,next),shops:observed};\n"
         }
       ]

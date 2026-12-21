@@ -440,3 +440,75 @@ it.each(['claim','release','retry','authorization'] as const)('rolls back deferr
     }else expect(await read()).toStrictEqual(before);
   }finally{await f.exec('DROP TRIGGER late_receipt ON erp_operation; DROP FUNCTION alter_receipt()');}
 });
+
+async function change(operation:'rotate'|'disable'|'revoke',revision:number){
+  const input={revision,...(operation==='revoke'?{reason:'合成撤回'}:{})};
+  return (await f.request(directory+'/'+id+'/'+operation,manage,'POST',JSON.stringify(input))).json<any>();
+}
+async function listed(){
+  const result=await (await f.request(directory,view)).json<any>();
+  expect(result.status).toBe(200);
+  expect(JSON.stringify(result)).not.toMatch(/PRIVATE|cap=/);
+  return result.data.list[0];
+}
+it('rotates all four URLs without losing the grant or duplicating a committed stock adjustment',async()=>{
+  await enrollStock();
+  vi.mocked(fetch).mockImplementation(async()=>inventory());
+  expect((await push()).status).toBe(200);
+  const original=await rows();
+  const rotated=await change('rotate',3);
+  expect(rotated.status).toBe(200);
+  expect(rotated.data.connection).toStrictEqual(await listed());
+  expect(rotated.data.connection).toMatchObject({revision:4,capability_version:2,authorized:true,needs_reauth:false});
+  for(const key of Object.keys(urls) as (keyof typeof urls)[]){
+    const before=new URL(urls[key]),after=new URL(rotated.data.callback_urls[key]);
+    expect(after.pathname).toBe(before.pathname);
+    expect(after.searchParams.get('cap')).not.toBe(before.searchParams.get('cap'));
+  }
+  expect((await push()).status).toBe(403);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  urls=rotated.data.callback_urls;
+  expect((await push()).status).toBe(200);
+  expect(await rows()).toStrictEqual(original);
+  expect(await f.db.select().from(storeProductStockRecord)).toHaveLength(1);
+  const disabled=await change('disable',4);
+  expect(disabled.data.connection).toStrictEqual(await listed());
+  expect((await push()).status).toBe(403);
+  expect((await token()).status).toBe(403);
+  const revoked=await change('revoke',5);
+  expect(revoked.data.connection).toStrictEqual(await listed());
+  expect(revoked.data.connection).toMatchObject({revision:6,state:'revoked',authorized:false});
+  expect(await rows()).toMatchObject([{state:'revoked'}]);
+  expect((await push()).status).toBe(403);
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+it.each(['revoke','rotate'] as const)('rolls back a credential changed by the %s audit',async operation=>{
+  await authorizeShop();
+  const snapshot=async()=>[await connection(),await rows(),await logs()];
+  const before=await snapshot();
+  await f.exec(`CREATE FUNCTION alter_erp_credential() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN UPDATE erp_credential SET state='usable',version=version+1; RETURN NEW; END $$;
+    CREATE TRIGGER alter_credential_on_log AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION alter_erp_credential()`);
+  try{
+    expect((await change(operation,3)).status).toBe(409);
+    expect(await snapshot()).toStrictEqual(before);
+  }finally{await f.exec('DROP TRIGGER alter_credential_on_log ON system_log; DROP FUNCTION alter_erp_credential()');}
+});
+
+it('allows revocation before authorization',async()=>{
+  const rotated=await change('rotate',1);
+  expect(rotated.data.connection).toStrictEqual(await listed());
+  expect(rotated.data.connection).toMatchObject({authorized:false,needs_reauth:true,expires_at:null});
+  expect((await change('revoke',2)).data.connection).toStrictEqual(await listed());
+  expect(await rows()).toEqual([]);
+  expect(fetch).not.toHaveBeenCalled();
+});
+it('can still revoke a connection after loss of its grant',async()=>{
+  await authorizeShop();
+  await f.db.update(erpAuthState).set({state:'failed',errorCode:'invalidated'});
+  const revoked=await change('revoke',3);
+  expect(revoked.data.connection).toStrictEqual(await listed());
+  expect(revoked.data.connection).toMatchObject({state:'revoked',authorized:false});
+  expect(await rows()).toMatchObject([{state:'revoked'}]);
+  expect(fetch).not.toHaveBeenCalled();
+});
