@@ -1,0 +1,232 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { eq } from 'drizzle-orm';
+import { Hono } from 'hono';
+import { afterAll,beforeAll,beforeEach,expect,it,vi } from 'vitest';
+import type { AppVariables,Env } from '@/env';
+import { errorHandler } from '@/middleware/error';
+import { erpAuthState,erpConnection,erpCredential } from '@/models/erp';
+import { systemAdmin,systemConfig,systemLog,systemMenus,systemRole,systemStore,systemSupplier } from '@/models/schema';
+import { erpapiRoutes } from '@/routes/erpapi';
+import { erpPopSign,erpSha256 } from '@/services/erp/ErpProtocol';
+import { createToken,md5 } from '@/utils/jwt';
+import { adminLegacyHttp } from './helpers/adminLegacyHttp';
+
+const {session}=vi.hoisted(()=>({session:vi.fn()}));
+vi.mock('@/lib/di',async original=>({...await original<typeof import('@/lib/di')>(),createAdminDatabaseSession:session}));
+const manage='erp.connection.manage',secret='erp.connection.secret.read',view='erp.connection.view';
+const roles=[manage,secret,view,manage+',user.view',secret+',user.view','9401','9402'];
+const directory='/adminapi/erp/connections';
+const appKey='synthetic_app',appSecret='PRIVATE-app-secret';
+const origin='https://callback.example.test';
+const app=new Hono<{Bindings:Env;Variables:AppVariables}>();
+const jwt=new Map<string,string>();
+let f:Awaited<ReturnType<typeof adminLegacyHttp>>,id:string;
+beforeAll(async()=>{
+  vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('No live ERP network'));
+  f=await adminLegacyHttp([systemConfig,systemStore,systemSupplier,systemLog],roles);
+  session.mockReturnValue(f.session);
+  f.env.ERP_CONFIG_KEY=Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
+  f.env.ERP_CALLBACK_ORIGIN=origin;
+  await f.exec(readFileSync(resolve(import.meta.dirname,'../src/migrations/maintenance/0181_erp_connection_lifecycle.sql'),'utf8'));
+  await f.db.insert(systemConfig).values(Object.entries({erp_open:'1',erp_type:'1',jst_appkey:appKey,
+    jst_appsecret:appSecret,jst_default_shopid:'8'}).map(([menuName,value])=>({menuName,value:JSON.stringify(value)})));
+  await f.db.insert(systemMenus).values([manage,secret].map((uniqueAuth,i)=>({
+    id:9401+i,type:1,access:1,authType:2,methods:'GET',apiUrl:'erpapi/auth'+(i?'/access_token':''),uniqueAuth,
+  })));
+  for(const admin of await f.db.select().from(systemAdmin)){
+    jwt.set(roles[admin.id-8100],(await createToken(admin.id,'admin',md5(admin.pwd),f.env.APP_KEY)).token);
+    if([8103,8104].includes(admin.id))await f.db.update(systemAdmin).set({divisionId:8}).where(eq(systemAdmin.id,admin.id));
+  }
+  app.use('*',async(c,next)=>{c.set('container',f.session.container);await next();});
+  app.route('/erpapi',erpapiRoutes);
+  app.onError(errorHandler);
+},30000);
+afterAll(async()=>{await f?.close();vi.restoreAllMocks();});
+beforeEach(async()=>{
+  vi.mocked(fetch).mockReset().mockRejectedValue(Error('Unexpected network'));
+  await f.exec('TRUNCATE erp_operation,erp_credential,erp_auth_state,erp_connection,system_log');
+  await f.db.update(systemRole).set({rules:manage}).where(eq(systemRole.id,8100));
+  const created=await (await f.request(directory,manage,'POST',JSON.stringify({name:'合成平台'}))).json<any>();
+  expect(created).toMatchObject({status:200,data:{capability_once:true,connection:{state:'enrolled',revision:1}}});
+  id=created.data.connection.id;
+});
+async function get(path:string,role?:string,method='GET',extra:Record<string,string>={}){
+  const response=await app.request(origin+'/erpapi/'+path,{method,headers:{
+    ...(role?{Authorization:'Bearer '+jwt.get(role)}:{}),...extra}},f.env);
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+  const raw=await response.text();
+  if(path.startsWith('auth/call_back?'))expect(response.status).toBe(JSON.parse(raw).code===0?200:JSON.parse(raw).status);
+  if(!path.startsWith('auth/access_token?')||role!==secret)expect(raw).not.toContain('PRIVATE');
+  return JSON.parse(raw);
+}
+const auth=(role=manage)=>get('auth?connection='+id,role);
+const token=(role=secret)=>get('auth/access_token?connection='+id,role);
+async function issue(){
+  const result=await auth();
+  expect(result).toMatchObject({status:200,data:{'0':{app_key:appKey,charset:'utf-8'}}});
+  const params=result.data['0'];
+  const url=new URL(result.data.jump_url);
+  expect(url.origin+url.pathname).toBe('https://openweb.jushuitan.com/auth');
+  expect(Object.fromEntries(url.searchParams)).toStrictEqual({...params,timestamp:String(params.timestamp)});
+  expect(params.sign).toBe(erpPopSign(params,appSecret));
+  expect(params.state).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  return params.state as string;
+}
+function callback(state:string,code:string,valid=true){
+  const params={app_key:appKey,state,code};
+  return get('auth/call_back?'+new URLSearchParams({...params,sign:erpPopSign(params,valid?appSecret:'wrong')}));
+}
+const success=(suffix:string)=>Response.json({code:0,data:{access_token:'PRIVATE-access-'+suffix,
+  refresh_token:'PRIVATE-refresh-'+suffix,expires_in:3600}});
+const rows=()=>f.db.select().from(erpCredential);
+const connection=async()=>(await f.db.select().from(erpConnection))[0];
+const states=()=>f.db.select().from(erpAuthState);
+const logs=()=>f.db.select().from(systemLog).orderBy(systemLog.id);
+
+it('exchanges one signed callback and keeps the encrypted token outside ordinary management and audit responses',async()=>{
+  const state=await issue();
+  expect(await states()).toMatchObject([{stateHash:erpSha256(state),state:'issued',actorId:8100,connectionId:id}]);
+  expect((await callback(state,'PRIVATE-code',false)).status).toBe(403);
+  expect(fetch).not.toHaveBeenCalled();
+  vi.mocked(fetch).mockResolvedValueOnce(success('one'));
+  expect(await callback(state,'PRIVATE-code')).toEqual({code:0});
+  const [url,options]=vi.mocked(fetch).mock.calls[0];
+  expect(url).toBe('https://openapi.jushuitan.com/openWeb/auth/accessToken');
+  expect(options).toMatchObject({method:'POST',redirect:'manual'});
+  const form=Object.fromEntries(new URLSearchParams(String(options!.body)));
+  expect(form).toMatchObject({app_key:appKey,code:'PRIVATE-code',grant_type:'authorization_code',charset:'utf-8'});
+  expect(form.sign).toBe(erpPopSign(form,appSecret));
+  expect(await states()).toMatchObject([{state:'consumed',exchangeLeaseHash:null,codeHash:erpSha256('PRIVATE-code')}]);
+  expect(await rows()).toMatchObject([{version:1,state:'usable',authStateHash:erpSha256(state),
+    accessTokenSealed:expect.stringMatching(/^erp:v1:/),refreshTokenSealed:expect.stringMatching(/^erp:v1:/)}]);
+  for(const role of [manage,view,'9402'])expect((await token(role)).status).not.toBe(200);
+  expect(await token()).toStrictEqual({status:200,msg:'PRIVATE-access-one'});
+  expect((await callback(state,'PRIVATE-code')).status).toBe(403);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const list=await (await f.request(directory,view)).json<any>();
+  expect(list.data.list).toMatchObject([{id,authorized:true}]);
+  expect(JSON.stringify([await states(),await rows(),await logs(),list])).not.toMatch(/PRIVATE|cap=/);
+  expect((await logs()).map(row=>JSON.parse(row.action).operation)).toEqual(['enroll','authorize']);
+});
+it('rejects an older outstanding link once another callback for the same revision has committed',async()=>{
+  const older=await issue(),newer=await issue();
+  vi.mocked(fetch).mockResolvedValueOnce(success('new')).mockResolvedValueOnce(success('old'));
+  expect(await callback(newer,'PRIVATE-new')).toEqual({code:0});
+  const before=await rows();
+  expect((await callback(older,'PRIVATE-old')).status).toBe(409);
+  expect(await rows()).toEqual(before);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(await token()).toEqual({status:200,msg:'PRIVATE-access-new'});
+});
+it('blocks division-scoped management and credential disclosure even with named grants',async()=>{
+  for(const role of [roles[3],secret,view,'9401'])expect((await auth(role)).status,role).not.toBe(200);
+  expect(await states()).toEqual([]);
+  const state=await issue();
+  vi.mocked(fetch).mockResolvedValueOnce(success('one'));
+  expect(await callback(state,'PRIVATE-code')).toEqual({code:0});
+  expect((await token(roles[4])).status).not.toBe(200);
+});
+it('rejects a changed state after the provider call and never publishes its credential',async()=>{
+  const state=await issue();
+  vi.mocked(fetch).mockImplementationOnce(async()=>{
+    await f.db.update(erpAuthState).set({codeHash:'c'.repeat(64)}).where(eq(erpAuthState.stateHash,erpSha256(state)));
+    return success('drift');
+  });
+  expect((await callback(state,'PRIVATE-code')).status).toBe(409);
+  expect(await rows()).toEqual([]);
+  expect(await states()).toMatchObject([{state:'failed',errorCode:'authorization_incomplete'}]);
+  expect(await logs()).toHaveLength(1);
+});
+
+async function bind(revision:number){
+  return (await f.request(directory+'/'+id+'/bindings',manage,'PUT',JSON.stringify({
+    revision,bindings:[{provider_shop_id:8,store_id:0,supplier_id:0}],
+  }))).json<any>();
+}
+it('keeps in-flight codes exclusive without holding the SQL transaction over the exchange',async()=>{
+  const first=await issue(),second=await issue();
+  let competing:unknown;
+  vi.mocked(fetch).mockImplementationOnce(async()=>{
+    competing=await callback(second,'PRIVATE-other');
+    return success('won');
+  });
+  expect(await callback(first,'PRIVATE-one')).toEqual({code:0});
+  expect(competing).toMatchObject({status:409});
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(await token()).toEqual({status:200,msg:'PRIVATE-access-won'});
+});
+it('requires a new binding for the replacement account and rejects reused codes without an exchange',async()=>{
+  const state=await issue();
+  vi.mocked(fetch).mockResolvedValueOnce(success('one'));
+  expect(await callback(state,'PRIVATE-initial')).toEqual({code:0});
+  expect(await connection()).toMatchObject({revision:2,state:'enrolled',bindings:[]});
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({code:0,data:{shops:[{shop_id:8,shop_name:'平台'}],has_next:false}}));
+  expect(await bind(2)).toMatchObject({status:200,data:{connection:{revision:3,state:'active',scope_revision:2}}});
+  const fresh=await issue();
+  expect((await callback(fresh,'PRIVATE-initial')).status).toBe(409);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  vi.mocked(fetch).mockResolvedValueOnce(success('two'));
+  expect(await callback(fresh,'PRIVATE-next')).toEqual({code:0});
+  expect(await connection()).toMatchObject({revision:4,state:'enrolled',bindings:[],scopeRevision:3,shopObservationHash:null});
+  expect(await rows()).toMatchObject([{version:2,authStateHash:erpSha256(fresh),shopObservationHash:null}]);
+  expect((await bind(3)).status).toBe(409);
+  expect(await token()).toEqual({status:200,msg:'PRIVATE-access-two'});
+  expect(fetch).toHaveBeenCalledTimes(3);
+});
+it.each(['role','division','failure','connection','lease'] as const)('does not acknowledge a failed exchange after %s drift',async mode=>{
+  const state=await issue();
+  const original=await connection();
+  vi.mocked(fetch).mockImplementationOnce(async()=>{
+    if(mode==='role')await f.db.update(systemRole).set({rules:view}).where(eq(systemRole.id,8100));
+    if(mode==='division')await f.db.update(systemAdmin).set({divisionId:5}).where(eq(systemAdmin.id,8100));
+    if(mode==='failure')return Response.json({code:0,data:{access_token:'PRIVATE-incomplete'}});
+    if(mode==='connection')await f.db.update(erpConnection).set({name:'中途变化'});
+    if(mode==='lease')await f.db.update(erpAuthState).set({leaseExpiresAt:Math.floor(Date.now()/1000)+200});
+    return success('bad');
+  });
+  try{
+    const result=await callback(state,'PRIVATE-code');
+    expect(result.status).toBe(mode==='role'||mode==='division'?403:mode==='failure'?503:409);
+    expect(await states()).toMatchObject([{state:'failed',exchangeLeaseHash:null,errorCode:'authorization_incomplete'}]);
+    expect(await rows()).toEqual([]);
+    expect(await logs()).toHaveLength(1);
+    if(mode!=='connection')expect(await connection()).toEqual(original);
+  }finally{
+    await f.db.update(systemAdmin).set({divisionId:0}).where(eq(systemAdmin.id,8100));
+  }
+});
+it.each(['issued','consumed'] as const)('rolls back downstream changes to an %s authorization record',async phase=>{
+  const mutation=phase==='issued'?
+    "UPDATE erp_auth_state SET error_code='tampered' WHERE state_hash=NEW.state_hash;":
+    "UPDATE erp_auth_state SET code_hash=repeat('1',64) WHERE state='consumed';";
+  const table=phase==='issued'?'erp_auth_state':'system_log';
+  await f.exec(`CREATE FUNCTION erp_auth_corrupt() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN ${mutation} RETURN NEW; END $$;
+    CREATE CONSTRAINT TRIGGER erp_auth_corrupt AFTER INSERT ON ${table}
+    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION erp_auth_corrupt()`);
+  try{
+    if(phase==='issued'){
+      expect((await auth()).status).toBe(409);
+      expect(await states()).toEqual([]);
+    }else{
+      const state=await issue();
+      vi.mocked(fetch).mockResolvedValueOnce(success('bad'));
+      expect((await callback(state,'PRIVATE-code')).status).toBe(409);
+      expect(await states()).toMatchObject([{state:'failed'}]);
+    }
+    expect(await rows()).toEqual([]);
+    expect(await logs()).toHaveLength(1);
+    expect((await connection()).revision).toBe(1);
+  }finally{await f.exec(`DROP TRIGGER erp_auth_corrupt ON ${table}; DROP FUNCTION erp_auth_corrupt()`);}
+});
+it('never returns or binds a credential without its original consumed authorization',async()=>{
+  const state=await issue();
+  vi.mocked(fetch).mockResolvedValueOnce(success('one'));
+  expect(await callback(state,'PRIVATE-code')).toEqual({code:0});
+  await f.db.update(erpAuthState).set({state:'failed',errorCode:'invalidated'});
+  expect((await token()).status).toBe(503);
+  expect((await bind(2)).status).toBe(503);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});

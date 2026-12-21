@@ -1,11 +1,12 @@
-import { desc,eq } from 'drizzle-orm';
+import { and,desc,eq,gt,inArray,or,sql } from 'drizzle-orm';
 import { withTx,type Container,type DbClient } from '@/lib/di';
 import { systemAdmin,systemLog } from '@/models/schema';
 import { erpAuthState,erpConnection,erpCredential,type ErpShopBinding } from '@/models/erp';
 import { acquireAdminAuthorityWriteBarrier,assertAdminAuthoritySession,loadAdminAuthorityLiveActor,type AdminAuthorityActor } from '@/services/admin/AdminAuthorityWriteService';
-import { BadRequestException,ForbiddenException,ServiceUnavailableException } from '@/utils/errors';
+import { AuthException,BadRequestException,ForbiddenException,HttpApiException,RateLimitException,ServiceUnavailableException } from '@/utils/errors';
 import { erpId,erpInteger,erpObject,erpOnly,erpText } from './ErpInput';
 import { erpCapabilityHash,erpCanonical,erpEqualHash,erpEqualSign,erpOrderedQuery,erpPopSign,erpRandomToken,erpSha256 } from './ErpProtocol';
+import { readErpAuthorization,usableErpAuthorization } from './ErpAuthorization';
 import { ErpProviderClient } from './ErpProviderPolicy';
 import { ErpSecretCodec } from './ErpSecretCodec';
 import { assertErpBindings,assertErpStateReady,erpCallbackOrigin,erpConflict,erpCredentialAad,erpDeadlines,erpPrivateCapabilityUrl,
@@ -16,15 +17,31 @@ type Actor=AdminAuthorityActor;
 type CredentialInput=typeof erpCredential.$inferInsert;
 const now=()=>Math.floor(Date.now()/1000);
 const unavailable=()=>new ServiceUnavailableException('ERP 授权状态尚未就绪，请重新授权');
+async function platformActor(tx:DbClient,actor:Actor,permission:string){
+  const live=await loadAdminAuthorityLiveActor(tx,actor,permission);
+  if(live.divisionId!==0 || (live.level!==0 && !live.keys.has(permission)))
+    throw new ForbiddenException('仅限授权的平台管理员操作 ERP 连接');
+}
+async function exactState(tx:DbClient,expected:typeof erpAuthState.$inferSelect){
+  const [fresh]=await tx.select().from(erpAuthState).where(eq(erpAuthState.stateHash,expected.stateHash)).limit(1);
+  if(!fresh || erpCanonical(fresh)!==erpCanonical(expected))throw erpConflict('ERP 授权状态回读不一致');
+}
+async function credentialForUpdate(tx:DbClient,id:string){
+  const [row]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,id)).limit(1).for('update',{noWait:true});
+  return row??null;
+}
 function dto(row:ErpConnectionRow,credential?:ErpCredentialRow) {
   validateErpConnection(row);return {id:row.id,name:row.name,provider:row.provider,state:row.state,revision:row.revision,app_key:row.appKey,
     capability_version:row.capabilityVersion,scope_revision:row.scopeRevision,bindings:row.bindings,created_at:row.createdAt,updated_at:row.updatedAt,
     authorized:credential?.state==='usable'&&(credential.expiresAt>now()),expires_at:credential?.expiresAt??null,needs_reauth:!credential||credential.state!=='usable'||credential.expiresAt<=now()};
 }
 function tokenResponse(value:unknown,issuedAt:number) {
-  const row=erpObject(value),access=erpText(row.access_token,'ERP 授权凭据',4096),refresh=erpText(row.refresh_token,'ERP 刷新凭据',4096);
-  const expires=erpInteger(row.expires_in,'ERP 授权有效期',60,366*86400);
-  return {access,refresh,issuedAt,expiresAt:issuedAt+expires,refreshAfter:issuedAt+Math.max(1,expires-Math.min(48*3600,Math.floor(expires/5)))};
+  try {
+    const row=erpObject(value),access=erpText(row.access_token,'ERP 授权凭据',4096),refresh=erpText(row.refresh_token,'ERP 刷新凭据',4096);
+    if(!access.trim()||!refresh.trim()||access!==access.trim()||refresh!==refresh.trim())throw unavailable();
+    const expires=erpInteger(row.expires_in,'ERP 授权有效期',60,366*86400);
+    return {access,refresh,issuedAt,expiresAt:issuedAt+expires,refreshAfter:issuedAt+Math.max(1,expires-Math.min(48*3600,Math.floor(expires/5)))};
+  }catch{throw unavailable();}
 }
 async function exactConnection(tx:DbClient,expected:ErpConnectionRow):Promise<void>{
   const [saved]=await tx.select().from(erpConnection).where(eq(erpConnection.id,expected.id)).limit(1);
@@ -50,9 +67,10 @@ export class ErpConnectionService {
     assertAdminAuthoritySession(actor);
     return withTx(this.container,async tx=>{
       await acquireAdminAuthorityWriteBarrier(tx);await assertErpStateReady(tx);await lockErpConfig(tx);await lockErpScope(tx);
-      await loadAdminAuthorityLiveActor(tx,actor,permission);
+      await platformActor(tx,actor,permission);
+      await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
       const [baseline]=await tx.select().from(systemAdmin).where(eq(systemAdmin.id,actor.id)).limit(1);
-      const result=await work(tx);await loadAdminAuthorityLiveActor(tx,actor,permission);
+      const result=await work(tx);await platformActor(tx,actor,permission);
       const [fresh]=await tx.select().from(systemAdmin).where(eq(systemAdmin.id,actor.id)).limit(1);
       if(!baseline||!fresh||erpCanonical(baseline)!==erpCanonical(fresh))throw erpConflict('ERP 操作不能改写管理员账号');
       assertAdminAuthoritySession(actor);return result;
@@ -62,15 +80,27 @@ export class ErpConnectionService {
     const value={adminId:actor.id,path:`erp/connections/${id}`,page:'ERP 连接',method:'POST',type:'erp_connection',action:JSON.stringify({connection_id:id,operation}),addTime:now()};
     const [saved]=await tx.insert(systemLog).values(value).returning();
     if(!saved||Object.entries(value).some(([key,item])=>saved[key as keyof typeof saved]!==item))throw erpConflict('ERP 审计写入不一致');
+    const [fresh]=await tx.select().from(systemLog).where(eq(systemLog.id,saved.id));
+    if(!fresh || erpCanonical(fresh)!==erpCanonical(saved))throw erpConflict('ERP 审计回读不一致');
   }
   async list(actor:Actor){
     return this.adminTx(actor,ERP_CONNECTION_VIEW,async tx=>{
       const rows=await tx.select().from(erpConnection).orderBy(desc(erpConnection.createdAt),erpConnection.id).limit(101);
       if(rows.length>100)throw new ServiceUnavailableException('ERP 连接目录超过100项，请先整理');
-      const credentials=await tx.select().from(erpCredential);
+      const credentials=rows.length?await tx.select().from(erpCredential)
+        .where(inArray(erpCredential.connectionId,rows.map(row=>row.id))):[];
+      const states=credentials.length?await tx.select().from(erpAuthState)
+        .where(inArray(erpAuthState.stateHash,credentials.map(c=>c.authStateHash))):[];
       let configuration:{ready:boolean;app_key:string;default_shop_id:number|null}={ready:false,app_key:'',default_shop_id:null};
       try{const config=await readErpConfig(tx,this.env);configuration={ready:true,app_key:config.appKey,default_shop_id:config.defaultShopId};}catch{/* Redacted management remains available for revocation. */}
-      return {list:rows.map(row=>dto(row,credentials.find(value=>value.connectionId===row.id))),configuration};
+      const timestamp=now();
+      const list=rows.map(row=>{
+        const credential=credentials.find(c=>c.connectionId===row.id);
+        const state=states.find(s=>s.stateHash===credential?.authStateHash);
+        const authorized=!!credential && usableErpAuthorization(row,credential,state,timestamp);
+        return {...dto(row,credential),authorized,needs_reauth:!authorized};
+      });
+      return {list,configuration};
     });
   }
   async create(actor:Actor,value:unknown){
@@ -123,12 +153,22 @@ export class ErpConnectionService {
       if(stateRow.expiresAt<=timestamp)throw new ForbiddenException('ERP 授权登录已过期');
       const [saved]=await tx.insert(erpAuthState).values(stateRow).returning();if(!saved||erpCanonical(saved)!==erpCanonical(stateRow))throw erpConflict('ERP 授权状态未完整保存');
       const parameters:Record<string,string|number>={app_key:config.appKey,timestamp,state,charset:'utf-8'};parameters.sign=erpPopSign(parameters,config.appSecret);
-      const [readback]=await tx.select().from(erpAuthState).where(eq(erpAuthState.stateHash,saved.stateHash)).limit(1);
-      if(!readback||erpCanonical(readback)!==erpCanonical(saved))throw erpConflict('ERP 授权状态回读不一致');
+      await exactState(tx,saved);await exactConnection(tx,connection);
+      if((await readErpConfig(tx,this.env)).revision!==config.revision)throw erpConflict();
       return {'0':parameters,jump_url:`https://openweb.jushuitan.com/auth?${new URLSearchParams(Object.entries(parameters).map(([key,item])=>[key,String(item)])).toString()}`,expires_at:stateRow.expiresAt};
     });
   }
   async authCallback(rawUrl:string):Promise<void>{
+    try {await this.exchangeOnce(rawUrl);}
+    catch(error){
+      // A callback must not acknowledge a failed exchange through the normal
+      // HTTP 200 Admin error envelope, including expired or revoked sessions.
+      if(error instanceof HttpApiException || error instanceof RateLimitException)throw error;
+      if(error instanceof AuthException)throw new ForbiddenException('ERP 授权会话已失效');
+      throw unavailable();
+    }
+  }
+  private async exchangeOnce(rawUrl:string):Promise<void>{
     const entries=erpOrderedQuery(rawUrl),query=new Map(entries);
     if(entries.some(([key])=>!['app_key','code','state','sign','timestamp'].includes(key)))throw new BadRequestException('ERP 授权回调包含未知参数');
     const state=erpText(query.get('state'),'ERP 授权状态',43),code=erpText(query.get('code'),'ERP 授权代码',1024),stateHash=erpCapabilityHash(state),lease=erpRandomToken();
@@ -137,25 +177,42 @@ export class ErpConnectionService {
       const config=await readErpConfig(tx,this.env);
       if(query.get('app_key')!==config.appKey||!erpEqualSign(query.get('sign')??'',erpPopSign(Object.fromEntries(entries),config.appSecret)))throw new ForbiddenException('ERP 授权签名无效');
       const [before]=await tx.select().from(erpAuthState).where(eq(erpAuthState.stateHash,stateHash)).limit(1).for('update',{noWait:true});
-      if(!before||before.state!=='issued'||before.expiresAt<=now()||before.appKey!==config.appKey||!erpEqualHash(before.credentialFingerprint,config.fingerprint))throw new ForbiddenException('ERP 授权状态无效或已使用');
-      const actor:Actor={id:before.actorId,authVersion:before.actorAuthVersion,expiresAt:before.actorExpiresAt};await loadAdminAuthorityLiveActor(tx,actor,ERP_CONNECTION_MANAGE);
+      if(!before||before.state!=='issued'||before.createdAt>now()||before.expiresAt<=now()||before.appKey!==config.appKey||
+        before.requiredPermission!==ERP_CONNECTION_MANAGE||before.errorCode!==null||!erpEqualHash(before.credentialFingerprint,config.fingerprint))throw new ForbiddenException('ERP 授权状态无效或已使用');
+      const actor:Actor={id:before.actorId,authVersion:before.actorAuthVersion,expiresAt:before.actorExpiresAt};await platformActor(tx,actor,ERP_CONNECTION_MANAGE);
       const connection=await readErpConnection(tx,before.connectionId,config,false,true);
       if(connection.revision!==before.connectionRevision||connection.capabilityVersion!==before.capabilityVersion)throw erpConflict();
-      const expected={...before,state:'exchanging' as const,codeHash:erpSha256(code),exchangeLeaseHash:erpSha256(lease),leaseExpiresAt:now()+30};
+      const codeHash=erpSha256(code);
+      // Serialize claims on this connection without holding a transaction
+      // across provider I/O. A second link cannot consume a code in flight.
+      const [conflict]=await tx.select({id:erpAuthState.stateHash}).from(erpAuthState)
+        .where(and(eq(erpAuthState.connectionId,connection.id),or(eq(erpAuthState.codeHash,codeHash),
+          and(eq(erpAuthState.state,'exchanging'),gt(erpAuthState.leaseExpiresAt,now()))))).limit(1);
+      if(conflict)throw erpConflict('ERP 授权代码已使用或连接正在授权');
+      const credential=await credentialForUpdate(tx,connection.id);
+      if(credential?.refreshLeaseHash)throw erpConflict();
+      const expected={...before,state:'exchanging' as const,codeHash,exchangeLeaseHash:erpSha256(lease),leaseExpiresAt:now()+30};
       const [written]=await tx.update(erpAuthState).set(expected).where(eq(erpAuthState.stateHash,stateHash)).returning();
-      const [fresh]=await tx.select().from(erpAuthState).where(eq(erpAuthState.stateHash,stateHash)).limit(1);
-      if(!written||!fresh||erpCanonical(written)!==erpCanonical(expected)||erpCanonical(fresh)!==erpCanonical(expected))throw erpConflict('ERP 授权领取结果不一致');
-      await loadAdminAuthorityLiveActor(tx,actor,ERP_CONNECTION_MANAGE);await exactConnection(tx,connection);assertAdminAuthoritySession(actor);
-      return {actor,config,connection,state:expected};
+      if(!written||erpCanonical(written)!==erpCanonical(expected))throw erpConflict('ERP 授权领取结果不一致');
+      await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
+      await exactState(tx,expected);await platformActor(tx,actor,ERP_CONNECTION_MANAGE);
+      await exactConnection(tx,connection);
+      if((await readErpConfig(tx,this.env)).revision!==config.revision ||
+        erpCanonical(await credentialForUpdate(tx,connection.id))!==erpCanonical(credential) ||
+        expected.expiresAt<=now() || expected.leaseExpiresAt<=now())throw erpConflict();
+      assertAdminAuthoritySession(actor);
+      return {actor,config,connection,state:expected,credential};
     });
     try{
       const issuedAt=now(),tokens=tokenResponse(await this.provider.exchange(admission.config,code,issuedAt),issuedAt),codec=new ErpSecretCodec(this.env);
       await this.adminTx(admission.actor,ERP_CONNECTION_MANAGE,async tx=>{
         const config=await readErpConfig(tx,this.env),connection=await readErpConnection(tx,admission.connection.id,config,false,true);
-        if(config.revision!==admission.config.revision||connection.revision!==admission.connection.revision)throw erpConflict();
+        if(config.revision!==admission.config.revision||erpCanonical(connection)!==erpCanonical(admission.connection))throw erpConflict();
         const [stateRow]=await tx.select().from(erpAuthState).where(eq(erpAuthState.stateHash,stateHash)).limit(1).for('update',{noWait:true});
-        if(!stateRow||stateRow.state!=='exchanging'||!erpEqualHash(stateRow.exchangeLeaseHash??'',erpSha256(lease))||stateRow.leaseExpiresAt!<=now()||stateRow.expiresAt<=now())throw erpConflict('ERP 授权领取已过期');
-        const [before]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,connection.id)).limit(1).for('update',{noWait:true});
+        if(!stateRow||erpCanonical(stateRow)!==erpCanonical(admission.state)||issuedAt>now()||
+           admission.state.leaseExpiresAt<=now()||stateRow.expiresAt<=now())throw erpConflict('ERP 授权领取已过期');
+        const before=await credentialForUpdate(tx,connection.id);
+        if(erpCanonical(before)!==erpCanonical(admission.credential))throw erpConflict('ERP 凭据已变化');
         const version=(before?.version??0)+1;
         const expected:CredentialInput={connectionId:connection.id,version,appKey:config.appKey,credentialFingerprint:config.fingerprint,
           accessTokenSealed:await codec.seal(tokens.access,erpCredentialAad(connection,version,'access')),refreshTokenSealed:await codec.seal(tokens.refresh,erpCredentialAad(connection,version,'refresh')),
@@ -165,9 +222,18 @@ export class ErpConnectionService {
         if(!saved||erpCanonical(saved)!==erpCanonical(expected))throw erpConflict('ERP 授权凭据未完整保存');
         const finalState={...stateRow,state:'consumed' as const,consumedAt:now(),exchangeLeaseHash:null,leaseExpiresAt:null};
         const [written]=await tx.update(erpAuthState).set(finalState).where(eq(erpAuthState.stateHash,stateHash)).returning();
-        const [freshState]=await tx.select().from(erpAuthState).where(eq(erpAuthState.stateHash,stateHash)).limit(1);
-        if(!written||!freshState||erpCanonical(written)!==erpCanonical(finalState)||erpCanonical(freshState)!==erpCanonical(finalState))throw erpConflict('ERP 授权完成回读不一致');
-        await this.audit(tx,admission.actor,connection.id,'authorize');await exactCredential(tx,saved);await exactConnection(tx,connection);
+        if(!written||erpCanonical(written)!==erpCanonical(finalState))throw erpConflict('ERP 授权完成回读不一致');
+        // Consume the connection revision too. Prior links become obsolete,
+        // and the new account has not yet proved ownership of any shop.
+        const next:ErpConnectionRow={...connection,revision:connection.revision+1,state:'enrolled',
+          bindings:[],shopObservationHash:null,scopeRevision:connection.scopeRevision+(connection.state==='active'?1:0),
+          updatedAt:now(),updatedBy:admission.actor.id};
+        const [updated]=await tx.update(erpConnection).set(next).where(eq(erpConnection.id,next.id)).returning();
+        if(!updated||erpCanonical(updated)!==erpCanonical(next))throw erpConflict();
+        await this.audit(tx,admission.actor,connection.id,'authorize');
+        await exactCredential(tx,saved);await exactConnection(tx,next);await exactState(tx,finalState);
+        if((await readErpConfig(tx,this.env)).revision!==config.revision || admission.state.leaseExpiresAt<=now() ||
+           stateRow.expiresAt<=now() || issuedAt>now())throw erpConflict();
       });
     }catch(error){await this.failAuthState(stateHash,erpSha256(lease));throw error;}
   }
@@ -178,9 +244,10 @@ export class ErpConnectionService {
   async accessToken(actor:Actor,idValue:unknown):Promise<string>{
     const id=erpId(idValue);return this.adminTx(actor,ERP_CONNECTION_SECRET_READ,async tx=>{
       const config=await readErpConfig(tx,this.env),connection=await readErpConnection(tx,id,config,false);
-      const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,id)).limit(1).for('share',{noWait:true});
-      if(!credential||credential.state!=='usable'||credential.expiresAt<=now()||credential.appKey!==config.appKey||!erpEqualHash(credential.credentialFingerprint,config.fingerprint))throw unavailable();
-      return new ErpSecretCodec(this.env).open(credential.accessTokenSealed,erpCredentialAad(connection,credential.version,'access'));
+      const {credential}=await readErpAuthorization(tx,connection);
+      const access=await new ErpSecretCodec(this.env).open(credential.accessTokenSealed,erpCredentialAad(connection,credential.version,'access'));
+      if(credential.expiresAt<=now())throw unavailable();
+      return access;
     });
   }
   async bind(actor:Actor,idValue:unknown,value:unknown){
@@ -188,10 +255,9 @@ export class ErpConnectionService {
     const admission=await this.adminTx(actor,ERP_CONNECTION_MANAGE,async tx=>{
       const config=await readErpConfig(tx,this.env),connection=await readErpConnection(tx,id,config,false);
       if(connection.revision!==revision)throw erpConflict();await assertErpBindings(tx,{...connection,bindings},config);
-      const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,id)).limit(1).for('share',{noWait:true});
-      if(!credential||credential.state!=='usable'||credential.expiresAt<=now()||!erpEqualHash(credential.credentialFingerprint,config.fingerprint))throw unavailable();
+      const {credential,state}=await readErpAuthorization(tx,connection);
       const accessToken=await new ErpSecretCodec(this.env).open(credential.accessTokenSealed,erpCredentialAad(connection,credential.version,'access'));
-      return {config,connection,credential,accessToken};
+      return {config,connection,credential,state,accessToken};
     });
     const requested=[...new Set(bindings.map(binding=>binding.providerShopId))],observed:Array<{shopId:number;name:string}>=[];
     for(let offset=0;offset<requested.length;offset+=50){const result=await this.provider.query('shops',{...admission.config,accessToken:admission.accessToken},{shop_ids:requested.slice(offset,offset+50),page_index:1,page_size:50},now());
@@ -202,16 +268,20 @@ export class ErpConnectionService {
     const hash=erpSha256(erpCanonical(observed.sort((a,b)=>a.shopId-b.shopId)));
     return this.adminTx(actor,ERP_CONNECTION_MANAGE,async tx=>{
       const config=await readErpConfig(tx,this.env),before=await readErpConnection(tx,id,config,false,true);
-      if(config.revision!==admission.config.revision||before.revision!==revision)throw erpConflict();
-      const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,id)).limit(1).for('update',{noWait:true});
-      if(!credential||erpCanonical(credential)!==erpCanonical(admission.credential)||credential.expiresAt<=now())throw erpConflict();
+      if(config.revision!==admission.config.revision||erpCanonical(before)!==erpCanonical(admission.connection))throw erpConflict();
+      const {credential,state}=await readErpAuthorization(tx,before,true);
+      if(erpCanonical(credential)!==erpCanonical(admission.credential)||erpCanonical(state)!==erpCanonical(admission.state))throw erpConflict();
       const expected:ErpConnectionRow={...before,bindings,state:'active',scopeRevision:before.scopeRevision+1,revision:before.revision+1,shopObservationHash:hash,updatedAt:now(),updatedBy:actor.id};
       await assertErpBindings(tx,expected,config);
       const [saved]=await tx.update(erpConnection).set(expected).where(eq(erpConnection.id,id)).returning();
       if(!saved||erpCanonical(saved)!==erpCanonical(expected))throw erpConflict('ERP 店铺授权未完整保存');
       const next={...credential,shopObservationHash:hash,updatedAt:now()};const [savedCredential]=await tx.update(erpCredential).set(next).where(eq(erpCredential.connectionId,id)).returning();
       if(!savedCredential||erpCanonical(savedCredential)!==erpCanonical(next))throw erpConflict('ERP 店铺凭据未完整保存');
-      await this.audit(tx,actor,id,'bind-shops');await exactCredential(tx,next);await exactConnection(tx,expected);return {connection:dto(expected,next),shops:observed};
+      await this.audit(tx,actor,id,'bind-shops');await exactCredential(tx,next);await exactConnection(tx,expected);
+      await exactState(tx,state);
+      if((await readErpConfig(tx,this.env)).revision!==config.revision || credential.expiresAt<=now())throw erpConflict();
+      await assertErpBindings(tx,expected,config);
+      return {connection:dto(expected,next),shops:observed};
     });
   }
 }
