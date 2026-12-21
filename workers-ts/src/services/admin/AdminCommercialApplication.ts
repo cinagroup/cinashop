@@ -1,5 +1,5 @@
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
-import { parseLevelActivationJson } from './AdminLevelActivationInput';
+import { parseBusinessJson } from '@/utils/business-json';
 import { ServiceUnavailableException, ValidateException } from '@/utils/errors';
 
 const fields = new Set(['company_name','domain_name','order_id','phone','label','captcha']);
@@ -28,7 +28,7 @@ function field(value: unknown, max: number, required?: string) {
  * Host, the submitted domain, a browser token or a caller-supplied label. */
 export async function readCommercialApplication(request: Request, version: string) {
   if (!version || !/^[A-Za-z0-9._+-]{1,64}$/u.test(version)) throw unavailable();
-  const body = await legacyWriteBody(request, 4096);
+  const body = await legacyWriteBody(request, 4096, parseBusinessJson);
   if (Object.keys(body).some(key => !fields.has(key))) throw invalid();
   const company_name = field(body.company_name, 128, '请填写公司名称');
   const domain = field(body.domain_name, 253, '请填写授权域名');
@@ -47,7 +47,7 @@ export async function readCommercialApplication(request: Request, version: strin
 export function confirmCommercialApplication(raw: string) {
   if (!raw || raw.length > 16384) throw unavailable();
   let result: unknown;
-  try { result = parseLevelActivationJson(raw); }
+  try { result = parseBusinessJson(raw); }
   catch { throw unavailable(); }
   if (!result || typeof result !== 'object' || Array.isArray(result) || !Object.hasOwn(result, 'status'))
     throw unavailable();

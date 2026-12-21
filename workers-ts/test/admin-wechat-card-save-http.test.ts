@@ -217,3 +217,16 @@ it.each(['contradiction','activation','http','success-message'])('keeps the rese
   expect(await f.db.select().from(wechatCard)).toEqual([]);
   expect((await f.db.select().from(systemLog)).map(r => r.action.split(':')[0])).toEqual(['pending']);
 });
+
+it.each(['1e-400','48001.000000000001'])('keeps an ambiguous numeric response %s pending', async code => {
+  reply = async path => {
+    if (path !== '/card/create') return Response.json({errcode:0});
+    const receipt = code === '1e-400' ? '"card_id":"ZX_PRIVATE_0421"' : '"errmsg":"private-failure"';
+    return new Response('{"errcode":' + code + ',' + receipt + '}', {headers:{'content-type':'application/json'}});
+  };
+  expect((await call()).status).toBe(503);
+  key = crypto.randomUUID();
+  expect((await call()).status).toBe(409);
+  expect(sent).toHaveLength(1);
+  expect(await f.db.select().from(wechatCard)).toEqual([]);
+});

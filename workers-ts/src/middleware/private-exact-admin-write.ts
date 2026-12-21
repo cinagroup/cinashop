@@ -30,12 +30,13 @@ export const privateExactAdminWrite = exactWrite(false);
 /** Only for old POST save/:id actions using literal 0 to create. */
 export const privateExactAdminSave = exactWrite(true);
 
-export async function legacyWriteBody(request: Request, limit: number): Promise<Record<string, unknown>> {
+export async function legacyWriteBody(request: Request, limit: number,
+  parse: (text: string) => unknown = parseLevelActivationJson): Promise<Record<string, unknown>> {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/iu.test(request.headers.get('content-type') ?? '')
     || request.headers.has('content-encoding')) throw new ValidateException('请提交 UTF-8 JSON');
   const text = await readBoundedUtf8Text(request, limit);
   let value: unknown;
-  try { value = parseLevelActivationJson(text); }
+  try { value = parse(text); }
   catch { throw new ValidateException('JSON 无效或字段重复'); }
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ValidateException('请提交 JSON 对象');
   return value as Record<string, unknown>;

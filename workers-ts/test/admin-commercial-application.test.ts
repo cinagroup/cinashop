@@ -51,3 +51,9 @@ it('separates acceptance, refusal and uncertain responses without echoing vendor
     '{"status":0}','{"status":200}'+' '.repeat(16384)])
     expect(() => confirmCommercialApplication(raw)).toThrow(ServiceUnavailableException);
 });
+
+it('never treats a rounded product label or receipt status as an exact match', async () => {
+  const raw = JSON.stringify(form).slice(0,-1) + ',"label":3.00000000000000001}';
+  await expect(read(raw)).rejects.toThrow(ValidateException);
+  expect(() => confirmCommercialApplication('{"status":199.999999999999999999}')).toThrow(ServiceUnavailableException);
+});

@@ -219,6 +219,8 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 
 [合成用例](../test/admin-commercial-application.test.ts)同时固定迁移端收紧的边界。要求由已核对的安装身份提供版本，拒绝客户端跨版本指定 label、外带请求头字段、非规范小写域名、重复 JSON 键与非明确回执。旧服务把 status 400 视为失败，未给出成功状态完整枚举。解析器暂只接受数值 200，不能据此确认已经取得商业授权。缺服务商对请求头的身份约定、申请主体与订单的绑定、版本来源及重复提交核对依据。未接入 POST，未发送企业信息或申请。
 
+第 289 批只读复核已授权的同一服务方法。申请通过 HTTP 明文地址提交，服务的第三个传输参数来自内部身份逻辑。未获得服务商确认的 HTTPS 申请地址、请求头规则或无身份头的适用条件。不能只替换协议、透传后台令牌或跳过身份检查。申请解析现在检查原始数字，拒绝小数舍入后看似合法的版本标识与成功状态。未调用该地址。
+
 第 255 批后继续核对 [GET auth 和 POST auth_apply 的多店版目标](../audit/legacy-route-authority.json#L4434)。这两项仍在管理端待补中，未接通授权服务。
 
 - 公开标准版 [v4.6.0](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/Common.php#L46-L110) 和 [v6.0.0](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Common.php#L48-L88) 均按域名、版本和产品标识向服务商查询授权，通过后写入 cert_crmeb。该 GET 有数据库写入和授权凭据处理。前者还有域名替换重查，两个版本的重查行为不同。多店版的产品标识、授权域名绑定、密钥保存与撤销均需独立证明，不能由请求 Host 直接决定授权主体。

@@ -1,6 +1,6 @@
 import type { Env } from '@/env';
 import { buildWechatCard, type Bonus, type WechatCardForm } from '@/services/admin/AdminWechatCardForm';
-import { parseLevelActivationJson } from '@/services/admin/AdminLevelActivationInput';
+import { parseBusinessJson } from '@/utils/business-json';
 import { readLegacyShareProvider } from '@/services/other/LegacyShareProviderRead';
 import { ServiceUnavailableException } from '@/utils/errors';
 import type { OfficialAccountCredentials } from './OfficialAccountRuntimeConfig';
@@ -47,7 +47,7 @@ export async function publishMemberCard(env: Env, credentials: OfficialAccountCr
       }, { timeout: 8000, json: 32768, image: 0 });
       if (!/^(application\/json|text\/plain)(;|$)/iu.test(response.headers.get('content-type') ?? '')) throw unavailable();
       if (response.status !== 200) throw unavailable();
-      const value = parseLevelActivationJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+      const value = parseBusinessJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
         .decode(await response.arrayBuffer()));
       if (!value || typeof value !== 'object' || Array.isArray(value)) throw unavailable();
       const result = value as Record<string,unknown>;
