@@ -129,6 +129,8 @@
 | 388 | `GET /supplierapi/order/offline_scan` | `v1.order.OtherOrder/offline_scan` | [平台收银码](admin-offline-order-read.md)依赖独立收款主体。缺本店收款归属、允许的码类型、渠道配置与是否生成新码的授权。 |
 | 390 | `GET /supplierapi/order/scan_list` | `v1.order.OtherOrder/scan_list` | [other_order](../src/models/schema/paid_membership.ts)有 store_id 和 staff_id，未见供应商外键。平台 type=3、paid=1 只确定业务状态，无法证明租户隔离。不能把门店 ID 当成供应商 ID。 |
 
+[多门店版供应商说明](https://doc.crmeb.com/pro/crmebprov4_0/40026)描述了供应商发货和与平台线下结算的流程。线下结算不能证明供应商拥有平台扫码收款的流水或收款码。仍需核对收款主体的映射和各主体的可见范围。
+
 ## 顾客资料，4 项均已接入
 
 [平台顾客读取](admin-user-legacy-reads.md)有独立权限和输出约束。[供应商权限表](../src/services/supplier/SupplierPermissionService.ts)没有通用 user 域。订单收件人、供应商自有标签元数据均不能证明可查看跨商户顾客档案。

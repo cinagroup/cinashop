@@ -216,6 +216,8 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 - 公开标准版 [v4.6.0](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/Common.php#L46-L110) 和 [v6.0.0](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Common.php#L48-L88) 均按域名、版本和产品标识向服务商查询授权，通过后写入 cert_crmeb。该 GET 有数据库写入和授权凭据处理。前者还有域名替换重查，两个版本的重查行为不同。多店版的产品标识、授权域名绑定、密钥保存与撤销均需独立证明，不能由请求 Host 直接决定授权主体。
 - [标准版申请](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Common.php#L93-L122)涉及企业、域名、电话等信息，默认产品标识与同版查询使用值不同。尚缺多店版申请主体、产品标识及重复提交处理合同。没有将公开版产品编号写入本项目，也未发送企业或站点数据。
 
+[多门店版去版权流程](https://doc.crmeb.com/pro/crmebprov2/7091)区分直接提交已有授权码和微信扫码登录。扫码后还要区分已经购买和需要生成订单的情况。[旧路由源](../audit/bargain-records-source-binding-20261027.json)中 route/admin.php 第 75 至 95 行把 `crmeb_verify` 描述为授权验证码，`crmeb_copyright` 的注释为查询，操作名为申请。页面流程无法确定验证码参数、具体接口是否写入凭据、订单与站点如何绑定，或支付成功的验证标准。保留这组待补，不将站点展示配置当作授权结果。
+
 ## ERP 库存跨批次重复上报
 
 [库存事件](../src/services/erp/ErpService.ts)以店铺及整批 SKU 编码和版本形成业务键。只要增减一行，整批键就会变化。原实现会接受在其他批次已提交的同版 SKU，即便该 SKU 的实物数量和锁定数量已同时变化。
@@ -297,3 +299,11 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 编号关联完成后，重试须重新取得相同的上游事实，再按各自流程核对未发货状态或真实退仓预留。原待匹配记录单独保留，关联记录只写入一次待核历史。退仓去重时仅单独排除这条已经验证的原记录，最多 50 条较早的处理中记录仍逐条核对。两个入口继续发送 503 待核结果，不自动退款，不修改支付、库存和预留。移除关联后不能重新领取旧记录。
 
 [合成 HTTP 回归](../test/legacy-erp-authorization-http.test.ts)核对建立关联、再次推送、移除关联、金额或退回运单变化以及审计触发器改写原回执。
+
+## ERP 整单商品与下单快照
+
+[合成 HTTP 回归](../test/legacy-erp-runtime-inventory.test.ts)复现了购物车快照 ID 与订单行不一致时首次发货和重放仍成功、取消仍进入待核的问题。[整单校验](../src/services/erp/ErpParcelIdentity.ts)现在检查行号、购买数量、商品、规格标识和编码。旧快照从 `productInfo.attrInfo.code` 取码，同时要求各处提供的标识一致。拒绝把数组转换为字符串。首次请求及重放的冲突均返回 409，不新增履约、待核记录或通知。
+
+[新下单](../src/services/order/StoreOrderCreateService.ts)只为适用的普通平台配送商品保存扣库存语句返回的 `sku.code`。不从报价或回调时的在售资料补码。旧订单没有编码时仍拒绝。新版快照须在同一事务中匹配[购买记录](../src/services/order/PurchaseOriginEvidence.ts)和[实物明细](../src/services/order/PurchasePhysicalOriginEvidence.ts)，包括购买人、行号、商品、规格、数量和积分。整单必须采用同一格式，禁止混入活动行和赠品。
+
+[待发货及取消](../src/services/erp/ErpPendingParcel.ts)、[已发货重放](../src/services/erp/ErpDeliveryService.ts)和[退仓](../src/services/erp/ErpReturnService.ts)共用校验。保留已支付、分配完成和 ERP 编号已关联等限制。取消和退仓仍只记录待核，回调不执行退款。合成测试使用延迟触发器在写回执时改变实物记录，三种操作都拒绝并回滚。[原生下单测试](../test/erp-checkout-parcel-postgres.test.ts)区分报价时、扣库存时及后续改码三个时点，须在专用 PG16 夹具运行。
