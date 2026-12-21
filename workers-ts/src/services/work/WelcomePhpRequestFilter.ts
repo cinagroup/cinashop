@@ -50,6 +50,18 @@ function platformValue(raw: Readonly<ConfigValue>): ConfigScalar {
   return unsupported();
 }
 
+// PHP filter_str returns the input for an empty rule set or explicitly
+// disabled mode 1. Active PCRE rules require the reviewed runtime below.
+export const inactiveWelcomeListFilter: TrustedCompatibilityFilter = {
+  compile(source) {
+    const data = platformValue(source.data) ?? '';
+    const mode = platformValue(source.type) ?? 3;
+    if (typeof data !== 'string' || ![1, 2, 3, '1', '2', '3'].includes(mode)) return unsupported();
+    if (data !== '' && data !== '0' && mode !== 1 && mode !== '1') return unsupported();
+    return { filterString: value => value };
+  },
+};
+
 export function createWelcomePhpRequestFilter(runtime: WelcomePhpFilterRuntime): TrustedCompatibilityFilter {
   if (!runtime || typeof runtime.resolveSysConfig !== 'function' || typeof runtime.engine?.compile !== 'function'
     || !runtime.profile || !runtime.limits) return unsupported();

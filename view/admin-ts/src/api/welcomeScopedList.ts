@@ -1,12 +1,9 @@
-import type { WelcomeWireRequest, WelcomeWireResponse, SessionHandle } from './welcomeCrudTransport';
+import type { WelcomeClientPorts, WelcomeWireResponse } from '../utils/welcomeCrudProtocol';
 
 /** Observation for display only. Neither scopeKey nor list metadata grants access. */
 export interface ScopedWelcomeRow { readonly id: number; readonly content: string | null; readonly type: number; readonly sort: number; readonly createTime: number; readonly members: readonly Readonly<{ userid: string; name: string | null }>[]; readonly revision: number; }
 export interface ScopedWelcomeList { readonly scopeKey: string; readonly list: readonly ScopedWelcomeRow[]; readonly count: number; readonly page: number; readonly limit: number; }
-export interface ScopedListPorts {
-  currentSession(): SessionHandle | null;
-  request(request: WelcomeWireRequest, session: SessionHandle): Promise<WelcomeWireResponse>;
-}
+export type ScopedListPorts = Pick<WelcomeClientPorts, 'currentSession' | 'request'>;
 const bad = (): never => { throw new Error('welcome_list_unavailable'); };
 function exact(value: unknown, keys: readonly string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) return bad();

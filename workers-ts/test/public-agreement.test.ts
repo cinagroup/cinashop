@@ -1,21 +1,32 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import { readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import type { Container } from "../src/lib/di";
 import type { AppVariables, Env } from "../src/env";
-import { agreement } from "../src/models/schema";
+import { agreement, legacyCache } from "../src/models/schema";
 import { getAgreement } from "../src/controllers/api/v1/PublicController";
 import { readAgreementByType, readVisibleAgreement } from "../src/services/user/PublicAgreementService";
 import { financePostgres } from "./helpers/financePostgres";
+
+const createContainer = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/di", async original => ({
+  ...await original<typeof import("@/lib/di")>(),
+  createContainer,
+}));
 
 describe("public PHP agreement contract", () => {
   let fixture: Awaited<ReturnType<typeof financePostgres>>;
   let container: Container;
 
   beforeAll(async () => {
-    fixture = await financePostgres([agreement]);
+    fixture = await financePostgres([agreement, legacyCache]);
     container = { db: fixture.db } as Container;
+    createContainer.mockReturnValue(container);
+    await fixture.db.insert(legacyCache).values([
+      { key: "user", result: JSON.stringify("用户协议") },
+      { key: "privacy", result: JSON.stringify("隐私政策") },
+    ]);
     await fixture.db.insert(agreement).values([
       { id: 1, type: 1, title: "会员服务协议", content: "<p>会员说明</p>", sort: 5, status: 1, addTime: 1700000000 },
       { id: 2, type: 2, title: "推广协议", content: "<p>推广说明</p>", sort: 2, status: 1, addTime: 1700000001 },
@@ -28,6 +39,24 @@ describe("public PHP agreement contract", () => {
     expect(routes).toContain('v1Routes.get("/agreement/:type", PublicController.getAgreement)');
     expect(routes).toContain('v1Routes.get("/user_agreement/:type", PublicController.getUserAgreement)');
   });
+
+  it("dispatches both omitted types as type 1 without conflating cache and table responses", async () => {
+    const { createApp } = await import("@/app");
+    const app = createApp();
+    const get = async (path: string) => {
+      const response = await app.request("/api/" + path, {}, {} as Env);
+      expect(response.status, path).toBe(200);
+      return response.json();
+    };
+    expect(await get("agreement")).toEqual(await get("agreement/1"));
+    expect(await get("agreement")).toMatchObject({
+      status: 200, data: { member_explain: { type: 1, title: "会员服务协议" } },
+    });
+    expect(await get("user_agreement")).toEqual(await get("user_agreement/1"));
+    expect(await get("user_agreement")).toMatchObject({ status: 200, data: { content: "用户协议", type: "1" } });
+    expect(await get("user_agreement/2")).toMatchObject({ status: 200, data: { content: "隐私政策", type: "2" } });
+    expect(await get("agreement/01")).toMatchObject({ status: 400, data: null });
+  }, 30000);
 
   it("returns exact-type rows with PHP field names and envelope", async () => {
     const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();

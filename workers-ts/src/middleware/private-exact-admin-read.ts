@@ -25,7 +25,7 @@ export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables
     if (!name || !/^[a-z0-9_]{1,64}$/u.test(name)) throw new ValidateException('配置标识无效');
     expected = '/adminapi/setting/config/get_system/' + name;
   }
-  const parameter = /\/:(id|qid|card_batch_id|type|uid|video_id)(?=\/(?:edit|status|refund_edit)$|$)/u.exec(expected);
+  const parameter = /\/:(id|qid|card_batch_id|type|uid|video_id)(?=\/(?:edit|status|refund_edit|decision-context)$|$)/u.exec(expected);
   if (parameter) {
     const id = c.req.param(parameter[1]);
     const couponScope = expected === '/adminapi/marketing/coupon/create/:type';
@@ -49,9 +49,10 @@ export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables
   catch { throw new ValidateException('读取参数编码无效'); }
   const seen = new Set<string>();
   for (const [key, value] of searchParams) {
-    // Only the two old array serializers may repeat a key. Their domain
+    // Only explicitly supported array serializers may repeat a key. Their domain
     // parsers also validate the values, length and mutually exclusive notations.
     const array = (expected === '/adminapi/work/group_template_chat' && key === 'time[]' && searchParams.getAll(key).length === 2)
+      || (expected === '/adminapi/work/welcome/list' && key === 'userids')
       || (expected === '/adminapi/export/storeProduct' && ['cate_id[]', 'brand_id[]', 'store_label_id[]'].includes(key));
     if (!key || (seen.has(key) && !array) || /[\p{Cc}]/u.test(key + value)) throw new ValidateException('读取参数无效或重复');
     seen.add(key);

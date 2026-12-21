@@ -1,0 +1,1983 @@
+{
+  "date": "2026-12-20",
+  "timezone": "America/Los_Angeles",
+  "repository": "cinagroup/cinashop",
+  "commit": "943540b8ac8d39703b0274c6508954e6437deffc",
+  "php": {
+    "formatVersion": 1,
+    "commit": "8ed2a5b139f9170dd11b0dff91803f2fd59e40a5",
+    "tree": "f5ad9067cdacf1f14202ff450e434be970388fbc",
+    "files": 14664,
+    "bytes": 313865557,
+    "treeListingSha256": "e5da92505019ef765b654d9ebee9cbf0fb1ff444018d52a2536e2771b576aae0",
+    "completeGitObjects": true,
+    "exactWorkingTree": true,
+    "hotwordsOriginals": 11,
+    "hotwordsFragments": 15,
+    "routeAuthorityFiles": 26,
+    "schemaAuthorityMatched": true,
+    "rawGitWorktreeUnmodified": true,
+    "legacyCodeExecuted": false,
+    "uniManualCrLfDerivativeSupplied": false
+  },
+  "method": "按请求方法及规范化路径比较六域。可执行是静态分类，未证明全部旧客户端、权限、数据或外部服务等价。",
+  "sourceDigests": {
+    "workers-ts/scripts/route-parity-audit.ts": "d2c44958ae1fa96fb95050cd0b9f7c11b01ac08db68ddfd66040aa148026fc92",
+    "workers-ts/audit/legacy-route-authority.json": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
+    "workers-ts/audit/legacy-route-decisions.json": "1108831bf6b9da4b6640c2b80d49da590bd5a169e607815958abad8b82f1cf74",
+    "workers-ts/audit/legacy-api-continuation-20261211.json": "2a1da1d892d6ec383f7709dd9d4faacca972e23dc30a57ca686c8380f1dc9cfe",
+    "workers-ts/src/routes/v1/index.ts": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
+    "workers-ts/src/routes/v2/index.ts": "aa5abd3da11d4dd291514e6e2fe12a6615b74ea0ab8e05c47a8441db5a518795",
+    "workers-ts/src/routes/adminapi.ts": "d13738c17e30bca42bde680f3418a30c0cb56da89096922a8bc632ae07ba8f3a",
+    "workers-ts/src/routes/supplierapi.ts": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
+    "workers-ts/src/routes/kefuapi.ts": "aa5d22d1efcb8d882981bad1232402b07a5181c5bc340e8330ee56ca1ec547dd",
+    "workers-ts/src/routes/outapi.ts": "29423ec72749778c88374fb4c4165d1fb4b451678f9dd8d10fb1ec1e9b85d38f",
+    "workers-ts/src/routes/erpapi.ts": "2f91e2e3c3157f184636e9c810a117761a8f1f2576c028834f30615e683e2060",
+    "view/admin-ts/src/router/index.ts": "9456c71eec9485416f5916d74ba9fd34217432bc98d55eb45881c915f4616957",
+    "view/pc-ts/src/router/index.ts": "4fe093574511facb163d0eb6401b1615b803471e3bcd105bb6e1f78e4fea95fc",
+    "view/supplier-ts/src/router.ts": "0edc3724523bacc019267e3b584cd1a44559e5f4ba3036a64c8f63d09491049f",
+    "view/kefu-ts/src/router/index.ts": "2c8cc7505ade169d594fced1d5decb57db105eb14653fa5d5681055cd633b165",
+    "view/uniapp-ts/src/pages.json": "74c2790e47dff1b7dadfba0d2ce5d17db9077bb191bcd9682a65358931e74f48",
+    "view/uniapp-ts/src/config/navigation.ts": "db82cf7c273b2830af3d85abdcd331e2c452c794cc242bc81876d56efa93cd40",
+    "workers-ts/src/services/content/FabRouteRegistry.ts": "1994201a7c60e4b6ef5132d315e2429af22715c34f4d08e80e5f2da0596cf512"
+  },
+  "scope": {
+    "api": {
+      "php": 457,
+      "ts": 1589,
+      "matched": 456,
+      "executableMatched": 450,
+      "unavailable": 6,
+      "missing": 1,
+      "retired": 1,
+      "actionableMissing": 0,
+      "coveragePercent": 99.8,
+      "executableCoveragePercent": 98.5,
+      "effectiveExecutableCoveragePercent": 98.7
+    },
+    "admin": {
+      "php": 1153,
+      "ts": 1872,
+      "matched": 1135,
+      "executableMatched": 1120,
+      "unavailable": 15,
+      "missing": 18,
+      "retired": 0,
+      "actionableMissing": 18,
+      "coveragePercent": 98.4,
+      "executableCoveragePercent": 97.1,
+      "effectiveExecutableCoveragePercent": 97.1
+    },
+    "supplier": {
+      "php": 182,
+      "ts": 245,
+      "matched": 166,
+      "executableMatched": 166,
+      "unavailable": 0,
+      "missing": 16,
+      "retired": 12,
+      "actionableMissing": 4,
+      "coveragePercent": 91.2,
+      "executableCoveragePercent": 91.2,
+      "effectiveExecutableCoveragePercent": 97.6
+    },
+    "kefu": {
+      "php": 63,
+      "ts": 70,
+      "matched": 60,
+      "executableMatched": 60,
+      "unavailable": 0,
+      "missing": 3,
+      "retired": 3,
+      "actionableMissing": 0,
+      "coveragePercent": 95.2,
+      "executableCoveragePercent": 95.2,
+      "effectiveExecutableCoveragePercent": 100
+    },
+    "out": {
+      "php": 41,
+      "ts": 41,
+      "matched": 41,
+      "executableMatched": 41,
+      "unavailable": 0,
+      "missing": 0,
+      "retired": 0,
+      "actionableMissing": 0,
+      "coveragePercent": 100,
+      "executableCoveragePercent": 100,
+      "effectiveExecutableCoveragePercent": 100
+    },
+    "erp": {
+      "php": 8,
+      "ts": 8,
+      "matched": 8,
+      "executableMatched": 4,
+      "unavailable": 4,
+      "missing": 0,
+      "retired": 0,
+      "actionableMissing": 0,
+      "coveragePercent": 100,
+      "executableCoveragePercent": 50,
+      "effectiveExecutableCoveragePercent": 50
+    },
+    "total": {
+      "php": 1904,
+      "ts": 3825,
+      "matched": 1866,
+      "executableMatched": 1841,
+      "unavailable": 25,
+      "missing": 38,
+      "retired": 16,
+      "actionableMissing": 22,
+      "coveragePercent": 98,
+      "executableCoveragePercent": 96.7,
+      "effectiveExecutableCoveragePercent": 97.5
+    }
+  },
+  "sameScanner": {
+    "ed9f12727f793abb7ced65de568c4eb1f739dde0": {
+      "php": 1904,
+      "ts": 3118,
+      "matched": 1164,
+      "executableMatched": 1139,
+      "unavailable": 25,
+      "missing": 740,
+      "retired": 16,
+      "actionableMissing": 724,
+      "coveragePercent": 61.1,
+      "executableCoveragePercent": 59.8,
+      "effectiveExecutableCoveragePercent": 60.3
+    },
+    "4e599caadaf5143a9fa8f490230aafa3d0c581ea": {
+      "php": 1904,
+      "ts": 3533,
+      "matched": 1579,
+      "executableMatched": 1554,
+      "unavailable": 25,
+      "missing": 325,
+      "retired": 16,
+      "actionableMissing": 309,
+      "coveragePercent": 82.9,
+      "executableCoveragePercent": 81.6,
+      "effectiveExecutableCoveragePercent": 82.3
+    },
+    "workspaceIncludingUncommitted": {
+      "php": 1904,
+      "ts": 3539,
+      "matched": 1585,
+      "executableMatched": 1560,
+      "unavailable": 25,
+      "missing": 319,
+      "retired": 16,
+      "actionableMissing": 303,
+      "coveragePercent": 83.2,
+      "executableCoveragePercent": 81.9,
+      "effectiveExecutableCoveragePercent": 82.6
+    },
+    "943540b8ac8d39703b0274c6508954e6437deffc": {
+      "php": 1904,
+      "ts": 3825,
+      "matched": 1866,
+      "executableMatched": 1841,
+      "unavailable": 25,
+      "missing": 38,
+      "retired": 16,
+      "actionableMissing": 22,
+      "coveragePercent": 98,
+      "executableCoveragePercent": 96.7,
+      "effectiveExecutableCoveragePercent": 97.5
+    }
+  },
+  "historicalLedger": {
+    "file": "workers-ts/audit/legacy-api-continuation-20261211.json",
+    "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
+    "before": {
+      "php": 1904,
+      "ts": 3110,
+      "matched": 1156,
+      "executableMatched": 1135,
+      "retired": 16,
+      "unavailable": 21,
+      "actionableMissing": 732
+    },
+    "after": {
+      "php": 1904,
+      "ts": 3817,
+      "matched": 1858,
+      "executableMatched": 1837,
+      "retired": 16,
+      "unavailable": 21,
+      "actionableMissing": 30
+    },
+    "erpCountedAsMissingInLedger": [
+      "GET /erpapi/auth",
+      "GET /erpapi/auth/access_token",
+      "GET /erpapi/auth/call_back",
+      "GET /erpapi/product/syncProduct",
+      "POST /erpapi/order/cancel_callback",
+      "POST /erpapi/order/deliver_callback",
+      "POST /erpapi/refund/receive_callback",
+      "POST /erpapi/stock/callback"
+    ],
+    "newOperationsBySurface": {
+      "api": 4,
+      "admin": 671,
+      "supplier": 27,
+      "kefu": 0,
+      "out": 0,
+      "erp": 0
+    }
+  },
+  "groupCounts": {
+    "legacy_captcha": 3,
+    "legacy_refund": 3,
+    "admin_empty": 7,
+    "admin_common_defined": 5,
+    "admin_common_incomplete": 6,
+    "wecom": 15,
+    "supplier_test": 2,
+    "supplier_cashier": 2,
+    "erp_review": 4
+  },
+  "groupNotes": {
+    "admin_empty": "管理端空动作。核实调用方后决定是否正式退役。",
+    "admin_common_defined": "Common 中有同名声明。补齐授权主体、请求、响应及副作用依据。",
+    "admin_common_incomplete": "Common 及其直接父类未查到对应方法。先核实旧实现与真实调用。",
+    "supplier_test": "供应商 Test 控制器文件缺失。确认是否有调用或退役依据。",
+    "supplier_cashier": "供应商线下收银控制器缺失。先证明商户归属和授权范围。",
+    "wecom": "企微远端操作仍由 remoteWriteUnavailable 拦截。按租户复核凭据、投递与重复请求处理。",
+    "legacy_captcha": "旧验证码响应业务码 410。核对客户端切换到 Turnstile 的情况。",
+    "legacy_refund": "旧退款写入返回 410。核对新入口、主动或拆单场景及历史回执。",
+    "erp_review": "审计器强制排除。已有条件执行路径，按导入、发货、取消、退仓分别复核。"
+  },
+  "openOperations": [
+    {
+      "operation": "GET /api/sms_captcha",
+      "phpSource": "route/api.php#L41",
+      "phpTarget": "v1.Login/captcha",
+      "staticStatus": "unavailable",
+      "group": "legacy_captcha",
+      "tsRegistration": "v1Routes.get(\"/sms_captcha\", LoginController.smsCaptchaUnavailable)"
+    },
+    {
+      "operation": "GET /api/ajcaptcha",
+      "phpSource": "route/api.php#L51",
+      "phpTarget": "v1.Login/ajcaptcha",
+      "staticStatus": "unavailable",
+      "group": "legacy_captcha",
+      "tsRegistration": "v1Routes.get(\"/ajcaptcha\", LoginController.ajcaptchaUnavailable)"
+    },
+    {
+      "operation": "POST /api/ajcheck",
+      "phpSource": "route/api.php#L53",
+      "phpTarget": "v1.Login/ajcheck",
+      "staticStatus": "unavailable",
+      "group": "legacy_captcha",
+      "tsRegistration": "v1Routes.post(\"/ajcheck\", LoginController.ajcaptchaUnavailable)"
+    },
+    {
+      "operation": "POST /api/admin/order/refund",
+      "phpSource": "route/api.php#L751",
+      "phpTarget": "admin.order.StoreOrder/refund",
+      "staticStatus": "unavailable",
+      "group": "legacy_refund",
+      "tsRegistration": "v1Routes.post(\"/admin/order/refund\", privateRefundOperationResponse, adminAuth, adminRefundMutationUnavailable)"
+    },
+    {
+      "operation": "POST /api/admin/order/refund_agree/:id",
+      "phpSource": "route/api.php#L752",
+      "phpTarget": "admin.order.StoreOrder/agreeRefund",
+      "staticStatus": "unavailable",
+      "group": "legacy_refund",
+      "tsRegistration": "v1Routes.post(\"/admin/order/refund_agree/:id\", privateRefundOperationResponse, adminAuth, adminRefundMutationUnavailable)"
+    },
+    {
+      "operation": "POST /api/admin/order/open/refund/:id",
+      "phpSource": "route/api.php#L760",
+      "phpTarget": "admin.order.StoreOrder/open_order_refund",
+      "staticStatus": "unavailable",
+      "group": "legacy_refund",
+      "tsRegistration": "v1Routes.post(\"/admin/order/open/refund/:id\", privateRefundOperationResponse, adminAuth, adminRefundMutationUnavailable)"
+    },
+    {
+      "operation": "GET /adminapi/index",
+      "phpSource": "route/admin.php#L51",
+      "phpTarget": "Test/index",
+      "staticStatus": "actionableMissing",
+      "group": "admin_empty"
+    },
+    {
+      "operation": "GET /adminapi/check_auth",
+      "phpSource": "route/admin.php#L75",
+      "phpTarget": "Common/check_auth",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_defined"
+    },
+    {
+      "operation": "POST /adminapi/auth_apply",
+      "phpSource": "route/admin.php#L77",
+      "phpTarget": "Common/auth_apply",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_defined"
+    },
+    {
+      "operation": "GET /adminapi/crmeb_copyright",
+      "phpSource": "route/admin.php#L79",
+      "phpTarget": "Common/crmeb_copyright",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_defined"
+    },
+    {
+      "operation": "GET /adminapi/auth",
+      "phpSource": "route/admin.php#L81",
+      "phpTarget": "Common/auth",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_defined"
+    },
+    {
+      "operation": "GET /adminapi/crmeb_verify",
+      "phpSource": "route/admin.php#L83",
+      "phpTarget": "Common/crmeb_verify",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_incomplete"
+    },
+    {
+      "operation": "POST /adminapi/crmeb_login",
+      "phpSource": "route/admin.php#L85",
+      "phpTarget": "Common/crmeb_login",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_incomplete"
+    },
+    {
+      "operation": "POST /adminapi/crmeb_order",
+      "phpSource": "route/admin.php#L87",
+      "phpTarget": "Common/crmeb_order",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_incomplete"
+    },
+    {
+      "operation": "GET /adminapi/crmeb_order/:orderId",
+      "phpSource": "route/admin.php#L89",
+      "phpTarget": "Common/crmeb_order_info",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_incomplete"
+    },
+    {
+      "operation": "POST /adminapi/crmeb_pay",
+      "phpSource": "route/admin.php#L91",
+      "phpTarget": "Common/crmeb_pay",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_incomplete"
+    },
+    {
+      "operation": "GET /adminapi/crmeb_product",
+      "phpSource": "route/admin.php#L93",
+      "phpTarget": "Common/crmeb_product",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_incomplete"
+    },
+    {
+      "operation": "POST /adminapi/copyright",
+      "phpSource": "route/admin.php#L95",
+      "phpTarget": "Common/saveCopyright",
+      "staticStatus": "actionableMissing",
+      "group": "admin_common_defined"
+    },
+    {
+      "operation": "GET /adminapi/setting/order_data/:id",
+      "phpSource": "route/admin.php#L1884",
+      "phpTarget": "v1.system.config.SystemGroupData",
+      "staticStatus": "actionableMissing",
+      "group": "admin_empty"
+    },
+    {
+      "operation": "GET /adminapi/setting/sign_data/:id",
+      "phpSource": "route/admin.php#L1894",
+      "phpTarget": "v1.system.config.SystemGroupData",
+      "staticStatus": "actionableMissing",
+      "group": "admin_empty"
+    },
+    {
+      "operation": "GET /adminapi/setting/usermenu_data/:id",
+      "phpSource": "route/admin.php#L1904",
+      "phpTarget": "v1.system.config.SystemGroupData",
+      "staticStatus": "actionableMissing",
+      "group": "admin_empty"
+    },
+    {
+      "operation": "GET /adminapi/setting/poster_data/:id",
+      "phpSource": "route/admin.php#L1914",
+      "phpTarget": "v1.system.config.SystemGroupData",
+      "staticStatus": "actionableMissing",
+      "group": "admin_empty"
+    },
+    {
+      "operation": "GET /adminapi/setting/seckill_data/:id",
+      "phpSource": "route/admin.php#L1924",
+      "phpTarget": "v1.system.config.SystemGroupData",
+      "staticStatus": "actionableMissing",
+      "group": "admin_empty"
+    },
+    {
+      "operation": "GET /adminapi/setting/group_data/:id",
+      "phpSource": "route/admin.php#L1944",
+      "phpTarget": "v1.system.config.SystemGroupData",
+      "staticStatus": "actionableMissing",
+      "group": "admin_empty"
+    },
+    {
+      "operation": "POST /adminapi/work/moment",
+      "phpSource": "route/admin.php#L119",
+      "phpTarget": "Moment/save",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.post(\"/work/moment\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "DELETE /adminapi/work/moment/:id",
+      "phpSource": "route/admin.php#L123",
+      "phpTarget": "Moment/delete",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.delete(\"/work/moment/:id\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "PUT /adminapi/work/client/:id",
+      "phpSource": "route/admin.php#L129",
+      "phpTarget": "Client/update",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.put(\"/work/client/:id\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "GET /adminapi/work/client/synch",
+      "phpSource": "route/admin.php#L131",
+      "phpTarget": "Client/synch",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.get(\"/work/client/synch\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "POST /adminapi/work/client/batchLabel",
+      "phpSource": "route/admin.php#L133",
+      "phpTarget": "Client/batchLabel",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.post(\"/work/client/batchLabel\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "POST /adminapi/work/group_chat/synch",
+      "phpSource": "route/admin.php#L153",
+      "phpTarget": "GroupChat/synchGroupChat",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.post(\"/work/group_chat/synch\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "POST /adminapi/work/synchMember",
+      "phpSource": "route/admin.php#L155",
+      "phpTarget": "Member/synchMember",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.post(\"/work/synchMember\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "POST /adminapi/work/group_chat_auth",
+      "phpSource": "route/admin.php#L169",
+      "phpTarget": "GroupChatAuth",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.post(\"/work/group_chat_auth\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "PUT /adminapi/work/group_chat_auth/:id",
+      "phpSource": "route/admin.php#L169",
+      "phpTarget": "GroupChatAuth",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.put(\"/work/group_chat_auth/:id\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "DELETE /adminapi/work/group_chat_auth/:id",
+      "phpSource": "route/admin.php#L169",
+      "phpTarget": "GroupChatAuth",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.delete(\"/work/group_chat_auth/:id\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "POST /adminapi/work/welcome",
+      "phpSource": "route/admin.php#L179",
+      "phpTarget": "Welcome",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.post(\"/work/welcome\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "PUT /adminapi/work/welcome/:id",
+      "phpSource": "route/admin.php#L179",
+      "phpTarget": "Welcome",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.put(\"/work/welcome/:id\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "DELETE /adminapi/work/welcome/:id",
+      "phpSource": "route/admin.php#L179",
+      "phpTarget": "Welcome",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.delete(\"/work/welcome/:id\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "POST /adminapi/work/group_template",
+      "phpSource": "route/admin.php#L190",
+      "phpTarget": "GroupTemplate",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.post(\"/work/group_template\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "DELETE /adminapi/work/group_template/:id",
+      "phpSource": "route/admin.php#L190",
+      "phpTarget": "GroupTemplate",
+      "staticStatus": "unavailable",
+      "group": "wecom",
+      "tsRegistration": "adminapiRoutes.delete(\"/work/group_template/:id\", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable)"
+    },
+    {
+      "operation": "GET /supplierapi/code",
+      "phpSource": "route/supplier.php#L27",
+      "phpTarget": "Test/code",
+      "staticStatus": "actionableMissing",
+      "group": "supplier_test"
+    },
+    {
+      "operation": "GET /supplierapi/index",
+      "phpSource": "route/supplier.php#L28",
+      "phpTarget": "Test/index",
+      "staticStatus": "actionableMissing",
+      "group": "supplier_test"
+    },
+    {
+      "operation": "GET /supplierapi/order/offline_scan",
+      "phpSource": "route/supplier.php#L388",
+      "phpTarget": "v1.order.OtherOrder/offline_scan",
+      "staticStatus": "actionableMissing",
+      "group": "supplier_cashier"
+    },
+    {
+      "operation": "GET /supplierapi/order/scan_list",
+      "phpSource": "route/supplier.php#L390",
+      "phpTarget": "v1.order.OtherOrder/scan_list",
+      "staticStatus": "actionableMissing",
+      "group": "supplier_cashier"
+    },
+    {
+      "operation": "GET /erpapi/product/syncProduct",
+      "phpSource": "route/erp.php#L18",
+      "phpTarget": "Product/syncProduct",
+      "staticStatus": "unavailable",
+      "group": "erp_review",
+      "tsRegistration": "erpapiRoutes.get('/product/syncProduct', admin, ErpController.erpProductSync)",
+      "scannerReason": "disabled_product_import"
+    },
+    {
+      "operation": "POST /erpapi/order/deliver_callback",
+      "phpSource": "route/erp.php#L24",
+      "phpTarget": "Order/deliverCallback",
+      "staticStatus": "unavailable",
+      "group": "erp_review",
+      "tsRegistration": "erpapiRoutes.post('/order/deliver_callback', ErpController.erpDeliverCallback)",
+      "scannerReason": "pending_order_mapping"
+    },
+    {
+      "operation": "POST /erpapi/order/cancel_callback",
+      "phpSource": "route/erp.php#L25",
+      "phpTarget": "Order/cancelCallback",
+      "staticStatus": "unavailable",
+      "group": "erp_review",
+      "tsRegistration": "erpapiRoutes.post('/order/cancel_callback', ErpController.erpCancelCallback)",
+      "scannerReason": "pending_order_mapping"
+    },
+    {
+      "operation": "POST /erpapi/refund/receive_callback",
+      "phpSource": "route/erp.php#L26",
+      "phpTarget": "Order/receiveCallback",
+      "staticStatus": "unavailable",
+      "group": "erp_review",
+      "tsRegistration": "erpapiRoutes.post('/refund/receive_callback', ErpController.erpRefundReceiveCallback)",
+      "scannerReason": "pending_order_mapping"
+    }
+  ],
+  "retiredOperations": [
+    {
+      "operation": "GET /api/order/nopay",
+      "phpSource": "route/api.php#L360",
+      "phpTarget": "v1.order.StoreOrder/get_noPay"
+    },
+    {
+      "operation": "GET /supplierapi/file/file/move",
+      "phpSource": "route/supplier.php#L270",
+      "phpTarget": "file.SystemAttachment/move"
+    },
+    {
+      "operation": "GET /supplierapi/file/scan/qrcode",
+      "phpSource": "route/supplier.php#L285",
+      "phpTarget": "file.SystemAttachment/scanUploadQrcode"
+    },
+    {
+      "operation": "GET /supplierapi/file/remove/qrcode",
+      "phpSource": "route/supplier.php#L287",
+      "phpTarget": "file.SystemAttachment/removeUploadQrcode"
+    },
+    {
+      "operation": "GET /supplierapi/file/scan/image/list/:scan_token",
+      "phpSource": "route/supplier.php#L289",
+      "phpTarget": "file.SystemAttachment/scanUploadImage"
+    },
+    {
+      "operation": "POST /supplierapi/file/online/upload",
+      "phpSource": "route/supplier.php#L291",
+      "phpTarget": "file.SystemAttachment/onlineUpload"
+    },
+    {
+      "operation": "GET /supplierapi/file/set/way_data/:is_way",
+      "phpSource": "route/supplier.php#L296",
+      "phpTarget": "file.SystemAttachment/setAdminsData"
+    },
+    {
+      "operation": "GET /supplierapi/file/category/:id",
+      "phpSource": "route/supplier.php#L299",
+      "phpTarget": "file.SystemAttachmentCategory"
+    },
+    {
+      "operation": "GET /supplierapi/refund/agree/:order_id",
+      "phpSource": "route/supplier.php#L490",
+      "phpTarget": "Refund/agreeRefund"
+    },
+    {
+      "operation": "GET /supplierapi/queue/again/do_queue/:id/:type",
+      "phpSource": "route/supplier.php#L472",
+      "phpTarget": "queue.Queue/again_do_queue"
+    },
+    {
+      "operation": "DELETE /supplierapi/product/reply/:id",
+      "phpSource": "route/supplier.php#L244",
+      "phpTarget": "product.StoreProductReply/delete"
+    },
+    {
+      "operation": "GET /supplierapi/queue/del/wrong_queue/:id/:type",
+      "phpSource": "route/supplier.php#L474",
+      "phpTarget": "queue.Queue/del_wrong_queue"
+    },
+    {
+      "operation": "GET /supplierapi/queue/stop/wrong_queue/:id",
+      "phpSource": "route/supplier.php#L476",
+      "phpTarget": "queue.Queue/stop_wrong_queue"
+    },
+    {
+      "operation": "POST /kefuapi/order/refund",
+      "phpSource": "route/kefu.php#L63",
+      "phpTarget": "Order/refund"
+    },
+    {
+      "operation": "GET /kefuapi/refund/agree/:order_id",
+      "phpSource": "route/kefu.php#L125",
+      "phpTarget": "RefundOrder/agreeRefund"
+    },
+    {
+      "operation": "ANY /kefuapi/ticket/[:appid]",
+      "phpSource": "route/kefu.php#L25",
+      "phpTarget": "Login/ticket"
+    }
+  ],
+  "pcMemoryRouter": {
+    "sample": [
+      {
+        "path": "/goods_detail/42",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/shoppingCart",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/order_confirm?cartId=1",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/goods/42",
+        "target": "/goods/:id"
+      },
+      {
+        "path": "/cart",
+        "target": "/cart"
+      },
+      {
+        "path": "/checkout",
+        "target": "/checkout"
+      },
+      {
+        "path": "/goods_presell",
+        "target": "/goods_presell"
+      }
+    ],
+    "summary": {
+      "legacyVue": 30,
+      "legacyPaths": 29,
+      "fallback": 22
+    },
+    "rows": [
+      {
+        "path": "/",
+        "target": "/"
+      },
+      {
+        "path": "/AppChat",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/alipay",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/evaluation",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/goods_cate",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/goods_detail/42",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/goods_list",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/goods_presell",
+        "target": "/goods_presell"
+      },
+      {
+        "path": "/goods_search",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/goods_seckill",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/goods_seckill_detail",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/login",
+        "target": "/login"
+      },
+      {
+        "path": "/logistics",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/order_confirm",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/order_detail",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/payment",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/refund",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/refund_goods",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/shoppingCart",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/user",
+        "target": "/user"
+      },
+      {
+        "path": "/user/address_list",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/user/balance",
+        "target": "/user/balance"
+      },
+      {
+        "path": "/user/collect",
+        "target": "/user/collect"
+      },
+      {
+        "path": "/user/messageCenter",
+        "target": "/user/messageCenter"
+      },
+      {
+        "path": "/user/myCoupon",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/user/orderList",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/user/refundList",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/user/userCoupon",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      },
+      {
+        "path": "/wxPay",
+        "target": "/:pathMatch(.*)*",
+        "redirect": "/"
+      }
+    ],
+    "notes": "从旧 PC/pages 下 30 个文件推导，嵌套首页合并到父路径，动态商品 ID 用 42。匹配结果来自 TS 的 Vue Router.resolve。"
+  },
+  "ci": {
+    "workflow": "https://github.com/cinagroup/cinashop/actions/runs/50745026430",
+    "jobs": [
+      {
+        "name": "Enterprise WeChat migration contract tests",
+        "conclusion": "failure",
+        "id": 156588905827,
+        "failedStep": "Run portable migration contracts and offline release preparation"
+      },
+      {
+        "name": "Worker type, unit, schema and route execution (shard 2/2)",
+        "conclusion": "failure",
+        "id": 156588906034,
+        "failedStep": "Check out fixed legacy PHP input"
+      },
+      {
+        "name": "Admin build",
+        "conclusion": "failure",
+        "id": 156588906095,
+        "failedStep": "Verify actual DIY author editors"
+      },
+      {
+        "name": "Worker type, unit, schema and route execution (shard 1/2)",
+        "conclusion": "failure",
+        "id": 156588906116,
+        "failedStep": "Check out fixed legacy PHP input"
+      },
+      {
+        "name": "Supplier build",
+        "conclusion": "success",
+        "id": 156588906136,
+        "failedStep": null
+      },
+      {
+        "name": "Worker native compiler full-source diagnostic",
+        "conclusion": "failure",
+        "id": 156588906157,
+        "failedStep": "Validate and run both complete candidate configurations"
+      },
+      {
+        "name": "Repository secret scan",
+        "conclusion": "failure",
+        "id": 156588906176,
+        "failedStep": "Scan current and historical commits with pinned Gitleaks"
+      },
+      {
+        "name": "UniApp toolchain partition (tail-3)",
+        "conclusion": "success",
+        "id": 156588906181,
+        "failedStep": null
+      },
+      {
+        "name": "UniApp toolchain partition (tail-1)",
+        "conclusion": "success",
+        "id": 156588906195,
+        "failedStep": null
+      },
+      {
+        "name": "PC build",
+        "conclusion": "failure",
+        "id": 156588906204,
+        "failedStep": "Audit complete Kefu and PC dependency trees"
+      },
+      {
+        "name": "Worker real-source TypeScript checks",
+        "conclusion": "failure",
+        "id": 156588906220,
+        "failedStep": "Run both TypeScript configurations"
+      },
+      {
+        "name": "UniApp toolchain partition (node-1)",
+        "conclusion": "success",
+        "id": 156588906222,
+        "failedStep": null
+      },
+      {
+        "name": "UniApp editorial author and PHP style execution",
+        "conclusion": "success",
+        "id": 156588906231,
+        "failedStep": null
+      },
+      {
+        "name": "Isolated PostgreSQL 16 migration catalog execution",
+        "conclusion": "success",
+        "id": 156588906236,
+        "failedStep": null
+      },
+      {
+        "name": "UniApp toolchain partition (node-2)",
+        "conclusion": "success",
+        "id": 156588906245,
+        "failedStep": null
+      },
+      {
+        "name": "UniApp toolchain partition (node-3)",
+        "conclusion": "success",
+        "id": 156588906267,
+        "failedStep": null
+      },
+      {
+        "name": "UniApp type, runtime and three-platform build execution",
+        "conclusion": "failure",
+        "id": 156588906268,
+        "failedStep": "Run type, test and build contract"
+      },
+      {
+        "name": "UniApp toolchain partition (tail-2)",
+        "conclusion": "success",
+        "id": 156588906274,
+        "failedStep": null
+      },
+      {
+        "name": "workerd runtime tests",
+        "conclusion": "success",
+        "id": 156588906334,
+        "failedStep": null
+      },
+      {
+        "name": "UniApp toolchain partition (node-4)",
+        "conclusion": "success",
+        "id": 156588906418,
+        "failedStep": null
+      },
+      {
+        "name": "Kefu build",
+        "conclusion": "failure",
+        "id": 156588906424,
+        "failedStep": "Audit complete Kefu and PC dependency trees"
+      },
+      {
+        "name": "UniApp build",
+        "conclusion": "failure",
+        "id": 156591839415,
+        "failedStep": "Require every complete UniApp gate group to succeed"
+      },
+      {
+        "name": "Worker type, unit, schema and route gates",
+        "conclusion": "failure",
+        "id": 156591844564,
+        "failedStep": "Require every migration gate group to succeed"
+      }
+    ],
+    "tally": {
+      "success": 11,
+      "failureIncludingTwoAggregators": 12
+    }
+  },
+  "adminFrontend": {
+    "legacy": {
+      "pageVueFiles": 378,
+      "routeRecords": 292,
+      "businessPageRouteRecords": 274,
+      "distinctRoutedPageComponents": 245,
+      "auxiliaryRouteRecords": 18,
+      "layoutRouteRecords": 0,
+      "otherRouteRecords": 0,
+      "unresolvedComponents": 0,
+      "unroutedPageFiles": 133
+    },
+    "target": {
+      "pageVueFiles": 173,
+      "routeRecords": 140,
+      "businessPageRouteRecords": 139,
+      "distinctRoutedPageComponents": 134,
+      "auxiliaryRouteRecords": 0,
+      "layoutRouteRecords": 1,
+      "otherRouteRecords": 0,
+      "unresolvedComponents": 0,
+      "unroutedPageFiles": 39
+    },
+    "requestScanner": {
+      "callSites": 985,
+      "pathVariants": 1023,
+      "registered": 1023,
+      "executable": 1023,
+      "controlledUnavailable": 0,
+      "unregistered": 0,
+      "unresolved": 0
+    },
+    "memoryRouter": {
+      "legacy": 274,
+      "adminPages": 260,
+      "staticAdminPaths": 198,
+      "uniqueStaticAdminPaths": 198,
+      "matched": 38,
+      "redirects": 8,
+      "fallback": 152
+    },
+    "notes": "按旧路由中的固定 /admin/ 业务地址调用 Vue Router.resolve。匹配和重定向仅表示找到相应记录，未执行守卫、组件或线上网关。",
+    "pathsByResult": {
+      "match": [
+        "/admin/app/app",
+        "/admin/app/pc",
+        "/admin/app/wechat/base",
+        "/admin/app/wechat/setting/menus/index",
+        "/admin/app/wechat_open",
+        "/admin/marketing/activity_background",
+        "/admin/marketing/activity_frame",
+        "/admin/marketing/integral/classify",
+        "/admin/marketing/store_bargain/bargain_list",
+        "/admin/marketing/store_combination/index",
+        "/admin/marketing/store_coupon/index",
+        "/admin/product/ensure",
+        "/admin/product/hotWords",
+        "/admin/product/label",
+        "/admin/product/product_attr",
+        "/admin/product/product_brand",
+        "/admin/product/product_classify",
+        "/admin/product/specs",
+        "/admin/product/unitList",
+        "/admin/setting/city/delivery/setting",
+        "/admin/setting/delivery_service/index",
+        "/admin/setting/freight/express/index",
+        "/admin/setting/freight/shipping_templates/list",
+        "/admin/setting/merchant/system_store/list",
+        "/admin/setting/merchant/system_store_staff/index",
+        "/admin/setting/pages/home",
+        "/admin/setting/pages/product_category",
+        "/admin/setting/pages/product_detail",
+        "/admin/setting/store_service/speechcraft",
+        "/admin/setting/system_form",
+        "/admin/setting/system_menus/index",
+        "/admin/setting/theme_style",
+        "/admin/system/config/system_config_tab/index",
+        "/admin/system/log",
+        "/admin/system/user",
+        "/admin/user/group",
+        "/admin/user/label",
+        "/admin/vipuser/level/list"
+      ],
+      "redirect": [
+        "/admin/agent/statistics",
+        "/admin/finance/finance/commission",
+        "/admin/finance/user_recharge/index",
+        "/admin/product/product_list",
+        "/admin/setting/city/delivery/record",
+        "/admin/supplier/bill/index",
+        "/admin/supplier/orderStatistics/index",
+        "/admin/system/maintain/system_log/index"
+      ],
+      "fallback": [
+        "/admin/agent/agent_list",
+        "/admin/agent/agent_manage/index",
+        "/admin/agent/agreement",
+        "/admin/agent/apply_list",
+        "/admin/agent/division_list",
+        "/admin/agent/order",
+        "/admin/agent/promoter/apply",
+        "/admin/app/routine/download",
+        "/admin/app/routine/routine_template/index",
+        "/admin/app/wechat/card",
+        "/admin/app/wechat/news_category/index",
+        "/admin/app/wechat/reply",
+        "/admin/app/wechat/reply/keyword",
+        "/admin/app/wechat/setting/template/index",
+        "/admin/app/wechat/wechat_user/user/group",
+        "/admin/app/wechat/wechat_user/user/index",
+        "/admin/app/wechat/wechat_user/user/message",
+        "/admin/app/wechat/wechat_user/user/tag",
+        "/admin/content/article_category/index",
+        "/admin/content/community/comment",
+        "/admin/content/community/content",
+        "/admin/content/community/setting",
+        "/admin/content/community/topic",
+        "/admin/content/live/add_live_goods",
+        "/admin/content/live/add_live_room",
+        "/admin/content/live/anchor",
+        "/admin/content/live/live_goods",
+        "/admin/content/live/live_room",
+        "/admin/echarts/trade/order",
+        "/admin/echarts/trade/product",
+        "/admin/finance/finance/bill",
+        "/admin/finance/user_extract/index",
+        "/admin/login",
+        "/admin/marketing/balance_recharge",
+        "/admin/marketing/channel_code",
+        "/admin/marketing/discount/full_discount",
+        "/admin/marketing/discount/give",
+        "/admin/marketing/discount/list",
+        "/admin/marketing/discount/pieces_discount",
+        "/admin/marketing/home",
+        "/admin/marketing/integral/signIn",
+        "/admin/marketing/lottery/create",
+        "/admin/marketing/lottery/index",
+        "/admin/marketing/lottery/recording_list",
+        "/admin/marketing/point_statistic",
+        "/admin/marketing/sign_rewards",
+        "/admin/marketing/store_bargain/index",
+        "/admin/marketing/store_combination/combina_list",
+        "/admin/marketing/store_coupon_issue/index",
+        "/admin/marketing/store_coupon_user/index",
+        "/admin/marketing/store_discounts/create",
+        "/admin/marketing/store_discounts/index",
+        "/admin/marketing/store_integral/add_store_integral",
+        "/admin/marketing/store_integral/index",
+        "/admin/marketing/store_seckill/index",
+        "/admin/marketing/store_seckill/list",
+        "/admin/marketing/store_seckill_data/index",
+        "/admin/marketing/user_point/index",
+        "/admin/order/invoice/list",
+        "/admin/order/list",
+        "/admin/order/offline",
+        "/admin/order/queue/list",
+        "/admin/order/refund",
+        "/admin/order/split_list",
+        "/admin/out",
+        "/admin/out_interface",
+        "/admin/pages/diy",
+        "/admin/pages/special/diy",
+        "/admin/setting/distribution/deliver",
+        "/admin/setting/document",
+        "/admin/setting/document/config",
+        "/admin/setting/document/content",
+        "/admin/setting/freight/city/list",
+        "/admin/setting/membership_level/index",
+        "/admin/setting/merchant/system_store/index",
+        "/admin/setting/merchant/system_verify_order/index",
+        "/admin/setting/notification/index",
+        "/admin/setting/notification/notificationEdit",
+        "/admin/setting/pages/devise",
+        "/admin/setting/pages/fab",
+        "/admin/setting/pages/links",
+        "/admin/setting/pages/special",
+        "/admin/setting/pages/template",
+        "/admin/setting/pc_group_data",
+        "/admin/setting/platform/bill/index",
+        "/admin/setting/platform/index",
+        "/admin/setting/platform/list/index",
+        "/admin/setting/platform/order/index",
+        "/admin/setting/platform/setting/index",
+        "/admin/setting/shop/agreemant",
+        "/admin/setting/shop/base",
+        "/admin/setting/shop/division",
+        "/admin/setting/shop/pay",
+        "/admin/setting/shop/product",
+        "/admin/setting/shop/trade",
+        "/admin/setting/sms/sms_config/index",
+        "/admin/setting/storage",
+        "/admin/setting/store_service/feedback",
+        "/admin/setting/store_service/index",
+        "/admin/setting/system/create",
+        "/admin/setting/system_admin/index",
+        "/admin/setting/system_config",
+        "/admin/setting/system_form/data",
+        "/admin/setting/system_group_data",
+        "/admin/setting/system_group_data/kf_adv",
+        "/admin/setting/system_role/index",
+        "/admin/setting/system_visualization_data",
+        "/admin/setting/third_party",
+        "/admin/setting/userAgreement/index",
+        "/admin/statistic/balance",
+        "/admin/statistic/capital",
+        "/admin/statistic/order",
+        "/admin/statistic/product",
+        "/admin/statistic/transaction",
+        "/admin/statistic/user",
+        "/admin/supplier/afterOrder/index",
+        "/admin/supplier/apply",
+        "/admin/supplier/capital/index",
+        "/admin/supplier/cash/index",
+        "/admin/supplier/menu/list",
+        "/admin/supplier/orderList/index",
+        "/admin/supplier/supplier/index",
+        "/admin/system/config/system_group/index",
+        "/admin/system/crontab",
+        "/admin/system/file",
+        "/admin/system/maintain/auth",
+        "/admin/system/maintain/clear/index",
+        "/admin/system/maintain/system_cleardata/index",
+        "/admin/system/maintain/system_databackup/index",
+        "/admin/system/maintain/system_file/index",
+        "/admin/system/maintain/system_file/opendir",
+        "/admin/system/system_upgradeclient/index",
+        "/admin/user/list",
+        "/admin/user/setup_user",
+        "/admin/vipuser/grade/agreement",
+        "/admin/vipuser/grade/card",
+        "/admin/vipuser/grade/record",
+        "/admin/vipuser/grade/right",
+        "/admin/vipuser/grade/type",
+        "/admin/work/auth_group",
+        "/admin/work/channel_code",
+        "/admin/work/client/add_group",
+        "/admin/work/client/add_moment",
+        "/admin/work/client/group",
+        "/admin/work/client/group_chat",
+        "/admin/work/client/list",
+        "/admin/work/client/moment",
+        "/admin/work/config",
+        "/admin/work/group/add_template",
+        "/admin/work/group/template",
+        "/admin/work/staffList",
+        "/admin/work/welcome"
+      ]
+    },
+    "checkedInInventory": {
+      "pages": {
+        "pageVueFiles": 142,
+        "routeRecords": 117,
+        "businessPageRouteRecords": 116,
+        "distinctRoutedPageComponents": 115,
+        "auxiliaryRouteRecords": 0,
+        "layoutRouteRecords": 1,
+        "otherRouteRecords": 0,
+        "unresolvedComponents": 0,
+        "unroutedPageFiles": 27
+      },
+      "requests": {
+        "callSites": 829,
+        "pathVariants": 867,
+        "registered": 867,
+        "executable": 867,
+        "controlledUnavailable": 0,
+        "unregistered": 0,
+        "unresolved": 0
+      },
+      "additionalRouteRecords": [
+        "/403",
+        "/404",
+        "/500",
+        "/:pathMatch(.*)*",
+        "/activity/bargain-records",
+        "/activity/bargain-statistics/:id?",
+        "/config/classes",
+        "/config/pc",
+        "/content/wechat-app",
+        "/content/wechat-base",
+        "/content/wechat-menu",
+        "/content/wechat-open",
+        "/order/delivery-people",
+        "/order/fulfillment-assignment",
+        "/other",
+        "/product/ensures",
+        "/product/hotwords",
+        "/product/parameters",
+        "/product/rules",
+        "/product/units",
+        "/system/frontend-log",
+        "/system/menu-rules",
+        "/system/profile"
+      ]
+    }
+  },
+  "supplierBrowserEntries": {
+    "count": 19,
+    "explicit": {
+      "/supplier/login": "/login",
+      "/supplier/home/index": "/dashboard",
+      "/supplier/order/list": "/orders",
+      "/supplier/order/refund": "/refunds",
+      "/supplier/capital/index": "/finance",
+      "/supplier/finance/set": "/finance/accounts",
+      "/supplier/product/index": "/products",
+      "/supplier/product/product_attr": "/product-specifications",
+      "/supplier/product/product_reply": "/product-reviews",
+      "/supplier/product/shipping_template": "/shipping-templates",
+      "/supplier/setting/merchant": "/profile",
+      "/supplier/setting/managers": "/administrators",
+      "/supplier/setting/document": "/printers"
+    },
+    "unlisted": [
+      "/supplier/order/distribution",
+      "/supplier/bill/index/:type?",
+      "/supplier/cash/index",
+      "/supplier/product/edit_product/:id?",
+      "/supplier/setting/ticket",
+      "/supplier/setting/document/content"
+    ]
+  },
+  "uniapp": {
+    "manifest": {
+      "php": 151,
+      "ts": 181,
+      "unique": 181,
+      "client": true,
+      "server": true,
+      "sameRules": true,
+      "unregisteredTargets": [],
+      "unrelatedRules": [],
+      "missingPages": [],
+      "overlap": 28,
+      "direct": 57,
+      "partial": 43,
+      "candidate": 73,
+      "unmapped": [
+        {
+          "path": "/pages/users/user_cancellation/index",
+          "direct": false,
+          "rule": null,
+          "emptyQueryTarget": ""
+        },
+        {
+          "path": "/pages/users/alipay_invoke/index",
+          "direct": false,
+          "rule": null,
+          "emptyQueryTarget": ""
+        },
+        {
+          "path": "/pages/admin/order_cancellation/index",
+          "direct": false,
+          "rule": null,
+          "emptyQueryTarget": "/pages/operator/writeoff"
+        },
+        {
+          "path": "/pages/annex/web_view/index",
+          "direct": false,
+          "rule": null,
+          "emptyQueryTarget": ""
+        },
+        {
+          "path": "/pages/goods/cashier/index",
+          "direct": false,
+          "rule": null,
+          "emptyQueryTarget": ""
+        },
+        {
+          "path": "/pages/goods/match_pay/index",
+          "direct": false,
+          "rule": null,
+          "emptyQueryTarget": ""
+        }
+      ]
+    },
+    "exclusivePartition": {
+      "direct": 57,
+      "onlyCandidate": 53,
+      "onlyPartial": 35,
+      "neither": 6
+    },
+    "partialOnlyTargets": {
+      "/pages/guide/index": "/pages/index/index",
+      "/pages/users/user_invoice_order/index": "/pages/user/invoiceOrder",
+      "/pages/users/user_invoice_form/index": "/pages/user/invoice",
+      "/pages/users/wechat_login/index": "/pages/auth/login",
+      "/pages/users/user_set/index": "/pages/user/settings",
+      "/pages/users/visit_list/index": "/pages/user/visitHistory",
+      "/pages/users/user_money/index": "/pages/user/wallet",
+      "/pages/users/user_address/addClient": "/pages/user/address",
+      "/pages/users/user_payment/index": "/pages/user/recharge",
+      "/pages/activity/goods_details/index": "/pages/activity/index",
+      "/pages/activity/bargain/index": "/pages/activity/index",
+      "/pages/activity/presell/index": "/pages/activity/presale",
+      "/pages/admin/user/list": "/pages/customer-work/users",
+      "/pages/admin/user/index": "/pages/customer-work/userDetail",
+      "/pages/admin/goods/index": "/pages/customer-work/products",
+      "/pages/admin/goods/specs": "/pages/customer-work/productSkus",
+      "/pages/admin/order/index": "/pages/customer-work/statistics",
+      "/pages/admin/orderList/index": "/pages/customer-work/orders",
+      "/pages/admin/orderDetail/index": "/pages/customer-work/orderDetail",
+      "/pages/admin/delivery/index": "/pages/customer-work/delivery",
+      "/pages/admin/distribution/index": "/pages/delivery/index",
+      "/pages/admin/distribution/scanning/index": "/pages/delivery/scanning",
+      "/pages/admin/distribution/scanning/detail/index": "/pages/delivery/scanDetail",
+      "/pages/admin/distribution/orderDetail/index": "/pages/delivery/orderDetail",
+      "/pages/admin/work/index": "/pages/customer-work/index",
+      "/pages/admin/logistics/index": "/pages/customer-work/logistics",
+      "/pages/admin/refundOrderList/index": "/pages/customer-work/refunds",
+      "/pages/admin/refund/index": "/pages/customer-work/refund",
+      "/pages/admin/refundOrderDetail/index": "/pages/customer-work/refundDetail",
+      "/pages/admin/writeRecordList/index": "/pages/operator/writeoff",
+      "/pages/admin/offOrderResult/index": "/pages/operator/writeoff",
+      "/pages/goods/order_pay_status/index": "/pages/order/payResult",
+      "/pages/goods/goods_comment_con/lottery_comment": "/pages/order/reply",
+      "/pages/goods/order_refund_goods/index": "/pages/order/refundApply",
+      "/pages/goods/goodsDiscover/index": "/pages/goods/productCommunity"
+    },
+    "notes": "unmapped 表示没有同名注册且不在通用映射表内。emptyQueryTarget 体现额外专用解析器的结果。未执行完整页面流程。",
+    "historicalLedgerCli": {
+      "command": "node --import tsx scripts/uniapp-frontend-parity-audit.ts --merged-work-branches-followup",
+      "exitCode": 1,
+      "error": "migration ledger contains duplicates: /pages/annex/record_list/index"
+    }
+  },
+  "runtimeReview": {
+    "legacyTimerLabels": 18,
+    "declaredImplemented": 3,
+    "declaredPartial": 2,
+    "withoutMapping": 13,
+    "implementedOutsideMapExample": "reminder_unverified_remind",
+    "needsVerification": "auto_channel",
+    "d336SrcMigrations": {
+      "addedFiles": 25,
+      "modifiedFiles": 1,
+      "examples": [
+        "maintenance/0210_supplier_product_visit.sql",
+        "maintenance/0211_ordinary_level_tasks.sql",
+        "adminWorkChannelCreate.ts"
+      ]
+    }
+  },
+  "mountReview": {
+    "method": "Hono createApp().router.match。动态参数取 123，ANY 用 POST，忽略通配中间件。检查返回的同方法具体路径与该路径的末位处理函数类型。未给每条路由发业务请求。",
+    "phpFullPathSamples": 1904,
+    "matchedInFirstConcretePosition": 1866,
+    "noConcreteRoute": 38,
+    "optionalShortSamples": [
+      {
+        "operation": "GET /api/navigation/[:template_name]",
+        "sample": "/api/navigation",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /api/user_agreement/[:type]",
+        "sample": "/api/user_agreement",
+        "matched": false,
+        "retired": false
+      },
+      {
+        "operation": "GET /api/agreement/[:type]",
+        "sample": "/api/agreement",
+        "matched": false,
+        "retired": false
+      },
+      {
+        "operation": "GET /api/product/detail/:id/[:type]",
+        "sample": "/api/product/detail/123",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /api/seckill/detail/:id/[:time]",
+        "sample": "/api/seckill/detail/123",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /api/order/cashier/:orderId/[:type]",
+        "sample": "/api/order/cashier/123",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /api/order/express/:uni/[:type]",
+        "sample": "/api/order/express/123",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /api/diy/get_diy/[:id]",
+        "sample": "/api/diy/get_diy",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /api/diy/diy_version/[:id]",
+        "sample": "/api/diy/diy_version",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /api/v2/diy/get_diy/[:name]",
+        "sample": "/api/v2/diy/get_diy",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /api/v2/lottery/info/[:factor]",
+        "sample": "/api/v2/lottery/info",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "POST /adminapi/diy/save/[:id]",
+        "sample": "/adminapi/diy/save",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "POST /adminapi/file/upload/[:upload_type]",
+        "sample": "/adminapi/file/upload",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /adminapi/product/category/cascader_list/[:type]",
+        "sample": "/adminapi/product/category/cascader_list",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /adminapi/product/brand/cascader_list/[:type]",
+        "sample": "/adminapi/product/brand/cascader_list",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /supplierapi/product/category/cascader_list/[:type]",
+        "sample": "/supplierapi/product/category/cascader_list",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "GET /supplierapi/product/brand/cascader_list/[:type]",
+        "sample": "/supplierapi/product/brand/cascader_list",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "POST /supplierapi/file/upload/[:upload_type]",
+        "sample": "/supplierapi/file/upload",
+        "matched": true,
+        "retired": false
+      },
+      {
+        "operation": "ANY /kefuapi/ticket/[:appid]",
+        "sample": "/kefuapi/ticket",
+        "matched": false,
+        "retired": true
+      }
+    ],
+    "legacyMatchedWithUndefinedHandler": [
+      "DELETE /adminapi/setting/menus/:id",
+      "GET /adminapi/setting/menus",
+      "GET /adminapi/setting/menus/:id",
+      "GET /adminapi/setting/menus/:id/edit",
+      "GET /adminapi/setting/menus/create",
+      "GET /adminapi/setting/ruleList",
+      "POST /adminapi/setting/menus",
+      "PUT /adminapi/setting/menus/:id",
+      "PUT /adminapi/setting/menus/show/:id"
+    ],
+    "nonLegacyUndefinedHandlers": [
+      "GET /adminapi/system/menu-rules/catalog",
+      "GET /adminapi/system/menu-rules/receipt/:requestId"
+    ],
+    "staticExecutableWithCallableHandler": 1832,
+    "denominator": 1888,
+    "percent": 97.0,
+    "isolatedHttp": [
+      {
+        "method": "GET",
+        "path": "/api/user_agreement",
+        "http": 200,
+        "businessStatus": 404,
+        "dataKeys": []
+      },
+      {
+        "method": "GET",
+        "path": "/api/user_agreement/1",
+        "http": 200,
+        "businessStatus": 200,
+        "dataKeys": [
+          "content",
+          "type"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/user_agreement/user",
+        "http": 200,
+        "businessStatus": 200,
+        "dataKeys": [
+          "content",
+          "type"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/agreement",
+        "http": 200,
+        "businessStatus": 404,
+        "dataKeys": []
+      },
+      {
+        "method": "GET",
+        "path": "/api/agreement/1",
+        "http": 200,
+        "businessStatus": 200,
+        "dataKeys": [
+          "member_explain"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/agreement/2",
+        "http": 200,
+        "businessStatus": 200,
+        "dataKeys": [
+          "member_explain"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/ajcaptcha",
+        "http": 200,
+        "businessStatus": 410,
+        "dataKeys": []
+      },
+      {
+        "method": "GET",
+        "path": "/api/sms_captcha",
+        "http": 200,
+        "businessStatus": 410,
+        "dataKeys": []
+      },
+      {
+        "method": "POST",
+        "path": "/api/ajcheck",
+        "http": 200,
+        "businessStatus": 410,
+        "dataKeys": []
+      }
+    ],
+    "adminWecomSample": [
+      {
+        "method": "GET",
+        "path": "/adminapi/work/contact_action/scoped-list?page=1&limit=20",
+        "matched": [],
+        "http": 200,
+        "businessStatus": 501
+      },
+      {
+        "method": "GET",
+        "path": "/adminapi/work/contact_action/123/decision-context",
+        "matched": [],
+        "http": 200,
+        "businessStatus": 501
+      },
+      {
+        "method": "GET",
+        "path": "/adminapi/work/contact_action/reservation",
+        "matched": [],
+        "http": 200,
+        "businessStatus": 501
+      },
+      {
+        "method": "POST",
+        "path": "/adminapi/work/contact_action/reservation",
+        "matched": []
+      },
+      {
+        "method": "POST",
+        "path": "/adminapi/work/contact_action/reservation/settle",
+        "matched": []
+      },
+      {
+        "method": "POST",
+        "path": "/adminapi/work/contact_action/123/decision",
+        "matched": [
+          "/adminapi/work/contact_action/:id/decision"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/adminapi/work/welcome/context",
+        "matched": [
+          "/adminapi/work/welcome/context",
+          "/adminapi/work/welcome/:id"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/adminapi/work/welcome/list?page=1&limit=20",
+        "matched": [
+          "/adminapi/work/welcome/:id"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/adminapi/work/welcome/123",
+        "matched": [
+          "/adminapi/work/welcome/:id"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/adminapi/work/welcome/recovery-context",
+        "matched": [
+          "/adminapi/work/welcome/:id"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/adminapi/work/welcome/outcome",
+        "matched": []
+      },
+      {
+        "method": "GET",
+        "path": "/adminapi/work/welcome/reservation",
+        "matched": [
+          "/adminapi/work/welcome/reservation",
+          "/adminapi/work/welcome/:id"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/adminapi/work/welcome/reservation",
+        "matched": []
+      },
+      {
+        "method": "POST",
+        "path": "/adminapi/work/welcome/reservation/settle",
+        "matched": []
+      },
+      {
+        "method": "POST",
+        "path": "/adminapi/work/welcome",
+        "matched": [
+          "/adminapi/work/welcome"
+        ]
+      },
+      {
+        "method": "PUT",
+        "path": "/adminapi/work/welcome/123",
+        "matched": [
+          "/adminapi/work/welcome/:id"
+        ]
+      },
+      {
+        "method": "DELETE",
+        "path": "/adminapi/work/welcome/123",
+        "matched": [
+          "/adminapi/work/welcome/:id"
+        ]
+      }
+    ],
+    "adminWecomNotes": "matched 是同方法的具体模板，按匹配顺序列出。仅缺少对应记录的 3 条 GET 做额外匿名请求，其余只读路由链。",
+    "esbuildMinifyTrue": {
+      "minify": true,
+      "esbuild": "0.28.2",
+      "hono": "4.13.18",
+      "aliasOK": true,
+      "diverged": 0
+    },
+    "esbuildMinifyFalse": {
+      "minify": false,
+      "esbuild": "0.28.2",
+      "hono": "4.13.18",
+      "aliasOK": true,
+      "diverged": 0
+    }
+  },
+  "workerVitest": {
+    "scope": "主线 test/ 目录定向用例，按用例累加，排除临时探针。",
+    "files": 28,
+    "cases": {
+      "passed": 427,
+      "failed": 4,
+      "pending": 0,
+      "skipped": 2,
+      "todo": 0
+    },
+    "fileResults": {
+      "account-cancellation-http.test.ts": {
+        "status": "passed",
+        "passed": 7
+      },
+      "admin-commercial-application.test.ts": {
+        "status": "passed",
+        "passed": 4
+      },
+      "admin-erp-product-import-http.test.ts": {
+        "status": "passed",
+        "passed": 22
+      },
+      "admin-frontend-api-audit.test.ts": {
+        "status": "failed",
+        "passed": 16,
+        "failed": 2,
+        "failures": [
+          "recomputes the same deterministic report from the current frontend and routes",
+          "resolves the absolute ERP consumer through the real mounted v1 Admin root and pins every source"
+        ]
+      },
+      "admin-frontend-inventory.test.ts": {
+        "status": "failed",
+        "passed": 1,
+        "failed": 1,
+        "failures": [
+          "fails when target pages or router records drift from the committed audit"
+        ]
+      },
+      "admin-legacy-live-handlers.test.ts": {
+        "status": "passed",
+        "passed": 3
+      },
+      "admin-legacy-work-channel-write-http.test.ts": {
+        "status": "passed",
+        "passed": 9
+      },
+      "admin-level-task-http.test.ts": {
+        "status": "passed",
+        "passed": 6
+      },
+      "admin-refund-creation-http.test.ts": {
+        "status": "passed",
+        "passed": 39,
+        "skipped": 2
+      },
+      "admin-refund-operation-http.test.ts": {
+        "status": "passed",
+        "passed": 31
+      },
+      "admin-wechat-card-save-http.test.ts": {
+        "status": "passed",
+        "passed": 18
+      },
+      "admin-work-channel-create-http.test.ts": {
+        "status": "passed",
+        "passed": 19
+      },
+      "data-migration-scope.test.ts": {
+        "status": "passed",
+        "passed": 3
+      },
+      "enterprise-wechat-migration.test.ts": {
+        "status": "failed",
+        "passed": 6,
+        "failed": 1,
+        "failures": [
+          "wires a responsive Admin catalog with only the audited action decision control"
+        ]
+      },
+      "legacy-api-continuation-ledger.test.ts": {
+        "status": "passed",
+        "passed": 12
+      },
+      "legacy-api-dispatch.test.ts": {
+        "status": "passed",
+        "passed": 4
+      },
+      "legacy-erp-authorization-http.test.ts": {
+        "status": "passed",
+        "passed": 54
+      },
+      "legacy-erp-runtime-inventory.test.ts": {
+        "status": "passed",
+        "passed": 91
+      },
+      "legacy-runtime-migration.test.ts": {
+        "status": "passed",
+        "passed": 5
+      },
+      "payment-callback-route.test.ts": {
+        "status": "passed",
+        "passed": 5
+      },
+      "public-agreement.test.ts": {
+        "status": "passed",
+        "passed": 4
+      },
+      "route-parity-audit.test.ts": {
+        "status": "passed",
+        "passed": 4
+      },
+      "scheduled-maintenance.test.ts": {
+        "status": "passed",
+        "passed": 8
+      },
+      "supplier-cashier-permission.test.ts": {
+        "status": "passed",
+        "passed": 3
+      },
+      "supplier-customer-legacy-http.test.ts": {
+        "status": "passed",
+        "passed": 17
+      },
+      "supplier-invoice-process-http.test.ts": {
+        "status": "passed",
+        "passed": 6
+      },
+      "turnstile-auth-migration.test.ts": {
+        "status": "passed",
+        "passed": 10
+      },
+      "uniapp-frontend-parity.test.ts": {
+        "status": "passed",
+        "passed": 20
+      }
+    },
+    "firstRunDependencies": {
+      "hono": "4.13.13",
+      "ws": "8.21.0",
+      "vitest": "4.1.12"
+    }
+  },
+  "lockfileRecheck": {
+    "notes": "仅复跑三个失败文件和旧接口分派、两个临时探针文件，不重复加总。路由匹配、未绑定处理函数、企微路径、HTTP 样本和页面清单两次一致。未做全量测试。",
+    "hono": "4.13.18",
+    "ws": "8.23.0",
+    "vitest": "4.1.12",
+    "packageLockSha256": "74ad93474bc6cd6ef7918a00c335c9c19f931573b337d29b2b40ca5edf5c5271",
+    "results": {
+      "admin-frontend-inventory.test.ts": {
+        "passed": 1,
+        "failed": 1
+      },
+      "enterprise-wechat-migration.test.ts": {
+        "passed": 6,
+        "failed": 1
+      },
+      "legacy-api-dispatch.test.ts": {
+        "passed": 4
+      },
+      "reaudit-cold.test.ts": {
+        "passed": 1
+      },
+      "reaudit-dispatch.test.ts": {
+        "passed": 5
+      },
+      "admin-frontend-api-audit.test.ts": {
+        "passed": 16,
+        "failed": 2
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@ import {readUniCiHistoricalWorkflow as diskReadFileSync} from './uniCiWorkflowSo
 import {isAdminAuthorInput,projectAdminAuthorInput,projectMigrationMergeInput} from './providerHistoricalInputs';
 import {projectAdminDecorativeOrderNoticeHistoricalInput} from './adminDecorativeOrderNoticeHistoricalInput';
 import {projectReviewedRouteTailReportSource} from './reviewedRouteTailReportSources';
-import {projectAdminLegacyOperationsPredecessor} from './adminProductShippingTemplateAdminAudit';
+import {projectReadAssemblyPredecessor,projectAdminLegacyOperationsPredecessor} from './adminProductShippingTemplateAdminAudit';
 import {relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(import.meta.dirname,'../../..');
@@ -64,11 +64,17 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   // The main parent retained the user-filter page. The checkpoint parent
   // already has its own merge inverse for that file.
   // The original root predates the independent SMS provider callback.
-  if (parent === 'main' && (name === 'view/admin-ts/src/pages/user/UserList.vue' || name === 'workers-ts/src/routes/index.ts')) {
+  if ((parent === 'main' && name === 'view/admin-ts/src/pages/user/UserList.vue') ||
+      ((accepted || parent === 'main') && name === 'workers-ts/src/routes/index.ts')) {
     if (binding.parents.main.sources[name]) throw Error('User list or provider callback unexpectedly has a main merge inverse');
     const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
     const previous = projectAdminLegacyOperationsPredecessor(name, physical);
     return typeof value === 'string' ? previous : Buffer.from(previous, 'utf8');
+  }
+  if (accepted && (name === 'workers-ts/src/services/admin/AdminPlatformMenuService.ts' ||
+      name === 'workers-ts/src/migrations/adminPlatformMenuWriteCapability.ts')) {
+    const previous = projectReadAssemblyPredecessor(name, value.toString());
+    return typeof value === 'string' ? previous : Buffer.from(previous);
   }
   // First restore the exact pre-delivery sources. Only the membership page
   // had an additional, independent change in the October checkpoint.

@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {applyObservedInverse,reverseAdminStoreCheckpointSource} from './adminStoreCheckpointSourceBinding';
-import {projectAdminLegacyOperationsPredecessor} from './adminProductShippingTemplateAdminAudit';
+import {projectAdminLegacyOperationsPredecessor,projectReadAssemblyPredecessor} from './adminProductShippingTemplateAdminAudit';
 import {projectMigrationMergeInput} from './providerHistoricalInputs';
 import {decodeMembershipAuditBytes,membershipLiveAuditProof,reverseMembershipAuditInput} from './membershipAuditReaderSourceBinding';
 import {projectReviewedRouteTailReportSource} from './reviewedRouteTailReportSources';
@@ -947,6 +947,15 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  inventory(candidate);
  if(!isAppObservedUnchangedHistoricalSource(file,chunkStart))
   throw Error('App observed unchanged file not in exact chunk scope');
+ // The Pages checkpoint still reads physical bytes. The route index
+ // checkpoint already restores the original SMS callback predecessor.
+ const pages=file==='view/admin-ts/functions/adminapi/[[path]].ts' && chunkStart===32;
+ if(pages || (file==='workers-ts/src/routes/index.ts' && chunkStart===3008)){
+  if(pages && !Buffer.from(native).equals(Buffer.from(checkpoint)))throw Error('App legacy operations native and checkpoint images differ');
+  try { native=Buffer.from(projectReadAssemblyPredecessor(file,decodeMembershipAuditBytes(native))); }
+  catch { throw Error('App legacy operations complete current source differs'); }
+  if(pages)checkpoint=native;
+ }
  if(file==='view/admin-ts/src/pages/order/OrderDetail.vue' && chunkStart===480){
   if(!Buffer.from(native).equals(Buffer.from(checkpoint)))throw Error('App legacy operations native and checkpoint images differ');
   try {
@@ -1056,6 +1065,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   // These checkpoints predate quick edits, staff protection and image import hooks.
   // Each matches its signed App image with no older selection.
   const direct = operationsProof.members.find(row=>row===edited && (
+    (row.index===3009 && row.file==='workers-ts/src/routes/index.ts') ||
     (row.index===552 && row.file==='view/admin-ts/src/stores/auth.ts') ||
     (row.index===283 && row.file==='view/admin-ts/src/api/productVideoUpload.ts') ||
     (row.index===331 && row.file==='view/admin-ts/src/components/ProductVideoUploader.vue') ||
