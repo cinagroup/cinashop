@@ -9,6 +9,7 @@ import { orderDeliveryNoticeEventKey } from '@/services/order/OrderNotificationO
 import { BadRequestException, ValidateException } from '@/utils/errors';
 import { erpConflict, erpDeadlines } from './ErpConnectionPolicy';
 import type { ErpCancelInput } from './ErpInput';
+import { pendingErpOrderReview, resolveErpOrderEvent } from './ErpOrderMapping';
 import { ErpOperationService, erpOperationDto, type ErpRuntimeSnapshot } from './ErpOperationService';
 import { parcelRows, pendingErpParcel } from './ErpPendingParcel';
 import type { ErpObservedOrder } from './ErpProviderFacts';
@@ -40,13 +41,13 @@ async function verifyUnshipped(tx:DbClient, env:Env, provider:ErpObservedOrder, 
 // provider status is evidence for the reviewer, never authority to reverse a
 // payment, restore inventory or change the local order's fulfillment state.
 export async function reviewErpCancellation(container:Container,env:Env,snapshot:ErpRuntimeSnapshot,
-  input:ErpCancelInput,orders:ErpObservedOrder[],observedAt:number,sourceTs:number,businessKey:string) {
+  input:ErpCancelInput,orders:ErpObservedOrder[],observedAt:number,sourceTs:number,baseKey:string) {
   const provider=orders[0];
   if (orders.length!==1 || provider.status!=='Cancelled' || provider.shopId!==snapshot.config.defaultShopId ||
     provider.items.some(line=>line.status!=='Cancelled' || !line.externalRowId)) return;
   if (provider.orderId!==input.orderId || provider.logisticsId || provider.logisticsCompany || provider.logisticsCode)
     throw conflict();
-  const facts={callback:input,provider:{orders}};
+  const observation={callback:input,provider:{orders}};
   const fresh=()=>{
     const age=Math.floor(Date.now()/1000)-observedAt;
     if (!Number.isSafeInteger(age) || age<0 || age>30) throw conflict();
@@ -56,12 +57,19 @@ export async function reviewErpCancellation(container:Container,env:Env,snapshot
     const operations=new ErpOperationService(createContainerFromDb(tx),env);
     await operations.recheck(tx,snapshot);
     const plan=await pendingErpParcel(tx,snapshot,provider,'cancel');
-    if (!plan) return;
+    if (!plan) {
+      fresh();
+      const pendingRecord=await pendingErpOrderReview(tx,operations,snapshot,input,sourceTs,baseKey,observation);
+      fresh();
+      return pendingRecord;
+    }
     const {scope}=plan,id=scope.activeOrderId;
     if (!id) throw conflict();
     await lockOrderSettlement(tx,id);
     await verifyUnshipped(tx,env,provider,id,plan);
     fresh();
+    const mapping=await resolveErpOrderEvent(tx,snapshot,input,baseKey,observation,scope);
+    const {key:businessKey,facts}=mapping;
     const receipts=()=>tx.select().from(erpOperation).where(and(eq(erpOperation.kind,'cancel'),
       or(sql`scope->>'activeOrderId'=${String(id)}`,and(eq(erpOperation.connectionId,snapshot.connection.id),
         eq(erpOperation.businessKey,businessKey))))).limit(2).for('update',{noWait:true});
@@ -81,6 +89,7 @@ export async function reviewErpCancellation(container:Container,env:Env,snapshot
         erpCanonical(previous.scope)!==erpCanonical(scope) || events.length!==1 || events[0].changeType!==changeType ||
         events[0].changeMessage!==description(previous.id) || events[0].changeTime!==previous.updatedAt) throw conflict();
       fresh();
+      await mapping.verify?.();
       return {completed:false,receipt:erpOperationDto(previous)};
     }
     if (events.length) throw conflict();
@@ -98,6 +107,7 @@ export async function reviewErpCancellation(container:Container,env:Env,snapshot
     await verifyUnshipped(tx,env,provider,id,plan);
     await operations.recheck(tx,snapshot);
     fresh();
+    await mapping.verify?.();
     return {completed:false,receipt:erpOperationDto(record)};
   }).catch(error=>{
     if (error instanceof BadRequestException || error instanceof ValidateException) throw conflict();

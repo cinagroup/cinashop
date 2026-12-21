@@ -575,3 +575,42 @@ it('rolls back shipment if the original observation changes during late ERP mapp
     expect(await orderState()).toStrictEqual(before);
   }finally{await f.exec('DROP TRIGGER alter_original ON store_order_status; DROP FUNCTION change_original()');}
 });
+
+it.each(['cancel','refund-receive'] as const)('records a single %s review after late ERP mapping without touching the settlement',async kind=>{
+  const {send,original}=await delayedMapping(kind);
+  const before=await orderState(), result=await send(),after=await orderState(),cancel=kind==='cancel';
+  expect(result).toMatchObject({status:503,body:{operation:{kind,state:'observed',completed_at:null,result:null,
+    error_code:cancel?'pending_cancellation_review':'pending_refund_review'}}});
+  expect(after.operations).toHaveLength(2);
+  expect(after.operations).toContainEqual(original);
+  const review=after.operations.find(row=>row.id!==original.id)!;
+  expect(review).toMatchObject({id:result.body.operation.operation_id,scope:{activeOrderId:21},paymentAdmissionId:null,
+    businessKey:'mapped:'+original.businessKey,providerFacts:{mappingHash:erpSha256(erpCanonical(original))}});
+  expect(after.history).toMatchObject([{changeType:cancel?'erp_cancel_review':'erp_return_received',
+    changeMessage:expect.stringContaining(review.id)}]);
+  expect({...after,history:[],operations:before.operations}).toStrictEqual(before);
+  expect(await send()).toStrictEqual(result);
+  expect(await orderState()).toStrictEqual(after);
+  await f.db.update(order).set({erpId:0,erpOrderId:''});
+  const unlinked=await orderState();
+  expect((await send()).status).toBe(409);
+  expect(await orderState()).toStrictEqual(unlinked);
+});
+it.each(['cancel','refund-receive'] as const)('refuses a changed %s candidate and rolls back a corrupted original during late ERP mapping',async kind=>{
+  const {send}=await delayedMapping(kind);
+  if(kind==='cancel')await f.db.update(order).set({payPrice:'18.00'});
+  else await f.db.update(storeOrderRefund).set({refundExpress:'another-return'});
+  const changed=await orderState();
+  expect((await send()).status).toBe(409);
+  expect(await orderState()).toStrictEqual(changed);
+  if(kind==='cancel')await f.db.update(order).set({payPrice:'20.00'});
+  else await f.db.update(storeOrderRefund).set({refundExpress:'BY-USER-21'});
+  const original=await orderState();
+  await f.exec(`CREATE FUNCTION change_review_parent() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN UPDATE erp_operation SET attempt_count=3 WHERE error_code='pending_order_mapping'; RETURN NEW; END $$;
+    CREATE TRIGGER alter_review_parent AFTER INSERT ON store_order_status FOR EACH ROW EXECUTE FUNCTION change_review_parent()`);
+  try{
+    expect((await send()).status).toBe(409);
+    expect(await orderState()).toStrictEqual(original);
+  }finally{await f.exec('DROP TRIGGER alter_review_parent ON store_order_status; DROP FUNCTION change_review_parent()');}
+});

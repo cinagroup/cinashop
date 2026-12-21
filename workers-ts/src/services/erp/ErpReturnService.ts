@@ -10,6 +10,7 @@ import { assertRefundQuantitiesHeld, readRefundQuantityReservation } from '@/ser
 import { BadRequestException, ValidateException } from '@/utils/errors';
 import { erpBinding, erpConflict, erpDeadlines } from './ErpConnectionPolicy';
 import { erpObject, erpUniqueJson, type ErpRefundInput } from './ErpInput';
+import { pendingErpOrderReview, resolveErpOrderEvent } from './ErpOrderMapping';
 import { ErpOperationService, erpOperationDto, type ErpOperationRow, type ErpRuntimeSnapshot } from './ErpOperationService';
 import { erpCartIdentity } from './ErpOrderScope';
 import type { ErpObservedOrder, ErpObservedReturn } from './ErpProviderFacts';
@@ -117,7 +118,7 @@ function isEarlierProcessing(row:ErpOperationRow,snapshot:ErpRuntimeSnapshot,inp
 // Physical receipt is evidence for the existing refund reviewer. It cannot
 // settle funds, release reservations, restore inventory or mark a refund paid.
 export async function receiveErpReturn(container:Container,env:Env,snapshot:ErpRuntimeSnapshot,input:ErpRefundInput,
-  orders:ErpObservedOrder[],returns:ErpObservedReturn[],observedAt:number,sourceTs:number,businessKey:string) {
+  orders:ErpObservedOrder[],returns:ErpObservedReturn[],observedAt:number,sourceTs:number,baseKey:string) {
   const provider=orders[0], warehouse=returns[0];
   if (orders.length!==1 || returns.length!==1 || warehouse.status!=='received' ||
     input.shopId!==snapshot.config.defaultShopId || provider.status!=='sent' ||
@@ -125,14 +126,19 @@ export async function receiveErpReturn(container:Container,env:Env,snapshot:ErpR
     input.items.some(item=>!item.externalRowId) || warehouse.items.some(item=>!item.externalRowId)) return;
   erpBinding(snapshot.connection,input.shopId,0,0);
   if (snapshot.connection.bindings.filter(b=>b.providerShopId===input.shopId).length!==1) throw conflict();
-  const facts={callback:input,provider:{orders,returns}};
+  const observation={callback:input,provider:{orders,returns}};
   return withTx(container,async tx=>{
     await erpDeadlines(tx);
     const operations=new ErpOperationService(createContainerFromDb(tx),env);
     await operations.recheck(tx,snapshot);
     const [candidate]=await tx.select({id:order.id}).from(order).where(and(eq(order.orderId,input.orderId),
       eq(order.erpOrderId,input.orderId),eq(order.erpId,input.providerOrderId))).limit(1);
-    if (!candidate) return;
+    if (!candidate) {
+      fresh(observedAt);
+      const pendingRecord=await pendingErpOrderReview(tx,operations,snapshot,input,sourceTs,baseKey,observation);
+      fresh(observedAt);
+      return pendingRecord;
+    }
     const id=candidate.id;
     await lockOrderSettlement(tx,id);
     // Lock the identity sets, including hidden aliases, for the short local
@@ -145,15 +151,18 @@ export async function receiveErpReturn(container:Container,env:Env,snapshot:ErpR
     const resolved=await resolve(tx,env,id,input,provider);
     if (!resolved) return;
     const {scope,source}=resolved;
+    const mapping=await resolveErpOrderEvent(tx,snapshot,input,baseKey,observation,scope);
+    const {key:businessKey,facts}=mapping;
     const receipts=()=>tx.select().from(erpOperation).where(and(eq(erpOperation.kind,'refund-receive'),
       or(sql`scope->>'refundId'=${String(scope.refundId)}`,and(eq(erpOperation.connectionId,snapshot.connection.id),
         or(eq(erpOperation.businessKey,businessKey),
           sql`provider_facts#>>'{provider,returns,0,receiptId}'=${String(warehouse.receiptId)}`,
-          sql`provider_facts#>>'{callback,afterSaleId}'=${String(input.afterSaleId)}`))))).orderBy(erpOperation.id).limit(52).for('update',{noWait:true});
+          sql`provider_facts#>>'{callback,afterSaleId}'=${String(input.afterSaleId)}`))))).orderBy(erpOperation.id).limit(53).for('update',{noWait:true});
     const prior=await receipts();
-    const active=prior.filter(row=>!isEarlierProcessing(row,snapshot,input,orders,warehouse));
+    const candidates=prior.filter(row=>row.id!==mapping.originalId);
+    const active=candidates.filter(row=>!isEarlierProcessing(row,snapshot,input,orders,warehouse));
     // Refuse oversized histories rather than silently skipping collisions.
-    if (prior.length-active.length>50 || active.length>1) throw conflict();
+    if (candidates.length-active.length>50 || active.length>1) throw conflict();
     const previous=active[0];
     const description=(key:string)=>`ERP 仓库已确认收货，退款待审核（${key}）`;
     const events=(key:string)=>tx.select().from(history).where(and(eq(history.oid,id),eq(history.changeType,changeType),
@@ -170,6 +179,7 @@ export async function receiveErpReturn(container:Container,env:Env,snapshot:ErpR
         erpCanonical(previous.scope)!==erpCanonical(scope) || logs.length!==1 ||
         logs[0].changeTime!==previous.updatedAt) throw conflict();
       fresh(observedAt);
+      await mapping.verify?.();
       return {completed:false,receipt:erpOperationDto(previous)};
     }
     const admission=await operations.claim(snapshot,input.kind,businessKey,input,sourceTs,scope,facts);
@@ -187,6 +197,7 @@ export async function receiveErpReturn(container:Container,env:Env,snapshot:ErpR
       (await resolve(tx,env,id,input,provider))?.source!==source) throw conflict();
     await operations.recheck(tx,snapshot);
     fresh(observedAt);
+    await mapping.verify?.();
     return {completed:false,receipt:erpOperationDto(record)};
   }).catch(error=>{
     if (error instanceof BadRequestException || error instanceof ValidateException) throw conflict();
