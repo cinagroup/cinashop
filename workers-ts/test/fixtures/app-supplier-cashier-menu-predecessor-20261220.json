@@ -1,0 +1,42 @@
+[
+  {
+    "index": 3656,
+    "chunkStart": 3648,
+    "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
+    "predecessorCommit": "7e668ee74fa4d08a498fd7f9ca76b6c6ad99b410",
+    "predecessorTree": "9ee78090bb93a6233cfdeff39f2c464312230b04",
+    "checkpoint": {
+      "bytes": 28389,
+      "sha256": "541b13f5e53cf793c43b130a7ce0d776f190960a191b4996fbd1d0bcca75a794",
+      "gitBlobSha1": "09d2f2660bfd51948542cfd5bf130c30322444b2"
+    },
+    "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
+    "current": {
+      "bytes": 28389,
+      "sha256": "541b13f5e53cf793c43b130a7ce0d776f190960a191b4996fbd1d0bcca75a794",
+      "gitBlobSha1": "09d2f2660bfd51948542cfd5bf130c30322444b2"
+    },
+    "predecessor": {
+      "bytes": 28378,
+      "sha256": "e4db06af4dbdf0633956cf133b25ef82d1130476e4449315c74c2f349875a16f",
+      "gitBlobSha1": "50316e9bfbb91eb6d4f2c79122977933a6763ea1"
+    },
+    "inverseEdits": [
+      {
+        "offset": 22810,
+        "afterBytes": 222,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 23268,
+        "afterBytes": 145,
+        "beforeUtf8": "      if (archiveRoute(normalizeSupplierRoute(menu.apiUrl)) || integralRefundRoute(normalizeSupplierRoute(menu.apiUrl)) || normalizeSupplierRoute(menu.apiUrl) === manualDispatchRoute || orderRefusalRoute(normalizeSupplierRoute(menu.apiUrl)) || invoiceSetRoute(normalizeSupplierRoute(menu.apiUrl))) {\n"
+      },
+      {
+        "offset": 23529,
+        "afterBytes": 0,
+        "beforeUtf8": "      const path = normalizeSupplierRoute(menu.apiUrl);\n"
+      }
+    ]
+  }
+]

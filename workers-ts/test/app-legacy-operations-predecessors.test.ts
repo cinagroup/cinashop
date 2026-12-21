@@ -222,3 +222,17 @@ it.each([[3374,'ErpInput'],[3379,'ErpProviderPolicy']] as const)(
     for (const bad of [changed,native.subarray(1),Buffer.concat([native,Buffer.from('\n')])])
       expect(() => project(bad,bad)).toThrow('complete current source differs');
   });
+
+it('restores supplier menu permission checks through both exact predecessors', () => {
+  const file = 'workers-ts/src/services/supplier/SupplierPermissionService.ts';
+  const path = resolve(root, file), native = readFileSync(path);
+  const project = (live: Uint8Array, checkpoint: Uint8Array, start = 3648) =>
+    projectAppObservedUnchangedDigest(file, start, live, checkpoint, original);
+  const [expected, digest] = Object.entries(original.observed_unchanged)[3656]!;
+  expect(file).toBe(expected);
+  expect(project(native, readCheckpointAcceptedAuthorView(path))).toBe(digest);
+  expect(() => project(native, native, 3616)).toThrow('file not in exact chunk scope');
+  const modified = Buffer.from(native.toString().replace('scan_list|offline_scan', 'scan_list'));
+  expect(() => project(native, modified)).toThrow('native and checkpoint images differ');
+  expect(() => project(modified, modified)).toThrow('complete current source differs');
+});

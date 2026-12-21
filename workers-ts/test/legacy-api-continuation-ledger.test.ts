@@ -1264,3 +1264,16 @@ it('separates missing supplier files, unresolved method lookup and reviewed Admi
   expect(card).toMatchObject({ line: 477, target: 'v1.wechat.WechatCard/save' });
   expect(admin.sort()).toEqual([...targets('admin').filter(target => target !== 'v1.system.config.SystemGroupData'), card?.target].sort());
 });
+
+it('binds both legacy scan menu seeds only to the platform admin scope', () => {
+  const install = JSON.parse(decoder.decode(read('audit/product-unit-author-source-binding-20261026.json')))
+    .PHP_sources.find((row: { file: string }) => row.file === 'public/install/crmeb.sql');
+  expect(sha(Buffer.from(install.raw_utf8))).toBe('0096d86464b81935106311e4bb4092b647ab3acaf2bab0febe5695f8f66c593a');
+  const rows = (install.raw_utf8 as string).split('\n').filter(line => /order\/(?:scan_list|offline_scan)/u.test(line));
+  expect(rows).toHaveLength(2);
+  for (const [id, suffix] of [[761, 'scan_list'], [801, 'offline_scan']] as const) {
+    const row = rows.find(line => line.startsWith('(' + id + ', 760, 1, '));
+    expect(row).toContain("'admin', '', '', 'order/" + suffix + "', 'GET'");
+    expect(snapshot.surfaces.supplier.actionableRemaining).toContain('GET /supplierapi/order/' + suffix);
+  }
+});

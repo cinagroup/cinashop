@@ -133,6 +133,10 @@
 
 [多门店版供应商说明](https://doc.crmeb.com/pro/crmebprov4_0/40026)描述了供应商发货和与平台线下结算的流程。线下结算不能证明供应商拥有平台扫码收款的流水或收款码。仍需核对收款主体的映射和各主体的可见范围。
 
+[供应商线下确认](../src/services/supplier/SupplierOfflinePaymentService.ts)基于 store_order 的本店履约单、金额和版本。[平台收银准入](../src/migrations/offlineOrderAdmission.ts)核验的是 other_order。两表的自增 ID 即使相同也不能证明归属。
+
+[安装快照](../audit/product-unit-author-source-binding-20261026.json)中匹配这两条路径的仅有 761 和 801 两个 GET 菜单，均为平台 type=1。[供应商权限解析](../src/services/supplier/SupplierPermissionService.ts)按路径排除导入为 type=4 的同名菜单，避免将它们折算为普通订单查看或管理权限。不按编号封禁，不修改既有角色。[合成回归](../test/supplier-cashier-permission.test.ts)同时核对批量权限预览、子账号授权和跨店隔离。
+
 ## 顾客资料，4 项均已接入
 
 [平台顾客读取](admin-user-legacy-reads.md)有独立权限和输出约束。[供应商权限表](../src/services/supplier/SupplierPermissionService.ts)没有通用 user 域。订单收件人、供应商自有标签元数据均不能证明可查看跨商户顾客档案。

@@ -374,14 +374,16 @@ function resolveRuleTokensWithMenus(
   const allowedMenuIds = new Set(numericTokens(tokens));
   for (const menu of menus) {
     if (!allowedMenuIds.has(menu.id)) continue;
+    const path = normalizeSupplierRoute(menu.apiUrl);
+    // Platform cashier menus have no supplier order scope, even if imported as type 4.
+    if (/^order\/+(?:scan_list|offline_scan)(?:$|[/?#])/u.test(path)) continue;
     const methods = menu.methods.split(/[,|]/).map((method) => method.trim()).filter(Boolean);
     for (const method of methods.length ? methods : ["GET"]) {
       // Preserve only the former generic order capability of a numeric menu.
-      if (archiveRoute(normalizeSupplierRoute(menu.apiUrl)) || integralRefundRoute(normalizeSupplierRoute(menu.apiUrl)) || normalizeSupplierRoute(menu.apiUrl) === manualDispatchRoute || orderRefusalRoute(normalizeSupplierRoute(menu.apiUrl)) || invoiceSetRoute(normalizeSupplierRoute(menu.apiUrl))) {
+      if (archiveRoute(path) || integralRefundRoute(path) || path === manualDispatchRoute || orderRefusalRoute(path) || invoiceSetRoute(path)) {
         direct.add(readMethod(method) ? 'supplier.order.view' : 'supplier.order.manage');
         continue;
       }
-      const path = normalizeSupplierRoute(menu.apiUrl);
       // Reading a product menu must not grant media upload rights.
       if (path === 'product/product/get_temp_keys') {
         if (readMethod(method)) direct.add('supplier.product.view');
