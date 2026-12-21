@@ -88,6 +88,13 @@ export class ErpOperationService {
       !erpEqualHash(snapshot.authorizationHash,erpSha256(erpCanonical(state))))throw erpConflict('ERP 授权凭据已变化');
     return connection;
   }
+  // A claim or release may commit independently of any subsequent business
+  // write. Flush deferred mutations in that transaction before trusting it.
+  private async confirmLease(tx:DbClient,snapshot:ErpRuntimeSnapshot,expected:ErpOperationRow){
+    await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
+    await this.recheck(tx,snapshot);
+    await exact(tx,expected);
+  }
   /** Claims only genuine observed facts. This receipt does not itself prove a
    * stock, fulfillment or monetary effect. That effect must call complete in
    * its actual mature SQL transaction. */
@@ -129,14 +136,17 @@ export class ErpOperationService {
         }
         const expected={...before,leaseHash:erpSha256(lease),leaseExpiresAt:now()+120,attemptCount:before.attemptCount+1,updatedAt:now(),state:'observed' as const,errorCode:null};
         const [saved]=await tx.update(erpOperation).set(expected).where(eq(erpOperation.id,before.id)).returning();
-        if(!saved||erpCanonical(saved)!==erpCanonical(expected))throw erpConflict('ERP 事件领取不一致');await exact(tx,expected);return {snapshot,operation:expected,lease,replay:false};
+        if(!saved||erpCanonical(saved)!==erpCanonical(expected))throw erpConflict('ERP 事件领取不一致');
+        await this.confirmLease(tx,snapshot,expected);
+        return {snapshot,operation:expected,lease,replay:false};
       }
       const timestamp=now(),expected:ErpOperationRow={id:crypto.randomUUID(),connectionId:snapshot.connection.id,kind,businessKey,providerEventId:null,
         requestHash,sourceTs,receivedAt:timestamp,connectionRevision:snapshot.connection.revision,capabilityVersion:snapshot.connection.capabilityVersion,
         scopeRevision:snapshot.connection.scopeRevision,credentialVersion:snapshot.credential.version,state:'observed',leaseHash:erpSha256(lease),leaseExpiresAt:timestamp+120,attemptCount:1,
         scope,observationHash,observedAt:timestamp,providerFacts:facts,businessResult:null,paymentAdmissionId:null,errorCode:null,createdAt:timestamp,updatedAt:timestamp,completedAt:null};
       const [saved]=await tx.insert(erpOperation).values(expected).returning();if(!saved||erpCanonical(saved)!==erpCanonical(expected))throw erpConflict('ERP 事件未完整保存');
-      await exact(tx,expected);return {snapshot,operation:expected,lease,replay:false};
+      await this.confirmLease(tx,snapshot,expected);
+      return {snapshot,operation:expected,lease,replay:false};
     });
   }
   async authorize(tx:DbClient,admission:ErpOperationAdmission):Promise<ErpOperationRow>{
@@ -178,7 +188,9 @@ export class ErpOperationService {
       const expected={...before,errorCode:code,leaseHash:null,leaseExpiresAt:null,updatedAt:now()};
       checkUnmappedOrder(expected);
       const [written]=await tx.update(erpOperation).set(expected).where(eq(erpOperation.id,before.id)).returning();
-      if(!written||erpCanonical(written)!==erpCanonical(expected))throw erpConflict('ERP 待处理回执不一致');await exact(tx,expected);return expected;
+      if(!written||erpCanonical(written)!==erpCanonical(expected))throw erpConflict('ERP 待处理回执不一致');
+      await this.confirmLease(tx,admission.snapshot,expected);
+      return expected;
     });
   }
 }

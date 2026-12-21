@@ -7,6 +7,9 @@ import type { AppVariables,Env } from '@/env';
 import { errorHandler } from '@/middleware/error';
 import { erpAuthState,erpConnection,erpCredential,erpOperation } from '@/models/erp';
 import { systemAdmin,systemConfig,systemLog,systemMenus,systemRole,systemStore,systemSupplier,storeProduct,storeProductAttrValue,storeProductStockRecord } from '@/models/schema';
+import { expressCompany,storeOrder as order,storeOrderCartInfo as cart,storeOrderFulfillmentBranch,
+  storeOrderOutbox as outbox,storeOrderRefund,storeOrderStatus as history,orderWaybillJob } from '@/models/schema';
+import { reserveRefundQuantities } from '@/services/order/RefundQuantityReservation';
 import { erpapiRoutes } from '@/routes/erpapi';
 import { ERP_CALLBACK_METHODS,erpCanonical,erpOrderedQuery,erpPushSign,erpPopSign,erpSha256 } from '@/services/erp/ErpProtocol';
 import { createToken,md5 } from '@/utils/jwt';
@@ -21,10 +24,14 @@ const appKey='synthetic_app',appSecret='PRIVATE-app-secret';
 const origin='https://callback.example.test';
 const app=new Hono<{Bindings:Env;Variables:AppVariables}>();
 const jwt=new Map<string,string>();
-let f:Awaited<ReturnType<typeof adminLegacyHttp>>,id:string,stockUrl:string;
+let f:Awaited<ReturnType<typeof adminLegacyHttp>>,id:string;
+let urls:Record<'stock'|'deliver'|'cancel'|'refund_receive',string>;
 beforeAll(async()=>{
   vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('No live ERP network'));
-  f=await adminLegacyHttp([systemConfig,systemStore,systemSupplier,systemLog,storeProduct,storeProductAttrValue,storeProductStockRecord],roles);
+  f=await adminLegacyHttp([systemConfig,systemStore,systemSupplier,systemLog,storeProduct,storeProductAttrValue,storeProductStockRecord,
+    order,cart,storeOrderFulfillmentBranch,outbox,storeOrderRefund,history,orderWaybillJob,expressCompany],roles);
+  await f.exec('CREATE UNIQUE INDEX erp_notice ON store_order_outbox(event_key)');
+  await f.db.insert(expressCompany).values({id:1,code:'SF',name:'模拟物流',isShow:1,status:1});
   session.mockReturnValue(f.session);
   f.env.ERP_CONFIG_KEY=Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
   f.env.ERP_CALLBACK_ORIGIN=origin;
@@ -45,12 +52,12 @@ beforeAll(async()=>{
 afterAll(async()=>{await f?.close();vi.restoreAllMocks();});
 beforeEach(async()=>{
   vi.mocked(fetch).mockReset().mockRejectedValue(Error('Unexpected network'));
-  await f.exec('TRUNCATE store_product,store_product_attr_value,store_product_stock_record,erp_operation,erp_credential,erp_auth_state,erp_connection,system_log');
+  await f.exec('TRUNCATE store_order,store_order_cart_info,store_order_outbox,store_order_refund,store_order_status,store_product,store_product_attr_value,store_product_stock_record,erp_operation,erp_credential,erp_auth_state,erp_connection,system_log');
   await f.db.update(systemRole).set({rules:manage}).where(eq(systemRole.id,8100));
   const created=await (await f.request(directory,manage,'POST',JSON.stringify({name:'合成平台'}))).json<any>();
   expect(created).toMatchObject({status:200,data:{capability_once:true,connection:{state:'enrolled',revision:1}}});
   id=created.data.connection.id;
-  stockUrl=created.data.callback_urls.stock;
+  urls=created.data.callback_urls;
 });
 async function get(path:string,role?:string,method='GET',extra:Record<string,string>={}){
   const response=await app.request(origin+'/erpapi/'+path,{method,headers:{
@@ -232,27 +239,33 @@ it('never returns or binds a credential without its original consumed authorizat
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
-async function enrollStock(){
+async function authorizeShop(){
   const state=await issue();
   vi.mocked(fetch).mockResolvedValueOnce(success('linked'));
   expect(await callback(state,'PRIVATE-grant')).toEqual({code:0});
   vi.mocked(fetch).mockResolvedValueOnce(Response.json({code:0,data:{shops:[{shop_id:8,shop_name:'平台'}],has_next:false}}));
   expect(await bind(2)).toMatchObject({status:200,data:{connection:{revision:3,state:'active'}}});
+  vi.mocked(fetch).mockClear();
+}
+async function enrollStock(){
+  await authorizeShop();
   await f.db.insert(storeProduct).values({id:10,code:'T1',isShow:0,stock:0});
   await f.db.insert(storeProductAttrValue).values({id:10,productId:10,unique:'test0010',code:'P10',stock:0});
-  vi.mocked(fetch).mockClear();
 }
 function inventory(){
   return Response.json({code:0,data:{has_next:false,inventorys:[{sku_id:'P10',qty:7,order_lock:2,ts:10,
     virtual_qty:0,purchase_qty:0,in_qty:0,return_qty:0,lock_qty:0,customize_qty_1:0,customize_qty_2:0,customize_qty_3:0}]}});
 }
-async function push(){
-  const url=new URL(stockUrl);
-  for(const [key,value] of Object.entries({method:ERP_CALLBACK_METHODS.stock,partnerid:'erp',ts:String(Math.floor(Date.now()/1000))}))
+function push(){
+  return signedPush('stock',{datas:[{shop_id:8,sku_id:'P10',qty:5}]});
+}
+async function signedPush(kind:keyof typeof ERP_CALLBACK_METHODS,payload:object){
+  const url=new URL(urls[kind==='refund-receive'?'refund_receive':kind]);
+  for(const [key,value] of Object.entries({method:ERP_CALLBACK_METHODS[kind],partnerid:'erp',ts:String(Math.floor(Date.now()/1000))}))
     url.searchParams.set(key,value);
   url.searchParams.set('sign',erpPushSign(erpOrderedQuery(url.href)));
   const result=await app.request(url.href,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({datas:[{shop_id:8,sku_id:'P10',qty:5}]})},f.env);
+    body:JSON.stringify(payload)},f.env);
   const raw=await result.text();
   expect(raw).not.toMatch(/PRIVATE|cap=|SELECT |auth_state/i);
   return {status:result.status,body:JSON.parse(raw)};
@@ -329,7 +342,7 @@ it.each([
   ['markup',{shops:[{...selected,shop_name:'<b>平台</b>'}]},503],
   ['access token',{shops:[{...selected,shop_name:'平台 PRIVATE-access-binding'}]},503],
   ['app secret',{shops:[{...selected,shop_name:appSecret}]},503],
-] as const)('refuses a %s shop observation before writing the binding',async(_,data,status)=>{
+] as const)('refuses unsafe shop observations (%s) before writing the binding',async(_,data,status)=>{
   const state=await issue();
   vi.mocked(fetch).mockResolvedValueOnce(success('binding'));
   expect(await callback(state,'PRIVATE-code')).toEqual({code:0});
@@ -339,4 +352,91 @@ it.each([
   expect(result.status).toBe(status);
   expect(JSON.stringify(result)).not.toContain('PRIVATE');
   expect([await connection(),await rows(),await logs()]).toStrictEqual(before);
+});
+
+type OrderPush='deliver'|'cancel'|'refund-receive';
+async function orderPush(kind:OrderPush){
+  await authorizeShop();
+  const so_id='parcel_21',o_id=1021,items=[{sku_id:'SAMPLE',outer_oi_id:'row-A',qty:2}];
+  const body={l_id:'TEST-21',lc_id:'SF',logistics_company:'模拟物流',so_id,o_id,items};
+  const observed={...body,status:'sent',shop_id:8,ts:1};
+  const returned=kind==='refund-receive';
+  await f.db.insert(order).values({id:21,orderId:so_id,erpId:o_id,erpOrderId:so_id,uid:11,paid:1,
+    payTime:101,payType:'yue',shippingType:1,supplierAllocationStatus:2,
+    cartId:'521',payPrice:'20.00',totalPrice:'20.00',totalNum:2,
+    ...(returned?{status:1,deliveryType:'express',deliveryId:body.l_id,deliveryName:body.logistics_company,
+      deliveryCode:body.lc_id,refundStatus:1,refundType:4}:{})});
+  await f.db.insert(cart).values({id:21,oid:21,uid:11,productId:71,cartId:'521',
+    skuUnique:'row-A',cartNum:2,splitSurplusNum:2,surplusNum:2,
+    cartInfo:JSON.stringify({id:'521',cart_num:2,product_attr_unique:'row-A',
+      productInfo:{id:71,supplier_id:0,attrInfo:{code:'SAMPLE'}}})});
+  const warehouse={action_name:'确认收货',outer_as_id:'after-21',so_id,o_id,shop_id:8,as_id:2021,items:[{...items[0],qty:1}]};
+  if(returned){
+    const cartInfo=await f.db.transaction(tx=>reserveRefundQuantities(tx as unknown as typeof f.db,
+      {id:21,uid:11},[{cartId:521,cartNum:1}]));
+    await f.db.insert(storeOrderRefund).values({id:21,storeOrderId:21,orderId:warehouse.outer_as_id,uid:11,applyType:2,refundType:5,
+      refundNum:1,applyPrice:'10.00',refundPrice:'10.00',refundExpress:'BY-USER-21',cartInfo});
+  }
+  const cancelled={so_id,o_id,shop_id:8,ts:4,status:'Cancelled',items};
+  vi.mocked(fetch).mockImplementation(async url=>{
+    if(url==='https://openapi.jushuitan.com/open/orders/single/query')
+      return Response.json({code:0,data:{has_next:false,orders:[kind==='cancel'?cancelled:observed]}});
+    if(returned && url==='https://openapi.jushuitan.com/open/aftersale/received/query')
+      return Response.json({code:0,data:{has_next:false,datas:[{...warehouse,status:'received',io_id:3021,ts:2}]}});
+    throw Error('Unexpected provider request');
+  });
+  return ()=>signedPush(kind,kind==='deliver'?body:returned?warehouse:{so_id});
+}
+async function orderState(){
+  return {orders:await f.db.select().from(order),lines:await f.db.select().from(cart),refunds:await f.db.select().from(storeOrderRefund),
+    events:await f.db.select().from(outbox),history:await f.db.select().from(history).orderBy(history.id),operations:await f.db.select().from(erpOperation)};
+}
+it.each(['deliver','cancel','refund-receive'] as const)('uses the active shop for %s, preserves exact replay and denies invalidated grants',async kind=>{
+  const send=await orderPush(kind),before=await orderState();
+  const result=await send(),after=await orderState();
+  expect(JSON.stringify(result)).not.toMatch(/SAMPLE|parcel_21|after-21|row-A/);
+  expect(after.operations).toMatchObject([{kind,connectionId:id,scope:{activeOrderId:21,providerShopId:8},
+    paymentAdmissionId:null,leaseHash:null,attemptCount:1}]);
+  if(kind==='deliver'){
+    expect(result).toEqual({status:200,body:{status:200,msg:'ok'}});
+    expect(after.orders).toMatchObject([{status:1,deliveryId:'TEST-21',deliveryCode:'SF'}]);
+    expect(after.events).toMatchObject([{eventKey:'order.delivery.notice:21',status:'PENDING'}]);
+    expect(after.history).toMatchObject([{changeType:'delivery_goods'},{changeType:'erp_delivery'}]);
+    expect(after.operations).toMatchObject([{state:'business_committed',businessResult:{completed:true,orderId:21}}]);
+  }else{
+    const cancel=kind==='cancel';
+    expect(result).toMatchObject({status:503,body:{code:503,operation:{state:'observed',result:null,
+      error_code:cancel?'pending_cancellation_review':'pending_refund_review'}}});
+    expect(after.history).toMatchObject([{changeType:cancel?'erp_cancel_review':'erp_return_received'}]);
+    expect({...after,operations:[],history:[]}).toStrictEqual(before);
+  }
+  expect(await send()).toStrictEqual(result);
+  await f.db.update(erpAuthState).set({state:'failed',errorCode:'invalidated'});
+  expect((await send()).status).toBe(503);
+  expect(fetch).toHaveBeenCalledTimes(kind==='refund-receive'?4:2);
+  expect(await orderState()).toStrictEqual(after);
+});
+it.each(['claim','release','retry','authorization'] as const)('rolls back deferred receipt changes during %s',async phase=>{
+  await enrollStock();
+  vi.mocked(fetch).mockImplementation(async()=>inventory());
+  const inserting=phase==='claim'||phase==='authorization';
+  const send=()=>signedPush('stock',{datas:[{shop_id:8,sku_id:'P10',qty:inserting?5:3}]});
+  if(phase==='retry')expect((await send()).status).toBe(503);
+  const read=async()=>[await f.db.select().from(erpOperation),await f.db.select().from(storeProductStockRecord),
+    await f.db.select().from(storeProduct),await f.db.select().from(storeProductAttrValue),await states()];
+  const before=await read();
+  await f.exec(`CREATE FUNCTION alter_receipt() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN ${phase==='authorization'?"UPDATE erp_auth_state SET code_hash=repeat('c',64)":
+      'UPDATE erp_operation SET credential_version=credential_version+1 WHERE id=NEW.id'}; RETURN NEW; END $$;
+    CREATE CONSTRAINT TRIGGER late_receipt AFTER ${inserting?'INSERT':'UPDATE'} ON erp_operation DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW ${inserting?'':'WHEN (OLD.lease_hash IS DISTINCT FROM NEW.lease_hash AND NEW.lease_hash IS '+(phase==='retry'?'NOT ':'')+'NULL)'}
+    EXECUTE FUNCTION alter_receipt()`);
+  try{
+    expect((await send()).status).toBe(409);
+    if(phase==='release'){
+      expect(await f.db.select().from(erpOperation)).toMatchObject([{state:'observed',credentialVersion:1,
+        errorCode:null,leaseHash:expect.any(String)}]);
+      expect((await read()).slice(1)).toStrictEqual(before.slice(1));
+    }else expect(await read()).toStrictEqual(before);
+  }finally{await f.exec('DROP TRIGGER late_receipt ON erp_operation; DROP FUNCTION alter_receipt()');}
 });

@@ -1,0 +1,47 @@
+[
+  {
+    "index": 3375,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "a44385f7dffeac1dd99931f5be364f3c84b3e917",
+    "predecessorTree": "b7389b6fd6402b85da0af7bd027ed805addb91d4",
+    "checkpoint": {
+      "bytes": 15219,
+      "sha256": "5050c23bc67bae33056d218578b2380caaca0385d4da46e9bf13f09febbc461b",
+      "gitBlobSha1": "486730b06b5aaa001e94f76d105e11d04dddb65b"
+    },
+    "file": "workers-ts/src/services/erp/ErpOperationService.ts",
+    "current": {
+      "bytes": 15219,
+      "sha256": "5050c23bc67bae33056d218578b2380caaca0385d4da46e9bf13f09febbc461b",
+      "gitBlobSha1": "486730b06b5aaa001e94f76d105e11d04dddb65b"
+    },
+    "predecessor": {
+      "bytes": 14729,
+      "sha256": "13476095c4a0fd4e762741107fd202c8de373c81823b9be6a53a282f7fa33d82",
+      "gitBlobSha1": "abd7692e38009dd102b1605228e3aa5621672608"
+    },
+    "inverseEdits": [
+      {
+        "offset": 6454,
+        "afterBytes": 378,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 10531,
+        "afterBytes": 232,
+        "beforeUtf8": "        if(!saved||erpCanonical(saved)!==erpCanonical(expected))throw erpConflict('ERP 事件领取不一致');await exact(tx,expected);return {snapshot,operation:expected,lease,replay:false};\n"
+      },
+      {
+        "offset": 11641,
+        "afterBytes": 116,
+        "beforeUtf8": "      await exact(tx,expected);return {snapshot,operation:expected,lease,replay:false};\n"
+      },
+      {
+        "offset": 15002,
+        "afterBytes": 203,
+        "beforeUtf8": "      if(!written||erpCanonical(written)!==erpCanonical(expected))throw erpConflict('ERP 待处理回执不一致');await exact(tx,expected);return expected;\n"
+      }
+    ]
+  }
+]
