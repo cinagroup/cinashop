@@ -223,3 +223,11 @@
 [推广人列表](../../view/admin-ts/src/components/PromotionModeColumn.vue)按 uid 和渠道查询本人已发布的有效分享场景。类型 1 只接受 h5 和 product_id，返回可复制的商品分享落地页链接。类型 2 要求 product_id，按 h5、official 或 routine 返回当前商品名称、核验过的商品图和已发布的对应渠道二维码，组成商品海报预览。类型 3 只接受 uid 和渠道，复用[本人推广码](#推广员已发布的渠道推广码)的三种来源。海报和个人码返回经校验的内嵌图片，不另行发放图片访问凭证。关闭、换账号或切换筛选后清除预览，最长展示十五分钟，场景提前过期则提前清除。
 
 [目录授权](../src/services/admin/AdminLegacyPromoterDirectory.ts)在同一只读快照中复核平台身份、推广资格和渠道授权。普通角色需持有 promoter_mode.view、promoter_code.view、promoter_directory.view、user.view 和 distribution.view。商品途径另需 product.view，只接受当前公开的自营商品。[分享服务](../src/services/other/LegacyShareCodeService.ts)核对发布索引与场景记录、签名、站点、渠道、产品和所有者，没有可复用的发布则拒绝。不代用户发码、发送消息、续期或改动上下级。见[合成回归](../test/admin-promotion-mode-http.test.ts)。
+
+## ERP 商品目录和历史回执的归属
+
+[普通商品查询](../src/services/erp/ErpProductCatalog.ts)仍使用平台专用账号。服务商未附带 shop_id 和 app_key 时沿用账号范围，若整页或任一规格声明了这两项，必须与当前平台店铺和应用一致。名称、单位、规格、编码、条码、修改时间等投影字段中含本次查询的访问令牌或应用密钥时整批拒绝，不进入预览、商品草稿和回执。
+
+[导入服务](../src/services/erp/ErpProductImport.ts)将原始绑定、范围版本、凭据和已消费授权纳入第二版回执签名。相同发起人使用相同请求号和版本重试时，必须通过当前授权及原归属核对。只轮换回调地址或后续编辑商品不影响历史结果。原授权或绑定发生变化后返回 409，不再查询商品，也不改写原回执。旧版缺少该证明的本地候选回执同样不能重放或重新写入。
+
+[合成联测](../test/admin-erp-product-import-http.test.ts)覆盖 GET /erpapi/product/syncProduct 和 POST /adminapi/product/import_erp_product。页面及规格归属冲突、多个文本字段夹带凭据时，分别核实预览及确认失败后没有商品、规格、导入回执、审计和事件。

@@ -49,13 +49,28 @@ export type ErpProductCatalog = Awaited<ReturnType<typeof queryErpStyles>>;
 
 // Use the documented style selector on the ordinary SKU endpoint. It is
 // account-wide, so the caller must verify the exclusively platform binding.
-export async function queryErpStyles(provider:ErpProviderClient,credentials:ErpProviderCredentials,styles:string[]) {
+export async function queryErpStyles(provider:ErpProviderClient,credentials:ErpProviderCredentials & {accessToken:string},styles:string[],shopId:number) {
   const page=await provider.query('skuCatalog',credentials,{i_ids:styles,page_index:1,page_size:100},Math.floor(Date.now()/1000));
   try {
     if(page.page_index!==1 || page.page_size!==100 || page.page_count!==1 || page.has_next!==false ||
        !Array.isArray(page.datas) || !page.datas.length || page.datas.length>100 || page.data_count!==page.datas.length)
       throw unavailable();
-    const rows=page.datas.map(sku), identities=rows.flatMap(r=>r.autoid===null?[]:[r.autoid]);
+    // The account-wide query need not echo the shop or application, but
+    // neither the page nor one of its SKUs may assert a different owner.
+    function checkOwner(data:Record<string,unknown>){
+      if((Object.hasOwn(data,'shop_id') && data.shop_id!==shopId) ||
+         (Object.hasOwn(data,'app_key') && data.app_key!==credentials.appKey))throw unavailable();
+    }
+    checkOwner(page);
+    const rows=page.datas.map(value=>{
+      checkOwner(erpObject(value));
+      const projected=sku(value);
+      if(Object.values(projected).some(field=>field!==null &&
+        (String(field).includes(credentials.accessToken) || String(field).includes(credentials.appSecret))))
+        throw unavailable();
+      return projected;
+    });
+    const identities=rows.flatMap(r=>r.autoid===null?[]:[r.autoid]);
     if(new Set(rows.map(r=>r.code)).size!==rows.length || new Set(identities).size!==identities.length ||
         rows.some(row=>!styles.includes(row.style)))throw unavailable();
     return styles.map(style=>{

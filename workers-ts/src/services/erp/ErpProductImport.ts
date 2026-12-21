@@ -44,7 +44,7 @@ async function context(tx:DbClient,env:Env,input:Input,live:AdminAuthorityLiveAc
     throw new ValidateException('请指定可用的平台分类与平台图片');
   const digest=await new ErpSecretCodec(env).digest(productSaveCanonical(['erp-product-context-v1',
     {...live,keys:[...live.keys].sort()},config.revision,connection,credential,state,category,cover]));
-  return {config,connection,credential,scope,digest};
+  return {config,connection,credential,state,scope,digest};
 }
 
 async function checkCodes(tx:DbClient,input:Input,catalog?:ErpProductCatalog,ids:number[]=[]){
@@ -76,14 +76,20 @@ async function readWritten(tx:DbClient,id:number,outboxId:number) {
 
 export async function importErpProducts(container:Container,env:Env,actor:AdminAuthorityActor,input:Input,revision:string|null){
   const codec=new ErpSecretCodec(env);
-  const seal=(row:Receipt)=>codec.digest(productSaveCanonical(['erp-product-receipt-v1',actor,input,revision,{...row,requestHash:''}]));
+  // A callback URL rotation alone does not transfer ownership. Bind replay
+  // to the original shop assignment and consumed grant, independent of later
+  // edits to the product, category, cover, or callback capability.
+  const seal=(row:Receipt,current:Awaited<ReturnType<typeof context>>)=>codec.digest(productSaveCanonical([
+    'erp-product-receipt-v2',actor,input,revision,current.connection.scopeRevision,current.scope,
+    current.credential,current.state,{...row,requestHash:''},
+  ]));
   async function admit(tx:DbClient,live:AdminAuthorityLiveActor){
     const current=await context(tx,env,input,live);
     const [row]=await tx.select().from(erpOperation).where(eq(erpOperation.id,input.request_id)).for('share',{noWait:true});
     if(row){
       const ids=row.businessResult?.productIds;
       if(!revision || row.connectionId!==input.connection || row.kind!=='product-sync' || row.state!=='business_committed' ||
-         !Array.isArray(ids) || ids.length!==input.styles.length || !erpEqualHash(row.requestHash,await seal(row)))
+         !Array.isArray(ids) || ids.length!==input.styles.length || !erpEqualHash(row.requestHash,await seal(row,current)))
         throw erpConflict('导入请求已被使用或回执不一致');
       return {replay:{preview:false,request_id:row.id,product_ids:ids,replayed:true}} as const;
     }
@@ -95,7 +101,7 @@ export async function importErpProducts(container:Container,env:Env,actor:AdminA
   const {config,connection,credential,digest}=start.current;
   const accessToken=await codec.open(credential.accessTokenSealed,erpCredentialAad(connection,credential.version,'access'));
   const received=now();
-  const catalog=await queryErpStyles(new ErpProviderClient(),{appKey:config.appKey,appSecret:config.appSecret,accessToken},input.styles);
+  const catalog=await queryErpStyles(new ErpProviderClient(),{appKey:config.appKey,appSecret:config.appSecret,accessToken},input.styles,config.defaultShopId);
   const observed=now();
   const version=await codec.digest(productSaveCanonical(['erp-product-preview-v1',actor,input,digest,catalog]));
   return withAdminAuthorityWriteTx(container,actor,grant,async(tx,live)=>{
@@ -120,7 +126,7 @@ export async function importErpProducts(container:Container,env:Env,actor:AdminA
       state:'business_committed',scope:fresh.current.scope,leaseHash:null,leaseExpiresAt:null,attemptCount:1,
       observationHash:erpSha256(erpCanonical(facts)),observedAt:observed,providerFacts:facts,businessResult:{productIds:ids},
       paymentAdmissionId:null,errorCode:null,createdAt:received,updatedAt:completed,completedAt:completed};
-    row.requestHash=await seal(row);
+    row.requestHash=await seal(row,fresh.current);
     await tx.insert(erpOperation).values(row);
     await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
     const [saved]=await tx.select().from(erpOperation).where(eq(erpOperation.id,row.id));

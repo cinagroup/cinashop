@@ -217,12 +217,21 @@ it('executes confirmed ERP GETs through the real admin guard without accepting p
   expect((await get(undefined,{},'&cate_id=1')).status).not.toBe(200);
   expect(fetch).not.toHaveBeenCalled();
   provider();
+  vi.mocked(fetch).mockResolvedValueOnce(respond(items(),{shop_id:11}));
+  expect((await get()).status).toBe(503);
+  vi.mocked(fetch).mockResolvedValueOnce(respond(items(),{shop_id:8,app_key:appKey}));
   const preview=await get();
   expect(preview).toMatchObject({status:200,data:{preview:true}});
   expect((await post(input,preview.data.revision)).status).toBe(409);
   const done=await get(preview.data.revision);
   expect(done).toMatchObject({status:200,data:{preview:false,replayed:false}});
   expect((await get(preview.data.revision)).data).toEqual({...done.data,replayed:true});
+  await f.db.update(erpConnection).set({revision:3,capabilityVersion:2,capabilityHash:'9'.repeat(64)});
+  expect((await get(preview.data.revision)).data).toEqual({...done.data,replayed:true});
+  await f.db.update(erpAuthState).set({codeHash:'e'.repeat(64)});
+  vi.mocked(fetch).mockClear();
+  expect((await get(preview.data.revision)).status).toBe(409);
+  expect(fetch).not.toHaveBeenCalled();
   expect(await f.db.select().from(storeProduct)).toHaveLength(2);
 });
 
@@ -345,3 +354,35 @@ it('binds a preview to the consumed authorization and refuses a revoked one befo
   expect(fetch).not.toHaveBeenCalled();
   await empty();
 });
+
+it.each(['scope','credential','authorization'] as const)('denies replay across a changed ERP %s even with the original request and version',async field=>{
+  provider();
+  const input=body(),version=(await post(input)).data.revision,done=await post(input,version);
+  expect(done.data.product_ids).toHaveLength(2);
+  const before=await f.db.select().from(erpOperation);
+  vi.mocked(fetch).mockClear();
+  if(field==='scope')await f.db.update(erpConnection).set({scopeRevision:3});
+  if(field==='credential')await f.db.update(erpCredential).set({version:2});
+  if(field==='authorization')await f.db.update(erpAuthState).set({codeHash:'f'.repeat(64)});
+  expect(await post(input,version)).toMatchObject({status:409,data:null});
+  expect(fetch).not.toHaveBeenCalled();
+  expect(await f.db.select().from(erpOperation)).toStrictEqual(before);
+  expect(await f.db.select().from(storeProduct)).toHaveLength(2);
+});
+it.each(['foreign-shop','wrong-app','row-shop','row-app','name','barcode','sku','option','unit','modified'] as const)(
+  'rejects untrusted ERP catalog projections (%s) before preview or confirmation',async field=>{
+    const input=body();
+    const response=()=>{
+      const rows=items();
+      const change={name:{name:'商品 '+token},barcode:{sku_code:appSecret},sku:{sku_id:token},option:{properties_value:token},
+        unit:{unit:appSecret},modified:{modified:token},'row-shop':{shop_id:9},'row-app':{app_key:'foreign'},
+        'foreign-shop':{},'wrong-app':{}}[field];
+      Object.assign(rows[2],change);
+      return respond(rows,field==='foreign-shop'?{shop_id:9}:field==='wrong-app'?{app_key:'foreign'}:{});
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(response()).mockResolvedValueOnce(respond()).mockResolvedValueOnce(response());
+    expect((await post(input)).status).toBe(503);
+    const preview=await post(input);
+    expect((await post(input,preview.data.revision)).status).toBe(503);
+    await empty();
+  });
