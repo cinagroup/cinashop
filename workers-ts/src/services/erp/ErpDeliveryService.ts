@@ -13,6 +13,7 @@ import { SupplierFulfillmentService } from '@/services/supplier/SupplierFulfillm
 import { erpConflict, erpDeadlines } from './ErpConnectionPolicy';
 import type { ErpDeliverInput } from './ErpInput';
 import { ErpOperationService, erpOperationDto, type ErpRuntimeSnapshot } from './ErpOperationService';
+import { resolveErpOrderEvent } from './ErpOrderMapping';
 import { erpCartIdentity } from './ErpOrderScope';
 import { parcelRows, pendingErpParcel } from './ErpPendingParcel';
 import type { ErpObservedOrder } from './ErpProviderFacts';
@@ -96,7 +97,6 @@ async function verifyDeliveredParcel(tx: DbClient, input: ErpDeliverInput, recei
 
 export async function deliverErpOrder(container: Container, env: Env, snapshot: ErpRuntimeSnapshot,
   input: ErpDeliverInput, orders: ErpObservedOrder[], observedAt: number, sourceTs: number, businessKey: string) {
-  const facts = { callback: input, provider: { orders } };
   return withTx(container, async tx => {
     await erpDeadlines(tx);
     const scoped = createContainerFromDb(tx);
@@ -105,7 +105,9 @@ export async function deliverErpOrder(container: Container, env: Env, snapshot: 
     const plan = await parcelScope(tx, snapshot, input, orders);
     const scope = plan?.scope;
     fresh(observedAt);
-    const admission = await operations.claim(snapshot, 'deliver', businessKey, input, sourceTs, scope ?? {}, facts);
+    const event = await resolveErpOrderEvent(tx, snapshot, input, businessKey, { callback: input, provider: { orders } }, scope);
+    const { facts } = event;
+    const admission = await operations.claim(snapshot, 'deliver', event.key, input, sourceTs, scope ?? {}, facts);
     const receipt = admission.operation;
     if (scope && (receipt.connectionRevision !== snapshot.connection.revision ||
       receipt.capabilityVersion !== snapshot.connection.capabilityVersion ||
@@ -130,6 +132,7 @@ export async function deliverErpOrder(container: Container, env: Env, snapshot: 
         await operations.recheck(tx, snapshot);
         fresh(observedAt);
       }
+      await event.verify?.();
       return { completed, receipt: erpOperationDto(receipt) };
     }
     const id = scope?.activeOrderId;
@@ -179,6 +182,7 @@ export async function deliverErpOrder(container: Container, env: Env, snapshot: 
         businessResult: { orderId: id, remainingOrderId: null, completed: true, providerStatus: orders[0].status } }))
       throw conflict();
     await lockDispatchParcel(tx, env, id, command);
+    await event.verify?.();
     await operations.recheck(tx, snapshot);
     fresh(observedAt);
     return { completed: true, receipt: erpOperationDto(committed) };

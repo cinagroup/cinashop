@@ -512,3 +512,66 @@ it('can still revoke a connection after loss of its grant',async()=>{
   expect(await rows()).toMatchObject([{state:'revoked'}]);
   expect(fetch).not.toHaveBeenCalled();
 });
+
+async function delayedMapping(kind:OrderPush){
+  const send=await orderPush(kind);
+  await f.db.update(order).set({erpId:0,erpOrderId:''});
+  const first=await send();
+  expect(first).toMatchObject({status:503,body:{operation:{kind,error_code:'pending_order_mapping',result:null}}});
+  expect((await send()).body.operation.operation_id).toBe(first.body.operation.operation_id);
+  const {operations,history,events}=await orderState();
+  expect(operations).toMatchObject([{state:'observed',attemptCount:2,scope:{},leaseHash:null,errorCode:'pending_order_mapping'}]);
+  expect(history).toEqual([]);
+  expect(events).toEqual([]);
+  await f.db.update(order).set({erpId:1021,erpOrderId:'parcel_21'});
+  return {send,original:operations[0]};
+}
+it('ships once after late ERP mapping and keeps the unassigned observation byte-for-byte intact',async()=>{
+  const {send,original}=await delayedMapping('deliver');
+  const result=await send();
+  expect(result).toStrictEqual({status:200,body:{status:200,msg:'ok'}});
+  const after=await orderState();
+  expect(after.operations).toHaveLength(2);
+  expect(after.operations).toContainEqual(original);
+  const shipment=after.operations.find(o=>o.id!==original.id)!;
+  expect(shipment).toMatchObject({state:'business_committed',scope:{activeOrderId:21},paymentAdmissionId:null,
+    businessKey:'mapped:'+original.businessKey,providerFacts:{mappingHash:erpSha256(erpCanonical(original))}});
+  expect(after.history).toMatchObject([{changeType:'delivery_goods'},{changeType:'erp_delivery',changeMessage:shipment.id}]);
+  expect(after.events).toMatchObject([{eventKey:'order.delivery.notice:21'}]);
+  expect(await send()).toStrictEqual(result);
+  expect(await orderState()).toStrictEqual(after);
+  await f.db.update(erpOperation).set({attemptCount:3}).where(eq(erpOperation.id,original.id));
+  expect((await send()).status).toBe(409);
+  expect((await orderState()).events).toStrictEqual(after.events);
+});
+it.each(['buyer','amount','cart','leased','exhausted','revision','missing'] as const)(
+  'does not ship after late ERP mapping with divergent evidence (%s)',async mode=>{
+    const {send,original}=await delayedMapping('deliver');
+    if(mode==='buyer'){
+      await f.db.update(order).set({uid:22});
+      await f.db.update(cart).set({uid:22});
+    }
+    if(mode==='amount')await f.db.update(order).set({payPrice:'19.00'});
+    if(mode==='cart')await f.db.update(cart).set({id:99});
+    if(mode==='leased')await f.db.update(erpOperation).set({leaseHash:'a'.repeat(64),leaseExpiresAt:original.updatedAt+120,errorCode:null});
+    if(mode==='exhausted')await f.db.update(erpOperation).set({attemptCount:100});
+    if(mode==='revision')await f.db.update(erpOperation).set({scopeRevision:original.scopeRevision+1});
+    if(mode==='missing'){
+      await f.db.delete(erpOperation);
+      const {localOrderHash,...facts}=original.providerFacts!;
+      await f.db.insert(erpOperation).values({...original,providerFacts:facts,observationHash:erpSha256(erpCanonical(facts))});
+    }
+    const before=await orderState();
+    expect((await send()).status).toBe(409);
+    expect(await orderState()).toStrictEqual(before);
+  });
+it('rolls back shipment if the original observation changes during late ERP mapping',async()=>{
+  const {send}=await delayedMapping('deliver'),before=await orderState();
+  await f.exec(`CREATE FUNCTION change_original() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN UPDATE erp_operation SET attempt_count=3 WHERE error_code='pending_order_mapping'; RETURN NEW; END $$;
+    CREATE TRIGGER alter_original AFTER INSERT ON store_order_status FOR EACH ROW EXECUTE FUNCTION change_original()`);
+  try{
+    expect((await send()).status).toBe(409);
+    expect(await orderState()).toStrictEqual(before);
+  }finally{await f.exec('DROP TRIGGER alter_original ON store_order_status; DROP FUNCTION change_original()');}
+});
