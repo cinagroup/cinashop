@@ -41,8 +41,8 @@
 | 22 | `GET /supplierapi/ajcaptcha` | `Login/ajcaptcha` | 按[供应商登录滑块](#供应商登录滑块)签发有效期 120 秒的独立挑战。 |
 | 24 | `POST /supplierapi/ajcheck` | `Login/ajcheck` | 单次校验签发 60 秒供应商凭据，与平台后台互不通用。 |
 | 31 | `GET /supplierapi/captcha_store` | `Login/captcha` | 按[供应商登录图片验证码](#供应商登录图片验证码)接入独立的六位数字挑战。 |
-| 27 | `GET /supplierapi/code` | `Test/code` | 缺业务用途、参数、授权边界和副作用说明。不能据 Test 名称自动退役。 |
-| 28 | `GET /supplierapi/index` | `Test/index` | 缺返回类型及实际调用证据。供应商首页已使用 home 系列，不能由此推导该动作。 |
+| 27 | `GET /supplierapi/code` | `Test/code` | [签入的 supplier.php](../audit/product-rule-author-source-binding-20261026.json)第 18 至 34 行把它列入免登录组，标为“测试验证码”。与第 31 行的登录验证码目标不同，仍缺输入、响应、验证码存储和消费规则。 |
+| 28 | `GET /supplierapi/index` | `Test/index` | 同组的“测试主页”，仍缺响应类型及调用证据。供应商业务首页已使用 home 系列。 |
 | 33 | `GET /supplierapi/copyright` | `Common/getCopyright` | 第六十批按[登录后的平台版权展示](#登录后的平台版权展示)接入。初查时[消费者端](../src/controllers/api/v1/PublicController.ts)的 `/api/get_copyright` 对应 `v1.Common`，读取 copyright_context、copyright_image、image_site_url。[客服端](../src/controllers/kefu/KefuController.ts)虽同名却返回常量。均未证实供应商的公开性、序列化键与授权状态来源。品牌、登录模板和版权授权不能互推。 |
 
 ### 供应商登录滑块

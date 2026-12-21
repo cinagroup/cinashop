@@ -1179,3 +1179,36 @@ it('limits both SMS settings routes to the legacy reminder category and the supp
   for(const [line,mark] of [[10936,'order_pay_success'],[10938,'price_revision'],[10953,'order_deliver_success'],
     [10954,'order_postage_success']] as const) expect(schema[line-1]).toContain("'"+mark+"'");
 });
+
+it('distinguishes pre-login Test routes from the actual image challenges in both archived route groups', () => {
+  const sources = JSON.parse(decoder.decode(read('audit/product-rule-author-source-binding-20261026.json')))
+    .PHP_sources as {file:string; raw_utf8:string}[];
+  for (const [name, digest, groupLine, group, end, captchaLine, captcha, handler, tests] of [
+    ['admin','8350eca9e328ed615cea117089589274d7e262324b979af588a714415f522652',
+      22,'* 无需授权的接口',57,48,'captcha_pro','AdminLoginCaptcha.imageCode',[[51,'index','测试地址']]],
+    ['supplier','2566fd8dd6b2150e072312eb941a315960e15cf044a9596a482f8d3b0452c4ed',
+      18,'* 不需要登录不验证权限',34,31,'captcha_store','SupplierLoginCaptcha.imageCode',[[27,'code','测试验证码'],[28,'index','测试主页']]],
+  ] as const) {
+    const files = sources.filter(row => row.file === 'route/' + name + '.php');
+    expect(files).toHaveLength(1);
+    const raw = files[0].raw_utf8;
+    expect(sha(Buffer.from(raw))).toBe(digest);
+    const lines = raw.split('\n').map(line => line.trim());
+    expect(lines[groupLine-1]).toBe(group);
+    expect(lines[groupLine+1]).toBe('Route::group(function () {');
+    expect(lines[end-1]).toMatch(/^\}\)/u);
+    const prefix = '/' + name + 'api/';
+    expect(lines[captchaLine-1]).toContain("Route::get('" + captcha + "', 'Login/captcha')");
+    expect(snapshot.surfaces[name].addedExecutable['GET ' + prefix + captcha]).toBe(handler);
+    for (const [line, suffix, label] of tests) {
+      const target = 'Test/' + suffix, path = prefix + suffix;
+      expect(line).toBeGreaterThan(groupLine + 2);
+      expect(line).toBeLessThan(end);
+      expect(lines[line-1]).toContain("Route::get('" + suffix + "', '" + target + "')");
+      expect(lines[line-1]).toContain("'real_name' => '" + label + "'");
+      expect(routes[name].find(row => row.method === 'GET' && row.path === path)).toMatchObject({ line, target });
+      expect(snapshot.surfaces[name].actionableRemaining).toContain('GET ' + path);
+      expect(snapshot.confirmedEmptyActions).not.toContain('GET ' + path);
+    }
+  }
+});
