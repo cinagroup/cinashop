@@ -25,7 +25,7 @@ const legacyOperations = new Set([
   "GET /notify/sms/logout", "POST /notify/sms/config", "POST /notify/sms/register", "POST /serve/login", "POST /serve/register",
   "POST /app/wechat/push",
   "POST /serve/modify", "POST /serve/update_phone",
-  "GET /notify/sms/public_temp", "GET /notify/sms/price",
+  "GET /notify/sms/public_temp", "GET /notify/sms/price", "POST /notify/sms/pay_code",
   "GET /notify/sms/is_login", "GET /notify/sms/data", "GET /notify/sms/number", "GET /notify/sms/temp",
   "POST /serve/captcha", "POST /serve/checkCode", "POST /notify/sms/captcha",
   "POST /notify/sms/temp", "POST /serve/sms/apply", "GET /serve/sms/open", "PUT /serve/sms/sign",

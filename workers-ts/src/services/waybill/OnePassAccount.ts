@@ -235,7 +235,7 @@ export function mealSelection(body: Row) {
   return { type, meal_id, num, price, pay_type } as const;
 }
 
-function codeImage(url: unknown) {
+export function codeImage(url: unknown) {
   if (typeof url !== 'string') throw failed();
   if (/^https:\/\/sms\.crmeb\.net\/[A-Za-z0-9_/-][A-Za-z0-9_./-]*(?:\?[A-Za-z0-9_=&-]+)?$/u.test(url)
     && url.length <= 2048 && new URL(url).href === url) return url;
@@ -249,7 +249,7 @@ function codeImage(url: unknown) {
   return url;
 }
 
-function codeDeadline(value: unknown) {
+export function codeDeadline(value: unknown) {
   const now = Math.floor(Date.now()/1000);
   // Without a provider expiry limit local display only. Never infer payment status.
   if (value == null || value === '') return { display_until: now + 120 };

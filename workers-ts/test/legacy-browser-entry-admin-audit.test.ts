@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('fe435e5772273f7ce34265ff5ad0ed31abc79c37f7f17b463f01fbe6c0010bd1');
+  expect(sha(prior)).toBe('6719b39fb37cb28e05435c6d00e068b22cb9b140585b92160b5f2bc844baf1ca');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,26 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const legacySmsPayClient='view/admin-ts/src/api/legacySmsPay.ts';
+  const legacySmsPayCalls=[
+    {"method":"POST","path":"/notify/sms/pay_code","source":legacySmsPayClient,"line":22,"registered":true,"matchedRoute":"/notify/sms/pay_code","matchedHandler":"AdminLegacySmsPay.issue","availability":"executable"},
+  ];
+  expect(current.counts).toStrictEqual({callSites:984,pathVariants:1022,registered:1022,executable:1022,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===legacySmsPayClient)).toStrictEqual([
+    {file:legacySmsPayClient,sha256:sha(readFileSync(resolve(root,legacySmsPayClient)))}]);
+  expect(current.calls.filter(row=>row.source===legacySmsPayClient)).toStrictEqual(legacySmsPayCalls);
+  current.calls=current.calls.filter(row=>row.source!==legacySmsPayClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==legacySmsPayClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
+  const mount = 'workers-ts/src/routes/index.ts';
+  const source = readFileSync(resolve(root, mount), 'utf8');
+  expect(current.backend.rootRouteSources[1]).toEqual({file:mount,sha256:sha(Buffer.from(source))});
+  const restored = d336Source(mount,source);
+  expect(sha(Buffer.from(restored))).toBe('4fb655f94e4a4ab20156987d06844bae55e45ff4e71bb063372834325a1f1c93');
+  for (const altered of [restored,source+'\n',source.slice(1)])
+    expect(()=>d336Source(mount,altered)).toThrow('complete current source differs');
+  current.backend.rootRouteSources[1]!.sha256 = sha(Buffer.from(restored));
   const platformCashierClient='view/admin-ts/src/api/platformCashier.ts';
   const platformCashierCalls=[
     {"method":"GET","path":"/supplier/order/scan_list","source":platformCashierClient,"line":32,"registered":true,"matchedRoute":"/supplier/order/scan_list","matchedHandler":"AdminOfflineOrder.platformList","availability":"executable"},

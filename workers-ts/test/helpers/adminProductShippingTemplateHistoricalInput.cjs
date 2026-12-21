@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== 'b4dce66543b73df394ef4ccff14ede03511660a0ae3a886ff233f0c18b32f0d4') {
+if (sha(operationsRaw) !== '7d6e64f57f63fd9bc713002029d3f95cdc6eba4d3b1bea0c75e28b6e1e6688ec') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -180,7 +180,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[18].predecessor.sha256 !== 'ab5890fba413ee7b4ec420b04eb929a6a6e477888e37156b5e4e91b56121b9c7'
   || operations.sources[17].predecessor.sha256 !== '13c3c28311981575d0259aad2526b6ee00feb993d8c83045dcc58f13403a7bb6'
   || operations.sources[15].predecessor.sha256 !== 'fa5e87dad17a3bd8413b5d04703f1c26785cd1e7eac3f0446a4f024d60fa7f97'
-  || operations.report.insertions.length !== 672
+  || operations.report.insertions.length !== 673
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
@@ -250,6 +250,33 @@ function projectReminderProviderPredecessor(file, source) {
   return projectSource(file, source, {sources:[operations.reminderProvider]}, 'Work reminder provider');
 }
 function projectAdminLegacyOperationsPredecessor(file, source) {
+  if (file === 'workers-ts/src/routes/index.ts') {
+    return projectSource(file, source, { sources: [{
+      "file": "workers-ts/src/routes/index.ts",
+      "current": {
+        "bytes": 782,
+        "sha256": "4b66708619e3276bcf9bdd3f26792ce7f35873515ca4b96378aeed1dfafff212",
+        "gitBlobSha1": "eaf1e6f6f9c5911f38d3546c29bdfffed85d9f69"
+      },
+      "predecessor": {
+        "bytes": 650,
+        "sha256": "4fb655f94e4a4ab20156987d06844bae55e45ff4e71bb063372834325a1f1c93",
+        "gitBlobSha1": "9e8b7275bac2760e6abbae3946e330be4ea9553b"
+      },
+      "inverseEdits": [
+        {
+          "offset": 185,
+          "afterBase64": "aW1wb3J0IHsgbm90aWZ5U21zTWVhbCB9IGZyb20gIkAvY29udHJvbGxlcnMvYXBpL3YxL0FkbWluTGVnYWN5U21zUGF5Q29udHJvbGxlciI7Cg==",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 666,
+          "afterBase64": "YXBpUm91dGVzLnBvc3QoIi9zbXMvcGF5L25vdGlmeSIsIG5vdGlmeVNtc01lYWwpOwo=",
+          "beforeBase64": ""
+        }
+      ]
+    }] }, 'SMS notification mount');
+  }
   // The D309 controller test now verifies the physical design controller
   // before restoring it. Its own predecessor remains a D313 proof input.
   if (file === 'workers-ts/test/admin-read-legacy-entry-source-continuity.test.ts') {

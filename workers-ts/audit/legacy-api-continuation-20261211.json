@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "0bf3260880b2b87d3f0fc5b13be551344ec459f80da1dee7dfce87de103a77b7",
+  "adminRoutesSha256": "c4913b9caf08d210e3d9d15720ba33e59f038de38025d2cc5bb97581d97d98c8",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3815,
-    "matched": 1856,
-    "executableMatched": 1835,
+    "ts": 3816,
+    "matched": 1857,
+    "executableMatched": 1836,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 32
+    "actionableMissing": 31
   },
   "adminClient": {
-    "callSites": 983,
-    "pathVariants": 1021,
-    "registered": 1021,
-    "executable": 1021,
+    "callSites": 984,
+    "pathVariants": 1022,
+    "registered": 1022,
+    "executable": 1022,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1870,
-        "matched": 1133,
-        "executableMatched": 1118,
+        "ts": 1871,
+        "matched": 1134,
+        "executableMatched": 1119,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 20
+        "actionableMissing": 19
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -585,6 +585,7 @@
         "POST /adminapi/mobile_login": "AdminPhoneAccess.login",
         "POST /adminapi/notify/sms/captcha": "AdminOnePassCode.sms",
         "POST /adminapi/notify/sms/config": "AdminSmsConnection.configure",
+        "POST /adminapi/notify/sms/pay_code": "AdminLegacySmsPay.issue",
         "POST /adminapi/notify/sms/register": "AdminSmsRegistration.register",
         "POST /adminapi/notify/sms/temp": "AdminSmsApplication.notification",
         "POST /adminapi/order/batch/del_orders": "AdminLegacyOrderDeletion.batch",
@@ -805,8 +806,7 @@
         "POST /adminapi/copyright",
         "POST /adminapi/crmeb_login",
         "POST /adminapi/crmeb_order",
-        "POST /adminapi/crmeb_pay",
-        "POST /adminapi/notify/sms/pay_code"
+        "POST /adminapi/crmeb_pay"
       ],
       "openContractSubsetByDocument": {
         "admin-legacy-sign-day-contract.md": [
@@ -837,9 +837,7 @@
           "POST /adminapi/crmeb_order",
           "POST /adminapi/crmeb_pay"
         ],
-        "admin-pending-integration-evidence.md": [
-          "POST /adminapi/notify/sms/pay_code"
-        ],
+        "admin-pending-integration-evidence.md": [],
         "admin-pending-fulfillment-evidence.md": [],
         "admin-finance-and-point-form-evidence.md": [],
         "admin-ordinary-level-task-evidence.md": []

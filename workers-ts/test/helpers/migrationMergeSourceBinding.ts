@@ -63,8 +63,9 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   }
   // The main parent retained the user-filter page. The checkpoint parent
   // already has its own merge inverse for that file.
-  if (parent === 'main' && name === 'view/admin-ts/src/pages/user/UserList.vue') {
-    if (binding.parents.main.sources[name]) throw Error('User list unexpectedly has a main merge inverse');
+  // The original root predates the independent SMS provider callback.
+  if (parent === 'main' && (name === 'view/admin-ts/src/pages/user/UserList.vue' || name === 'workers-ts/src/routes/index.ts')) {
+    if (binding.parents.main.sources[name]) throw Error('User list or provider callback unexpectedly has a main merge inverse');
     const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
     const previous = projectAdminLegacyOperationsPredecessor(name, physical);
     return typeof value === 'string' ? previous : Buffer.from(previous, 'utf8');

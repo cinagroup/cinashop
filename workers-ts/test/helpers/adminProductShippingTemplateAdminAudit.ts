@@ -76,9 +76,16 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The switch POST changes only the consumer root. Verify the entire previous
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
+  verifyMembershipImage(input, {"bytes": 985116, "sha256": "22ab4c201b2c3974752015b3a0e003992c86ed161445871b7ca3f12395b2010f", "gitBlobSha1": "1ec104beba4f8e95f5f1d2776c641b9884659916"});
+  const smsReport = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
+  const mount = smsReport.backend.rootRouteSources[1];
+  if (mount?.file !== 'workers-ts/src/routes/index.ts' || mount.sha256 !== '4b66708619e3276bcf9bdd3f26792ce7f35873515ca4b96378aeed1dfafff212')
+    throw Error('SMS notification mount differs');
+  mount.sha256 = '4fb655f94e4a4ab20156987d06844bae55e45ff4e71bb063372834325a1f1c93';
+  input = Buffer.from(JSON.stringify(smsReport, null, 2) + '\n');
   verifyMembershipImage(input, {
-    bytes: 984468, sha256: '020adfa3f17ef8ad95e2a4ae95dd3f8fc48a4be10181f7f84505ab52a9e78394',
-    gitBlobSha1: '671ab77b76866dbb14dcce515902e9cbbd16b63f',
+    bytes: 985116, sha256: '209391bdc7e566309d74d29017c1edfe9aee07ace3128f6cfe8ac58a7135c3b5',
+    gitBlobSha1: '90595fc6502492a6e0ccc3ff8387e5844d6098db',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +94,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 984468, sha256: 'f31ef7f95a1f7ff0aac457fa15bb94998850bfcbbb4fc2fcc2c44fb627565dd2',
-    gitBlobSha1: 'fb4d12bd1cc9f6c1c1ce4f916d7ca684de722247',
+    bytes: 985116, sha256: '760ec322cb6c54b89888571498de7beb21cd5d824f11f9b06cba5b9e38d129c6',
+    gitBlobSha1: '5f1f219a0b31625c7b5234b4dacf629ae4090f5b',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +104,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 984468, sha256: '4c832d23062e880347c16105a85410933361bef446cf74ec649ca74023645a50',
-    gitBlobSha1: '19dc03c4a6d405435cc54498e9739bc0fef6db30',
+    bytes: 985116, sha256: '8e363879d890356f0f479858df7736c508df2470863e8839ab296f025a2c3215',
+    gitBlobSha1: '68dad86bab4f1e3ddbf19d0e0ecc4c322f2c33dc',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +115,21 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 984468, sha256: '725d4d5e36a674556624ea5cfc1690d20ee0dc933320b17d761170af1654c1e3',
-    gitBlobSha1: '9a21bfcae3035f3b8ad4659bb24a2edde3bf331a',
+    bytes: 985116, sha256: '3c01bb86a961794fef2b3fc14d7b9eeb62cd6c70065d5424e2bc8a2a50bdb4ee',
+    gitBlobSha1: '4a4d94a549b0d1a3c23088a0a95390f7bcdb77b0',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const legacySmsPayClient='view/admin-ts/src/api/legacySmsPay.ts';
+  const legacySmsPayCalls=[
+    {"method":"POST","path":"/notify/sms/pay_code","source":legacySmsPayClient,"line":22,"registered":true,"matchedRoute":"/notify/sms/pay_code","matchedHandler":"AdminLegacySmsPay.issue","availability":"executable"},
+  ];
+  const legacySmsPaySources=report.frontendSources.filter(row=>row.file===legacySmsPayClient);
+  if(legacySmsPaySources.length!==1 || legacySmsPaySources[0].sha256!=='68f3fecf884515b5a509c9ec2c142f6878d598c601306a610fd7ddec01e0d23a'
+    || JSON.stringify(report.calls.filter(row=>row.source===legacySmsPayClient))!==JSON.stringify(legacySmsPayCalls))
+    throw Error('legacy SMS payment calls differ');
+  report.calls=report.calls.filter(row=>row.source!==legacySmsPayClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==legacySmsPayClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=1;
   const platformCashierClient='view/admin-ts/src/api/platformCashier.ts';
   const platformCashierCalls=[
     {"method":"GET","path":"/supplier/order/scan_list","source":platformCashierClient,"line":32,"registered":true,"matchedRoute":"/supplier/order/scan_list","matchedHandler":"AdminOfflineOrder.platformList","availability":"executable"},

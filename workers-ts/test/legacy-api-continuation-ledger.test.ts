@@ -1040,6 +1040,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     ['serve/captcha',1691,'v1.serve.Login/captcha'],
     ['serve/checkCode',1693,'v1.serve.Login/checkCode'],
     ['notify/sms/captcha',1299,'v1.notification.sms.SmsAdmin/captcha'],
+    ['notify/sms/pay_code',1315,'v1.notification.sms.SmsPay/pay'],
     ['serve/pay_meal',1703,'v1.serve.Serve/payMeal'],
     ['serve/opn_express',1697,'v1.serve.Serve/openExpress'],
     ['serve/sms/apply',1713,'v1.serve.Sms/apply'],

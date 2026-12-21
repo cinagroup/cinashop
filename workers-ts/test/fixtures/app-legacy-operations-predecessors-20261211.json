@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 8708,
-        "sha256": "cc83815554a9c1cf2dfb2097996fc9d74db0d2dbb3a1af29cbf596138020c00c",
-        "gitBlobSha1": "c1006dc292a552b7d254175fd4fec336e0ada4b9"
+        "bytes": 8737,
+        "sha256": "98fe739e3db100d755e228acd2cf0f0929e7961532bd9a242277143e100b1bd4",
+        "gitBlobSha1": "503338605af3087c180f4f3043800a39634575b8"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 6473,
+          "afterBytes": 6502,
           "beforeUtf8": ""
         },
         {
-          "offset": 6907,
+          "offset": 6936,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 7128,
+          "offset": 7157,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 7210,
+          "offset": 7239,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -2824,6 +2824,34 @@
         {
           "offset": 2686,
           "afterBytes": 318,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3009,
+      "chunkStart": 3008,
+      "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
+      "file": "workers-ts/src/routes/index.ts",
+      "current": {
+        "bytes": 782,
+        "sha256": "4b66708619e3276bcf9bdd3f26792ce7f35873515ca4b96378aeed1dfafff212",
+        "gitBlobSha1": "eaf1e6f6f9c5911f38d3546c29bdfffed85d9f69"
+      },
+      "predecessor": {
+        "bytes": 650,
+        "sha256": "4fb655f94e4a4ab20156987d06844bae55e45ff4e71bb063372834325a1f1c93",
+        "gitBlobSha1": "9e8b7275bac2760e6abbae3946e330be4ea9553b"
+      },
+      "inverseEdits": [
+        {
+          "offset": 185,
+          "afterBytes": 82,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 666,
+          "afterBytes": 50,
           "beforeUtf8": ""
         }
       ]

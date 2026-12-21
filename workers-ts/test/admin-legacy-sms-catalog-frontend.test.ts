@@ -22,16 +22,18 @@ it('queries template ownership separately from prices and drops stale results on
     stdin:{loader:'ts',resolveDir:admin,contents:script.content+
       "\nexport {default as http} from '@/utils/request'; export {useAuthStore} from '@/stores/auth';"}});
   const module = {exports:{}};
-  let token = 'synthetic-session';
-  vi.stubGlobal('localStorage',{getItem:(name:string)=>name==='admin_token'?token:null});
+  let token = 'synthetic-session', session:string|null = null;
+  vi.stubGlobal('localStorage',{getItem:(name:string)=>name==='admin_token'?token:name==='admin_session'?session:null});
   try {
     new Function('require','module','exports',bundle.outputFiles[0].text)(require,module,module.exports);
     const {default:component,http,useAuthStore} = module.exports as {
       default:{setup(props:object,context:object):{load(kind:string,page?:number):Promise<void>;message:{value:string};
         result:{value:{data:unknown[]}|undefined};selected:{value:string|undefined};owned:{value:string};
+        confirmMeal(quote:unknown):Promise<void>;submit(mode:string):Promise<void>;
+        canPay:{value:boolean};image:{value:string};application:{value:unknown};
         busy:{value:boolean};canPrices:{value:boolean};canTemplates:{value:boolean}}};
       http:{getUri(config:unknown):string;defaults:{adapter?:(config:any)=>Promise<unknown>}};
-      useAuthStore:()=>{token:string;uniqueAuth:string[];userInfo:{id:number;level:number}};
+      useAuthStore:()=>{token:string;uniqueAuth:string[];userInfo:{id:number;level:number;division_id?:number}};
     };
     const {createRenderer} = require('vue');
     const renderer = createRenderer({
@@ -101,6 +103,44 @@ it('queries template ownership separately from prices and drops stale results on
     expect(panel.message.value).toBe('');
     expect(panel.result.value).toBeUndefined();
     expect(panel.busy.value).toBe(false);
+    expect(panel.canPay.value).toBe(false);
+    auth.userInfo={id:4,level:1,division_id:0};
+    auth.uniqueAuth=['notification.manage','sms_account.view','sms_price.view','sms_pay_code.manage'];
+    session=JSON.stringify({userInfo:auth.userInfo,uniqueAuth:auth.uniqueAuth,menus:[]});
+    mode='ok';
+    await panel.load('prices',2);
+    const item=panel.result.value!.data[0];
+    const confirm=vi.fn(()=>false);
+    vi.stubGlobal('window',{confirm});
+    expect(panel.canPay.value).toBe(true);
+    await panel.confirmMeal(item);
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('500'));
+    expect(panel.application.value).toBeUndefined();
+    const posts:any[]=[];
+    const image='https://sms.crmeb.net/qr/opaque.png';
+    http.defaults.adapter=async config=>{
+      posts.push(config);
+      const request_id=config.headers['Idempotency-Key'];
+      const info=config.headers['X-Sms-Receipt']==='read' ? {state:'notified'} :
+        {state:'issued',code_url:image,display_until:Math.floor(Date.now()/1000)+60};
+      return {config,status:200,data:{status:200,msg:'ok',data:{...info,request_id,number:500,price:'10.00'}}};
+    };
+    confirm.mockReturnValue(true);
+    await panel.confirmMeal(item);
+    expect(panel.image.value).toBe(image);
+    await panel.confirmMeal(item);
+    expect(posts).toHaveLength(1);
+    const key=posts[0].headers['Idempotency-Key'];
+    expect(posts[0]).toMatchObject({method:'post',url:'/notify/sms/pay_code'});
+    expect(JSON.parse(posts[0].data)).toEqual({mealId:3,price:'10.00',payType:'weixin'});
+    expect(posts[0].headers['X-Admin-Confirmed']).toBe('sms-meal:issue:2:3:500:10.00:weixin:'+key);
+    await panel.submit('read');
+    expect(posts[1].headers['X-Admin-Confirmed']).toBe('sms-meal:read:2:3:500:10.00:weixin:'+key);
+    expect(panel.image.value).toBe('');
+    expect(panel.message.value).toContain('核实实际到账');
+    auth.uniqueAuth.pop();
+    expect(panel.application.value).toBeUndefined();
+    expect(panel.canPay.value).toBe(false);
     app.unmount();
   } finally {vi.unstubAllGlobals();}
 });

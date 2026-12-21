@@ -36,6 +36,7 @@ function stageInputs(stage: string) {
   const conversation = 'view/admin-ts/src/api/serviceConversation.ts';
   const queueClear = 'view/admin-ts/src/api/legacyQueueClear.ts';
   const timerDelete = 'view/admin-ts/src/api/legacyTimerDeletion.ts';
+  const legacySmsPayClient = 'view/admin-ts/src/api/legacySmsPay.ts';
   const platformCashierClient = 'view/admin-ts/src/api/platformCashier.ts';
   const onePassMealCodeClient = 'view/admin-ts/src/api/onePassMealCode.ts';
   const productErpImportClient = 'view/admin-ts/src/api/productErpImport.ts';
@@ -109,7 +110,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, platformCashierClient, onePassMealCodeClient, productErpImportClient, productRecycleClearClient, smsRemindersClient, levelTasksClient, withdrawalCorrectionClient, wechatNewsPushClient, legacyPlatformChangeClient, legacyPlatformRegistrationClient, legacyPlatformLoginClient, smsRegistrationClient, smsConnectionClient, legacySmsCatalogClient, verificationClient, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, legacySmsPayClient, platformCashierClient, onePassMealCodeClient, productErpImportClient, productRecycleClearClient, smsRemindersClient, levelTasksClient, withdrawalCorrectionClient, wechatNewsPushClient, legacyPlatformChangeClient, legacyPlatformRegistrationClient, legacyPlatformLoginClient, smsRegistrationClient, smsConnectionClient, legacySmsCatalogClient, verificationClient, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -213,6 +214,11 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior legacy timer deletion client');
       verifyMembershipImage(bytes, { bytes: 2248, sha256: 'f7fee7fb5c00b05d55de3151cd1ef6f922c00dbb0105840ddd10b7448d6eb299',
         gitBlobSha1: 'e5299e7808c0dfa6cdec043aaa08584770d634b1' });
+      continue;
+    }
+    if (file === legacySmsPayClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior legacy SMS payment client');
+      verifyMembershipImage(bytes, {"bytes": 2591, "sha256": "68f3fecf884515b5a509c9ec2c142f6878d598c601306a610fd7ddec01e0d23a", "gitBlobSha1": "dfa208a6b8281f13d427c29e716e16edf60a759d"});
       continue;
     }
     if (file === platformCashierClient) {
@@ -644,7 +650,15 @@ function stageInputs(stage: string) {
         gitBlobSha1: '477207e66e3061f84eb62111db9a8813e736a6bc' });
       continue;
     }
-    const source = file === 'view/admin-ts/src/pages/level/LevelList.vue'
+    const source = file === 'view/admin-ts/src/pages/supplier/SupplierOrderStatistics.vue'
+      ? reverseMembershipAuditInput(bytes, {
+          file, current: {"bytes": 20628, "sha256": "a72bbc1e14232e4b77651d9ee6b0132ebd33e8805c1eca6228276cac11917b6a", "gitBlobSha1": "557d88cb7b9149495960e39fed23bee82e3f85b0"},
+          inverseEdits: [
+            {"start": 93, "after": ["    <PlatformCashier v-if=\"canView && !supplierId && !appliedScope?.supplier_id\" :key=\"identity\" />\n"], "before": []},
+            {"start": 98, "after": ["import PlatformCashier from \"@/components/PlatformCashier.vue\";\n"], "before": []}
+          ],
+        }, {"bytes": 20464, "sha256": "8c54f21e2116bc71dbe275165476e512fb3dbb855830af22175bf08ef5176c9c", "gitBlobSha1": "4df8071ef954230779bac9a89f895e8c7b1412d1"})
+      : file === 'view/admin-ts/src/pages/level/LevelList.vue'
       ? reverseMembershipAuditInput(bytes, {
           file, current: {"bytes": 19907, "sha256": "82da3886f37457a085717f6d59095d4a596d9832b672d71097e0244a3de6bbf7", "gitBlobSha1": "14d302504df09ddc60461a698a1d5e73c2e2a988"},
           inverseEdits: [
@@ -679,7 +693,8 @@ function stageInputs(stage: string) {
       'view/admin-ts/src/pages/config/CommerceSettings.vue', 'view/admin-ts/src/pages/Login.vue',
       'view/admin-ts/src/pages/setting/NotificationList.vue', 'view/admin-ts/src/pages/content/WechatContent.vue',
       'view/admin-ts/src/api/rechargeRefund.ts','view/admin-ts/src/pages/finance/RechargeOrders.vue',
-      'view/admin-ts/src/pages/finance/RechargeRefundDialog.vue','view/admin-ts/src/pages/user/PaidMembership.vue'].includes(file)
+      'view/admin-ts/src/pages/finance/RechargeRefundDialog.vue','view/admin-ts/src/pages/user/PaidMembership.vue',
+      'workers-ts/src/routes/index.ts'].includes(file)
       ? Buffer.from(projectAdminLegacyOperationsPredecessor(file, decodeMembershipAuditBytes(bytes))) : bytes;
     let content: Buffer = restoreWorkHistoryAdminInput(file, source);
     const old = dated.get(file), change = changes.get(file);
@@ -689,7 +704,7 @@ function stageInputs(stage: string) {
       if (!change.dated) throw Error('Membership audit source origin differs');
       content = reverseMembershipAuditInput(content, change, change.dated);
     }
-    if (!old || content.length !== old.bytes || sha(content) !== old.sha256) throw Error('Membership dated audit source differs');
+    if (!old || content.length !== old.bytes || sha(content) !== old.sha256) throw Error('Membership dated audit source differs: '+file);
     const target = resolve(stage, file);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, content);
