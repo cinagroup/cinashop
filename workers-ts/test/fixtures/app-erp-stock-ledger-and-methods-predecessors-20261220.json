@@ -1,0 +1,152 @@
+[
+  {
+    "index": 3008,
+    "chunkStart": 3008,
+    "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
+    "predecessorCommit": "e867a6e449537126b52f1508cef849f4b26f6c58",
+    "predecessorTree": "8b9682455554e647cc8fb9e087a012a3d43aab71",
+    "checkpoint": {
+      "bytes": 2099,
+      "sha256": "2f91e2e3c3157f184636e9c810a117761a8f1f2576c028834f30615e683e2060",
+      "gitBlobSha1": "5b56911e56a7084ebc3adc5aa9cfe5fae0212cb8"
+    },
+    "file": "workers-ts/src/routes/erpapi.ts",
+    "current": {
+      "bytes": 2099,
+      "sha256": "2f91e2e3c3157f184636e9c810a117761a8f1f2576c028834f30615e683e2060",
+      "gitBlobSha1": "5b56911e56a7084ebc3adc5aa9cfe5fae0212cb8"
+    },
+    "predecessor": {
+      "bytes": 1293,
+      "sha256": "7797205ff460cc6f25b43d4d4cef58a639474414a62f84348d202156d15a7c69",
+      "gitBlobSha1": "3959f8070e1319def7ae2e02a9172e846871c760"
+    },
+    "inverseEdits": [
+      {
+        "offset": 479,
+        "afterBytes": 524,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 1817,
+        "afterBytes": 282,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3375,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "e867a6e449537126b52f1508cef849f4b26f6c58",
+    "predecessorTree": "8b9682455554e647cc8fb9e087a012a3d43aab71",
+    "checkpoint": {
+      "bytes": 15647,
+      "sha256": "1811f6f1b8b6efc965ed902ba0d7e6a6e108a9083405be7ec02858a02ef1f1b4",
+      "gitBlobSha1": "3e52c028d4651de6e1302cf3ef0f0cb90a0a2e68"
+    },
+    "file": "workers-ts/src/services/erp/ErpOperationService.ts",
+    "current": {
+      "bytes": 15647,
+      "sha256": "1811f6f1b8b6efc965ed902ba0d7e6a6e108a9083405be7ec02858a02ef1f1b4",
+      "gitBlobSha1": "3e52c028d4651de6e1302cf3ef0f0cb90a0a2e68"
+    },
+    "predecessor": {
+      "bytes": 15219,
+      "sha256": "5050c23bc67bae33056d218578b2380caaca0385d4da46e9bf13f09febbc461b",
+      "gitBlobSha1": "486730b06b5aaa001e94f76d105e11d04dddb65b"
+    },
+    "inverseEdits": [
+      {
+        "offset": 473,
+        "afterBytes": 72,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 1621,
+        "afterBytes": 217,
+        "beforeUtf8": "  created_at:row.createdAt,updated_at:row.updatedAt,completed_at:row.completedAt,error_code:row.errorCode,result:row.businessResult};}\n"
+      },
+      {
+        "offset": 2123,
+        "afterBytes": 221,
+        "beforeUtf8": "// Stock callbacks can only commit an integer changed-SKU count. They do\n// not issue payments. An observed policy mismatch cannot become a successful\n// replay merely because its retained state says business_committed.\nfunction checkStockReceipt(row: ErpOperationRow) {\n"
+      },
+      {
+        "offset": 2797,
+        "afterBytes": 61,
+        "beforeUtf8": "  if (!targets?.length || targets.length > 200 || !result || Object.keys(result).length !== 1 ||\n"
+      },
+      {
+        "offset": 4035,
+        "afterBytes": 42,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8919,
+        "afterBytes": 381,
+        "beforeUtf8": "        if(!shipped && erpCanonical(before.scope)!==erpCanonical(scope))throw erpConflict('ERP 操作范围与原始回执不一致');\n"
+      },
+      {
+        "offset": 9336,
+        "afterBytes": 44,
+        "beforeUtf8": "        checkStockReceipt(before);\n"
+      },
+      {
+        "offset": 11634,
+        "afterBytes": 234,
+        "beforeUtf8": "        scope,observationHash,observedAt:timestamp,providerFacts:facts,businessResult:null,paymentAdmissionId:null,errorCode:null,createdAt:timestamp,updatedAt:timestamp,completedAt:null};\n"
+      },
+      {
+        "offset": 13349,
+        "afterBytes": 39,
+        "beforeUtf8": "      checkStockReceipt(row);\n"
+      },
+      {
+        "offset": 14502,
+        "afterBytes": 42,
+        "beforeUtf8": "    checkStockReceipt(expected);\n"
+      }
+    ]
+  },
+  {
+    "index": 3382,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "e867a6e449537126b52f1508cef849f4b26f6c58",
+    "predecessorTree": "8b9682455554e647cc8fb9e087a012a3d43aab71",
+    "checkpoint": {
+      "bytes": 12075,
+      "sha256": "31b18f014ee765e02859b6ede7360001cb27cbe2bfd389c5c6edaac68fbf9fda",
+      "gitBlobSha1": "1cbaeb54c68165526ba377a96a8d8d615ca274d9"
+    },
+    "file": "workers-ts/src/services/erp/ErpStockService.ts",
+    "current": {
+      "bytes": 12075,
+      "sha256": "31b18f014ee765e02859b6ede7360001cb27cbe2bfd389c5c6edaac68fbf9fda",
+      "gitBlobSha1": "1cbaeb54c68165526ba377a96a8d8d615ca274d9"
+    },
+    "predecessor": {
+      "bytes": 11972,
+      "sha256": "8fc9860cfe78912109deb17827fb454331e4edb459bee026c027ac26bdf58692",
+      "gitBlobSha1": "a7fcf744c1f58009c163390ca13a4a48feedab51"
+    },
+    "inverseEdits": [
+      {
+        "offset": 468,
+        "afterBytes": 54,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9682,
+        "afterBytes": 161,
+        "beforeUtf8": "      const completed=await this.operations.complete(tx,admission,{updated:ledger.size});\n"
+      },
+      {
+        "offset": 10134,
+        "afterBytes": 85,
+        "beforeUtf8": "      const expectedReceipt={...operation,state:'business_committed',businessResult:{updated:ledger.size},\n"
+      }
+    ]
+  }
+]

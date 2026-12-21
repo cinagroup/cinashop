@@ -537,7 +537,19 @@ if(erpCancellation.length!==2 || erpCancellation.some((row,i)=>row.index!==[3378
  || JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)
  || JSON.stringify(row.predecessor)!==JSON.stringify(warehouseRows[i].current)))
  throw Error('App ERP cancellation scope differs');
-const erpMembers=immutable([receiptLease,...erpCancellation,stockLedger[0],stockCommit,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
+const erpHttpRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-stock-ledger-and-methods-predecessors-20261220.json'));
+if(sha(erpHttpRaw)!=='3de5fa22891a06380a116625d65e94859ab58b78d3434574d2efdc8549ee3bb4')throw Error('App ERP HTTP and stock ledger proof differs');
+const erpHttp=immutable(JSON.parse(decodeMembershipAuditBytes(erpHttpRaw)) as typeof orderMembers);
+if(erpHttp.length!==3 || erpHttp[0].index!==3008 || erpHttp[0].chunkStart!==3008
+ ||erpHttp[0].file!=='workers-ts/src/routes/erpapi.ts' || erpHttp[0].predecessor.sha256!=='7797205ff460cc6f25b43d4d4cef58a639474414a62f84348d202156d15a7c69'
+ ||erpHttp.some(row=>row.predecessorCommit!=='e867a6e449537126b52f1508cef849f4b26f6c58' || row.predecessorTree!=='8b9682455554e647cc8fb9e087a012a3d43aab71'
+   ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint))
+ ||[receiptLease,stockCommit].some((prior,i)=>{
+   const row=erpHttp[i+1];
+   return row.file!==prior.file || row.index!==prior.index || row.chunkStart!==prior.chunkStart
+     ||row.chunkEntriesSha256!==prior.chunkEntriesSha256 || JSON.stringify(row.predecessor)!==JSON.stringify(prior.current);
+ }))throw Error('App ERP HTTP and stock ledger scope differs');
+const erpMembers=immutable([...erpHttp,receiptLease,...erpCancellation,stockLedger[0],stockCommit,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
 const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
 if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
  throw Error('App city cancellation proof differs');
@@ -656,6 +668,7 @@ const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? erpCancellation.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? erpHttp.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockCommitRows.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? overlapRows.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockLedger.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -680,6 +693,8 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
+ if(row===erpHttp[1])return projectObservedByteEdits(predecessor,receiptLease,'ERP stock receipt evidence');
+ if(row===erpHttp[2])return projectObservedByteEdits(predecessor,stockCommit,'ERP stock ledger');
  if(row===receiptLease)return projectObservedByteEdits(predecessor,grantSnapshot,'ERP receipt lease');
  if(row===grantSnapshot)return projectObservedByteEdits(predecessor,orderMapping,'ERP authorization snapshot');
  if(row===orderMapping)return projectObservedByteEdits(predecessor,stockResult,'ERP unmapped order');

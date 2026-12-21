@@ -1,13 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { eq } from 'drizzle-orm';
-import { Hono } from 'hono';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { createApp } from '@/app';
 import * as erp from '@/controllers/erp/ErpController';
-import type { AppVariables, Env } from '@/env';
+import type { Env } from '@/env';
 import { createContainerFromDb } from '@/lib/di';
-import { errorHandler } from '@/middleware/error';
 import { storeOrderPurchaseOrigin, storeOrderPurchasePhysicalOrigin, expressCompany, storeOrder as order, storeOrderCartInfo as cart, storeOrderFulfillmentBranch,
   storeOrderOutbox as outbox, storeOrderRefund, storeOrderStatus as history, orderWaybillJob, systemConfig } from '@/models/schema';
 import { erpOperation } from '@/models/erp';
@@ -17,15 +15,14 @@ import { reserveRefundQuantities } from '@/services/order/RefundQuantityReservat
 import { ErpStockService } from '@/services/erp/ErpStockService';
 import { ErpProviderClient } from '@/services/erp/ErpProviderPolicy';
 import { systemAdmin, systemMenus, systemRole, storeProduct, storeProductAttrValue, storeProductStockRecord } from '@/models/schema';
-import { erpapiRoutes } from '@/routes/erpapi';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import { ApiErrorCode, ForbiddenException } from '@/utils/errors';
 import { createToken, md5 } from '@/utils/jwt';
 import { financeMemoryPostgres } from './helpers/financePostgres';
 
-const { open, close } = vi.hoisted(() => ({ open: vi.fn(), close: vi.fn(async () => {}) }));
+const { inject, open, close } = vi.hoisted(() => ({ inject: vi.fn(), open: vi.fn(), close: vi.fn(async () => {}) }));
 vi.mock('@/lib/di', async original => ({
-  ...await original<typeof import('@/lib/di')>(), createAdminDatabaseSession: open,
+  ...await original<typeof import('@/lib/di')>(), createAdminDatabaseSession: open, createContainer: inject,
 }));
 
 const paths = {
@@ -39,7 +36,7 @@ const paths = {
   'POST /erpapi/refund/receive_callback': erp.erpRefundReceiveCallback,
 };
 const env = { APP_KEY: 'synthetic-erp-inventory', UPSTASH_REDIS_URL: '', UPSTASH_REDIS_TOKEN: '' } as Env;
-const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+const app = createApp();
 const ledger = JSON.parse(readFileSync(resolve(import.meta.dirname, '../audit/legacy-api-continuation-20261211.json'), 'utf8')) as {
   erpRuntimeReview: Record<string, string[]>;
   surfaces: Record<string, { actionableRemaining: string[]; addedExecutable: Record<string, string> }>;
@@ -56,9 +53,7 @@ beforeAll(async () => {
   open.mockReturnValue({ container, close });
   await f.db.insert(systemAdmin).values({ id: 1, pwd, account: 'erp-reader', level: 1, roles: '1' });
   await f.db.insert(systemRole).values({ id: 1, rules: 'erp.connection.manage' });
-  app.use('*', async (c, next) => { c.set('container', container); await next(); });
-  app.route('/erpapi', erpapiRoutes);
-  app.onError(errorHandler);
+  inject.mockReturnValue(container);
 }, 30_000);
 afterAll(async () => {
   try { expect(fetch).not.toHaveBeenCalled(); expect(open.mock.calls.length).toBe(close.mock.calls.length); }
@@ -66,8 +61,13 @@ afterAll(async () => {
 });
 
 it('distinguishes static gaps from exact runtime registrations without considering them new work', () => {
-  const live = createApp().routes;
+  const live = app.routes;
   const surface = ledger.surfaces.erp;
+  const authority = JSON.parse(readFileSync(resolve(import.meta.dirname, '../audit/legacy-route-authority.json'),'utf8'))
+    .surfaces.erp as Array<{method:string;path:string}>;
+  expect(authority.map(row => row.method+' '+row.path).sort()).toEqual(Object.keys(paths).sort());
+  const exact = live.filter(row=>row.path.startsWith('/erpapi/') && row.method!=='ALL');
+  expect([...new Set(exact.map(row=>row.method+' '+row.path))].sort()).toEqual(Object.keys(paths).sort());
   expect(surface.addedExecutable).toStrictEqual({});
   expect(ledger.erpRuntimeReview).toStrictEqual({
     authorization: ['GET /erpapi/auth', 'GET /erpapi/auth/access_token', 'GET /erpapi/auth/call_back'],
@@ -94,6 +94,7 @@ it('keeps anonymous OAuth, secret reads, imports and unsigned push requests outs
     const [method, path] = key.split(' ');
     const response = await app.request(path, { method }, env);
     expect(response.headers.get('cache-control')).toContain('no-store');
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(response.headers.get('referrer-policy')).toBe('no-referrer');
     const body = await response.json();
     if (path === '/erpapi/auth/call_back') {
@@ -1527,4 +1528,25 @@ it('rechecks the exact stock ledger on replay without restoring an older stock c
     await f.db.update(erpOperation).set({scope:receipt.scope}).where(operation);
     expect((await send()).status).toBe(200);
   },code);
+});
+
+it('never acknowledges a wrong verb or unknown ERP callback path through the app fallback',async()=>{
+  const before=open.mock.calls.length;
+  for(const key of Object.keys(paths)){
+    const [expected,path]=key.split(' ');
+    for(const method of [expected==='GET'?'POST':'GET','PUT','DELETE','HEAD']){
+      const response=await app.request(path,{method},env);
+      expect(response.status,method+' '+path).toBe(405);
+      expect(response.headers.get('allow')).toBe(expected);
+      expect(response.headers.get('cache-control')).toContain('no-store');
+      if(method==='HEAD')expect(await response.text()).toBe('');
+      else expect(await response.json()).toMatchObject({status:405});
+    }
+  }
+  for(const path of ['/erpapi/stock/callback/','/erpapi/order/unknown','/erpapi/product/syncproduct']){
+    const response=await app.request(path,{method:'POST'},env);
+    expect(response.status,path).toBe(404);
+    expect(response.headers.get('cache-control')).toContain('no-store');
+  }
+  expect(open.mock.calls.length).toBe(before);
 });

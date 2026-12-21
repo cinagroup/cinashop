@@ -9,17 +9,14 @@ import { systemAdmin, systemConfig, systemLog, systemMenus, systemRole } from '@
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import { erpCredentialAad, readErpConfig } from '@/services/erp/ErpConnectionPolicy';
 import { ErpSecretCodec } from '@/services/erp/ErpSecretCodec';
-import { Hono } from 'hono';
-import type { AppVariables,Env } from '@/env';
-import { erpapiRoutes } from '@/routes/erpapi';
-import { errorHandler } from '@/middleware/error';
+import { createApp } from '@/app';
 import { createToken, md5 } from '@/utils/jwt';
 import { legacySaveSchema } from './helpers/adminLegacyProductSave';
 import { storeProduct,storeProductAttrValue,storeProductCategory,systemAttachment,storeOrderOutbox } from '@/models/schema';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
 
 const { session } = vi.hoisted(() => ({ session: vi.fn() }));
-vi.mock('@/lib/di', async original => ({ ...await original<typeof import('@/lib/di')>(), createAdminDatabaseSession: session }));
+vi.mock('@/lib/di', async original => ({ ...await original<typeof import('@/lib/di')>(), createAdminDatabaseSession: session, createContainer: () => f.session.container }));
 const path='/adminapi/product/import_erp_product', grant='product_erp_import.manage', manage='erp.connection.manage';
 const grants=[grant,manage,'product.view','product.manage','attachment.view'];
 const full=grants.join(','), division=full+',user.view';
@@ -203,10 +200,8 @@ it('rolls back both products, audit and effects on a late receipt trigger and bl
 });
 
 it('executes confirmed ERP GETs through the real admin guard without accepting prefetch or a POST preview',async()=>{
-  const app=new Hono<{Bindings:Env;Variables:AppVariables}>();
-  app.use('*',async(c,next)=>{c.set('container',f.session.container);await next();});
-  app.route('/erpapi',erpapiRoutes);
-  app.onError(errorHandler);
+  const app=createApp();
+
   const [admin]=await f.db.select().from(systemAdmin).where(eq(systemAdmin.id,8100));
   const jwt=await createToken(admin.id,'admin',md5(admin.pwd),f.env.APP_KEY);
   const input=body();

@@ -1,28 +1,25 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { eq } from 'drizzle-orm';
-import { Hono } from 'hono';
+import { createApp } from '@/app';
 import { afterAll,beforeAll,beforeEach,expect,it,vi } from 'vitest';
-import type { AppVariables,Env } from '@/env';
-import { errorHandler } from '@/middleware/error';
 import { erpAuthState,erpConnection,erpCredential,erpOperation } from '@/models/erp';
 import { systemAdmin,systemConfig,systemLog,systemMenus,systemRole,systemStore,systemSupplier,storeProduct,storeProductAttrValue,storeProductStockRecord } from '@/models/schema';
 import { expressCompany,storeOrder as order,storeOrderCartInfo as cart,storeOrderFulfillmentBranch,
   storeOrderOutbox as outbox,storeOrderRefund,storeOrderStatus as history,orderWaybillJob } from '@/models/schema';
 import { reserveRefundQuantities } from '@/services/order/RefundQuantityReservation';
-import { erpapiRoutes } from '@/routes/erpapi';
 import { ERP_CALLBACK_METHODS,erpCanonical,erpOrderedQuery,erpPushSign,erpPopSign,erpSha256 } from '@/services/erp/ErpProtocol';
 import { createToken,md5 } from '@/utils/jwt';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
 
 const {session}=vi.hoisted(()=>({session:vi.fn()}));
-vi.mock('@/lib/di',async original=>({...await original<typeof import('@/lib/di')>(),createAdminDatabaseSession:session}));
+vi.mock('@/lib/di',async original=>({...await original<typeof import('@/lib/di')>(),createAdminDatabaseSession: session, createContainer: () => f.session.container}));
 const manage='erp.connection.manage',secret='erp.connection.secret.read',view='erp.connection.view';
 const roles=[manage,secret,view,manage+',user.view',secret+',user.view','9401','9402'];
 const directory='/adminapi/erp/connections';
 const appKey='synthetic_app',appSecret='PRIVATE-app-secret';
 const origin='https://callback.example.test';
-const app=new Hono<{Bindings:Env;Variables:AppVariables}>();
+const app=createApp();
 const jwt=new Map<string,string>();
 let f:Awaited<ReturnType<typeof adminLegacyHttp>>,id:string;
 let urls:Record<'stock'|'deliver'|'cancel'|'refund_receive',string>;
@@ -45,9 +42,7 @@ beforeAll(async()=>{
     jwt.set(roles[admin.id-8100],(await createToken(admin.id,'admin',md5(admin.pwd),f.env.APP_KEY)).token);
     if([8103,8104].includes(admin.id))await f.db.update(systemAdmin).set({divisionId:8}).where(eq(systemAdmin.id,admin.id));
   }
-  app.use('*',async(c,next)=>{c.set('container',f.session.container);await next();});
-  app.route('/erpapi',erpapiRoutes);
-  app.onError(errorHandler);
+
 },30000);
 afterAll(async()=>{await f?.close();vi.restoreAllMocks();});
 beforeEach(async()=>{
