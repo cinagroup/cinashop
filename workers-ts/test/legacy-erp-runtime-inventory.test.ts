@@ -676,6 +676,10 @@ it('rejects foreign inventory shop claims before mapping, including a mixed page
     expect((await send({shop_id:9},{shop_id:99})).status).toBe(409);
     expect((await send({shop_id:99},{shop_id:9})).status).toBe(409);
     for(const shop_id of ['9',0,null])expect((await send({},{shop_id})).status).toBe(409);
+    for(const page of [{page_index:2},{page_count:2},{data_count:3},{page_size:1},{page_size:101}])
+      expect((await send(page,{})).status).toBe(503);
+    expect((await send({app_key:'foreign'},{})).status).toBe(409);
+    expect((await send({app_key:'fixture'},{app_key:'foreign'})).status).toBe(409);
     expect(await snapshot()).toEqual(before);
     expect((await send({shop_id:9},{shop_id:9})).status).toBe(200);
     const done=await snapshot();
@@ -1582,4 +1586,64 @@ it('rejects malformed JSON transport on every signed push before connection look
     expect(lookup).not.toHaveBeenCalled();
     expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(before);
   } finally { lookup.mockRestore(); }
+});
+
+it('requires one complete provider page from the enrolled application before shipment and replay',async()=>{
+  await withConnection(async()=>{
+    const parcel=await seedParcel(371), before=await parcel.state();
+    const provider=vi.mocked(ErpProviderClient.prototype.post);
+    const send=(metadata:object, row:object={})=>{
+      provider.mockResolvedValueOnce({has_next:false,orders:[{...parcel.observed,...row}],...metadata});
+      return post('deliver',parcel.body);
+    };
+    const complete={app_key:'fixture',page_index:1,page_size:100,page_count:1,data_count:1};
+    for(const metadata of [{page_count:2},{page_index:2},{data_count:2},{data_count:null},{page_size:0},
+      {page_index:'1'},{page_size:1.5},{page_count:false}]){
+      const response=await send({...complete,...metadata});
+      expect(response.status).toBe(503);
+      expect(await response.text()).not.toMatch(/parcel_371|fixture|operation/);
+    }
+    expect((await send({app_key:'foreign'})).status).toBe(409);
+    expect((await send(complete,{app_key:'foreign'})).status).toBe(409);
+    expect((await send(complete,{items:[{...items[0],app_key:'foreign'}]})).status).toBe(409);
+    expect(await parcel.state()).toEqual(before);
+    expect((await send(complete,{app_key:'fixture'})).status).toBe(200);
+    const done=await parcel.state();
+    expect(done.receipts).toHaveLength(1);
+    expect(done.events).toHaveLength(1);
+    expect((await send({page_count:2})).status).toBe(503);
+    expect((await send({app_key:'foreign'})).status).toBe(409);
+    expect((await parcel.push()).status).toBe(200);
+    expect(await parcel.state()).toEqual(done);
+  });
+});
+
+it('does not journal ambiguous cancellation or warehouse pages even with has_next false',async()=>{
+  await withConnection(async()=>{
+    const parcel=await seedParcel(372);
+    const {so_id,o_id}=parcel.observed;
+    const provider=vi.mocked(ErpProviderClient.prototype.post);
+    const receipts=()=>f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    const initial=await parcel.state(), before=await receipts();
+    const cancelled={so_id,o_id,items,shop_id:9,ts:4,status:'Cancelled'};
+    provider.mockResolvedValueOnce({has_next:false,data_count:2,orders:[cancelled]});
+    expect((await post('cancel',{so_id})).status).toBe(503);
+    expect(await receipts()).toEqual(before);
+    expect(await parcel.state()).toEqual(initial);
+    const refund={so_id,o_id,items,shop_id:9,as_id:372,action_name:'确认收货',outer_as_id:'refund-372'};
+    const orders={has_next:false,orders:[parcel.observed]};
+    const calls=provider.mock.calls.length;
+    provider.mockResolvedValueOnce({...orders,page_count:2});
+    expect((await post('refund-receive',refund)).status).toBe(503);
+    expect(provider.mock.calls.length-calls).toBe(1);
+    const warehouse={...refund,io_id:3,status:'received',ts:1};
+    for(const [metadata,row,status] of [[{page_index:2},{},503],[{page_size:51},{},503],
+      [{page_count:2},{},503],[{app_key:'foreign'},{},409],[{},{app_key:'foreign'},409],
+      [{},{items:[{...items[0],app_key:'foreign'}]},409]] as const){
+      provider.mockResolvedValueOnce(orders).mockResolvedValueOnce({has_next:false,datas:[{...warehouse,...row}],...metadata});
+      expect((await post('refund-receive',refund)).status).toBe(status);
+    }
+    expect(await receipts()).toEqual(before);
+    expect(await parcel.state()).toEqual(initial);
+  });
 });

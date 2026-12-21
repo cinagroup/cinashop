@@ -236,3 +236,17 @@ it('restores supplier menu permission checks through both exact predecessors', (
   expect(() => project(native, modified)).toThrow('native and checkpoint images differ');
   expect(() => project(modified, modified)).toThrow('complete current source differs');
 });
+
+it('restores the ERP provider facts page validator through its cancellation predecessor', () => {
+  const file = 'workers-ts/src/services/erp/ErpProviderFacts.ts', path = resolve(root,file);
+  const native = readFileSync(path);
+  const project = (live: Uint8Array, checkpoint: Uint8Array, start = 3360) =>
+    projectAppObservedUnchangedDigest(file, start, live, checkpoint, original);
+  const [name,digest] = Object.entries(original.observed_unchanged)[3378]!;
+  expect(name).toBe(file);
+  expect(project(native, readCheckpointAcceptedAuthorView(path))).toBe(digest);
+  expect(() => project(native, native, 3392)).toThrow('file not in exact chunk scope');
+  const changed = Buffer.from(native.toString().replace('data.page_count !== 1','data.page_count !== 2'));
+  expect(() => project(native, changed)).toThrow('native and checkpoint images differ');
+  expect(() => project(changed, changed)).toThrow('complete current source differs');
+});

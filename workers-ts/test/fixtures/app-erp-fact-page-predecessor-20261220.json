@@ -1,0 +1,87 @@
+[
+  {
+    "index": 3378,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "4a39479edd4c23303af3909573bf4964600fde0c",
+    "predecessorTree": "9f3f66f7d68259f38886d8b6758a6a493b237c08",
+    "checkpoint": {
+      "bytes": 12828,
+      "sha256": "3216d7c833cb8469fecb834ebda195f32bee907866af67a3766f6c4adc14b5a5",
+      "gitBlobSha1": "8b405f1e133163fc67ad80669ea3cd6799d2cab9"
+    },
+    "file": "workers-ts/src/services/erp/ErpProviderFacts.ts",
+    "current": {
+      "bytes": 12828,
+      "sha256": "3216d7c833cb8469fecb834ebda195f32bee907866af67a3766f6c4adc14b5a5",
+      "gitBlobSha1": "8b405f1e133163fc67ad80669ea3cd6799d2cab9"
+    },
+    "predecessor": {
+      "bytes": 11767,
+      "sha256": "4820d9bd9fc36629a6bbfa59a8c131cae0cc89c0587dd9f3e71bb90d1a512241",
+      "gitBlobSha1": "83891e998d3501e04faf55395b38fac2cc9137a0"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1261,
+        "afterBytes": 1067,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3145,
+        "afterBytes": 76,
+        "beforeUtf8": "function projectedItem(value:unknown,orderId:string):ErpItem{\n"
+      },
+      {
+        "offset": 3251,
+        "afterBytes": 32,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3871,
+        "afterBytes": 295,
+        "beforeUtf8": "export function projectErpOrders(data:Record<string,unknown>,expectedOrderId:string):ErpObservedOrder[]{\n  if(data.has_next!==false)throw unavailable();const rows=boundedRows(data.orders,100).map(value=>{\n    const row=erpObject(value),status=erpText(row.status,'ERP 订单状态',32),orderId=erpText(row.so_id,'ERP 订单标识',128);\n"
+      },
+      {
+        "offset": 4335,
+        "afterBytes": 126,
+        "beforeUtf8": "    const items=boundedRows(row.items,200).map(item=>{const raw=erpObject(item),projected=projectedItem(item,orderId);\n"
+      },
+      {
+        "offset": 5482,
+        "afterBytes": 142,
+        "beforeUtf8": "export function projectErpStocks(data:Record<string,unknown>,expectedCodes:readonly string[],shopId:number):ErpObservedStock[]{\n"
+      },
+      {
+        "offset": 5936,
+        "afterBytes": 230,
+        "beforeUtf8": "  if(data.has_next!==false)throw unavailable();const rows=boundedRows(data.inventorys,100).map(value=>{\n    const row=erpObject(value),code=erpText(row.sku_id,'ERP SKU',50),quantity=erpInteger(row.qty,'ERP 实物库存',0),orderLock=erpInteger(row.order_lock,'ERP 订单锁库存',0);\n"
+      },
+      {
+        "offset": 6954,
+        "afterBytes": 436,
+        "beforeUtf8": "export function projectErpReturns(data:Record<string,unknown>,expected:{orderId:string;providerOrderId:number;shopId:number;afterSaleId:number;refundNo:string}):ErpObservedReturn[]{\n  if(data.has_next!==false)throw unavailable();const rows=boundedRows(data.datas,50).map(value=>{\n    const row=erpObject(value),result={receiptId:erpInteger(row.io_id,'ERP 退仓标识'),providerOrderId:erpInteger(row.o_id,'ERP 内部订单'),orderId:erpText(row.so_id,'ERP 订单标识',128),\n"
+      },
+      {
+        "offset": 7697,
+        "afterBytes": 60,
+        "beforeUtf8": "        return projectedItem(item,expected.orderId);\n"
+      },
+      {
+        "offset": 10143,
+        "afterBytes": 233,
+        "beforeUtf8": "        stocks.push(...projectErpStocks(await this.provider.query('inventory',credentials,{sku_ids:selected.join(','),page_index:1,page_size:100,has_lock_qty:true},now()),selected,snapshot.config.defaultShopId));}\n"
+      },
+      {
+        "offset": 10722,
+        "afterBytes": 174,
+        "beforeUtf8": "    const orders=projectErpOrders(await this.provider.query('order',credentials,{so_ids:[input.orderId],page_index:1,page_size:100},now()),input.orderId);\n"
+      },
+      {
+        "offset": 11965,
+        "afterBytes": 70,
+        "beforeUtf8": "      const returns=projectErpReturns(page,input);\n"
+      }
+    ]
+  }
+]
