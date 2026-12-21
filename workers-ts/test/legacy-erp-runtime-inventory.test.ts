@@ -1368,3 +1368,28 @@ it('rechecks the unmapped receipt between claim and release before publishing a 
     }
   });
 });
+
+const cartDrift = [
+  { id:'different' }, { cart_num:1 }, { product_attr_unique:['row-A'] }, { cartNum:1 },
+  { sku:{ unique:'other',code:'SAMPLE' } }, { sku:{unique:'row-A',code:'other'} },
+  { productInfo:{id:71,attrInfo:{code:'SAMPLE',unique:'row-B'}} },
+  { productInfo:{id:71,attrInfo:{code:'SAMPLE',product_id:99}} },
+];
+it.each(['delivery','cancel','replay'] as const)('rejects inconsistent frozen cart identity during ERP %s',async action=>{
+  await withConnection(async()=>{
+    const id={delivery:271,cancel:272,replay:273}[action];
+    const {send,ship,details}=await seedCancellation(id);
+    if(action==='replay') expect((await ship()).status).toBe(200);
+    const original=JSON.parse((await details()).lines[0].cartInfo!);
+    for(const patch of cartDrift){
+      await f.db.update(cart).set({cartInfo:JSON.stringify({...original,...patch})}).where(eq(cart.oid,id));
+      const before=await details();
+      const res=await (action==='cancel'?send():ship());
+      expect(res.status,JSON.stringify(patch)).toBe(409);
+      expect(await res.text()).not.toMatch(/SAMPLE|row-A|operation_id|parcel_/);
+      expect(await details()).toEqual(before);
+    }
+    await f.db.update(cart).set({cartInfo:JSON.stringify(original)}).where(eq(cart.oid,id));
+    expect((await (action==='cancel'?send():ship())).status).toBe(action==='cancel'?503:200);
+  });
+});

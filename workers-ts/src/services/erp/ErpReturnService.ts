@@ -12,7 +12,7 @@ import { erpBinding, erpConflict, erpDeadlines } from './ErpConnectionPolicy';
 import { erpObject, erpUniqueJson, type ErpRefundInput } from './ErpInput';
 import { pendingErpOrderReview, resolveErpOrderEvent } from './ErpOrderMapping';
 import { ErpOperationService, erpOperationDto, type ErpOperationRow, type ErpRuntimeSnapshot } from './ErpOperationService';
-import { erpCartIdentity } from './ErpOrderScope';
+import { erpParcelIdentity } from './ErpParcelIdentity';
 import type { ErpObservedOrder, ErpObservedReturn } from './ErpProviderFacts';
 import { erpCanonical, erpSha256 } from './ErpProtocol';
 
@@ -69,10 +69,8 @@ async function resolve(tx: DbClient, env: Env, id: number, input: ErpRefundInput
     if (!keys.includes(line.cartId) || line.uid!==row.uid || line.isGift || line.type || line.productType ||
       line.deliveryId || line.staffId || line.relationId || line.productId<1 || line.splitStatus || line.oldCartId ||
       line.cartNum<1 || line.refundNum<0 || line.refundNum>line.cartNum) throw conflict();
-    const saved=erpObject(erpUniqueJson(line.cartInfo??''));
-    const {code,unique}=erpCartIdentity(line);
-    if (String(saved.id)!==line.cartId || saved.cart_num!==line.cartNum ||
-      erpObject(saved.productInfo).id!==line.productId || !line.skuUnique || uniqueIds.has(unique) ||
+    const {code,unique}=erpParcelIdentity(line);
+    if (!line.skuUnique || uniqueIds.has(unique) ||
       !provider.items.some(item=>item.externalRowId===unique && item.code===code && item.quantity===line.cartNum)) throw conflict();
     uniqueIds.add(unique);
     return {id:line.id,code,unique};

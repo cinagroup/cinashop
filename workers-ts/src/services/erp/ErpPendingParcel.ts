@@ -4,7 +4,7 @@ import type { ErpOperationScope } from '@/models/erp';
 import { storeOrder as order, storeOrderCartInfo as cart } from '@/models/schema';
 import { erpBinding, erpConflict } from './ErpConnectionPolicy';
 import type { ErpRuntimeSnapshot } from './ErpOperationService';
-import { erpCartIdentity } from './ErpOrderScope';
+import { erpParcelIdentity } from './ErpParcelIdentity';
 import type { ErpObservedOrder } from './ErpProviderFacts';
 
 const conflict = () => erpConflict('ERP 整单范围不一致');
@@ -80,7 +80,7 @@ export async function pendingErpParcel(tx: DbClient, snapshot: ErpRuntimeSnapsho
     lines.some(line => !cartIds.includes(line.cartId))) throw conflict();
   const used = new Set<string>();
   const cartRows = lines.map(line => {
-    const { code, unique } = erpCartIdentity(line);
+    const { code, unique } = erpParcelIdentity(line);
     if (used.has(unique) || line.isGift || line.oldCartId || line.splitSurplusNum !== line.cartNum ||
       line.surplusNum !== line.cartNum || !provider.items.some(item =>
         item.code === code && item.externalRowId === unique && item.quantity === line.cartNum)) throw conflict();

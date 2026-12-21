@@ -14,7 +14,7 @@ import { erpConflict, erpDeadlines } from './ErpConnectionPolicy';
 import type { ErpDeliverInput } from './ErpInput';
 import { ErpOperationService, erpOperationDto, type ErpRuntimeSnapshot } from './ErpOperationService';
 import { resolveErpOrderEvent } from './ErpOrderMapping';
-import { erpCartIdentity } from './ErpOrderScope';
+import { erpParcelIdentity } from './ErpParcelIdentity';
 import { parcelRows, pendingErpParcel } from './ErpPendingParcel';
 import type { ErpObservedOrder } from './ErpProviderFacts';
 import { erpCanonical, erpSha256 } from './ErpProtocol';
@@ -87,7 +87,7 @@ async function verifyDeliveredParcel(tx: DbClient, input: ErpDeliverInput, recei
     const saved = cartRows[i];
     if (row.staffId || row.deliveryId || row.isGift || row.oldCartId ||
       !cartIds.delete(row.cartId) || row.id !== saved.id || row.cartNum !== saved.quantity) throw conflict();
-    const { code, unique } = erpCartIdentity(row);
+    const { code, unique } = erpParcelIdentity(row);
     if (lines.has(unique) || code !== saved.code || !input.items.some(item =>
       item.externalRowId === unique && item.code === code && item.quantity === row.cartNum)) throw conflict();
     lines.add(unique);
