@@ -215,6 +215,10 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 
 第 284 批只读核对多店版 Common。`check_auth` 和 `auth` 分别委托授权校验与获取方法。版权查询和保存委托不透明的内部方法，保存接收 `copyright` 和 `copyright_img`。`crmeb_verify`、`crmeb_login`、`crmeb_order`、`crmeb_order_info`、`crmeb_pay` 和 `crmeb_product` 未在该控制器直接声明，尚不能排除继承或动态分派。未解密授权逻辑。
 
+第 286 批核对多店版 Common/auth_apply 与直接调用的 SystemAuthServices/authApply，后者方法 SHA-256 为 `c906149ceaec3661261c315738f689f0fe6f40d073a9736753a21b2c69085f4e`。[申请解析器](../src/services/admin/AdminCommercialApplication.ts)保留 company_name、domain_name、phone、order_id 逐项必填顺序、captcha 默认空串。产品版本包含 min 时 label 默认 2，否则默认 3。域名只有在根域名前恰好一个 www 时才移除此前缀，按旧规则区别 com.cn、net.cn、org.cn、gov.cn、edu.cn。该转换只用于组装申请，不证明域名归属。
+
+[合成用例](../test/admin-commercial-application.test.ts)同时固定迁移端收紧的边界。要求由已核对的安装身份提供版本，拒绝客户端跨版本指定 label、外带请求头字段、非规范小写域名、重复 JSON 键与非明确回执。旧服务把 status 400 视为失败，未给出成功状态完整枚举。解析器暂只接受数值 200，不能据此确认已经取得商业授权。缺服务商对请求头的身份约定、申请主体与订单的绑定、版本来源及重复提交核对依据。未接入 POST，未发送企业信息或申请。
+
 第 255 批后继续核对 [GET auth 和 POST auth_apply 的多店版目标](../audit/legacy-route-authority.json#L4434)。这两项仍在管理端待补中，未接通授权服务。
 
 - 公开标准版 [v4.6.0](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/Common.php#L46-L110) 和 [v6.0.0](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Common.php#L48-L88) 均按域名、版本和产品标识向服务商查询授权，通过后写入 cert_crmeb。该 GET 有数据库写入和授权凭据处理。前者还有域名替换重查，两个版本的重查行为不同。多店版的产品标识、授权域名绑定、密钥保存与撤销均需独立证明，不能由请求 Host 直接决定授权主体。
