@@ -5,6 +5,7 @@ import type { AppVariables, Env } from '@/env';
 import { createContainerFromDb } from '@/lib/di';
 import { errorHandler } from '@/middleware/error';
 import { systemAdmin, systemConfig, systemMenus, systemRole } from '@/models/schema';
+import { getCopyright } from '@/controllers/api/v1/PublicController';
 import { adminapiRoutes } from '@/routes/adminapi';
 import { AdminPermissionService } from '@/services/admin/AdminPermissionService';
 import { createToken, md5 } from '@/utils/jwt';
@@ -33,6 +34,7 @@ describe('current administrator navigation and brand assets', () => {
     open.mockReturnValue({ container, close });
     app.use('*', async (c, next) => { c.set('container', container); await next(); });
     app.route('/adminapi', adminapiRoutes);
+    app.get('/api/get_copyright', getCopyright);
     await f.db.insert(systemRole).values([{ id: 1, rules: 'recharge_order.view' }, { id: 2, rules: 'invoice.export' }, { id: 3, rules: 'config.view' }, { id: 4, rules: 'config.manage' }]);
     await f.db.insert(systemAdmin).values([
       { id: 1, account: 'reader', pwd, level: 1, roles: '1' },
@@ -106,6 +108,42 @@ describe('current administrator navigation and brand assets', () => {
     expect(cache.has('cfg_erp_account')).toBe(false);
     cache.set('cfg_erp_open', 'enabled');
     expect((await request('erp/config', 6)).data).toStrictEqual({ open_erp: false });
+  });
+
+  it.each(['/adminapi/copyright','/api/get_copyright'])('projects only fresh display values at %s', async path => {
+    const admin = path.startsWith('/adminapi/');
+    const token = (await createToken(6, 'admin', md5(pwd), env.APP_KEY)).token;
+    const headers = new Headers();
+    if (admin) headers.set('Authorization', 'Bearer ' + token);
+    const read = async () => (await app.request(path, { headers }, env)).json<{status:number; data:unknown}>();
+    const keys = ['copyright_context','copyright_image','image_site_url'];
+    for (const key of keys) cache.set('cfg_'+key,'STALE');
+    const current = { copyright_context:'本站版权', copyright_image:'/uploads/legal.png', image_site_url:'https://cdn.example' };
+    const original = await f.db.select().from(systemConfig).orderBy(systemConfig.id);
+    try {
+      expect(await read()).toMatchObject({status:200, data:current});
+      for (const key of keys) cache.delete('cfg_'+key);
+      await f.db.insert(systemConfig).values([
+        {menuName:'copyright_context',value:'<b>PRIVATE</b>',sort:50},
+        {menuName:'copyright_image',value:'/api/assets/8?token=PRIVATE',sort:50},
+        {menuName:'image_site_url',value:'https://PRIVATE@cdn.example',sort:50},
+        {menuName:'copyright_image',value:'/uploads/store.png',isStore:1,sort:99},
+      ]);
+      const before = await f.db.select().from(systemConfig).orderBy(systemConfig.id);
+      expect((await read()).data).toStrictEqual({copyright_context:'',copyright_image:'',image_site_url:''});
+      expect(await f.db.select().from(systemConfig).orderBy(systemConfig.id)).toEqual(before);
+      for (const key of keys) expect(cache.has('cfg_'+key)).toBe(false);
+      expect(await (await app.request(path,{method:'HEAD',headers},env)).text()).toBe('');
+      if (admin) {
+        headers.set('X-Store-Id','1');
+        expect((await read()).status).toBe(400);
+      }
+    } finally {
+      for (const key of keys) cache.delete('cfg_'+key);
+      await f.db.delete(systemConfig).where(eq(systemConfig.sort,50));
+      await f.db.delete(systemConfig).where(eq(systemConfig.sort,99));
+    }
+    expect(await f.db.select().from(systemConfig).orderBy(systemConfig.id)).toEqual(original);
   });
 
   it('limits the response to the platform logo pair, including signed private assets and safe fallback', async () => {

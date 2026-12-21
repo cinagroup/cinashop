@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '7d6e64f57f63fd9bc713002029d3f95cdc6eba4d3b1bea0c75e28b6e1e6688ec') {
+if (sha(operationsRaw) !== 'fe022b2df44a3ec33228cb99ef6e9b3f45161655ba9a3ae969b529eda18452f2') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -250,6 +250,20 @@ function projectReminderProviderPredecessor(file, source) {
   return projectSource(file, source, {sources:[operations.reminderProvider]}, 'Work reminder provider');
 }
 function projectAdminLegacyOperationsPredecessor(file, source) {
+  // The ERP checkout proof added one block to the pickup reader. Restore
+  // its complete prior image before the older search-discovery inverse.
+  if (file === 'workers-ts/test/helpers/checkoutPickupHistoricalInput.cjs') {
+    if (typeof source !== 'string') throw Error('ERP pickup reader complete current source differs');
+    const bytes = Buffer.from(source, 'utf8');
+    if (!matches(bytes, {bytes:4270, sha256:'c8635c2f014608ab3ac047e93ac6b39df99340f1ba01e93aac156ec89f18a55a',
+      gitBlobSha1:'de64291fa72e6f97ca09fccf0cf2f0d18f632e74'}) || decode(bytes)!==source)
+      throw Error('ERP pickup reader complete current source differs');
+    const previous = Buffer.concat([bytes.subarray(0,1466), bytes.subarray(3147)]);
+    if (!matches(previous, {bytes:2589, sha256:'2bca1806ba1b00f518426e713664b60014a388aab534395877bc106f75d1e02d',
+      gitBlobSha1:'dba0c6c803040babec0832956d76475ac9833c44'}))
+      throw Error('ERP pickup reader complete predecessor differs');
+    return decode(previous);
+  }
   if (file === 'workers-ts/src/routes/index.ts') {
     return projectSource(file, source, { sources: [{
       "file": "workers-ts/src/routes/index.ts",

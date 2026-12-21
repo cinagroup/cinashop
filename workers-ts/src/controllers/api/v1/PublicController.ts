@@ -6,6 +6,7 @@
 import type { Context } from "hono";
 import { jsonOk } from "@/utils/json";
 import { SystemConfigService } from "@/services/system/SystemConfigService";
+import { readCopyrightDisplay } from "@/services/system/CopyrightDisplay";
 import { LegacyContentService } from "@/services/system/LegacyContentService";
 import { PublicCatalogService } from "@/services/product/PublicCatalogService";
 import { V2PublicCompatibilityService } from "@/services/content/V2PublicCompatibilityService";
@@ -63,13 +64,8 @@ export async function share(c: C) {
  * 对应 PHP Common::getCopyright
  */
 export async function getCopyright(c: C) {
-  const svc = new SystemConfigService(c.get("container"), c.env);
-  const values = await svc.getMany([
-    "copyright_context",
-    "copyright_image",
-    "image_site_url",
-  ]);
-  return jsonOk(c, values);
+  c.header("Cache-Control", "private, no-store");
+  return jsonOk(c, await readCopyrightDisplay(c.get("container").db));
 }
 
 /** GET /api/search/hot_keyword — 热门搜索词 */

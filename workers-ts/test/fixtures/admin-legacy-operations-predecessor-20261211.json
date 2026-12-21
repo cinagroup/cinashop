@@ -1691,9 +1691,9 @@
     {
       "file": "workers-ts/src/controllers/api/v1/PublicController.ts",
       "current": {
-        "bytes": 12602,
-        "sha256": "287afe79ec502fa668986d97ea71b0c0a160dd0c6d4bfcacd79da4c57a34edcb",
-        "gitBlobSha1": "e8e55c8288977c5fa08e56287866d2e90cb25bd2"
+        "bytes": 12591,
+        "sha256": "6e7b3801404adabc810d22f79fded735133d027c3d10e4f67232155b6508bf32",
+        "gitBlobSha1": "7521a44085827ef9f9fd086e90f26153f0bc26c9"
       },
       "predecessor": {
         "bytes": 12040,
@@ -1702,17 +1702,27 @@
       },
       "inverseEdits": [
         {
-          "offset": 1004,
+          "offset": 246,
+          "afterBase64": "aW1wb3J0IHsgcmVhZENvcHlyaWdodERpc3BsYXkgfSBmcm9tICJAL3NlcnZpY2VzL3N5c3RlbS9Db3B5cmlnaHREaXNwbGF5IjsK",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 1079,
           "afterBase64": "aW1wb3J0IHsgY2l0eUFyZWFUYWcgfSBmcm9tICJAL3NlcnZpY2VzL3N5c3RlbS9DaXR5QXJlYUNhY2hlIjsK",
           "beforeBase64": ""
         },
         {
-          "offset": 6320,
+          "offset": 2668,
+          "afterBase64": "ICBjLmhlYWRlcigiQ2FjaGUtQ29udHJvbCIsICJwcml2YXRlLCBuby1zdG9yZSIpOwogIHJldHVybiBqc29uT2soYywgYXdhaXQgcmVhZENvcHlyaWdodERpc3BsYXkoYy5nZXQoImNvbnRhaW5lciIpLmRiKSk7Cg==",
+          "beforeBase64": "ICBjb25zdCBzdmMgPSBuZXcgU3lzdGVtQ29uZmlnU2VydmljZShjLmdldCgiY29udGFpbmVyIiksIGMuZW52KTsKICBjb25zdCB2YWx1ZXMgPSBhd2FpdCBzdmMuZ2V0TWFueShbCiAgICAiY29weXJpZ2h0X2NvbnRleHQiLAogICAgImNvcHlyaWdodF9pbWFnZSIsCiAgICAiaW1hZ2Vfc2l0ZV91cmwiLAogIF0pOwogIHJldHVybiBqc29uT2soYywgdmFsdWVzKTsK"
+        },
+        {
+          "offset": 6309,
           "afterBase64": "ICAgIGNvbnN0IGNoaWxkcmVuID0gYXdhaXQgcHVibGljTG9jYXRpb25TdG9yZVNlcnZpY2UoYykuY2l0eShjLnJlcS5xdWVyeSgicGlkIikgPz8gIjAiKTsKICAgIC8vIEtlZXAgdGhlIGxlZ2FjeSByb290IGZhbGxiYWNrIGZvciBpbnZhbGlkIHBpZCB2YWx1ZXMsIGJ1dCBuZXZlciBjYWNoZQogICAgLy8gYWxpYXNlcywgYW1iaWd1b3VzIHF1ZXJpZXMgb3IgcHJvdGVjdGVkIHJvdXRlcyBzaGFyaW5nIHRoaXMgaGFuZGxlci4KICAgIGlmIChjLnJlcS5wYXRoID09PSAiL2FwaS9jaXR5IiAmJiAvXig/OnxcP3BpZD0oPzowfFsxLTldXGR7MCw5fSkpJC8udGVzdChuZXcgVVJMKGMucmVxLnVybCkuc2VhcmNoKSkgewogICAgICBjLmhlYWRlcigiQ2FjaGUtQ29udHJvbCIsICJwdWJsaWMsIG1heC1hZ2U9MzAwLCBzLW1heGFnZT0xODAwIik7CiAgICAgIGNvbnN0IHRhZyA9IGNpdHlBcmVhVGFnKGMuZW52KTsKICAgICAgaWYgKHRhZykgYy5oZWFkZXIoIkNhY2hlLVRhZyIsIHRhZyk7CiAgICB9IGVsc2UgewogICAgICBjLmhlYWRlcigiQ2FjaGUtQ29udHJvbCIsICJwcml2YXRlLCBuby1zdG9yZSIpOwogICAgfQogICAgcmV0dXJuIGpzb25PayhjLCBjaGlsZHJlbik7Cg==",
           "beforeBase64": "ICAgIGMuaGVhZGVyKCJDYWNoZS1Db250cm9sIiwgInB1YmxpYywgbWF4LWFnZT0zMDAsIHMtbWF4YWdlPTE4MDAiKTsKICAgIHJldHVybiBqc29uT2soYywgYXdhaXQgcHVibGljTG9jYXRpb25TdG9yZVNlcnZpY2UoYykuY2l0eShjLnJlcS5xdWVyeSgicGlkIikgPz8gIjAiKSk7Cg=="
         },
         {
-          "offset": 6947,
+          "offset": 6936,
           "afterBase64": "ICAgIGMuaGVhZGVyKCJDYWNoZS1Db250cm9sIiwgInByaXZhdGUsIG5vLXN0b3JlIik7Cg==",
           "beforeBase64": ""
         }

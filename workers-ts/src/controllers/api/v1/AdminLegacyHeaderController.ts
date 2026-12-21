@@ -9,7 +9,7 @@ import { readAdminPendingCounts, type AdminPendingCounts } from '@/services/admi
 import { AdminPermissionService } from '@/services/admin/AdminPermissionService';
 import { loadAdminProfileActor } from '@/services/admin/AdminProfileService';
 import { ErpCapabilityService } from '@/services/system/ErpCapabilityService';
-import { SystemConfigService } from '@/services/system/SystemConfigService';
+import { readCopyrightDisplay } from '@/services/system/CopyrightDisplay';
 import { PublicBrandingService } from '@/services/system/PublicBrandingService';
 import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -33,7 +33,7 @@ function pendingNotices(counts: AdminPendingCounts) {
 async function header(c: C, kind: 'menus' | 'search' | 'notices' | 'logo' | 'erp' | 'copyright') {
   const url = new URL(c.req.url);
   const listing = kind === 'search' || kind === 'notices';
-  if (listing && ['x-tenant-id', 'x-supplier-id', 'x-store-id', 'x-merchant-id', 'x-admin-id'].some(k => c.req.raw.headers.has(k)))
+  if ((listing || kind === 'copyright') && ['x-tenant-id', 'x-supplier-id', 'x-store-id', 'x-merchant-id', 'x-admin-id'].some(k => c.req.raw.headers.has(k)))
     throw new ValidateException('管理导航不能指定其他身份');
   if (url.search) throw new ValidateException('管理导航不接受筛选或目标账号');
   const actor = {
@@ -45,8 +45,9 @@ async function header(c: C, kind: 'menus' | 'search' | 'notices' | 'logo' | 'erp
     await tx.execute(sql`SET LOCAL lock_timeout = '2s'`);
     if (kind === 'erp' || kind === 'copyright') {
       await loadAdminAuthorityReadActor(tx, actor, 'config.view');
+      const display = kind === 'copyright' ? await readCopyrightDisplay(tx) : null;
       await assertAdminLegacyProductReadDeadline(tx, actor);
-      return null;
+      return display;
     }
     const live = await loadAdminProfileActor(tx, actor);
     if (!Number.isInteger(live.level) || live.level < 0 || live.level > 9)
@@ -64,14 +65,15 @@ async function header(c: C, kind: 'menus' | 'search' | 'notices' | 'logo' | 'erp
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return rows;
   });
-  if (result !== null) return jsonOk(c, result);
+  if (result !== null) {
+    if (kind === 'copyright') assertAdminAuthoritySession(actor);
+    return jsonOk(c, result);
+  }
   // Public asset signing and the usual branding cache fill happen outside the
   // Admin transaction, using the ordinary application's configuration reader.
   const container = c.get('applicationContainer') ?? c.get('container');
-  if (kind === 'erp' || kind === 'copyright') {
-    const data = kind === 'erp'
-      ? await new ErpCapabilityService(container, c.env).getCapability()
-      : await new SystemConfigService(container, c.env).getMany(['copyright_context', 'copyright_image', 'image_site_url']);
+  if (kind === 'erp') {
+    const data = await new ErpCapabilityService(container, c.env).getCapability();
     assertAdminAuthoritySession(actor);
     return jsonOk(c, data);
   }
