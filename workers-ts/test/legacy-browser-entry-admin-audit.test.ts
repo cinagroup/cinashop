@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('2fcd7e07d0f263c97a8fc66cf13d0103c5b680ae4a371f46d38b8e8d28eaf538');
+  expect(sha(prior)).toBe('b08fbef367c8a43dd437aa719e0faa6c1dfed20a04dd6bc87e8876ff940224dd');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const onePassMealCodeClient='view/admin-ts/src/api/onePassMealCode.ts';
+  const onePassMealCodeCalls=[
+    {"method":"POST","path":"/serve/pay_meal","source":onePassMealCodeClient,"line":25,"registered":true,"matchedRoute":"/serve/pay_meal","matchedHandler":"AdminOnePassMealCode.issue","availability":"executable"},
+  ];
+  expect(current.counts).toStrictEqual({callSites:981,pathVariants:1019,registered:1019,executable:1019,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===onePassMealCodeClient)).toStrictEqual([
+    {file:onePassMealCodeClient,sha256:sha(readFileSync(resolve(root,onePassMealCodeClient)))}]);
+  expect(current.calls.filter(row=>row.source===onePassMealCodeClient)).toStrictEqual(onePassMealCodeCalls);
+  current.calls=current.calls.filter(row=>row.source!==onePassMealCodeClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==onePassMealCodeClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
   const productErpImportClient='view/admin-ts/src/api/productErpImport.ts';
   const productErpImportCalls=[
     {"method":"POST","path":"/product/import_erp_product","source":productErpImportClient,"line":20,"registered":true,"matchedRoute":"/product/import_erp_product","matchedHandler":"AdminErpProductImport.importSheet","availability":"executable"},

@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(660);
+  expect(additions).toHaveLength(661);
+  const mealCode = 'POST /adminapi/serve/pay_meal';
+  expect(ledger.surfaces.admin.addedExecutable[mealCode]).toBe('AdminOnePassMealCode.issue');
+  const beforeMealCode = additions.filter(([key])=>key!==mealCode);
+  expect(beforeMealCode).toHaveLength(660);
   const erpImport = 'POST /adminapi/product/import_erp_product';
   expect(ledger.surfaces.admin.addedExecutable[erpImport]).toBe('AdminErpProductImport.importSheet');
-  const beforeErpImport = additions.filter(([key])=>key!==erpImport);
+  const beforeErpImport = beforeMealCode.filter(([key])=>key!==erpImport);
   expect(beforeErpImport).toHaveLength(659);
   const clearBin = 'GET /adminapi/system/clear/:type';
   expect(ledger.surfaces.admin.addedExecutable[clearBin]).toBe('AdminRecycleClear.clear');

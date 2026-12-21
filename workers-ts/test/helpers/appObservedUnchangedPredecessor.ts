@@ -614,7 +614,7 @@ if(erpInputs.length!==1 || erpInputs.some(row=>row.index!==3158 || row.chunkStar
  ||row.predecessorTree!=='46a57ea3901ea3d8c1001d031aa3273d1c549513'
  ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)))throw Error('App ERP product input scope differs');
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='34563d3bd0fbf6215ffd36c663ff9acf000768cba2dd81fdd051ed039b89e6aa')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='440381b653ac9cd05752760273c771c598cc360ce0b2fe49e0f5600ab3d4c42d')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });

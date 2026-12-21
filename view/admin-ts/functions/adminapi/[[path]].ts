@@ -28,7 +28,7 @@ const legacyOperations = new Set([
   "GET /notify/sms/is_login", "GET /notify/sms/data", "GET /notify/sms/number", "GET /notify/sms/temp",
   "POST /serve/captcha", "POST /serve/checkCode", "POST /notify/sms/captcha",
   "POST /notify/sms/temp", "POST /serve/sms/apply", "GET /serve/sms/open", "PUT /serve/sms/sign",
-  "POST /serve/opn_express", "GET /serve/open", "GET /serve/meal_list", "GET /serve/info", "GET /serve/dump_open", "GET /serve/sms/temps", "GET /serve/sms/apply_record", "GET /serve/record", "GET /serve/export_all", "GET /serve/export_temp",
+  "POST /serve/opn_express", "GET /serve/open", "GET /serve/meal_list", "POST /serve/pay_meal", "GET /serve/info", "GET /serve/dump_open", "GET /serve/sms/temps", "GET /serve/sms/apply_record", "GET /serve/record", "GET /serve/export_all", "GET /serve/export_temp",
   "POST /product/copy", "POST /product/crawl", "POST /product/crawl/save", "GET /product/product/get_temp_keys",
   "GET /user/user/syncUsers", "GET /app/routine/syncSubscribe", "GET /app/wechat/syncSubscribe",
   "GET /app/routine/info", "POST /app/routine/download", "POST /system/hot_product_stock", "POST /system/replace_site_url", "GET /system/clear/recycle", "GET /system/refresh_cache/log", "GET /system/refresh_cache/cache", "GET /setting/city/clean_cache",

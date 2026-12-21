@@ -13,6 +13,12 @@ function accountRuntime(respond, user = actor) {
   const metadata = client.defaults.adapter;
   r.lookups = [];
   client.defaults.adapter = async config => {
+    if (config.url === '/serve/pay_meal') {
+      assert.equal(config.method, 'post');
+      r.lookups.push(config);
+      const result = await respond(config);
+      return {status:200,statusText:'ok',headers:{},config,data:{status:200,msg:'ok',data:result.data}};
+    }
     if (!['/serve/info','/serve/dump_open','/serve/meal_list','/serve/open'].includes(config.url)) return metadata(config);
     assert.equal(config.method, 'get');
     if (config.url === '/serve/meal_list' || config.url === '/serve/open') assert.deepEqual(Object.keys(config.params), ['type']);
@@ -165,5 +171,44 @@ test('aborts an outstanding activation on account change without displaying its 
     pending.resolve(envelope({request_id:call.headers['Idempotency-Key'],type:0,isOpen:true}));
     await tick();
     assert.doesNotMatch(text(r.tree), /物流查询已开通|请求编号|未确认开通结果/);
+  } finally { await r.finish(); }
+});
+
+const buyer = {userInfo:{id:18,level:1,division_id:0},uniqueAuth:[...mealActor.uniqueAuth,'serve_account.view',
+  'serve_meal_code.manage','notification.manage','sms_account.view']};
+const menu = envelope({count:1,data:[{...plan,type:'sms'}]});
+test('requests a code only on explicit confirmation, binds the exact selected quote and clears it on revocation', async () => {
+  const r = accountRuntime(c => c.method==='get' ? menu : envelope({request_id:c.headers['Idempotency-Key'],
+    code_url:'https://sms.crmeb.net/qr/test.png',display_until:Math.floor(Date.now()/1000)+180}),buyer);
+  try {
+    await tick();
+    await click(r,'短信套餐');
+    await click(r,'申请支付码');
+    await click(r,'取消申请');
+    await click(r,'申请支付码');
+    assert.equal(r.lookups.length,1);
+    await click(r,'确认申请微信支付码');
+    assert.equal(r.lookups.length,2);
+    const call = r.lookups[1];
+    assert.deepEqual(JSON.parse(call.data),{type:'sms',meal_id:19,num:500,price:'68.50',pay_type:'weixin'});
+    assert.equal(call.headers['X-Admin-Confirmed'],'onepass-meal:sms:19:500:68.50:weixin:'+call.headers['Idempotency-Key']);
+    assert.match(text(r.tree),/支付码展示至/);
+    r.sync({uniqueAuth:mealActor.uniqueAuth});
+    await tick();
+    assert.doesNotMatch(text(r.tree),/支付码展示至/);
+    await click(r,'短信套餐');
+    assert.equal(buttons(r,'申请支付码').length,0);
+  } finally { await r.finish(); }
+});
+test('refuses an unrelated QR host and never automatically resubmits', async () => {
+  const r = accountRuntime(c => c.method==='get' ? menu : envelope({request_id:c.headers['Idempotency-Key'],
+    code_url:'https://other.example.test/qr',display_until:Math.floor(Date.now()/1000)+180}),buyer);
+  try {
+    await tick();
+    await click(r,'短信套餐');
+    await click(r,'申请支付码');
+    await click(r,'确认申请微信支付码');
+    assert.match(text(r.tree),/勿重复提交/);
+    assert.equal(r.lookups.length,2);
   } finally { await r.finish(); }
 });

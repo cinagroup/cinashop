@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 982608, sha256: 'd44e151796f57e5c384d60e8f0f4743a4c734180e59c0f3674d5174a94c287fc',
-    gitBlobSha1: '614928e68f2fef47f0e7d164462b04a6b9053572',
+    bytes: 983253, sha256: '8cf369e3ca62665f98e210007ec8320cdba9938e03140dd98b6c70e33b1bb041',
+    gitBlobSha1: '463c3fa397685e5e6ce3094e8c3612ff38bc09d8',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 982608, sha256: '4b20c9a152d3ea2d1fee13ff071d26ec34b2d40e3235b2d2c359ac6bcb49e445',
-    gitBlobSha1: '9bc570160ddd8226bd7f3e5cabe21bff98a130f0',
+    bytes: 983253, sha256: '6aedec3c3c701d04e290878bf3a956ee31beda15121cd6f72d485f477ec9f3b8',
+    gitBlobSha1: 'db2c1b496411bd05ae95e6e8b2f6bf41d8e871fc',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 982608, sha256: 'a6d12cbfcbdf4634b77b391cc93a72cc76d11465cd7ead1a9365886f0928868e',
-    gitBlobSha1: '7a7c1a9cef7b5f95fc51d769d7e02bb2a9f55c09',
+    bytes: 983253, sha256: '85abde0d057cdbd2256b5dfa42dfca881770961ed2e41b219eee368580387247',
+    gitBlobSha1: '7a6eef2daca5a69b4425a722b67491d63bd24c6c',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,21 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 982608, sha256: '148acc1aa282e558e9fbc4bb7ad8496a9ac5dd37040c79a71748465e68e418f1',
-    gitBlobSha1: '1b21608f1a828110090f985ff9e4ccd488e8fb45',
+    bytes: 983253, sha256: '4b7d90551ce0e884baf1334ebea04be2c18279337c98fc5e6e79df42fbb2d2fb',
+    gitBlobSha1: 'dff8382f51be245b36855c19563bcb1bcc2b0d13',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const onePassMealCodeClient='view/admin-ts/src/api/onePassMealCode.ts';
+  const onePassMealCodeCalls=[
+    {"method":"POST","path":"/serve/pay_meal","source":onePassMealCodeClient,"line":25,"registered":true,"matchedRoute":"/serve/pay_meal","matchedHandler":"AdminOnePassMealCode.issue","availability":"executable"},
+  ];
+  const onePassMealCodeSources=report.frontendSources.filter(row=>row.file===onePassMealCodeClient);
+  if(onePassMealCodeSources.length!==1 || onePassMealCodeSources[0].sha256!=='16906daa7463837334d2869e51c293cc5126b2b0423135cd623365e6c291eda1'
+    || JSON.stringify(report.calls.filter(row=>row.source===onePassMealCodeClient))!==JSON.stringify(onePassMealCodeCalls))
+    throw Error('OnePass meal code calls differ');
+  report.calls=report.calls.filter(row=>row.source!==onePassMealCodeClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==onePassMealCodeClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=1;
   const productErpImportClient='view/admin-ts/src/api/productErpImport.ts';
   const productErpImportCalls=[
     {"method":"POST","path":"/product/import_erp_product","source":productErpImportClient,"line":20,"registered":true,"matchedRoute":"/product/import_erp_product","matchedHandler":"AdminErpProductImport.importSheet","availability":"executable"},

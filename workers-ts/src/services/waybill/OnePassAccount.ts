@@ -103,7 +103,7 @@ type Session = {
   key: string;
   headers: Record<string, string>;
   signal: AbortSignal;
-  request: (path: 'v2/user/info' | 'meal/list', body: URLSearchParams, headers: Record<string, string>) => Promise<Row>;
+  request: (path: 'v2/user/info' | 'meal/list' | 'meal/code', body: URLSearchParams, headers: Record<string, string>) => Promise<Row>;
   recheck: () => Promise<void>;
 };
 
@@ -118,17 +118,27 @@ async function withPlatformSession<T>(env: AccountEnv, authorize: () => Promise<
     throw new ServiceUnavailableException('一号通平台账号未配置');
   async function recheck() {
     const current = await authorize();
+    if (key !== env.CRMEB_ONEPASS_ACCESS_KEY || secret !== env.CRMEB_ONEPASS_SECRET_KEY ||
+        account !== env.CRMEB_ONEPASS_ACCOUNT) throw failed();
     if (JSON.stringify(current) !== JSON.stringify(before))
       throw new HttpApiException('电子面单设置已变化，请重新查询', 409, 409);
   }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
-  async function request(path: 'v2/user/login' | 'v2/user/info' | 'meal/list', body: URLSearchParams, headers: Record<string, string>) {
+  async function request(path: 'v2/user/login' | 'v2/user/info' | 'meal/list' | 'meal/code', body: URLSearchParams, headers: Record<string, string>) {
     try {
       const response = await fetch(root + path, { method: 'POST', body, headers, redirect: 'manual', signal: controller.signal });
-      const envelope = await readOnePassEnvelope(response, path === 'meal/list' ? 262144 : 16384);
+      const envelope = await readOnePassEnvelope(response, path.startsWith('meal/') ? 262144 : 16384);
       const data = row(envelope.data);
+      for (const part of [envelope, data]) {
+        if (Object.hasOwn(part, 'success') && part.success !== true) throw failed();
+        if (path === 'meal/code') {
+          for (const [name, value] of body)
+            if (Object.hasOwn(part, name) && part[name] !== value &&
+              !((name === 'meal_id' || name === 'num') && part[name] === Number(value))) throw failed();
+        }
+      }
       checkOwner(envelope, account!, key!);
       checkOwner(data, account!, key!);
       return data;
@@ -211,5 +221,71 @@ export async function activateOnePassService(env: AccountEnv, target: 'query' | 
     if (signal.aborted || !active(profile)) throw uncertain();
     await journal(account, true, true);
     return true;
+  });
+}
+
+export function mealSelection(body: Row) {
+  const { type, meal_id, num, price, pay_type } = body;
+  if (Object.keys(body).length !== 5 || pay_type !== 'weixin' ||
+    (type !== 'sms' && type !== 'query' && type !== 'expr_query' && type !== 'dump' && type !== 'copy') ||
+    typeof meal_id !== 'number' || !Number.isSafeInteger(meal_id) || meal_id < 1 ||
+    typeof num !== 'number' || !Number.isSafeInteger(num) || num < 1 ||
+    typeof price !== 'string' || !/^(?:0|[1-9]\d{0,13})(?:\.\d{1,2})?$/u.test(price) || !/[1-9]/u.test(price))
+    throw new ValidateException('请核对套餐、数量、报价和支付方式');
+  return { type, meal_id, num, price, pay_type } as const;
+}
+
+function codeImage(url: unknown) {
+  if (typeof url !== 'string') throw failed();
+  if (/^https:\/\/sms\.crmeb\.net\/[A-Za-z0-9_/-][A-Za-z0-9_./-]*(?:\?[A-Za-z0-9_=&-]+)?$/u.test(url)
+    && url.length <= 2048 && new URL(url).href === url) return url;
+  const prefix = 'data:image/png;base64,';
+  if (!url.startsWith(prefix)) throw failed();
+  const bytes = Buffer.from(url.slice(prefix.length), 'base64');
+  if (bytes.length < 57 || prefix + bytes.toString('base64') !== url ||
+    bytes.subarray(0,16).toString('hex') !== '89504e470d0a1a0a0000000d49484452' ||
+    bytes.subarray(-12).toString('hex') !== '0000000049454e44ae426082' ||
+    !bytes.readUInt32BE(16) || bytes.readUInt32BE(16) > 2048 || bytes.readUInt32BE(20) !== bytes.readUInt32BE(16)) throw failed();
+  return url;
+}
+
+function codeDeadline(value: unknown) {
+  const now = Math.floor(Date.now()/1000);
+  // Without a provider expiry limit local display only. Never infer payment status.
+  if (value == null || value === '') return { display_until: now + 120 };
+  let end: number;
+  if (typeof value === 'string' && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/u.test(value)) {
+    end = Date.parse(value.replace(' ', 'T') + '+08:00') / 1000;
+    if (!Number.isFinite(end) || new Date((end + 28800)*1000).toISOString().slice(0,19).replace('T',' ') !== value) throw failed();
+  } else if (typeof value === 'number' || (typeof value === 'string' && /^\d{10}$/u.test(value))) end = Number(value);
+  else throw failed();
+  if (!Number.isSafeInteger(end) || end <= now || end > now + 86400) throw failed();
+  return { invalid: value, display_until: end };
+}
+
+export async function requestOnePassMealCode(env: AccountEnv, choice: ReturnType<typeof mealSelection>,
+  authorize: () => Promise<null>, reserve: (account: string) => Promise<void>) {
+  return withPlatformSession(env, authorize, async ({ data, account, key, headers, signal, request, recheck }) => {
+    const { type, price, meal_id, num, pay_type } = choice;
+    const service = row(data[type === 'expr_query' ? 'query' : type]);
+    checkOwner(service, account, key);
+    if (!open(service.open)) throw new ValidateException('请先开通所选服务');
+    await recheck();
+    const catalog = await request('meal/list', new URLSearchParams({ type }), headers);
+    const selected = meals(catalog, type, account, key).data.find(item => item.id === meal_id);
+    if (!selected || selected.price !== price || selected.num !== num)
+      throw new HttpApiException('套餐已变化，请重新查询', 409, 409);
+    await recheck();
+    if (signal.aborted) throw failed();
+    await reserve(account);
+    await recheck();
+    try {
+      if (signal.aborted) throw failed();
+      const result = await request('meal/code', new URLSearchParams({
+        type, price, meal_id: String(meal_id), num: String(num), pay_type,
+      }), headers);
+      if (signal.aborted) throw failed();
+      return { code_url: codeImage(result.code_url), ...codeDeadline(result.invalid) };
+    } catch { throw new ApiException('未确认一号通取码结果，请核对原申请，勿重复提交', 502); }
   });
 }

@@ -1040,6 +1040,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     ['serve/captcha',1691,'v1.serve.Login/captcha'],
     ['serve/checkCode',1693,'v1.serve.Login/checkCode'],
     ['notify/sms/captcha',1299,'v1.notification.sms.SmsAdmin/captcha'],
+    ['serve/pay_meal',1703,'v1.serve.Serve/payMeal'],
     ['serve/opn_express',1697,'v1.serve.Serve/openExpress'],
     ['serve/sms/apply',1713,'v1.serve.Sms/apply'],
   ] as const) expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/' + path))
@@ -1070,6 +1071,8 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   expect(settings.slice(106,111)).toEqual(['export function serveOpnOtherApi(params) {','return request({',
     'url: "serve/open",','method: "get",','params,']);
   expect(settings.slice(820,824)).toEqual(['export function serveOpen() {','return request({','url: `serve/open`,','method: "get",']);
+  expect(settings.slice(239,244)).toEqual(['export function payCodeApi(data) {','return request({',
+    'url: "serve/pay_meal",','method: "post",','data,']);
   expect(settings.slice(227,232)).toEqual(['export function smsPriceApi(params) {','return request({',
     'url: "serve/meal_list",','method: "get",','params,']);
   expect(settings.slice(74,78)).toEqual(['export function serveInfoApi() {','return request({','url: "serve/info",','method: "get",']);

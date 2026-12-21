@@ -76,6 +76,7 @@ import * as AdminLegacyTimerDeletion from '@/controllers/api/v1/AdminLegacyTimer
 import * as AdminCityDeliveryRemoval from '@/controllers/api/v1/AdminCityDeliveryRemovalController';
 import * as AdminLegacyMerchantShipment from '@/controllers/api/v1/AdminLegacyMerchantShipmentController';
 import * as AdminExpressSetup from '@/controllers/api/v1/AdminExpressSetupController';
+import * as AdminOnePassMealCode from '@/controllers/api/v1/AdminOnePassMealCodeController';
 import * as AdminOnePassActivation from '@/controllers/api/v1/AdminOnePassActivationController';
 import * as AdminServeExpress from '@/controllers/api/v1/AdminServeExpressController';
 import * as AdminLegacyWaybill from '@/controllers/api/v1/AdminLegacyWaybillController';
@@ -892,6 +893,7 @@ adminapiRoutes.post("/order/shipment_cancel_order/:id", privateExactAdminWrite, 
 adminapiRoutes.post("/order/price", privateExactAdminWrite, adminAuth, AdminLegacyMerchantShipment.price);
 adminapiRoutes.post("/serve/opn_express", privateExactAdminWrite, adminAuth, AdminExpressSetup.setup);
 adminapiRoutes.get("/serve/open", privateExactAdminRead, AdminOnePassActivation.getOnly, adminAuth, AdminOnePassActivation.open);
+adminapiRoutes.post("/serve/pay_meal", privateExactAdminWrite, adminAuth, AdminOnePassMealCode.issue);
 adminapiRoutes.get("/serve/meal_list", privateExactAdminRead, adminAuth, AdminServeExpress.meals);
 adminapiRoutes.get("/serve/info", privateExactAdminRead, adminAuth, AdminServeExpress.account);
 adminapiRoutes.get("/serve/dump_open", privateExactAdminRead, adminAuth, AdminServeExpress.dumpOpen);
