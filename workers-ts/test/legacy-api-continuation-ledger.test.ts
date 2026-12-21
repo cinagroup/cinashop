@@ -1277,3 +1277,26 @@ it('binds both legacy scan menu seeds only to the platform admin scope', () => {
     expect(snapshot.surfaces.supplier.actionableRemaining).toContain('GET /supplierapi/order/' + suffix);
   }
 });
+
+it('keeps the six unresolved Common methods separate from empty actions and the declared copyright action', () => {
+  const archive = JSON.parse(decoder.decode(read('audit/rule-20261014/php-sources.json')));
+  expect(archive.files['route/admin.php']).toBe('8350eca9e328ed615cea117089589274d7e262324b979af588a714415f522652');
+  expect(archive.files['app/controller/admin/AuthController.php']).toBe('31a7650cf8155ea6e43aa6d707407ae473708006eb95684e075cd124426e96da');
+  expect(archive.files['crmeb/basic/BaseController.php']).toBe('5ed43da87f0263f42b899a22125acde87bc26c90c2e853660e43c733c6897474');
+  expect(archive.opaqueBaseController).toContain('Swoole Loader encoded content');
+  expect(archive.runtimeProof).toBe(false);
+  const mapping = [
+    [83,'GET','verify','verify'], [85,'POST','login','login'], [87,'POST','order','order'],
+    [89,'GET','order/:orderId','order_info'], [91,'POST','pay','pay'], [93,'GET','product','product'],
+  ] as const;
+  expect(mapping.map(([, , , action])=>'crmeb_'+action).sort()).toEqual(snapshot.controllerReview.undeclaredOnCommon);
+  for (const [line, method, suffix, action] of mapping) {
+    const path = '/adminapi/crmeb_' + suffix;
+    const key = method + ' ' + path;
+    expect(routes.admin.filter(row => row.path === path && row.method === method))
+      .toMatchObject([{ line, target: 'Common/crmeb_' + action }]);
+    expect(snapshot.surfaces.admin.actionableRemaining).toContain(key);
+    expect(snapshot.confirmedEmptyActions).not.toContain(key);
+    expect(snapshot.surfaces.admin.addedExecutable).not.toHaveProperty(key);
+  }
+});

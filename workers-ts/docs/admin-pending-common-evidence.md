@@ -215,6 +215,16 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 
 第 284 批只读核对多店版 Common。`check_auth` 和 `auth` 分别委托授权校验与获取方法。版权查询和保存委托不透明的内部方法，保存接收 `copyright` 和 `copyright_img`。`crmeb_verify`、`crmeb_login`、`crmeb_order`、`crmeb_order_info`、`crmeb_pay` 和 `crmeb_product` 未在该控制器直接声明，尚不能排除继承或动态分派。未解密授权逻辑。
 
+第 292 批仅核对多店版两层类的继承声明、trait 引入和六个方法及 __call 的分派关系。Common 第 35 行继承 AuthController，后者第 15、26 行指向 crmeb/basic/BaseController。两层均未发现 trait 引入、六个同名方法或 __call。[已存档的基类记录](../audit/rule-20261014/php-sources.json)将下一层标为 Swoole Loader 编码，未作运行验证。未读取或解密该层内容。[路由核对](../test/legacy-api-continuation-ledger.test.ts)保留第 83 至 93 行的六个未确定目标，区分创建订单与读取指定订单。仍缺实际分派、供应商服务协议、业务身份和订单归属依据，不能认定为六个空方法。
+
+三处声明按含换行的 UTF-8 原始行计算 SHA-256，供获授权的复核人比对。
+
+| 相对文件与行号 | SHA-256 |
+| --- | --- |
+| app/controller/admin/Common.php L35 | c74f4925a4528abf01c37f1d7850f3a756a87c7363ae166840fe2a0869249efb |
+| app/controller/admin/AuthController.php L15 | b6d1c262dfff1b23a05a65cf44fcb6cc143b03c6957e707c18868a5f40c6971c |
+| app/controller/admin/AuthController.php L26 | 0ab05fef23aa3f6dca2ff268e71286ca74c5d297dedb4ef8b9e4464113870cfe |
+
 第 286 批核对多店版 Common/auth_apply 与直接调用的 SystemAuthServices/authApply，后者方法 SHA-256 为 `c906149ceaec3661261c315738f689f0fe6f40d073a9736753a21b2c69085f4e`。[申请解析器](../src/services/admin/AdminCommercialApplication.ts)保留 company_name、domain_name、phone、order_id 逐项必填顺序、captcha 默认空串。产品版本包含 min 时 label 默认 2，否则默认 3。域名只有在根域名前恰好一个 www 时才移除此前缀，按旧规则区别 com.cn、net.cn、org.cn、gov.cn、edu.cn。该转换只用于组装申请，不证明域名归属。
 
 [合成用例](../test/admin-commercial-application.test.ts)同时固定迁移端收紧的边界。要求由已核对的安装身份提供版本，拒绝客户端跨版本指定 label、外带请求头字段、非规范小写域名、重复 JSON 键与非明确回执。旧服务把 status 400 视为失败，未给出成功状态完整枚举。解析器暂只接受数值 200，不能据此确认已经取得商业授权。缺服务商对请求头的身份约定、申请主体与订单的绑定、版本来源及重复提交核对依据。未接入 POST，未发送企业信息或申请。
