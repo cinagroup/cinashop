@@ -123,7 +123,10 @@ describe('D313 exact production and historical-workflow successor input binding'
    changed[start]^=1;
    expect(()=>providerReader(file,changed.toString())).toThrow('complete current source differs');
   }
-  const permission=Buffer.from(live);
+  const checkout=Buffer.from(live);
+  expect(image(checkout)).toEqual({"bytes":40379,"sha256":"e99aa287b77421a56ad8539ea238c9df93a53ab3e1324ac0396f923008d0aede","gitBlobSha1":"88fe752126a5a9296448fd300e54cfc7e98026b1"});
+  const permission=Buffer.concat([checkout.subarray(0,28235),checkout.subarray(29147,29389),checkout.subarray(29445)]);
+  expect(()=>providerReader(file,decode(permission))).toThrow('complete current source differs');
   expect(image(permission)).toEqual({"bytes": 39411, "sha256": "afe309ac87063db92f4b05462ab4652446a6fe5e5bb7da5ff8fc1444daee4051", "gitBlobSha1": "059d0eb921404e4a9469988bbf5741d0e94b48c9"});
   const review=Buffer.concat([permission.subarray(0,22174),permission.subarray(22229)]);
   expect(()=>providerReader(file,decode(review))).toThrow('complete current source differs');

@@ -2876,7 +2876,7 @@ export class StoreOrderCreateService {
             shippingSnapshot ? and(eq(storeProductAttrValue.weight,sku.weight),eq(storeProductAttrValue.volume,sku.volume)) : undefined,
             type === 1 ? seckillSkuQuoteGuard(sku, true) : undefined,
             type === 6 ? presaleSkuQuoteGuard(sku, cart.productType) : undefined))
-          .returning({ id: storeProductAttrValue.id });
+          .returning({ id: storeProductAttrValue.id, code: storeProductAttrValue.code });
         if (!skuUpdated.length) {
           if (cart.productType === 4 && confirmation) throw new OrderQuoteReconfirmRequired(key);
           throw new ValidateException(shippingSnapshot ? "配送商品规格已变化或库存不足，请刷新后重试" : type === 1 ? "秒杀基础规格已变化或库存不足，请刷新后重试" : `商品「${product.storeName}」库存不足`);
@@ -2987,6 +2987,11 @@ export class StoreOrderCreateService {
         // the immutable origin validator still requires exact equality.
         const persistedSkuUnique = type === 7 ? canonicalNewcomerBaseSkuUnique(sku.unique)!
           : type === 0 || type === 6 ? sku.unique.trimEnd() : cart.productAttrUnique;
+        // Freeze the code from the actual inventory write. A later SKU edit
+        // must never retarget an ERP callback for this paid parcel.
+        const parcelCode = type === 0 && shippingType === 1 && !supplierId && !requiresSupplierAllocation &&
+          !product.type && !product.relationId && !cart.productType && !cart.activityId && !activitySku &&
+          !assisted && !ordinary && !cashier && skuUpdated[0].id === sku.id ? skuUpdated[0].code : '';
         const cartInfoJson = JSON.stringify({
           ...(item.presale ? { presale: item.presale } : {}),
           ...(type === 2 ? { bargainParticipation: {
@@ -3044,6 +3049,8 @@ export class StoreOrderCreateService {
           },
           sku: {
             id: sku.id,
+            ...(parcelCode && parcelCode !== '0' && parcelCode.trim() === parcelCode &&
+              !/[\u0000-\u001f\u007f]/u.test(parcelCode) ? { code: parcelCode } : {}),
             unique: type === 0 || type === 6 || type === 7 ? persistedSkuUnique : sku.unique,
             suk: sku.suk,
             price: (unitPriceCents / 100).toFixed(2),

@@ -4,7 +4,7 @@ import type { ErpOperationScope } from '@/models/erp';
 import { storeOrder as order, storeOrderCartInfo as cart } from '@/models/schema';
 import { erpBinding, erpConflict } from './ErpConnectionPolicy';
 import type { ErpRuntimeSnapshot } from './ErpOperationService';
-import { erpParcelIdentity } from './ErpParcelIdentity';
+import { erpParcelIdentities } from './ErpParcelIdentity';
 import type { ErpObservedOrder } from './ErpProviderFacts';
 
 const conflict = () => erpConflict('ERP 整单范围不一致');
@@ -38,7 +38,7 @@ export async function parcelRows(tx: DbClient, input: Pick<ErpObservedOrder, 'or
     OR EXISTS (SELECT 1 FROM public.store_order_cart_info WHERE oid=${id} AND octet_length(cart_info)>65536)`);
   if (blocked) throw conflict();
   const lines = await tx.select().from(cart).where(eq(cart.oid, id)).orderBy(cart.id).limit(201);
-  return { row: matches[0], lines };
+  return { row: matches[0], lines, identities: await erpParcelIdentities(tx, lines) };
 }
 
 // Resolve the whole pending order under one lock. A provider order number
@@ -67,7 +67,7 @@ export async function pendingErpParcel(tx: DbClient, snapshot: ErpRuntimeSnapsho
   else await tx.execute(sql`LOCK TABLE ONLY public.order_waybill_job IN SHARE MODE NOWAIT`);
   const [assignment] = await tx.execute(sql`SELECT to_regclass('public.store_order_fulfillment_assignment') AS installed`);
   if (assignment?.installed) await tx.execute(sql`LOCK TABLE ONLY public.store_order_fulfillment_assignment IN SHARE MODE NOWAIT`);
-  const { row, lines } = await parcelRows(tx, provider, candidate.id, purpose);
+  const { row, lines, identities } = await parcelRows(tx, provider, candidate.id, purpose);
   if (row.erpOrderId !== provider.orderId ||
     row.orderId !== provider.orderId || row.erpId !== provider.providerOrderId || row.pid !== 0 ||
     row.uid < 1 || row.status !== 0 || row.paid !== 1 || row.isDel || row.isSystemDel ||
@@ -79,8 +79,8 @@ export async function pendingErpParcel(tx: DbClient, snapshot: ErpRuntimeSnapsho
   if (lines.length !== provider.items.length || cartIds.length !== lines.length ||
     lines.some(line => !cartIds.includes(line.cartId))) throw conflict();
   const used = new Set<string>();
-  const cartRows = lines.map(line => {
-    const { code, unique } = erpParcelIdentity(line);
+  const cartRows = lines.map((line, i) => {
+    const { code, unique } = identities[i];
     if (used.has(unique) || line.isGift || line.oldCartId || line.splitSurplusNum !== line.cartNum ||
       line.surplusNum !== line.cartNum || !provider.items.some(item =>
         item.code === code && item.externalRowId === unique && item.quantity === line.cartNum)) throw conflict();

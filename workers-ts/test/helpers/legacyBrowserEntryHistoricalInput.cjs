@@ -69,7 +69,17 @@ const liveProviderReaderImage={
 function projectLegacyProviderReader(file,source){
   if(file!==couponReader)return source;
   if(typeof source!=='string')throw Error('Coupon window reader complete current source differs');
+  // Undo only the checkout SKU proof wiring before replaying the older reader.
+  const currentBytes=Buffer.from(source,'utf8');
+  if(!matches(currentBytes,{"bytes": 40379, "sha256": "e99aa287b77421a56ad8539ea238c9df93a53ab3e1324ac0396f923008d0aede", "gitBlobSha1": "88fe752126a5a9296448fd300e54cfc7e98026b1"}) ||
+     decode(currentBytes)!==source)throw Error('Coupon window reader complete current source differs');
+  const previousBytes=Buffer.concat([
+    currentBytes.subarray(0,28235),
+    currentBytes.subarray(29147,29389),
+    currentBytes.subarray(29445)
+  ]);
   // Restore the 3243dc3b reader before its independent supplier selector.
+  source=decode(previousBytes);
   const permissionReader=Buffer.from(source,'utf8');
   if(!matches(permissionReader,{"bytes": 39411, "sha256": "afe309ac87063db92f4b05462ab4652446a6fe5e5bb7da5ff8fc1444daee4051", "gitBlobSha1": "059d0eb921404e4a9469988bbf5741d0e94b48c9"})||decode(permissionReader)!==source)
     throw Error('Coupon window reader complete current source differs');

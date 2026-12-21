@@ -8,7 +8,7 @@ import * as erp from '@/controllers/erp/ErpController';
 import type { AppVariables, Env } from '@/env';
 import { createContainerFromDb } from '@/lib/di';
 import { errorHandler } from '@/middleware/error';
-import { expressCompany, storeOrder as order, storeOrderCartInfo as cart, storeOrderFulfillmentBranch,
+import { storeOrderPurchaseOrigin, storeOrderPurchasePhysicalOrigin, expressCompany, storeOrder as order, storeOrderCartInfo as cart, storeOrderFulfillmentBranch,
   storeOrderOutbox as outbox, storeOrderRefund, storeOrderStatus as history, orderWaybillJob, systemConfig } from '@/models/schema';
 import { erpOperation } from '@/models/erp';
 import { ErpOperationService, type ErpRuntimeSnapshot } from '@/services/erp/ErpOperationService';
@@ -49,7 +49,7 @@ const pwd = 'erp-inventory-synthetic';
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('ERP inventory forbids provider I/O'));
   f = await financeMemoryPostgres([systemAdmin, systemMenus, systemRole, erpOperation, storeProduct, storeProductAttrValue, storeProductStockRecord,
-    order, cart, storeOrderFulfillmentBranch, outbox, storeOrderRefund, history, orderWaybillJob, systemConfig, expressCompany], { namespace: 'public' });
+    order, cart, storeOrderPurchaseOrigin, storeOrderPurchasePhysicalOrigin, storeOrderFulfillmentBranch, outbox, storeOrderRefund, history, orderWaybillJob, systemConfig, expressCompany], { namespace: 'public' });
   await f.exec('CREATE UNIQUE INDEX erp_notice ON store_order_outbox(event_key)');
   await f.db.insert(expressCompany).values({ id: 1, code: 'SF', name: '模拟物流', isShow: 1, status: 1 });
   const container = createContainerFromDb(f.db);
@@ -1391,5 +1391,63 @@ it.each(['delivery','cancel','replay'] as const)('rejects inconsistent frozen ca
     }
     await f.db.update(cart).set({cartInfo:JSON.stringify(original)}).where(eq(cart.oid,id));
     expect((await (action==='cancel'?send():ship())).status).toBe(action==='cancel'?503:200);
+  });
+});
+
+// These are isolated examples of the two purchase-origin projections, not
+// commissioning of the native PostgreSQL checkout triggers.
+it.each(['deliver','cancel','return'] as const)('uses the frozen checkout SKU and both original quantities for ERP %s',async action=>{
+  await withConnection(async()=>{
+    const id={deliver:281,cancel:282,return:283}[action];
+    const parcel=action==='return'?await seedWarehouse(id):await seedCancellation(id);
+    const send='ship' in parcel ? (action==='deliver'?parcel.ship:parcel.send) : parcel.push;
+    const line={rowId:id,cartId:String(500+id),productId:71,skuId:412,skuUnique:'row-A',quantity:2,usedPoints:0};
+    const common={orderId:id,buyerId:11,orderType:0,totalNum:2,recordedAt:new Date()};
+    const saved={id:line.cartId,cart_num:2,use_integral:'0',financial_version:'checkout-line-finance-v1',
+      product:{id:71,activityId:0},sku:{id:412,unique:'row-A',code:'SAMPLE'},activitySku:null};
+    const set=async(patch:object={})=>f.db.update(cart).set({cartInfo:JSON.stringify({...saved,...patch})}).where(eq(cart.oid,id));
+    const unchanged=async()=>{
+      const before=await parcel.details();
+      const response=await send();
+      expect(response.status).toBe(409);
+      expect(await response.text()).not.toMatch(/row-A|SAMPLE|operation_id/);
+      expect(await parcel.details()).toEqual(before);
+    };
+    await set();
+    await unchanged();
+    await f.db.insert(storeOrderPurchaseOrigin).values({...common,version:'purchase-origin-v1',lines:[line],usedPoints:0n});
+    await unchanged();
+    await f.db.insert(storeOrderPurchasePhysicalOrigin).values({...common,version:'purchase-physical-origin-v1',
+      lines:[{...line,kind:'charged',gift:null}]});
+    for(const change of [{sku:{...saved.sku,code:undefined}},{sku:{...saved.sku,code:'OTHER'}},
+      {sku:{...saved.sku,id:413}},{sku:{...saved.sku,unique:'other'}},{use_integral:'1'},
+      {productInfo:{id:71,attrInfo:{code:'SAMPLE'}}},{activitySku:{unique:'row-A'}},{refund_order_generation:1}]) {
+      await set(change);
+      await unchanged();
+    }
+    await set();
+    // Simulate a deferred effect of completing the shipment or recording
+    // a review. Both the receipt and its effects must be rolled back.
+    await f.exec(`CREATE FUNCTION erp_drift_physical() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN UPDATE store_order_purchase_physical_origin SET buyer_id=12 WHERE order_id=${id}; RETURN NEW; END $$;
+      CREATE CONSTRAINT TRIGGER erp_drift_physical AFTER UPDATE ON erp_operation
+      DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION erp_drift_physical()`);
+    try {
+      await unchanged();
+      expect(await f.db.select().from(storeOrderPurchasePhysicalOrigin)
+        .where(eq(storeOrderPurchasePhysicalOrigin.orderId,id))).toMatchObject([{buyerId:11}]);
+    } finally {
+      await f.exec('DROP TRIGGER erp_drift_physical ON erp_operation; DROP FUNCTION erp_drift_physical()');
+    }
+    const response=await send();
+    expect(response.status).toBe(action==='deliver'?200:503);
+    const after=await parcel.details();
+    expect(after.receipts).toHaveLength(1);
+    expect(after.receipts[0]).toMatchObject(action==='deliver'?{state:'business_committed'}:
+      {state:'observed',errorCode:action==='cancel'?'pending_cancellation_review':'pending_refund_review'});
+    expect((await send()).status).toBe(response.status);
+    expect(await parcel.details()).toEqual(after);
+    await f.db.update(storeOrderPurchasePhysicalOrigin).set({buyerId:12}).where(eq(storeOrderPurchasePhysicalOrigin.orderId,id));
+    await unchanged();
   });
 });

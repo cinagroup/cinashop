@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
-import {projectIntegralCouponWorkHistoricalInput} from './helpers/providerHistoricalInputs';
+import {projectErpCheckoutPredecessor,projectIntegralCouponWorkHistoricalInput} from './helpers/providerHistoricalInputs';
 import {projectHomeCouponHistoricalInput} from './helpers/homeCouponHistoricalInput';
 const root=resolve(import.meta.dirname,'../..'),physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
@@ -24,9 +24,15 @@ describe('exact integral exchange, coupon centre and Work detail successor (hist
     expect(projectIntegralCouponWorkHistoricalInput('unrelated.ts','unchanged')).toBe('unchanged');
   });
   it.each(proof.sources)('restores $file byte-for-byte and rejects both old and changed current input',row=>{
-    const current=projectHomeCouponHistoricalInput(row.file,physical(row.file));expect(image(current)).toEqual(row.current);
-    const former=projectIntegralCouponWorkHistoricalInput(row.file,current);expect(image(former)).toEqual(row.predecessor);
+    const live=projectHomeCouponHistoricalInput(row.file,physical(row.file));
+    const current=projectErpCheckoutPredecessor(row.file,live);
+    if(row.file==='workers-ts/src/services/order/StoreOrderCreateService.ts'){
+      expect(live).not.toBe(current);
+      expect(()=>projectIntegralCouponWorkHistoricalInput(row.file,current)).toThrow('complete current source differs');
+    }
+    expect(image(current)).toEqual(row.current);
+    const former=projectIntegralCouponWorkHistoricalInput(row.file,live);expect(image(former)).toEqual(row.predecessor);
     expect(former).not.toBe(current);
-    for(const invalid of [former,current+'\n',current.slice(1)])expect(()=>projectIntegralCouponWorkHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
+    for(const invalid of [former,live+'\n',live.slice(1)])expect(()=>projectIntegralCouponWorkHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
   });
 });

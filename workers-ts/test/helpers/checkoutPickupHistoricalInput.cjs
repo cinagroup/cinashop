@@ -19,6 +19,25 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectCheckoutPickupHistoricalInput(file, source) {
+  // Undo only the checkout SKU proof wiring before replaying the older reader.
+  if(file==='workers-ts/test/integral-coupon-work-source-continuity.test.ts'){
+    if(typeof source!=='string')throw Error('Checkout evidence complete current source differs');
+    const currentBytes=Buffer.from(source,'utf8');
+    if(!matches(currentBytes,{"bytes": 3575, "sha256": "dda5c9936410970c74963253801c6033b7172d343ca640f94b08d41777a043db", "gitBlobSha1": "47db7f5825ee960a4949d14a69ae0bceaf83c41b"}) ||
+       decode(currentBytes)!==source)throw Error('Checkout evidence complete current source differs');
+    const previousBytes=Buffer.concat([
+      currentBytes.subarray(0,156),
+      Buffer.from("import {projectIntegralCouponWorkHistoricalInput} from './helpers/providerHistoricalInputs';\n"),
+      currentBytes.subarray(279,2798),
+      Buffer.from("    const current=projectHomeCouponHistoricalInput(row.file,physical(row.file));expect(image(current)).toEqual(row.current);\n    const former=projectIntegralCouponWorkHistoricalInput(row.file,current);expect(image(former)).toEqual(row.predecessor);\n"),
+      currentBytes.subarray(3354,3392),
+      Buffer.from("    for(const invalid of [former,current+'\\n',current.slice(1)])expect(()=>projectIntegralCouponWorkHistoricalInput(row.file,invalid)).toThrow('complete current source differs');\n"),
+      currentBytes.subarray(3565)
+    ]);
+    if(!matches(previousBytes,{"bytes": 3244, "sha256": "45cde4419f249ffbe34e79a054733786f113999e404a480b422af51279a9e94e", "gitBlobSha1": "3cd3634b5585fe19e526ccb4d8b05b448ea6301e"}))
+      throw Error('Checkout evidence complete predecessor differs');
+    source=decode(previousBytes);
+  }
   source = projectSearchDiscoveryHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;

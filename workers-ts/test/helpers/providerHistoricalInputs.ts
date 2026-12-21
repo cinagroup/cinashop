@@ -315,9 +315,26 @@ const couponWindowDao: Row = {
   ],
 };
 
+/** Verify the inventory write and SKU snapshot before reading the D275 checkout. */
+export function projectErpCheckoutPredecessor(file: string, source: string): string {
+  if (file !== 'workers-ts/src/services/order/StoreOrderCreateService.ts') return source;
+  const original = integralCouponWork.sources[18];
+  if (original?.file !== file) throw Error('ERP checkout predecessor differs');
+  return reverse({
+    file, current: {"bytes": 193669, "sha256": "0e2941fad8e8f90b9a29629bee213183bf2f3eaf83a36559745f887692892ce3", "gitBlobSha1": "9bb2bc969b3011d965b2cdf9f5818b94f210a224"},
+    predecessor: original.current,
+    inverseEdits: [
+      {"start": 145452, "removeBytes": 90, "restoreUtf8": "          .returning({ id: storeProductAttrValue.id });\n"},
+      {"start": 153372, "removeBytes": 465, "restoreUtf8": ""},
+      {"start": 157578, "removeBytes": 175, "restoreUtf8": ""}
+    ],
+  }, source);
+}
+
 /** The complete D275 physical image is admitted before any older proof layer.
  * This always refuses the predecessor as a new current image. */
 export function projectIntegralCouponWorkHistoricalInput(file: string, source: string): string {
+  source = projectErpCheckoutPredecessor(file, source);
   // Restore the complete presale finance controller before its older reader.
   if (file === 'workers-ts/src/controllers/api/v1/UserFinanceController.ts') return reverse({
     file, current: {"bytes": 12456, "sha256": "750930561375294da1a98d5dcc5b890b93d8f4cdda583f945e952978a1145b50", "gitBlobSha1": "a6f9942a24349d1a6b2e81ae6f204f9959495c40"},
