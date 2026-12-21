@@ -4,9 +4,9 @@ import type { Env } from '@/env';
 import type { Container, DbClient } from '@/lib/di';
 import { systemConfig as config, systemLog, wechatCard as card } from '@/models/schema';
 import { readOfficialAccountCredentialsInTx } from '@/services/wechat/OfficialAccountRuntimeConfig';
-import { publishMemberCard, validCardId } from '@/services/wechat/OfficialMemberCardProvider';
+import { CardChannelRefused, publishMemberCard, validCardId } from '@/services/wechat/OfficialMemberCardProvider';
 import { normalizeConfigScalar } from '@/utils/config';
-import { ApiErrorCode, AuthException, HttpApiException } from '@/utils/errors';
+import { ApiErrorCode, AuthException, HttpApiException, ServiceUnavailableException } from '@/utils/errors';
 import { withAdminAuthorityWriteTx, type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { recordLegacyMutation } from './AdminLegacyMutationLog';
 import type { Bonus, WechatCardForm } from './AdminWechatCardForm';
@@ -18,6 +18,7 @@ export type CardEnv = Env & {
 };
 
 const grant = 'wechat_member_card.manage', type = 'wechat_card_save';
+const rejected = () => new ServiceUnavailableException('公众号拒绝会员卡操作，请核对渠道权限后重新确认');
 const conflict = () => new HttpApiException('公众号会员卡或提交状态已变化，请核对原请求及微信记录', 409, 409);
 const active = and(eq(card.cardType, 'member_card'), eq(card.isDel, 0), eq(card.status, 1));
 
@@ -83,7 +84,7 @@ export async function saveWechatCard(container: Container, actor: AdminAuthority
     .where(and(eq(systemLog.type, type), eq(systemLog.path, path))).orderBy(systemLog.id).limit(3);
   async function lastReceipt(tx: DbClient) {
     const [latest] = await tx.select().from(systemLog).where(eq(systemLog.type, type)).orderBy(desc(systemLog.id)).limit(1);
-    if (latest && !/^saved:[0-9a-f]{64}:[0-9a-f]{64}$/u.test(latest.action)) throw conflict();
+    if (latest && !/^(?:saved|rejected):[0-9a-f]{64}:[0-9a-f]{64}$/u.test(latest.action)) throw conflict();
     return latest?.id;
   }
   const plan = await locked(async tx => {
@@ -91,7 +92,10 @@ export async function saveWechatCard(container: Container, actor: AdminAuthority
     if (previous.length) {
       if (previous.length !== 2 || previous.some(row => row.adminId !== actor.id || row.storeId || row.merchantId ||
           row.method !== 'POST') || !previous[0].action.startsWith('pending:' + body + ':') ||
-          previous[1].action !== 'saved:' + previous[0].action.slice(8)) throw conflict();
+          !/^pending:[0-9a-f]{64}:[0-9a-f]{64}$/u.test(previous[0].action)) throw conflict();
+      const suffix = previous[0].action.slice(8);
+      if (previous[1].action === 'rejected:' + suffix) throw rejected();
+      if (previous[1].action !== 'saved:' + suffix) throw conflict();
       return null;
     }
     const last = await lastReceipt(tx);
@@ -116,6 +120,13 @@ export async function saveWechatCard(container: Container, actor: AdminAuthority
       await verify(tx);
     });
     reserved = true;
+  }).catch(async (error: unknown) => {
+    if (!reserved || !(error instanceof CardChannelRefused)) throw error;
+    await locked(async tx => {
+      await verify(tx);
+      await receipt(tx, 'rejected:' + body + ':' + plan.stamp);
+    });
+    throw rejected();
   });
   await locked(async tx => {
     await verify(tx);

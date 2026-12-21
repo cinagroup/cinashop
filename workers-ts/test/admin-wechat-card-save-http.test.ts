@@ -189,3 +189,31 @@ it('reserves across operators while a create call is still outstanding', async (
   expect(second).toBe(409);
   expect(sent.map(item => item.path)).toEqual(['/card/create','/card/membercard/activateuserform/set']);
 });
+
+it('records an explicit permission refusal, replays it, and allows a newly confirmed operation', async () => {
+  reply = async () => Response.json({ errcode:48001, errmsg:'private-channel-denied' });
+  const first = await call();
+  expect(first).toMatchObject({ status:503, msg:'公众号拒绝会员卡操作，请核对渠道权限后重新确认' });
+  expect(await call()).toEqual(first);
+  expect(sent).toHaveLength(1);
+  expect(await f.db.select().from(wechatCard)).toEqual([]);
+  expect((await f.db.select().from(systemLog).orderBy(systemLog.id)).map(r => r.action.split(':')[0]))
+    .toEqual(['pending','rejected']);
+  key = crypto.randomUUID();
+  reply = async path => Response.json({ errcode: 0, ...(path === '/card/create' && { card_id: cardId }) });
+  expect((await call()).status).toBe(200);
+  expect(sent.map(call => call.path)).toEqual(['/card/create','/card/create','/card/membercard/activateuserform/set']);
+});
+
+it.each(['contradiction','activation','http','success-message'])('keeps the reservation for a %s despite an account error code', async mode => {
+  reply = async path => {
+    if (mode === 'activation' && path === '/card/create') return Response.json({ errcode:0, card_id:cardId });
+    return Response.json({ errcode:48001, errmsg:mode === 'success-message' ? 'ok' : 'private-channel-denied',
+      ...(mode === 'contradiction' && { card_id:cardId }) }, { status: mode === 'http' ? 502 : 200 });
+  };
+  expect((await call()).status).toBe(503);
+  key = crypto.randomUUID();
+  expect((await call()).status).toBe(409);
+  expect(await f.db.select().from(wechatCard)).toEqual([]);
+  expect((await f.db.select().from(systemLog)).map(r => r.action.split(':')[0])).toEqual(['pending']);
+});

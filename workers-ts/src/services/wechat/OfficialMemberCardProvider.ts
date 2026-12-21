@@ -1,12 +1,17 @@
 import type { Env } from '@/env';
 import { buildWechatCard, type Bonus, type WechatCardForm } from '@/services/admin/AdminWechatCardForm';
+import { parseLevelActivationJson } from '@/services/admin/AdminLevelActivationInput';
 import { readLegacyShareProvider } from '@/services/other/LegacyShareProviderRead';
 import { ServiceUnavailableException } from '@/utils/errors';
 import type { OfficialAccountCredentials } from './OfficialAccountRuntimeConfig';
 import { readOfficialShareAccessToken } from './OfficialAccountShareAccessToken';
-import { directoryTokenTransport, readDirectoryEnvelope } from './WechatDirectoryTransport';
+import { directoryTokenTransport } from './WechatDirectoryTransport';
 import { followRasterMatches } from './WechatFollowPosterService';
 
+export class CardChannelRefused extends Error {}
+// Only known credential or account permission refusals before activation
+// can rule out a card change. Never infer this from an arbitrary error code.
+const denied = new Set([40001, 40013, 40125, 40164, 42001, 48001]);
 const unavailable = () => new ServiceUnavailableException('微信公众号未确认会员卡操作，请核对渠道记录');
 export const validCardId = (id: unknown): id is string => typeof id === 'string' && /^[a-zA-Z0-9_-]{9,50}$/u.test(id);
 
@@ -41,8 +46,17 @@ export async function publishMemberCard(env: Env, credentials: OfficialAccountCr
         headers: upload ? undefined : { 'content-type': 'application/json' },
       }, { timeout: 8000, json: 32768, image: 0 });
       if (!/^(application\/json|text\/plain)(;|$)/iu.test(response.headers.get('content-type') ?? '')) throw unavailable();
-      const result = await readDirectoryEnvelope(response, 32768);
-      if ((!upload && result.errcode !== 0) || (result.errmsg !== undefined && result.errmsg !== 'ok')) throw unavailable();
+      if (response.status !== 200) throw unavailable();
+      const value = parseLevelActivationJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+        .decode(await response.arrayBuffer()));
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw unavailable();
+      const result = value as Record<string,unknown>;
+      if ((upload || path === '/card/create' || path === '/card/update') &&
+          typeof result.errcode === 'number' && denied.has(result.errcode) &&
+          typeof result.errmsg === 'string' && result.errmsg.trim() && result.errmsg.trim().toLowerCase() !== 'ok' &&
+          Object.keys(result).every(k => k === 'errcode' || k === 'errmsg')) throw new CardChannelRefused();
+      const accepted = result.errcode === 0 || (upload && result.errcode === undefined);
+      if (!accepted || (result.errmsg !== undefined && result.errmsg !== 'ok')) throw unavailable();
       return result;
     }
     const logoImage = await image(form.logo);
@@ -75,6 +89,8 @@ export async function publishMemberCard(env: Env, credentials: OfficialAccountCr
       if (updated.card_id !== undefined && updated.card_id !== cardId) throw unavailable();
     }
     return { cardId, especial: stored };
-  } catch { throw unavailable(); }
-  finally { clearTimeout(timer); }
+  } catch (error) {
+    if (error instanceof CardChannelRefused) throw error;
+    throw unavailable();
+  } finally { clearTimeout(timer); }
 }

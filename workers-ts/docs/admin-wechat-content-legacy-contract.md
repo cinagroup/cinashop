@@ -52,7 +52,7 @@
 
 [保存服务](../src/services/admin/AdminWechatCardSave.ts)仅在运营方明确确认未升级的公众号时启用。WECHAT_LEGACY_CARD_AUTHORITY 需匹配 `<appid>:create` 或 `<appid>:update:<card_id>`。前者要求无有效会员卡，后者要求唯一未删除的启用会员卡、相同品牌和全表唯一卡号。创建后要重新确认更新目标，不从表单或卡号推断渠道。此处没有配置任何实际身份。
 
-[投递](../src/services/wechat/OfficialMemberCardProvider.ts)在事务外执行。建卡时读取全局积分规则，按十进制截断换算分，建卡后设置手机必填和生日选填。更新不重设品牌、库存、自定义码或积分规则。每次远端变更前复核账号权限、配置及目标版本。首次变更前提交独占的 pending 操作记录。微信确认后，卡和 saved 回执同事务提交才返回“设置成功”。同一管理员、同一渠道及相同内容可复用原成功回执。未确认的投递会阻止其他请求号及其他管理员再次提交，须人工核对远端记录，未实现自动对账。记录中不含手机号、卡号或素材。见[合成 HTTP 回归](../test/admin-wechat-card-save-http.test.ts)与[调用端测试](../test/admin-wechat-card-save-frontend.test.ts)。
+[投递](../src/services/wechat/OfficialMemberCardProvider.ts)在事务外执行。建卡时读取全局积分规则，按十进制截断换算分，建卡后设置手机必填和生日选填。更新不重设品牌、库存、自定义码或积分规则。每次远端变更前复核账号权限、配置及目标版本。首次变更前提交独占的 pending 操作记录。微信确认后，卡和 saved 回执同事务提交才返回“设置成功”。同一管理员、同一渠道及相同内容可复用原成功回执。在激活之前，若上传、创建或更新返回 HTTP 200，且回执只含已知凭据或权限拒绝码和明确失败消息，则落 rejected。相同请求号只回放拒绝，修正渠道并另行确认后可换号提交。已建卡后的激活失败、矛盾字段、超时及非成功 HTTP 状态均保留 pending。未确认的投递会阻止其他请求号及其他管理员再次提交，须人工核对远端记录，未实现自动对账。记录中不含手机号、卡号或素材。见[合成 HTTP 回归](../test/admin-wechat-card-save-http.test.ts)与[调用端测试](../test/admin-wechat-card-save-frontend.test.ts)。
 
 ## 回复二维码下载
 
