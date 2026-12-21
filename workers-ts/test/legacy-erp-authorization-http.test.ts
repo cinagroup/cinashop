@@ -5,10 +5,10 @@ import { Hono } from 'hono';
 import { afterAll,beforeAll,beforeEach,expect,it,vi } from 'vitest';
 import type { AppVariables,Env } from '@/env';
 import { errorHandler } from '@/middleware/error';
-import { erpAuthState,erpConnection,erpCredential } from '@/models/erp';
-import { systemAdmin,systemConfig,systemLog,systemMenus,systemRole,systemStore,systemSupplier } from '@/models/schema';
+import { erpAuthState,erpConnection,erpCredential,erpOperation } from '@/models/erp';
+import { systemAdmin,systemConfig,systemLog,systemMenus,systemRole,systemStore,systemSupplier,storeProduct,storeProductAttrValue,storeProductStockRecord } from '@/models/schema';
 import { erpapiRoutes } from '@/routes/erpapi';
-import { erpPopSign,erpSha256 } from '@/services/erp/ErpProtocol';
+import { ERP_CALLBACK_METHODS,erpOrderedQuery,erpPushSign,erpPopSign,erpSha256 } from '@/services/erp/ErpProtocol';
 import { createToken,md5 } from '@/utils/jwt';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
 
@@ -21,10 +21,10 @@ const appKey='synthetic_app',appSecret='PRIVATE-app-secret';
 const origin='https://callback.example.test';
 const app=new Hono<{Bindings:Env;Variables:AppVariables}>();
 const jwt=new Map<string,string>();
-let f:Awaited<ReturnType<typeof adminLegacyHttp>>,id:string;
+let f:Awaited<ReturnType<typeof adminLegacyHttp>>,id:string,stockUrl:string;
 beforeAll(async()=>{
   vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('No live ERP network'));
-  f=await adminLegacyHttp([systemConfig,systemStore,systemSupplier,systemLog],roles);
+  f=await adminLegacyHttp([systemConfig,systemStore,systemSupplier,systemLog,storeProduct,storeProductAttrValue,storeProductStockRecord],roles);
   session.mockReturnValue(f.session);
   f.env.ERP_CONFIG_KEY=Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
   f.env.ERP_CALLBACK_ORIGIN=origin;
@@ -45,11 +45,12 @@ beforeAll(async()=>{
 afterAll(async()=>{await f?.close();vi.restoreAllMocks();});
 beforeEach(async()=>{
   vi.mocked(fetch).mockReset().mockRejectedValue(Error('Unexpected network'));
-  await f.exec('TRUNCATE erp_operation,erp_credential,erp_auth_state,erp_connection,system_log');
+  await f.exec('TRUNCATE store_product,store_product_attr_value,store_product_stock_record,erp_operation,erp_credential,erp_auth_state,erp_connection,system_log');
   await f.db.update(systemRole).set({rules:manage}).where(eq(systemRole.id,8100));
   const created=await (await f.request(directory,manage,'POST',JSON.stringify({name:'合成平台'}))).json<any>();
   expect(created).toMatchObject({status:200,data:{capability_once:true,connection:{state:'enrolled',revision:1}}});
   id=created.data.connection.id;
+  stockUrl=created.data.callback_urls.stock;
 });
 async function get(path:string,role?:string,method='GET',extra:Record<string,string>={}){
   const response=await app.request(origin+'/erpapi/'+path,{method,headers:{
@@ -229,4 +230,73 @@ it('never returns or binds a credential without its original consumed authorizat
   expect((await token()).status).toBe(503);
   expect((await bind(2)).status).toBe(503);
   expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+async function enrollStock(){
+  const state=await issue();
+  vi.mocked(fetch).mockResolvedValueOnce(success('linked'));
+  expect(await callback(state,'PRIVATE-grant')).toEqual({code:0});
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({code:0,data:{shops:[{shop_id:8,shop_name:'平台'}],has_next:false}}));
+  expect(await bind(2)).toMatchObject({status:200,data:{connection:{revision:3,state:'active'}}});
+  await f.db.insert(storeProduct).values({id:10,code:'T1',isShow:0,stock:0});
+  await f.db.insert(storeProductAttrValue).values({id:10,productId:10,unique:'test0010',code:'P10',stock:0});
+  vi.mocked(fetch).mockClear();
+}
+function inventory(){
+  return Response.json({code:0,data:{has_next:false,inventorys:[{sku_id:'P10',qty:7,order_lock:2,ts:10,
+    virtual_qty:0,purchase_qty:0,in_qty:0,return_qty:0,lock_qty:0,customize_qty_1:0,customize_qty_2:0,customize_qty_3:0}]}});
+}
+async function push(){
+  const url=new URL(stockUrl);
+  for(const [key,value] of Object.entries({method:ERP_CALLBACK_METHODS.stock,partnerid:'erp',ts:String(Math.floor(Date.now()/1000))}))
+    url.searchParams.set(key,value);
+  url.searchParams.set('sign',erpPushSign(erpOrderedQuery(url.href)));
+  const result=await app.request(url.href,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({datas:[{shop_id:8,sku_id:'P10',qty:5}]})},f.env);
+  const raw=await result.text();
+  expect(raw).not.toMatch(/PRIVATE|cap=|SELECT |auth_state/i);
+  return {status:result.status,body:JSON.parse(raw)};
+}
+it('uses the enrolled callback capability and bound credential to commit real stock exactly once',async()=>{
+  await enrollStock();
+  vi.mocked(fetch).mockImplementation(async()=>inventory());
+  expect(await push()).toStrictEqual({status:200,body:{code:'0',msg:'执行成功'}});
+  expect(await push()).toStrictEqual({status:200,body:{code:'0',msg:'执行成功'}});
+  expect(await f.db.select().from(storeProduct)).toMatchObject([{stock:5,isShow:0}]);
+  expect(await f.db.select().from(storeProductStockRecord)).toMatchObject([{productId:10,number:5}]);
+  expect(await f.db.select().from(erpOperation)).toMatchObject([{kind:'stock',state:'business_committed',businessResult:{updated:1}}]);
+  for(const [url,init] of vi.mocked(fetch).mock.calls){
+    expect(url).toBe('https://openapi.jushuitan.com/open/inventory/query');
+    expect(new URLSearchParams(String(init?.body)).get('access_token')).toBe('PRIVATE-access-linked');
+  }
+  await f.db.update(erpAuthState).set({state:'failed',errorCode:'authorization_incomplete'});
+  expect((await push()).status).toBe(503);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(await f.db.select().from(storeProductStockRecord)).toHaveLength(1);
+});
+it.each(['invalid','changed','late'] as const)('rejects authorization drift (%s) before acknowledging the stock push',async phase=>{
+  await enrollStock();
+  if(phase==='invalid')await f.db.update(erpAuthState).set({state:'failed',errorCode:'authorization_incomplete'});
+  if(phase==='late')await f.exec(`CREATE FUNCTION change_stock_grant() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN UPDATE erp_auth_state SET code_hash=repeat('c',64); RETURN NEW; END $$;
+    CREATE CONSTRAINT TRIGGER change_grant AFTER UPDATE ON store_product DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION change_stock_grant()`);
+  vi.mocked(fetch).mockImplementationOnce(async()=>{
+    if(phase==='changed')await f.db.update(erpAuthState).set({codeHash:'b'.repeat(64)});
+    return inventory();
+  });
+  try{
+    expect((await push()).status).toBe(phase==='invalid'?503:409);
+    expect(fetch).toHaveBeenCalledTimes(phase==='invalid'?0:1);
+    expect(await f.db.select().from(storeProduct)).toMatchObject([{stock:0}]);
+    expect(await f.db.select().from(storeProductAttrValue)).toMatchObject([{stock:0}]);
+    expect(await f.db.select().from(storeProductStockRecord)).toEqual([]);
+    const receipts=await f.db.select().from(erpOperation);
+    if(phase==='late'){
+      expect(receipts).toMatchObject([{state:'observed',businessResult:null}]);
+      expect((await states())[0].codeHash).toBe(erpSha256('PRIVATE-grant'));
+    }else expect(receipts).toEqual([]);
+  }finally{
+    if(phase==='late')await f.exec('DROP TRIGGER change_grant ON store_product; DROP FUNCTION change_stock_grant()');
+  }
 });

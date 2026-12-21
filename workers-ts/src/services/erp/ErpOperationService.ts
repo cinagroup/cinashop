@@ -1,17 +1,18 @@
 import { and,eq,sql } from 'drizzle-orm';
 import { withTx,type Container,type DbClient } from '@/lib/di';
-import { erpCredential,erpOperation,type ErpBusinessResult,type ErpOperationKind,type ErpOperationScope } from '@/models/erp';
+import { erpOperation,type ErpBusinessResult,type ErpOperationKind,type ErpOperationScope } from '@/models/erp';
 import { ForbiddenException,ServiceUnavailableException } from '@/utils/errors';
 import { erpCapabilityHash,erpCanonical,erpEqualHash,erpRandomToken,erpSha256,type ErpCallbackQuery } from './ErpProtocol';
 import type { ErpStockInput } from './ErpInput';
 import type { ErpObservedStock } from './ErpProviderFacts';
+import { readErpAuthorization } from './ErpAuthorization';
 import { ErpSecretCodec } from './ErpSecretCodec';
 import { assertErpStateReady,erpConflict,erpCredentialAad,erpDeadlines,lockErpConfig,lockErpScope,readErpConfig,readErpConnection,
   type ErpConfigSnapshot,type ErpConnectionRow,type ErpCredentialRow,type ErpEnv } from './ErpConnectionPolicy';
 
 export const ERP_OPERATION_LOCK=731746;
 export type ErpOperationRow=typeof erpOperation.$inferSelect;
-export interface ErpRuntimeSnapshot {connection:ErpConnectionRow;credential:ErpCredentialRow;config:ErpConfigSnapshot;accessToken:string}
+export interface ErpRuntimeSnapshot {connection:ErpConnectionRow;credential:ErpCredentialRow;config:ErpConfigSnapshot;accessToken:string;authorizationHash:string}
 export interface ErpOperationAdmission {snapshot:ErpRuntimeSnapshot;operation:ErpOperationRow;lease:string;replay:boolean}
 const now=()=>Math.floor(Date.now()/1000);
 const unavailable=()=>new ServiceUnavailableException('ERP 操作状态尚未就绪');
@@ -73,19 +74,18 @@ export class ErpOperationService {
       await erpDeadlines(tx);await assertErpStateReady(tx);await lockErpConfig(tx);await lockErpScope(tx);
       const config=await readErpConfig(tx,this.env),connection=await readErpConnection(tx,query.connectionId,config);
       if(!erpEqualHash(connection.capabilityHash,erpCapabilityHash(query.capability)))throw new ForbiddenException('ERP 回调凭据已撤回');
-      const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,connection.id)).limit(1).for('share',{noWait:true});
-      if(!credential||credential.state!=='usable'||credential.expiresAt<=now()||credential.appKey!==config.appKey
-        || !erpEqualHash(credential.credentialFingerprint,config.fingerprint)||credential.shopObservationHash!==connection.shopObservationHash)throw unavailable();
+      const {credential,state}=await readErpAuthorization(tx,connection);
       const accessToken=await new ErpSecretCodec(this.env).open(credential.accessTokenSealed,erpCredentialAad(connection,credential.version,'access'));
-      return {connection,credential,config,accessToken};
+      return {connection,credential,config,accessToken,authorizationHash:erpSha256(erpCanonical(state))};
     });
   }
   async recheck(tx:DbClient,snapshot:ErpRuntimeSnapshot):Promise<ErpConnectionRow>{
     await assertErpStateReady(tx);await lockErpConfig(tx);await lockErpScope(tx);
     const config=await readErpConfig(tx,this.env),connection=await readErpConnection(tx,snapshot.connection.id,config);
     if(config.revision!==snapshot.config.revision||erpCanonical(connection)!==erpCanonical(snapshot.connection))throw erpConflict();
-    const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,connection.id)).limit(1).for('share',{noWait:true});
-    if(!credential||erpCanonical(credential)!==erpCanonical(snapshot.credential)||credential.expiresAt<=now())throw erpConflict('ERP 授权凭据已变化');
+    const {credential,state}=await readErpAuthorization(tx,connection);
+    if(erpCanonical(credential)!==erpCanonical(snapshot.credential) ||
+      !erpEqualHash(snapshot.authorizationHash,erpSha256(erpCanonical(state))))throw erpConflict('ERP 授权凭据已变化');
     return connection;
   }
   /** Claims only genuine observed facts. This receipt does not itself prove a

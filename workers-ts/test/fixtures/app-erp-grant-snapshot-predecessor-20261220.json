@@ -1,0 +1,57 @@
+[
+  {
+    "index": 3375,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "5524426bf95e2c76f549a298d5d63335252a8c0e",
+    "predecessorTree": "093d0e364b1a5ee0c4e18fc3371e8108ef862bdf",
+    "checkpoint": {
+      "bytes": 14729,
+      "sha256": "13476095c4a0fd4e762741107fd202c8de373c81823b9be6a53a282f7fa33d82",
+      "gitBlobSha1": "abd7692e38009dd102b1605228e3aa5621672608"
+    },
+    "file": "workers-ts/src/services/erp/ErpOperationService.ts",
+    "current": {
+      "bytes": 14729,
+      "sha256": "13476095c4a0fd4e762741107fd202c8de373c81823b9be6a53a282f7fa33d82",
+      "gitBlobSha1": "abd7692e38009dd102b1605228e3aa5621672608"
+    },
+    "predecessor": {
+      "bytes": 15004,
+      "sha256": "025d3b57e217cd86a4acc23547e2349561844ffc3ebb7f856e4dffc4b87bf606",
+      "gitBlobSha1": "1779d67e17cc6a8c788005d522446f07180988b9"
+    },
+    "inverseEdits": [
+      {
+        "offset": 106,
+        "afterBytes": 113,
+        "beforeUtf8": "import { erpCredential,erpOperation,type ErpBusinessResult,type ErpOperationKind,type ErpOperationScope } from '@/models/erp';\n"
+      },
+      {
+        "offset": 533,
+        "afterBytes": 59,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 990,
+        "afterBytes": 163,
+        "beforeUtf8": "export interface ErpRuntimeSnapshot {connection:ErpConnectionRow;credential:ErpCredentialRow;config:ErpConfigSnapshot;accessToken:string}\n"
+      },
+      {
+        "offset": 5394,
+        "afterBytes": 74,
+        "beforeUtf8": "      const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,connection.id)).limit(1).for('share',{noWait:true});\n      if(!credential||credential.state!=='usable'||credential.expiresAt<=now()||credential.appKey!==config.appKey\n        || !erpEqualHash(credential.credentialFingerprint,config.fingerprint)||credential.shopObservationHash!==connection.shopObservationHash)throw unavailable();\n"
+      },
+      {
+        "offset": 5620,
+        "afterBytes": 106,
+        "beforeUtf8": "      return {connection,credential,config,accessToken};\n"
+      },
+      {
+        "offset": 6157,
+        "afterBytes": 270,
+        "beforeUtf8": "    const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,connection.id)).limit(1).for('share',{noWait:true});\n    if(!credential||erpCanonical(credential)!==erpCanonical(snapshot.credential)||credential.expiresAt<=now())throw erpConflict('ERP 授权凭据已变化');\n"
+      }
+    ]
+  }
+]

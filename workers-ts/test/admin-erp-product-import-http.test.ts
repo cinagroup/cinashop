@@ -332,3 +332,16 @@ it('rechecks connection ownership and the exact binding revision before preview,
   expect(fetch).not.toHaveBeenCalled();
   expect(await f.db.select().from(erpOperation)).toHaveLength(1);
 });
+
+it('binds a preview to the consumed authorization and refuses a revoked one before catalog I/O',async()=>{
+  provider();
+  const input=body(),version=(await post(input)).data.revision;
+  await f.db.update(erpAuthState).set({codeHash:'c'.repeat(64)});
+  expect((await post(input,version)).status).toBe(409);
+  await empty();
+  vi.mocked(fetch).mockClear();
+  await f.db.update(erpAuthState).set({state:'failed',errorCode:'authorization_incomplete'});
+  expect((await post(input)).status).toBe(503);
+  expect(fetch).not.toHaveBeenCalled();
+  await empty();
+});

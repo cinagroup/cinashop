@@ -1,15 +1,16 @@
 import { and,eq,inArray,or,sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import type { Container,DbClient } from '@/lib/di';
-import { erpCredential,erpOperation } from '@/models/erp';
+import { erpOperation } from '@/models/erp';
 import { storeProduct,storeProductAttrValue,storeProductCategory,systemAttachment,systemLog,storeOrderOutbox } from '@/models/schema';
 import { publicProductPictures } from '@/services/activity/ProductAssetPolicy';
 import { withAdminAuthorityWriteTx,loadAdminAuthorityLiveActor,type AdminAuthorityActor,type AdminAuthorityLiveActor } from '@/services/admin/AdminAuthorityWriteService';
 import { AdminLegacyProductSaveService } from '@/services/admin/AdminLegacyProductSaveService';
 import { productSaveCanonical,readProductSaveState } from '@/services/admin/AdminLegacyProductSaveState';
 import { parseProductSaveEffectsPayload } from '@/services/product/ProductSaveEffects';
-import { ForbiddenException,ServiceUnavailableException,ValidateException } from '@/utils/errors';
+import { ForbiddenException,ValidateException } from '@/utils/errors';
 import { assertErpStateReady,erpConflict,erpCredentialAad,erpBinding,erpDeadlines,lockErpConfig,lockErpScope,readErpConfig,readErpConnection } from './ErpConnectionPolicy';
+import { readErpAuthorization } from './ErpAuthorization';
 import { ErpSecretCodec } from './ErpSecretCodec';
 import { erpEqualHash,erpSha256,erpCanonical } from './ErpProtocol';
 import { ErpProviderClient } from './ErpProviderPolicy';
@@ -34,10 +35,7 @@ async function context(tx:DbClient,env:Env,input:Input,live:AdminAuthorityLiveAc
   const connection=await readErpConnection(tx,input.connection,config);
   const scope=erpBinding(connection,config.defaultShopId,0,0);
   if(connection.bindings.length!==1)throw new ForbiddenException('只允许平台专用连接导入普通商品');
-  const [credential]=await tx.select().from(erpCredential).where(eq(erpCredential.connectionId,connection.id)).limit(1).for('share',{noWait:true});
-  if(!credential || credential.state!=='usable' || credential.expiresAt<=now() || credential.refreshLeaseHash ||
-     credential.appKey!==config.appKey || !erpEqualHash(credential.credentialFingerprint,config.fingerprint) ||
-     credential.shopObservationHash!==connection.shopObservationHash)throw new ServiceUnavailableException('ERP 凭据不可用');
+  const {credential,state}=await readErpAuthorization(tx,connection);
   const [category]=await tx.select().from(storeProductCategory).where(eq(storeProductCategory.id,input.cate_id)).for('share',{noWait:true});
   const [cover]=await tx.select().from(systemAttachment).where(eq(systemAttachment.attId,input.cover_id)).for('share',{noWait:true});
   const image='/api/assets/'+input.cover_id;
@@ -45,7 +43,7 @@ async function context(tx:DbClient,env:Env,input:Input,live:AdminAuthorityLiveAc
     (await publicProductPictures(tx,[{image,type:0,relationId:0}]))[0]!==image)
     throw new ValidateException('请指定可用的平台分类与平台图片');
   const digest=await new ErpSecretCodec(env).digest(productSaveCanonical(['erp-product-context-v1',
-    {...live,keys:[...live.keys].sort()},config.revision,connection,credential,category,cover]));
+    {...live,keys:[...live.keys].sort()},config.revision,connection,credential,state,category,cover]));
   return {config,connection,credential,scope,digest};
 }
 
