@@ -102,6 +102,25 @@ describe("Supplier complete category contracts through actual JWT, RBAC and SQL"
     expect((await writes()).map(row => row.action)).toEqual(['category.quick_cate_name;supplier=20;category=101', 'category.quick_sort;supplier=20;category=101']);
   });
 
+  it.each([
+    ['UPDATE system_admin SET status=0 WHERE id=21', 'revoked'],
+    ['UPDATE store_product_category SET sort=900 WHERE id=110', 'mutated'],
+  ])('rolls back both quick edits and audit when a trigger intervenes (%s)', async (change, reason) => {
+    const expected_revision = await stamp();
+    await f.exec(`CREATE FUNCTION category_fixture_after_log() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN ${change}; RETURN NEW; END $$;
+      CREATE TRIGGER category_fixture_after_log AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION category_fixture_after_log()`);
+    try {
+      const result = await request(`${base}/set_category/101`, 'manager', 'PUT', { expected_revision, sort: 33 });
+      if (reason === 'mutated') expect(result.body.status).toBe(409);
+      else expect(result.body.msg).toContain('权限已变更');
+      expect(await stamp()).toBe(expected_revision);
+      expect(await writes()).toEqual([]);
+    } finally {
+      await f.exec('DROP TRIGGER category_fixture_after_log ON system_log; DROP FUNCTION category_fixture_after_log()');
+    }
+  });
+
   it('denies legacy numeric shortcuts, cross-scope targets and mixed or unsafe patches without writing', async () => {
     const path = `${base}/set_category/100`, expected_revision = await stamp();
     await f.db.insert(systemMenus).values({ id: 801, type: 4, authType: 2, access: 1, methods: 'PUT', apiUrl: path });

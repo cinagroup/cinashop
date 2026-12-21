@@ -19,6 +19,7 @@ import {
   storeVisit,
 } from "@/models/schema";
 import { NotFoundException, ServiceUnavailableException, ValidateException } from "@/utils/errors";
+import { recordSupplierVisit, type VisitProduct } from './SupplierVisitEvidence';
 import { formatParameterSpecTime } from './ProductMetadataService';
 
 const ENSURE_LOCK_NAMESPACE = 731_614;
@@ -158,7 +159,7 @@ function pageValues(query: Record<string, string>): { page: number; limit: numbe
 }
 
 export class ProductExperienceService {
-  constructor(private readonly container: Container) {}
+  constructor(private readonly container: Container, private readonly visitProduct?: VisitProduct) {}
 
   async ensureList(owner: ProductEnsureOwner, query: Record<string, string>) {
     const { page, limit } = pageValues(query);
@@ -381,13 +382,15 @@ export class ProductExperienceService {
       await tx.execute(
         sql`SELECT pg_advisory_xact_lock(${VISIT_LOCK_NAMESPACE}, hashtext(${`${uid}:${productId}:product`}))`,
       );
-      await tx.insert(storeProductLog).values({
+      const logs = await tx.insert(storeProductLog).values({
         type: "visit",
         productId,
         uid,
         visitNum: 1,
         addTime: now,
-      });
+      }).returning({ id: storeProductLog.id });
+      if (logs.length !== 1 || logs[0].id < 1) throw Error('浏览日志写入核验失败');
+      await recordSupplierVisit(tx, this.visitProduct, uid, productId, now, logs[0].id);
       const existing = await tx
         .select()
         .from(storeVisit)

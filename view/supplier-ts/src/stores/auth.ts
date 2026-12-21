@@ -39,11 +39,19 @@ export const useAuthStore = defineStore("supplier-auth", () => {
   window.addEventListener('storage', storage);
   onScopeDispose(() => { window.removeEventListener('supplier-session-changed', sync); window.removeEventListener('storage', storage); });
 
-  async function signIn(account: string, password: string) {
+  async function signIn(account: string, password: string, proof?: string,
+    selection?: {target: string; current: () => boolean}) {
     const generation = ++loginGeneration, scope = createSupplierSessionScope(() => {}, true);
     try {
-      const result = await supplierApi.login(account, password);
+      if (selection && (token.value || !selection.current())) throw new Error('请重新打开供应商登录入口');
+      const result = selection ? await supplierApi.login(account, password, proof, selection.target)
+        : proof ? await supplierApi.login(account, password, proof) : await supplierApi.login(account, password);
       if (generation !== loginGeneration || !scope.isCurrent()) throw new Error('登录会话已改变，请重新确认');
+      if (selection && (!selection.current() || result.user_info?.is_primary !== true
+        || result.user_info.supplier_id !== Number(selection.target.split('.')[0])
+        || result.user_info.account !== account.trim() || !result.token || typeof result.token !== 'string'
+        || !Number.isSafeInteger(result.expires_time) || result.expires_time <= Date.now()/1000))
+        throw new Error('登录目标已改变，请重新确认');
       setSupplierSession(result);
     } finally { scope.dispose(); }
   }

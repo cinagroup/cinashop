@@ -1,0 +1,41 @@
+{
+  "schema": "supplier-invoice-process-route-predecessor/v1",
+  "predecessorCommit": "453df697a0ef42ee103bec3883c9e6cbe5164062",
+  "predecessorTree": "1632f0735a644d4222244f50e90929760a3e20bc",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 30512,
+      "sha256": "fd5e2e105d12239ff2454eadc393727d0e42ac43dd2de1acb57eb97447761741",
+      "gitBlobSha1": "7fcdd76b36407a73a21b431d45b4d4bd242156cc"
+    },
+    "predecessor": {
+      "bytes": 30248,
+      "sha256": "0d1132ce41106b868914b394f7229824c4a4f28fb9967ef3805f5b8db65451fd",
+      "gitBlobSha1": "2a7cdc96056a800186bf717b7fbc057a6aec90ce"
+    },
+    "inverseEdits": [
+      {
+        "start": 14,
+        "before": [],
+        "after": [
+          "import * as SupplierInvoiceProcess from '@/controllers/supplier/SupplierInvoiceProcessController';\n"
+        ]
+      },
+      {
+        "start": 113,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.use('/order/invoice/set/:id', SupplierInvoiceProcess.rejectIdOnly);\n"
+        ]
+      },
+      {
+        "start": 349,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.post('/order/invoice/set/:id', SupplierInvoiceProcess.save);\n"
+        ]
+      }
+    ]
+  }
+}

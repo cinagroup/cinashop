@@ -7,6 +7,7 @@ import { createContainerFromDb } from '@/lib/di';
 import { errorHandler } from '@/middleware/error';
 import { deliveryService, systemAdmin, systemMenus, systemRole, systemSupplier } from '@/models/schema';
 import { supplierapiRoutes } from '@/routes/supplierapi';
+import { SupplierPermissionService, requiredSupplierPermissions } from '@/services/supplier/SupplierPermissionService';
 import { createToken, md5 } from '@/utils/jwt';
 import { financeMemoryPostgres } from './helpers/financePostgres';
 
@@ -61,6 +62,7 @@ it('scopes count and rows before pagination, returning only dispatch selector fi
 it('rejects tenant selectors, malformed pagination and declared bodies', async () => {
   for (const query of ['?supplier_id=8', '?relation_id=8', '?uid=103', '?page=01', '?limit=0', '?limit=101',
     '?page=102&limit=100', '?limit=1&limit=1']) expect(await get(71, query)).toMatchObject({ status: 400, data: null });
+  expect(await get(71, '', { 'X-Supplier-Id': '8' })).toMatchObject({ status: 400, data: null });
   expect(await get(71, '', { 'Content-Length': '1' })).toMatchObject({ status: 400, data: null });
 });
 
@@ -69,4 +71,14 @@ it('does not expose phone numbers to anonymous, platform, view-only or revoked a
   await f.db.update(systemRole).set({ rules: 'supplier.order.view' }).where(eq(systemRole.id, 72));
   try { expect((await get(72)).data).toBeNull(); }
   finally { await f.db.update(systemRole).set({ rules: 'supplier.order.manage' }).where(eq(systemRole.id, 72)); }
+});
+
+it('never turns existing numeric order reader menus into fulfillment managers', async () => {
+  expect(requiredSupplierPermissions('POST', path)).toBeNull();
+  expect(requiredSupplierPermissions('HEAD', path)).toEqual(['supplier.order.view', 'supplier.order.manage']);
+  await f.db.insert(systemMenus).values([path, '/supplierapi/order/expr/temp'].map((apiUrl, i) => ({
+    id: 400 + i, type: 4, authType: 2, access: 1, apiUrl, methods: 'GET|HEAD',
+  })));
+  expect(await new SupplierPermissionService(f.db).resolveManyRulePermissionKeys(['400', '401']))
+    .toEqual([['supplier.order.view'], ['supplier.order.view']]);
 });

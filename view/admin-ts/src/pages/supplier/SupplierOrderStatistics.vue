@@ -91,10 +91,12 @@
           :current-page="page" @current-change="loadTable" />
       </el-card>
     </template>
+    <PlatformCashier v-if="canView && !supplierId && !appliedScope?.supplier_id" :key="identity" />
   </div>
 </template>
 
 <script setup lang="ts">
+import PlatformCashier from "@/components/PlatformCashier.vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import * as echarts from "echarts";
 import {

@@ -4,7 +4,6 @@ import { legacyProductList } from './ProductCouponDirectoryController';
  */
 import type { Context, Next } from "hono";
 import { jsonOk, jsonFail } from "@/utils/json";
-import { readBoundedUtf8Text } from "@/utils/request-body";
 import { AuthException, ValidateException } from "@/utils/errors";
 import { UserCenterService } from "@/services/user/UserCenterService";
 import { UserSignCompatibilityService } from "@/services/user/UserSignCompatibilityService";
@@ -480,27 +479,6 @@ export async function couponReceive(c: C) {
   } catch (e) {
     if (e instanceof ValidateException) return jsonFail(c, e.message);
     throw e;
-  }
-}
-
-// The PHP route has no receive_batch implementation. Accept only one literal
-// JSON field with decimal IDs; reject duplicate keys and rounded numeric tokens.
-export async function couponReceiveBatch(c: C) {
-  privateNoStore(c);
-  const uid = c.get("uid");
-  if (!uid) return jsonFail(c, "请先登录");
-  if (new URL(c.req.url).search || c.req.header("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
-    return jsonFail(c, "批量领券仅接受 JSON 请求体");
-  }
-  const raw = await readBoundedUtf8Text(c.req.raw, 4096);
-  if (!/^\s*\{\s*"couponIds"\s*:\s*\[\s*[1-9]\d{0,9}(?:\s*,\s*[1-9]\d{0,9}){0,9}\s*\]\s*\}\s*$/u.test(raw)
-    || /[^\x20-\x7e\t\r\n]/u.test(raw)) return jsonFail(c, "批量领券参数错误");
-  const { couponIds } = JSON.parse(raw) as { couponIds: number[] };
-  try {
-    return jsonOk(c, await new ActivityService(c.get("container")).receiveCouponBatch(uid, couponIds), "领取成功");
-  } catch (error) {
-    if (error instanceof ValidateException) return jsonFail(c, error.message);
-    throw error;
   }
 }
 

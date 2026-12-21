@@ -1,0 +1,27 @@
+{
+  "schema": "supplier-referral-route-predecessor/v1",
+  "predecessorCommit": "16882c4068909bd2a5c2d49099dbaee07a6553ae",
+  "predecessorTree": "24689db59a705460d0476bfb3dbc014d6a8992cd",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 30592,
+      "sha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
+      "gitBlobSha1": "21bdcc9c11a548cd770774ba993fbf5510a55cb4"
+    },
+    "predecessor": {
+      "bytes": 30512,
+      "sha256": "fd5e2e105d12239ff2454eadc393727d0e42ac43dd2de1acb57eb97447761741",
+      "gitBlobSha1": "7fcdd76b36407a73a21b431d45b4d4bd242156cc"
+    },
+    "inverseEdits": [
+      {
+        "start": 346,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.get('/user/spread_list/:id', SupplierCustomerRead.referrals);\n"
+        ]
+      }
+    ]
+  }
+}

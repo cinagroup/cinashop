@@ -1,0 +1,187 @@
+[
+  {
+    "index": 961,
+    "chunkStart": 960,
+    "chunkEntriesSha256": "c8bf77b523f75f3fb023b1205c2802eb3cfb6098e7dd462521d987fb55a7e4df",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 7890,
+      "sha256": "6ef523386581fbfc723baf43391cac6838246d2e29ce0127a5c3883906ee9c6c",
+      "gitBlobSha1": "ba05fe56e6f8e32917674a559ba549a2f8bcbf58"
+    },
+    "file": "view/supplier-ts/src/api/productCopy.ts",
+    "current": {
+      "bytes": 7890,
+      "sha256": "6ef523386581fbfc723baf43391cac6838246d2e29ce0127a5c3883906ee9c6c",
+      "gitBlobSha1": "ba05fe56e6f8e32917674a559ba549a2f8bcbf58"
+    },
+    "predecessor": {
+      "bytes": 7751,
+      "sha256": "9b5917cb4467a281458f2b39846bda7c01adfaedb5afb66b419227ddd4b247c7",
+      "gitBlobSha1": "ccd3e6e4f2a68158a98a930ff800cb4108255928"
+    },
+    "inverseEdits": [
+      {
+        "offset": 6781,
+        "afterBytes": 186,
+        "beforeUtf8": "  const saved = await saveProduct(0, product);\n"
+      }
+    ]
+  },
+  {
+    "index": 2526,
+    "chunkStart": 2496,
+    "chunkEntriesSha256": "382821d75a2f767ce91c188922d537dcafc7bc803abe3a25954a6a773da42d63",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 10240,
+      "sha256": "709460bfe520cec6be31ba4c59e50c2203e6a668bf98b8e3527d9002db58f784",
+      "gitBlobSha1": "7359401a97f84d37574b5ac0dbf6688b0e003311"
+    },
+    "file": "workers-ts/src/dao/BaseDao.ts",
+    "current": {
+      "bytes": 10240,
+      "sha256": "709460bfe520cec6be31ba4c59e50c2203e6a668bf98b8e3527d9002db58f784",
+      "gitBlobSha1": "7359401a97f84d37574b5ac0dbf6688b0e003311"
+    },
+    "predecessor": {
+      "bytes": 9822,
+      "sha256": "4b3e7b30b1eec3d9170da9c8e7bca5e2d637a0adefeadc26bca60552127fe649",
+      "gitBlobSha1": "4edfd2bef089fae844f5fb179a205cff4a51a3ea"
+    },
+    "inverseEdits": [
+      {
+        "offset": 6281,
+        "afterBytes": 275,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 6587,
+        "afterBytes": 21,
+        "beforeUtf8": "      .insert(this.table)\n"
+      },
+      {
+        "offset": 7206,
+        "afterBytes": 42,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7266,
+        "afterBytes": 21,
+        "beforeUtf8": "      .update(this.table)\n"
+      },
+      {
+        "offset": 7747,
+        "afterBytes": 88,
+        "beforeUtf8": "    await this.db.delete(this.table).where(where);\n"
+      },
+      {
+        "offset": 8592,
+        "afterBytes": 42,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8652,
+        "afterBytes": 21,
+        "beforeUtf8": "      .update(this.table)\n"
+      },
+      {
+        "offset": 9518,
+        "afterBytes": 42,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9591,
+        "afterBytes": 21,
+        "beforeUtf8": "      .update(this.table)\n"
+      }
+    ]
+  },
+  {
+    "index": 3704,
+    "chunkStart": 3680,
+    "chunkEntriesSha256": "32537d0f1caf65e027f5eee0729399e5fc491c06768b4cfa9c349c9c14402bb7",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 8073,
+      "sha256": "62cc165c51d42335eef1cf01d4453846da2c2d05fcaf79f3945ceb3279e36008",
+      "gitBlobSha1": "0da20948f0bed6a912cbbcd012ba882cf4d5a53d"
+    },
+    "file": "workers-ts/src/services/supplier/SupplierUnpaidOrderEditEffects.ts",
+    "current": {
+      "bytes": 8073,
+      "sha256": "62cc165c51d42335eef1cf01d4453846da2c2d05fcaf79f3945ceb3279e36008",
+      "gitBlobSha1": "0da20948f0bed6a912cbbcd012ba882cf4d5a53d"
+    },
+    "predecessor": {
+      "bytes": 8382,
+      "sha256": "4d54a6414cd2d01e488e01d0df34f7f57932e0d2fe7af580a023a395ab62b0dc",
+      "gitBlobSha1": "7f81bf090f61518808551ab462f939d18d8f6481"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 45,
+        "beforeUtf8": "import { and, desc, eq, sql } from 'drizzle-orm';\n"
+      },
+      {
+        "offset": 324,
+        "afterBytes": 90,
+        "beforeUtf8": "import { assertSupplierOrderEditOperationReadable } from '@/migrations/supplierOrderEditOperation';\n"
+      },
+      {
+        "offset": 3306,
+        "afterBytes": 81,
+        "beforeUtf8": "  await assertSupplierOrderEditOperationReadable(tx);\n  const [operation] = await tx.execute(sql`SELECT order_id, supplier_id, state, result, evidence FROM public.supplier_order_edit_operation_v1\n    WHERE operation_id = ${payload.operationId}::uuid`) as unknown as Array<{ order_id: number; supplier_id: number; state: string; result: SupplierOrderEditResult | null; evidence: { status_id?: unknown; version?: unknown; operation_id?: unknown; source?: { order_id?: unknown; supplier_id?: unknown; buyer_id?: unknown } } | null }>;\n"
+      },
+      {
+        "offset": 3652,
+        "afterBytes": 247,
+        "beforeUtf8": "  if (operation.evidence?.version !== 'supplier-unpaid-gain-edit-v1' || operation.evidence.operation_id !== payload.operationId\n"
+      },
+      {
+        "offset": 5089,
+        "afterBytes": 84,
+        "beforeUtf8": "  return { order, result: operation.result };\n"
+      }
+    ]
+  },
+  {
+    "index": 3707,
+    "chunkStart": 3680,
+    "chunkEntriesSha256": "32537d0f1caf65e027f5eee0729399e5fc491c06768b4cfa9c349c9c14402bb7",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 19443,
+      "sha256": "842e0b387841a679b547d9e57152a63333d883288dd7e6ad59e788e9d3459c85",
+      "gitBlobSha1": "fd1e9f8a1cc85dc1a3bf895fa8e7242be490510e"
+    },
+    "file": "workers-ts/src/services/supplier/SupplierUnpaidOrderEditService.ts",
+    "current": {
+      "bytes": 19443,
+      "sha256": "842e0b387841a679b547d9e57152a63333d883288dd7e6ad59e788e9d3459c85",
+      "gitBlobSha1": "fd1e9f8a1cc85dc1a3bf895fa8e7242be490510e"
+    },
+    "predecessor": {
+      "bytes": 19589,
+      "sha256": "6767d8fbf06f50a28113ed64a4fca5f02dafafc3d991123870a6be5f0173d20f",
+      "gitBlobSha1": "c333cf74f22b0596ed8f7d6537b8a2621218949f"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 90,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5814,
+        "afterBytes": 75,
+        "beforeUtf8": "  const [row] = await tx.execute(sql`SELECT operation_id::text, order_id, supplier_id, state, evidence\n    FROM public.supplier_order_edit_operation_v1 WHERE operation_id=${payload.operationId}::uuid`);\n  if (!row || row.state !== 'committed') throw supplierOrderEditConflict('订单编辑历史回执缺失');\n"
+      }
+    ]
+  }
+]

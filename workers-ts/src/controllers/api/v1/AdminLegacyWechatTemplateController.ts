@@ -5,6 +5,8 @@ import type { DbClient } from '@/lib/di';
 import { notificationTemplate as t } from '@/models/schema';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
+import type { AdminAuthorityActor, AdminAuthorityLiveActor } from '@/services/admin/AdminAuthorityWriteService';
+import { templateDeleteTag } from '@/services/admin/AdminLegacyWechatTemplateDelete';
 import { editTemplateForm } from '@/services/admin/AdminLegacyWechatTemplateEdit';
 import { hasAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
@@ -28,7 +30,7 @@ function positive(raw: string | undefined, max: number) {
   return Number(raw);
 }
 
-function read<T>(c: C, channel: Channel, select: (db: DbClient) => Promise<T>, mode: 'view' | 'form' = 'view') {
+function read<T>(c: C, channel: Channel, select: (db: DbClient, actor: AdminAuthorityActor, live: AdminAuthorityLiveActor) => Promise<T>, mode: 'view' | 'form' = 'view') {
   const actor = {
     id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
   };
@@ -36,7 +38,7 @@ function read<T>(c: C, channel: Channel, select: (db: DbClient) => Promise<T>, m
     const live = await loadAdminAuthorityReadActor(db, actor, permissions[channel]);
     if (mode === 'form' && live.level !== 0 && !hasAdminPermission(live.keys, 'notification.manage'))
       throw new AuthException('无权管理通知模板', ApiErrorCode.ERR_AUTH);
-    const result = await select(db);
+    const result = await select(db, actor, live);
     await assertAdminLegacyProductReadDeadline(db, actor);
     return result;
   }).catch(adminAuthorityWriteError);
@@ -72,7 +74,12 @@ function edit(channel: Channel) {
   return async (c: C) => {
     if (new URL(c.req.url).search) throw new ValidateException('模板编辑不接受查询参数');
     const id = positive(c.req.param('id'), 2_147_483_647);
-    return jsonOk(c, await read(c, channel, db => editTemplateForm(db, channel, id), 'form'));
+    const { form, tag } = await read(c, channel, async (db, actor, live) => ({
+      form: await editTemplateForm(db, channel, id),
+      tag: await templateDeleteTag(db, actor, live, c.env.APP_KEY, channel, id),
+    }), 'form');
+    if (tag) c.header('ETag', tag);
+    return jsonOk(c, form);
   };
 }
 

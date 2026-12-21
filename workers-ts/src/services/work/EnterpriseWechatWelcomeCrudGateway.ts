@@ -1,4 +1,6 @@
 import {sql} from 'drizzle-orm';
+// Additional route-specific checks never replace the gateway's original live permission.
+export type WelcomeReadGuard = (tx: import('@/lib/di').DbClient, actor: AdminAuthorityActor) => Promise<void>;
 import {assertLockedWelcomeConfiguration, isWelcomeConfigObservation, prepareObservedFilter, type TrustedCompatibilityFilter, type WelcomeConfigObservation} from './WelcomeTrustedAssembly';
 import {welcomeActorCredential} from './WelcomeActorCredential';
 import {withTx,type Container} from '@/lib/di';
@@ -52,12 +54,13 @@ export async function writeWelcome(c:WelcomeAdminContext,container:Container,sco
 }
 /** Return decoded stored JSON without applying today's PHP filter again. The
  * detail RPC validates existing ownership/digest; its history is not a permit. JSONB/driver decoding is not raw-byte or arbitrary-numeric preservation. */
-export async function readWelcome(c:WelcomeAdminContext,container:Container,scope:WelcomeConfigObservation,welcomeId:unknown):Promise<WelcomeDetail>{
+export async function readWelcome(c:WelcomeAdminContext,container:Container,scope:WelcomeConfigObservation,welcomeId:unknown,guard?:WelcomeReadGuard):Promise<WelcomeDetail>{
  if(!integer(welcomeId,1))return invalid();const {actor,corpId}=identity(c,scope);
  return withTx(container,async tx=>{
   await acquireAdminAuthorityWriteBarrier(tx);
   // The actual authority barrier sets 2s. Tighten it for the fixed RPC profile.
   await tx.execute(sql`SET LOCAL lock_timeout='1s'`);await acquireAdminAuthorityMenuLock(tx);await live(tx,actor,'enterprise_wechat.view');
+  if (guard) await guard(tx,actor);
   await assertLockedWelcomeConfiguration(tx,scope);
   const r=exact(evidence(await tx.execute(sql`SELECT public.wcb_welcome_read_v220(${welcomeId}::integer,${corpId}::text) AS evidence`)),['version','kind','welcomeId','revision','ownerDigest','data','authorization']);
   if(r.version!==1||r.kind!=='welcome'||r.welcomeId!==welcomeId||!integer(r.revision,1)||typeof r.ownerDigest!=='string'||!digest.test(r.ownerDigest)||r.authorization!=='HOLD')return invalid();
@@ -67,6 +70,7 @@ export async function readWelcome(c:WelcomeAdminContext,container:Container,scop
   // The DB result is JSON. Copy it before the final await so a driver cannot
   // mutate returned arrays after validation. This copy does not rerun filters.
   const frozen=safeResult as unknown as WelcomeDetail;
+  if (guard) await guard(tx,actor);
   await live(tx,actor,'enterprise_wechat.view');assertAdminAuthoritySession(actor);return frozen;
  });
 }

@@ -107,7 +107,7 @@ describe('Supplier waybill defaults use the registered order route and current t
   });
 
   it('does not turn order menus into grants to issue waybills or read sender information', async () => {
-    expect(requiredSupplierPermissions('GET', path)).toEqual(['supplier.order.view']);
+    expect(requiredSupplierPermissions('GET', path)).toEqual(['supplier.order.view', 'supplier.config.view', 'supplier.waybill.manage']);
     const tx = transactions;
     for (const [id, status] of [[0, ApiErrorCode.ERR_LOGIN], [1, ApiErrorCode.ERR_BANNED], [2, ApiErrorCode.ERR_EXPIRED],
       ...[73, 74, 75, 76, 77].map(actor => [actor, ApiErrorCode.ERR_AUTH])]) {
@@ -141,7 +141,7 @@ describe('Supplier waybill defaults use the registered order route and current t
   it('rejects duplicates, missing fields and disabled defaults without borrowing another scope', async () => {
     const [extra] = await f.db.insert(storeConfig).values({ type: 2, relationId: 7,
       keyName: 'store_config_export_to_tel', value: 'privateFixtureDuplicate' }).returning();
-    try { expect((await read()).status).toBe(400); }
+    try { expect((await read()).status).toBe(503); }
     finally { await f.db.delete(storeConfig).where(eq(storeConfig.id, extra.id)); }
     for (const [name, value] of [['open', '0'], ['id', '045'], ['id', '2147483648'], ['id', '99'], ['temp_id', ''],
       ['to_name', '"broken'], ['to_address', '{"privateFixture":"x"}'], ['to_tel', '1234'],
@@ -150,12 +150,12 @@ describe('Supplier waybill defaults use the registered order route and current t
       const key = 'store_config_export_' + name;
       const scope = and(eq(storeConfig.type, 2), eq(storeConfig.relationId, 7), eq(storeConfig.keyName, key));
       await f.db.update(storeConfig).set({ value }).where(scope);
-      try { expect((await read()).status, name).toBe(400); }
+      try { expect((await read()).status, name).toBe(value === '99' ? 404 : 503); }
       finally { await f.db.update(storeConfig).set({ value: JSON.stringify(input[key as keyof typeof input]) }).where(scope); }
     }
     const [missing] = await f.db.delete(storeConfig).where(and(eq(storeConfig.type, 2), eq(storeConfig.relationId, 7),
       eq(storeConfig.keyName, 'store_config_export_to_name'))).returning();
-    try { expect((await read()).status).toBe(400); }
+    try { expect((await read()).status).toBe(503); }
     finally { await f.db.insert(storeConfig).values(missing); }
     expect((await read()).data).toEqual(expected);
   });
@@ -163,7 +163,7 @@ describe('Supplier waybill defaults use the registered order route and current t
   it('requires a live carrier and refuses offline, hidden and unnamed carriers', async () => {
     for (const update of [{ status: 0 }, { isShow: 0 }, { code: '' }, { name: ' ' }]) {
       await f.db.update(expressCompany).set(update).where(eq(expressCompany.id, 45));
-      try { expect((await read()).status).toBe(400); }
+      try { expect((await read()).status).toBe('status' in update || 'isShow' in update ? 404 : 503); }
       finally { await f.db.update(expressCompany).set({ name: '测试物流', code: 'fixture', isShow: 1, status: 1 }).where(eq(expressCompany.id, 45)); }
     }
   });

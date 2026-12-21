@@ -1,5 +1,6 @@
 /** Current route successor for historical tests. Runtime and the original
  * fixed provider projector continue to read and validate their own sources. */
+import { beforeDailyAudit } from './workDailyAuditPredecessor';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -48,7 +49,7 @@ export function projectV1RouteBeforeCommittedChanges(source: string): string {
 }
 
 function projectToPurchasedOperations(file: string, source: string): string {
-  source = projectKefuProductMediaPredecessor(file, source);
+  source = projectKefuProductMediaPredecessor(file, beforeDailyAudit(file, source));
   source = projectFirstOrderAuthorityPredecessor(file, source);
   source = projectPublicProductEstimatePredecessor(file, source);
   if (file === route) return projectV1RouteBeforeCommittedChanges(source);

@@ -64,6 +64,26 @@ export class LegacyShareCodeService {
   private assertActor(actor: LegacyShareActor) {
     assertLegacyShareActor(actor);
   }
+  private async describe(tx: Container['db'], type: LegacyShareType, id: number, uid: number,
+    query: { time?: string; status?: string }, officialBrowser: boolean, permanentMini: boolean) {
+    const names = ['site_name','share_qrcode','spread_share_forever','routine_appId','wechat_appid'];
+    const rows = await tx.select({ name: systemConfig.menuName, value: sql<string>`left(${systemConfig.value},1001)` }).from(systemConfig)
+      .where(and(eq(systemConfig.isStore, 0), sql`${systemConfig.menuName} IN (${sql.join(names.map(name => sql`${name}`), sql`,`)})`))
+      .orderBy(desc(systemConfig.sort), desc(systemConfig.id)).limit(1001);
+    if (rows.length > 1000 || rows.some(row => row.value.length > 1000)) throw new ValidateException('分享配置超过读取容量');
+    const config = new Map<string,string>();
+    for (const row of rows) if (!config.has(row.name)) {
+      let value = row.value; try { const parsed: unknown = JSON.parse(value); value = typeof parsed === 'string' || typeof parsed === 'number' ? String(parsed) : ''; } catch { /* Legacy scalar. */ }
+      config.set(row.name, value);
+    }
+    const origin = integralPublicH5Origin(this.env.PUBLIC_H5_ORIGIN);
+    if (!origin) throw new ValidateException('分享站点未配置');
+    const descriptor: Descriptor = { type, id:type===-1?0:id, uid, origin, browser:officialBrowser, official: officialBrowser && config.get('share_qrcode') === '1',
+      permanent: permanentMini && type === -1 || officialBrowser && config.get('share_qrcode') === '1' && type === -1 && uid > 0 && config.get('spread_share_forever') === '1',
+      miniApp: config.get('routine_appId')?.trim() ?? '', officialApp: permanentMini ? '' : config.get('wechat_appid')?.trim() ?? '',
+      ...(query.time ? { time: query.time } : {}), ...(query.status ? { status: query.status } : {}) };
+    return { descriptor, config };
+  }
   private async snapshot(type: LegacyShareType, id: number, uid: number,
     query: { time?: string; status?: string; orderNo?: string; bargainUserId?: number }, officialBrowser: boolean, actor?: LegacyShareActor, permanentMini = false): Promise<Snapshot> {
     if (!LEGACY_SHARE_TYPES.includes(type) || !validId(uid, true)) throw new ValidateException('分享对象错误');
@@ -82,22 +102,7 @@ export class LegacyShareCodeService {
         if (!account || actor && !legacyShareEqual(legacyShareHmac(this.env.APP_KEY, 'auth', md5(account.pwd)), legacyShareHmac(this.env.APP_KEY, 'auth', actor.authVersion))) throw new AuthException('分享账户已变化');
         nickname = integralDetailText(account.nickname, 128);
       }
-      const names = ['site_name','share_qrcode','spread_share_forever','routine_appId','wechat_appid'];
-      const rows = await tx.select({ name: systemConfig.menuName, value: sql<string>`left(${systemConfig.value},1001)` }).from(systemConfig)
-        .where(and(eq(systemConfig.isStore, 0), sql`${systemConfig.menuName} IN (${sql.join(names.map(name => sql`${name}`), sql`,`)})`))
-        .orderBy(desc(systemConfig.sort), desc(systemConfig.id)).limit(1001);
-      if (rows.length > 1000 || rows.some(row => row.value.length > 1000)) throw new ValidateException('分享配置超过读取容量');
-      const config = new Map<string,string>();
-      for (const row of rows) if (!config.has(row.name)) {
-        let value = row.value; try { const parsed: unknown = JSON.parse(value); value = typeof parsed === 'string' || typeof parsed === 'number' ? String(parsed) : ''; } catch { /* Legacy scalar. */ }
-        config.set(row.name, value);
-      }
-      const origin = integralPublicH5Origin(this.env.PUBLIC_H5_ORIGIN);
-      if (!origin) throw new ValidateException('分享站点未配置');
-      const descriptor: Descriptor = { type, id:type===-1?0:id, uid, origin, browser:officialBrowser, official: officialBrowser && config.get('share_qrcode') === '1',
-        permanent: permanentMini && type === -1 || officialBrowser && config.get('share_qrcode') === '1' && type === -1 && uid > 0 && config.get('spread_share_forever') === '1',
-        miniApp: config.get('routine_appId')?.trim() ?? '', officialApp: permanentMini ? '' : config.get('wechat_appid')?.trim() ?? '',
-        ...(query.time ? { time: query.time } : {}), ...(query.status ? { status: query.status } : {}) };
+      const { descriptor, config } = await this.describe(tx, type, id, uid, query, officialBrowser, permanentMini);
       let title = config.get('site_name') ?? '';
       if (type === 0 || type === 6) {
         const [product] = await tx.execute(sql`SELECT p.id,p.store_name FROM store_product p WHERE p.id=${id}
@@ -178,6 +183,47 @@ export class LegacyShareCodeService {
     const signature = legacyShareHmac(this.env.APP_KEY,'image',`${document.token}:${channel}:${expires}`);
     return `/api/share/code/image/${document.token}/${channel}?${new URLSearchParams({expires:String(expires),signature})}`;
   }
+  private indexKey(descriptor: Descriptor) {
+    return `lsc:${legacyShareHmac(this.env.APP_KEY,'index',JSON.stringify(descriptor)).slice(0,28)}`;
+  }
+
+  /** Only called inside a permission-checked promoter directory read snapshot.
+   * Never claim a lease, impersonate an owner or ask a provider to mint a code. */
+  async publishedPromoterImage(uid: number, channel: 'h5' | 'official' | 'routine') {
+    const {published, source} = await this.publishedPromotion(uid, 0, channel);
+    return { uid, channel, url: this.imageUrl(published, source), scene_expires_at: published.expires };
+  }
+
+  /** Read only the exact scene the promoter published. Product codes share
+   * a browser-specific index, unlike the permanent personal mini code. */
+  async publishedPromotionMedia(uid: number, productId: number, channel: 'h5' | 'official' | 'routine') {
+    const {published, source, data} = await this.publishedPromotion(uid, productId, channel);
+    return { image: data, link: this.landingUrl(published.token, published.descriptor.origin),
+      scene_expires_at: published.expires, channel, source };
+  }
+
+  private async publishedPromotion(uid: number, productId: number, channel: 'h5' | 'official' | 'routine') {
+    if (!validId(uid) || !validId(productId, true)) throw new ValidateException('推广员或商品编号无效');
+    const db = this.container.db;
+    const missing = () => new NotFoundException('未找到该渠道有效的推广码');
+    const { descriptor } = await this.describe(db, productId ? 0 : -1, productId, uid, {}, channel === 'official',
+      !productId && channel === 'routine');
+    if ((channel === 'official' && (!descriptor.official || !descriptor.officialApp))
+      || (channel === 'routine' && !descriptor.miniApp)) throw missing();
+    const [row] = await db.select({ result: sql<string>`left(${legacyCache.result},${MAX_DOCUMENT + 1})` })
+      .from(legacyCache).where(eq(legacyCache.key, this.indexKey(descriptor))).limit(1);
+    const index = this.parse(row?.result ?? null);
+    if (!index || index.state !== 'ready' || JSON.stringify(index.descriptor) !== JSON.stringify(descriptor)
+      || (index.expires && index.expires <= nowSeconds())) throw missing();
+    const published = await this.load(index.token);
+    if (!legacyShareEqual(index.mac, published.mac) || (channel === 'official' && !published.officialTicket)) throw missing();
+    const source: 'routine' | 'wechat' = channel === 'routine' ? 'routine' : 'wechat';
+    const image = published.images[source];
+    if (!image) throw missing();
+    const data = `data:${image.mime};base64,${image.base64}`;
+    legacyShareDataImage(data);
+    return { published, source, data };
+  }
   private async checkpoint(indexKey: string, document: Document): Promise<Document> {
     const {mac:_mac,...unsigned} = document, signed = this.sign(unsigned);
     await withTx(this.container, async tx => {
@@ -202,7 +248,7 @@ export class LegacyShareCodeService {
     const permanentMini = options.requireMini === true && input.type === -1 && !officialBrowser;
     const current = await this.snapshot(input.type,input.id,actor.uid,input,officialBrowser,actor,permanentMini), descriptor = current.descriptor;
     if (options.requireMini && !descriptor.miniApp) throw new ServiceUnavailableException('小程序分销码未配置');
-    const indexKey = `lsc:${legacyShareHmac(this.env.APP_KEY,'index',JSON.stringify(descriptor)).slice(0,28)}`;
+    const indexKey = this.indexKey(descriptor);
     const claimed = await withTx(this.container, async tx => {
       await tx.execute(sql`SET LOCAL statement_timeout='5s'`); await tx.execute(sql`SET LOCAL lock_timeout='2s'`);
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${indexKey},0))`);

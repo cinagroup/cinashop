@@ -6,11 +6,13 @@ import {
   eq,
   ilike,
   or,
+  sql,
   type SQL,
 } from "drizzle-orm";
 import type { Container } from "@/lib/di";
 import { queueAuxiliary, queueList, systemTimer } from "@/models/schema";
-import { ValidateException } from "@/utils/errors";
+import { excludeDelegatedOrders } from "@/services/admin/AdminSelfOperatedOrderScope";
+import { NotFoundException, ValidateException } from "@/utils/errors";
 
 export const LEGACY_QUEUE_TYPE_NAMES: Readonly<Record<number, string>> = {
   1: "批量发放用户优惠券",
@@ -208,7 +210,12 @@ export class LegacyRuntimeCatalogService {
     const where = conditions.length ? and(...conditions) : undefined;
     const [rows, totals] = await Promise.all([
       this.container.db
-        .select()
+        .select({
+          id: queueList.id, type: queueList.type, source: queueList.source, sort: queueList.sort, status: queueList.status,
+          firstTime: queueList.firstTime, againTime: queueList.againTime, finishTime: queueList.finishTime,
+          surplusNum: queueList.surplusNum, totalNum: queueList.totalNum, isDel: queueList.isDel, addTime: queueList.addTime,
+          hasPayload: sql<boolean>`coalesce(octet_length(${queueList.queueInValue}),0)>0`,
+        })
         .from(queueList)
         .where(where)
         .orderBy(desc(queueList.addTime), desc(queueList.id))
@@ -220,9 +227,9 @@ export class LegacyRuntimeCatalogService {
       list: rows.map((row) => ({
         id: row.id,
         type: row.type,
-        source: row.source,
-        execute_key: row.executeKey,
-        title: row.title,
+        source: ["admin","home"].includes(row.source) ? row.source : "",
+        execute_key: "",
+        title: LEGACY_QUEUE_TYPE_NAMES[row.type] ?? "",
         sort: row.sort,
         status: row.status,
         first_time: row.firstTime,
@@ -234,10 +241,10 @@ export class LegacyRuntimeCatalogService {
         is_del: row.isDel,
         add_time: row.addTime,
         status_cn: QUEUE_STATUS_NAMES[row.status] ?? "未知",
-        type_cn: LEGACY_QUEUE_TYPE_NAMES[row.type] ?? (row.title || `类型 ${row.type}`),
+        type_cn: LEGACY_QUEUE_TYPE_NAMES[row.type] ?? `类型 ${row.type}`,
         cache_type: LEGACY_QUEUE_CACHE_TYPES[row.type] ?? 0,
-        is_show_log: [7, 8, 9, 10].includes(row.type),
-        has_payload: Boolean(row.queueInValue),
+        is_show_log: row.source === "admin" && !row.isDel && [7, 8, 9, 10].includes(row.type),
+        has_payload: row.hasPayload,
         runtime_authority: "legacy_history_only",
       })),
       count: Number(totals[0]?.value ?? 0),
@@ -246,7 +253,7 @@ export class LegacyRuntimeCatalogService {
     };
   }
 
-  async queueDeliveryLog(bindingValue: string, typeValue: string, query: Record<string, string>) {
+  async queueDeliveryLog(bindingValue: string, typeValue: string, query: Record<string, string>, assignments: boolean) {
     const bindingId = intParam(bindingValue, "队列 ID", {
       fallback: 0,
       min: 1,
@@ -256,6 +263,24 @@ export class LegacyRuntimeCatalogService {
     const page = intParam(query.page, "页码", { fallback: 1, min: 1, max: 1_000_000 });
     const limit = intParam(query.limit, "每页数量", { fallback: 20, min: 1, max: 100 });
     const status = optionalInt(query.status, "明细状态", 0, 255);
+    const missing = () => new NotFoundException("未找到可核对的自营配送任务");
+    const db = this.container.db;
+    // The old key includes type and status, while details bind to the numeric id alone.
+    const jobs = await db.execute(sql`select type, source, is_del, total_num from only public.queue_list
+      where id=${bindingId} limit 2`);
+    const [job] = jobs;
+    if (jobs.length !== 1 || job.source !== "admin" || job.is_del !== 0 ||
+        Number(job.type) !== type + 4 || type < 3 || type > 6) throw missing();
+    const rowsForJob = await db.execute<{ oid: number; kind: number }>(sql`select relation_id as oid,type as kind
+      from public.queue_auxiliary where binding_id=${bindingId} limit 1001`);
+    const ids = rowsForJob.map(line => line.oid);
+    if (!ids.length || ids.length > 1000 || ids.length !== Number(job.total_num) || new Set(ids).size !== ids.length ||
+      rowsForJob.some(row => row.oid < 1 || row.kind !== type)) throw missing();
+    const scoped = await db.execute(sql`select id from only public.store_order where id in ${ids}
+      and uid>0 and pid=0 and supplier_id=0 and store_id=0 and mer_id=0 and staff_id=0 and clerk_id=0
+      and division_id=0 and division_agent_id=0 and division_staff_id=0 and is_del=0 and is_system_del=0`);
+    if (scoped.length !== ids.length) throw missing();
+    await excludeDelegatedOrders(db, ids, assignments, missing);
     const conditions: SQL[] = [
       eq(queueAuxiliary.bindingId, bindingId),
       eq(queueAuxiliary.type, type),
@@ -264,7 +289,10 @@ export class LegacyRuntimeCatalogService {
     const where = and(...conditions);
     const [rows, totals] = await Promise.all([
       this.container.db
-        .select()
+        .select({
+          id: queueAuxiliary.id, bindingId: queueAuxiliary.bindingId, relationId: queueAuxiliary.relationId,
+          type: queueAuxiliary.type, status: queueAuxiliary.status, updateTime: queueAuxiliary.updateTime, addTime: queueAuxiliary.addTime,
+        })
         .from(queueAuxiliary)
         .where(where)
         .orderBy(desc(queueAuxiliary.addTime), desc(queueAuxiliary.id))
@@ -278,7 +306,7 @@ export class LegacyRuntimeCatalogService {
         binding_id: row.bindingId,
         relation_id: row.relationId,
         type: row.type,
-        other: row.other,
+        other: "",
         status: row.status,
         status_cn: AUXILIARY_STATUS_NAMES[row.status] ?? "未知",
         update_time: row.updateTime,

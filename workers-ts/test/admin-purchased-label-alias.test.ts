@@ -20,7 +20,8 @@ import { AdminPermissionService, requiredAdminPermission } from '../src/services
 import { createToken, md5 } from '../src/utils/jwt';
 import { REGISTERED_PAGE_ROUTES } from '../../view/uniapp-ts/src/config/navigation';
 import { buildAdminFrontendApiAuditReport } from '../scripts/admin-frontend-api-audit';
-import { membershipLiveAuditProof, projectRoutesToMembership } from './helpers/membershipAuditReaderSourceBinding';
+import { decodeMembershipAuditBytes, membershipLiveAuditProof, projectRoutesToMembership } from './helpers/membershipAuditReaderSourceBinding';
+import { restoreAdminLegacyOperationsReport } from './helpers/adminProductShippingTemplateAdminAudit';
 import { restoreWorkHistoryAdminInput, verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
 
 // Only the isolated database factory is mocked; the registered route still
@@ -152,7 +153,15 @@ describe('purchased-label Admin route mounts', () => {
     const report = buildAdminFrontendApiAuditReport();
     const validate = () => verifyWorkHistoryAdminReport(Buffer.from(JSON.stringify(report, null, 2) + '\n'));
     validate();
-    expect(report.counts).toMatchObject({ pathVariants: 869, registered: 869, executable: 869, unregistered: 0, unresolved: 0 });
+    // The 869 path variants were counted before the legacy operations clients. Bind
+    // every current byte first, then verify both sides of that exact delta.
+    const ledger = JSON.parse(readFileSync(resolve(import.meta.dirname,'../audit/legacy-api-continuation-20261211.json'),'utf8'));
+    expect(report.counts).toStrictEqual(ledger.adminClient);
+    expect(report.counts).toMatchObject({controlledUnavailable:0,unregistered:0,unresolved:0});
+    expect(report.counts.executable).toBe(report.counts.pathVariants);
+    const baseline = JSON.parse(decodeMembershipAuditBytes(restoreAdminLegacyOperationsReport(Buffer.from(JSON.stringify(report,null,2)+'\n'))));
+    expect(baseline.counts).toStrictEqual({callSites:831,pathVariants:869,registered:869,executable:869,
+      controlledUnavailable:0,unregistered:0,unresolved:0});
     expect(report.calls.filter(row => row.matchedRoute === '/work/channel/cate')).toMatchObject([
       { method: 'GET', matchedHandler: 'AdminEnterpriseWechat.channelCategories', source: 'view/admin-ts/src/api/enterpriseWechat.ts' },
     ]);

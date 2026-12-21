@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { projectMembershipInput, projectProviderReaderWiring } from './helpers/providerHistoricalInputs';
+import { projectDeclarationInput, projectMembershipInput, projectProviderReaderWiring } from './helpers/providerHistoricalInputs';
 import { readCheckpointAcceptedAuthorView } from './helpers/migrationMergeSourceBinding';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -26,10 +26,17 @@ describe('declaration type names preserve historical evidence and executable cod
   it.each(files)('reconstructs the entire pre-export Git blob for %s', file => {
     const current = readFileSync(resolve(root, file), 'utf8');
     const previous = projectMembershipInput(file, current);
+    const declared = projectDeclarationInput(file, current);
+    if (file.endsWith('/VirtualProductInventoryService.ts')) {
+      expect(current).toBe(declared.replace('        unique: storeProductAttrValue.unique,\n',
+        '        // The SKU column is CHAR(8). Card rows and import requests use the unpadded key.\n' +
+        '        unique: sql<string>`rtrim(${storeProductAttrValue.unique})`,\n'));
+      expect(() => projectMembershipInput(file, declared)).toThrow('complete current source differs');
+    }
     const expected = proof.sources.find(row => row.file === file)!.predecessor.gitBlobSha1;
     expect(createHash('sha1').update(`blob ${Buffer.byteLength(previous)}\0`).update(previous).digest('hex')).toBe(expected);
     expect(readCheckpointAcceptedAuthorView(resolve(root, file), 'utf8')).toBe(previous);
-    expect(emit(current)).toBe(emit(previous));
+    expect(emit(declared)).toBe(emit(previous));
     for (const changed of [previous, current + '\n', 'X' + current.slice(1)]) {
       expect(() => projectMembershipInput(file, changed)).toThrow('complete current source differs');
     }

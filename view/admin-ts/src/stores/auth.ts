@@ -2,6 +2,7 @@
  * 认证状态 (admin)
  */
 import { defineStore } from "pinia";
+import { apiVerifiedLogin } from "@/api/loginCaptcha";
 import { apiAdminLogin } from "@/api/auth";
 import { getToken, setToken, clearAuth, getAdminSession, setAdminSession } from "@/utils/auth";
 import type { AdminLoginResult } from "@/types/admin";
@@ -28,8 +29,12 @@ export const useAuthStore = defineStore("admin-auth", {
   },
 
   actions: {
-    async login(account: string, pwd: string): Promise<void> {
-      const result = await apiAdminLogin(account, pwd);
+    async login(account: string, pwd: string, proof?: string): Promise<void> {
+      const result = proof ? await apiVerifiedLogin(account, pwd, proof) : await apiAdminLogin(account, pwd);
+      this.acceptLogin(result);
+    },
+
+    acceptLogin(result: AdminLoginResult) {
       setToken(result.token);
       setAdminSession({ userInfo: result.user_info, menus: result.menus, uniqueAuth: result.unique_auth });
       this.$patch({ token: result.token, userInfo: result.user_info, menus: result.menus, uniqueAuth: result.unique_auth });

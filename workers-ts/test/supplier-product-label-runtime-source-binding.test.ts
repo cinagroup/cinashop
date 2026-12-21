@@ -1,3 +1,4 @@
+import {isAdminStoreLocalFrozenEvidence,readCheckedLocalFrozenLog} from './helpers/adminStoreLocalFrozenEvidence';
 import {createHash} from 'node:crypto';
 import {readBargainRecordsPredecessor as readFileSync} from './helpers/wechatAppAuthorSourceBinding';
 import {bargainRecordsPredecessorExecFileSync as execFileSync} from './helpers/wechatAppAuthorSourceBinding';
@@ -40,7 +41,10 @@ describe('Supplier label current App full-byte increment; evidence is not runtim
  }
  for(const file of proof.full_additions)it('pins full new source without inventing predecessor '+file.file,()=>{const raw=readFileSync(resolve(root,file.file));expect(raw.byteLength).toBe(file.bytes);expect(sha(raw)).toBe(file.sha256);expect(proof.sources.some(row=>row.file===file.file)).toBe(false);});
  for(const file of proof.PHP_sources)it('pins full fixed Supplier PHP blob '+file.file,()=>{expect(Buffer.byteLength(file.raw_utf8)).toBe(file.bytes);expect(sha(file.raw_utf8)).toBe(file.sha256);expect(file.git_blob).toMatch(/^[a-f0-9]{40}$/u);expect(proof.PHP_ref).toBe('8ed2a5b139f9170dd11b0dff91803f2fd59e40a5');});
- const frozen=Object.entries(proof.frozen_predecessor_evidence);for(let i=0;i<frozen.length;i+=64)it('retains immutable predecessor bytes chunk '+i,()=>{for(const[file,hash]of frozen.slice(i,i+64))expect(sha(readFileSync(resolve(root,file))),file).toBe(hash);});
+ const frozen=Object.entries(proof.frozen_predecessor_evidence);for(let i=0;i<frozen.length;i+=64)it('retains immutable predecessor bytes chunk '+i,()=>{for(const[file,hash]of frozen.slice(i,i+64)){
+  const bytes=isAdminStoreLocalFrozenEvidence(file)?readCheckedLocalFrozenLog(file,hash):readFileSync(resolve(root,file));
+  expect(sha(bytes),file).toBe(hash);
+ }});
 
  // FIXED_SEMANTIC_CASES: static declarations below are counted by the publisher.
  it('partitions true8023 before and all controlled changed/additional files with no missing or duplicated image',()=>{

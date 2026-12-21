@@ -1,0 +1,1605 @@
+[
+  {
+    "index": 480,
+    "chunkStart": 480,
+    "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 17655,
+      "sha256": "025898377ebe141648a0852f0bacb5711c3cf5a8adc3e5653cd7a48ddc7d1348",
+      "gitBlobSha1": "1abfc278881a5cb51a5626d7937aac4b303e0308"
+    },
+    "file": "view/admin-ts/src/pages/order/OrderDetail.vue",
+    "current": {
+      "bytes": 17655,
+      "sha256": "025898377ebe141648a0852f0bacb5711c3cf5a8adc3e5653cd7a48ddc7d1348",
+      "gitBlobSha1": "1abfc278881a5cb51a5626d7937aac4b303e0308"
+    },
+    "predecessor": {
+      "bytes": 16813,
+      "sha256": "ebf1584a609bb649b3c3330463a5a76795e1f249d295f74c60a0d6f29f27a06c",
+      "gitBlobSha1": "4eb02b9e5fe401b86a84db3cab907b2b88189be9"
+    },
+    "inverseEdits": [
+      {
+        "offset": 101,
+        "afterBytes": 419,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4994,
+        "afterBytes": 86,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 6369,
+        "afterBytes": 134,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8426,
+        "afterBytes": 142,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8988,
+        "afterBytes": 32,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 10621,
+        "afterBytes": 29,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 481,
+    "chunkStart": 480,
+    "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 18495,
+      "sha256": "1590a692503c4981ce93e8f57b57d13240eda59c5a435162eeb07a5e7619b3fb",
+      "gitBlobSha1": "c1cd235f67e75b51cd487a231f5cd390021c0dca"
+    },
+    "file": "view/admin-ts/src/pages/order/OrderList.vue",
+    "current": {
+      "bytes": 18495,
+      "sha256": "1590a692503c4981ce93e8f57b57d13240eda59c5a435162eeb07a5e7619b3fb",
+      "gitBlobSha1": "c1cd235f67e75b51cd487a231f5cd390021c0dca"
+    },
+    "predecessor": {
+      "bytes": 18254,
+      "sha256": "3b323e95b73f9187dde330928881e5880664d9968c41ac26c6236fe07b203f2d",
+      "gitBlobSha1": "27222192d8db46fe7874dbae857668aa2bfbfd42"
+    },
+    "inverseEdits": [
+      {
+        "offset": 38,
+        "afterBytes": 149,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4991,
+        "afterBytes": 101,
+        "beforeUtf8": "            <template v-if=\"deliveryOrder?.productType === 3\">\n"
+      },
+      {
+        "offset": 13560,
+        "afterBytes": 96,
+        "beforeUtf8": "    delivery_type: row.productType === 3 ? \"fictitious\" : \"express\",\n"
+      },
+      {
+        "offset": 13814,
+        "afterBytes": 84,
+        "beforeUtf8": "    const [deliveries, carriers] = row.productType === 3\n"
+      }
+    ]
+  },
+  {
+    "index": 497,
+    "chunkStart": 480,
+    "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 28292,
+      "sha256": "569b57462c2d35ceadf3a0e0de249721e095b76df4d785ab3ef13ff1fa48bc78",
+      "gitBlobSha1": "25ea120dc67ef3f815b711e33bf69bd4fd280a04"
+    },
+    "file": "view/admin-ts/src/pages/refund/RefundList.vue",
+    "current": {
+      "bytes": 28292,
+      "sha256": "569b57462c2d35ceadf3a0e0de249721e095b76df4d785ab3ef13ff1fa48bc78",
+      "gitBlobSha1": "25ea120dc67ef3f815b711e33bf69bd4fd280a04"
+    },
+    "predecessor": {
+      "bytes": 28268,
+      "sha256": "8df4c437169b53565b4a23039d6d6ee04ac2ddaee4aa6423c05d0a7d46000474",
+      "gitBlobSha1": "0c352f573c7fc4f906fd9b1d5550294d6283958d"
+    },
+    "inverseEdits": [
+      {
+        "offset": 15204,
+        "afterBytes": 74,
+        "beforeUtf8": "async function reconcilePending() { return recoverPending('receipt'); }\n"
+      },
+      {
+        "offset": 15694,
+        "afterBytes": 52,
+        "beforeUtf8": "    if (mode !== 'receipt') {\n"
+      }
+    ]
+  },
+  {
+    "index": 2323,
+    "chunkStart": 2304,
+    "chunkEntriesSha256": "d2ecf0f9731c338aabcbc64569cde8e7ae1093bf6c19b9ca1dfd58f2a92671e2",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 29030,
+      "sha256": "439e7471a0f987cfec928573de8d4e677d492945743f73305ffea790ccf6401e",
+      "gitBlobSha1": "7d497fbb6dc6c58efa2b6cd25fc25b6ec575f49e"
+    },
+    "file": "workers-ts/src/controllers/api/v1/AdminController.ts",
+    "current": {
+      "bytes": 29030,
+      "sha256": "439e7471a0f987cfec928573de8d4e677d492945743f73305ffea790ccf6401e",
+      "gitBlobSha1": "7d497fbb6dc6c58efa2b6cd25fc25b6ec575f49e"
+    },
+    "predecessor": {
+      "bytes": 26811,
+      "sha256": "3d6915aab713d185457dedce80e771a4f4bd23f35a242c1bd3c3f05f2903fabd",
+      "gitBlobSha1": "35bb4f93b771965f26346d1759e3bff002fcfe19"
+    },
+    "inverseEdits": [
+      {
+        "offset": 391,
+        "afterBytes": 231,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2221,
+        "afterBytes": 29,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2423,
+        "afterBytes": 1411,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4060,
+        "afterBytes": 352,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 17003,
+        "afterBytes": 120,
+        "beforeUtf8": "    verifiedAdminId(c),\n"
+      },
+      {
+        "offset": 17548,
+        "afterBytes": 179,
+        "beforeUtf8": "  await mobileOrderOperationService(c).updateRemark(verifiedAdminId(c), body);\n"
+      }
+    ]
+  },
+  {
+    "index": 2334,
+    "chunkStart": 2304,
+    "chunkEntriesSha256": "d2ecf0f9731c338aabcbc64569cde8e7ae1093bf6c19b9ca1dfd58f2a92671e2",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 3202,
+      "sha256": "c08c612337020e153f69401066b8bf4d2bc13d9ea332a657c14bf76b3023858e",
+      "gitBlobSha1": "c8a913cd607cce70a1308ab134878cb7f2859e91"
+    },
+    "file": "workers-ts/src/controllers/api/v1/AdminEnterpriseWechatController.ts",
+    "current": {
+      "bytes": 3202,
+      "sha256": "c08c612337020e153f69401066b8bf4d2bc13d9ea332a657c14bf76b3023858e",
+      "gitBlobSha1": "c8a913cd607cce70a1308ab134878cb7f2859e91"
+    },
+    "predecessor": {
+      "bytes": 2894,
+      "sha256": "78d078a2f1889363fa84495efbf9c752571f9c5ab1c31bdd633aff88ee52d2a1",
+      "gitBlobSha1": "530ee7016710d4e2ed9f172468a69479431a02e3"
+    },
+    "inverseEdits": [
+      {
+        "offset": 85,
+        "afterBytes": 132,
+        "beforeUtf8": "import { EnterpriseWechatCatalogService } from \"@/services/work/EnterpriseWechatCatalogService\";\n"
+      },
+      {
+        "offset": 1673,
+        "afterBytes": 106,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 1981,
+        "afterBytes": 151,
+        "beforeUtf8": "export async function templates(c: C) { return jsonOk(c, await service(c).templates(c.req.query())); }\n"
+      },
+      {
+        "offset": 2231,
+        "afterBytes": 119,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3605,
+    "chunkStart": 3584,
+    "chunkEntriesSha256": "12831f38b3bd598acc137140e884c206d44098c40be1efd7c5a562f93ac75f82",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 15858,
+      "sha256": "11f6cac14d5a2c06ac3adafdfd2644547ec21d69afdc37d1eb65093b6245a6ee",
+      "gitBlobSha1": "d802f226f86dde170f444d328c5189b025692eca"
+    },
+    "file": "workers-ts/src/services/store/ManagerOrderOperationRequest.ts",
+    "current": {
+      "bytes": 18495,
+      "sha256": "387fe4b232ccf723ab2c2420a3333daf6207723b6de75d64bf0b7f276e7122c6",
+      "gitBlobSha1": "93ce4a314076145b7d80581e462f05b6e6061fa9"
+    },
+    "predecessor": {
+      "bytes": 15704,
+      "sha256": "5f132bcc4f42ba470f0c0484af34356d36fc9e64d593fe9213effb287f553a09",
+      "gitBlobSha1": "8782213d3f03ea5066ffe005c6a943416fbf5d6f"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 88,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7144,
+        "afterBytes": 1371,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 10734,
+        "afterBytes": 862,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 13161,
+        "afterBytes": 205,
+        "beforeUtf8": "export async function authorizeLockedManagerOperation(tx:DbClient,p:PreparedManagerOperation,order:Order,options:{skipRevision?:boolean}={}):Promise<StoreManagerScope>{\n"
+      },
+      {
+        "offset": 13541,
+        "afterBytes": 580,
+        "beforeUtf8": "  if(order.id!==p.input.order_id||order.storeId!==scope.store_id||order.isDel||order.isSystemDel||order.supplierAllocationStatus===1||order.pid<0)throw new NotFoundException('订单不属于当前管理门店');\n"
+      },
+      {
+        "offset": 17591,
+        "afterBytes": 535,
+        "beforeUtf8": "    try{return await withTx(this.container,async tx=>{const prior=await checkManagerOperation(tx,p);if(prior){await authorizeManagerOperationOwner(tx,p.actor);return{receipt:prior,replayed:true};}const order=await lockManagerOrder(tx,p.input.order_id),scope=await authorizeLockedManagerOperation(tx,p,order);const result=await callback(tx,scope,order);return{receipt:await appendManagerOperation(tx,p,scope.staff_id,result.outcome,result.evidence),replayed:false};});}\n"
+      }
+    ]
+  },
+  {
+    "index": 3609,
+    "chunkStart": 3584,
+    "chunkEntriesSha256": "12831f38b3bd598acc137140e884c206d44098c40be1efd7c5a562f93ac75f82",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 14578,
+      "sha256": "b9a84a28feba321db019f235601f483d01c217b314c60bc37df70df5344b629a",
+      "gitBlobSha1": "e3b94d477e42d9819d4fc36cd43503e73d73f201"
+    },
+    "file": "workers-ts/src/services/store/StoreManagerOrderOperationService.ts",
+    "current": {
+      "bytes": 14578,
+      "sha256": "b9a84a28feba321db019f235601f483d01c217b314c60bc37df70df5344b629a",
+      "gitBlobSha1": "e3b94d477e42d9819d4fc36cd43503e73d73f201"
+    },
+    "predecessor": {
+      "bytes": 14551,
+      "sha256": "cb3615182013466aeab1316ed953fd3d0f2068b03a519a202955e032041d8984",
+      "gitBlobSha1": "da012198f89f299d9fc8a37547f3070c1e2d882d"
+    },
+    "inverseEdits": [
+      {
+        "offset": 6424,
+        "afterBytes": 93,
+        "beforeUtf8": "  else if (![0,3].includes(order.productType)) reason='当前商品不支持手工发货';\n"
+      },
+      {
+        "offset": 9990,
+        "afterBytes": 132,
+        "beforeUtf8": "  else if (order.productType===3) actions.split_delivery=unavailable('手工虚拟商品须整单交付');\n"
+      }
+    ]
+  },
+  {
+    "index": 3739,
+    "chunkStart": 3712,
+    "chunkEntriesSha256": "8e9c43ff995d6bc84075cdc6dc7629bd3a77e823dc73bda99fb47361a3eb8dca",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 29166,
+      "sha256": "579acce5c93f7dc019c832d554eacbfef4d407f4a57c6f485a380283a17db68d",
+      "gitBlobSha1": "644af140b60b2dcb318f20823fd97d862a98ee7f"
+    },
+    "file": "workers-ts/src/services/user/UserFinanceService.ts",
+    "current": {
+      "bytes": 30148,
+      "sha256": "b0c589e166f337faf61971b4e72f52e0956a17e6e45fa7248bb1a6c302afa30f",
+      "gitBlobSha1": "5c38c175fdf689e3616d6415ed493c78c1311be1"
+    },
+    "predecessor": {
+      "bytes": 28785,
+      "sha256": "17172097f14713e76d4a172f5471517e9005d424ee1e0dcb7a3355a7cd352d6c",
+      "gitBlobSha1": "236a0beeb644230b020d23aefb24ed24b33dd7e8"
+    },
+    "inverseEdits": [
+      {
+        "offset": 524,
+        "afterBytes": 53,
+        "beforeUtf8": "import type { Container } from \"@/lib/di\";\n"
+      },
+      {
+        "offset": 1388,
+        "afterBytes": 298,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9429,
+        "afterBytes": 20,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9480,
+        "afterBytes": 81,
+        "beforeUtf8": "    return new UserWithdrawalService(this.container).apply(uid, params);\n"
+      },
+      {
+        "offset": 10300,
+        "afterBytes": 449,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 13722,
+        "afterBytes": 0,
+        "beforeUtf8": "    await evaluateAgentLevelsAfterRegistration(this.container,uid);\n"
+      },
+      {
+        "offset": 23315,
+        "afterBytes": 41,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 25186,
+        "afterBytes": 35,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 26490,
+        "afterBytes": 37,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 26622,
+        "afterBytes": 36,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 27411,
+        "afterBytes": 98,
+        "beforeUtf8": "  async invoiceDel(uid: number, id: number): Promise<void> {\n"
+      },
+      {
+        "offset": 27650,
+        "afterBytes": 353,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 28252,
+        "afterBytes": 98,
+        "beforeUtf8": "  async setDefault(uid: number, id: number): Promise<void> {\n"
+      },
+      {
+        "offset": 28491,
+        "afterBytes": 35,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 29017,
+        "afterBytes": 35,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3742,
+    "chunkStart": 3712,
+    "chunkEntriesSha256": "8e9c43ff995d6bc84075cdc6dc7629bd3a77e823dc73bda99fb47361a3eb8dca",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 16689,
+      "sha256": "05194094a1de19f820631451e9374254ccc268f455986cec9b6222ab0b7e5fb9",
+      "gitBlobSha1": "007dcc67b785bf7df7fcc45a896d3ac1e2e8cac3"
+    },
+    "file": "workers-ts/src/services/user/UserSegmentationService.ts",
+    "current": {
+      "bytes": 16689,
+      "sha256": "05194094a1de19f820631451e9374254ccc268f455986cec9b6222ab0b7e5fb9",
+      "gitBlobSha1": "007dcc67b785bf7df7fcc45a896d3ac1e2e8cac3"
+    },
+    "predecessor": {
+      "bytes": 16294,
+      "sha256": "e2f8cff1437cee938c95715749b537279b712a09739bbf867f3cb5cbdbe4007b",
+      "gitBlobSha1": "5248295e6ee2b15de7546e0e77f2b0448aad93a8"
+    },
+    "inverseEdits": [
+      {
+        "offset": 3624,
+        "afterBytes": 70,
+        "beforeUtf8": "          .select({ id: userGroup.id })\n"
+      },
+      {
+        "offset": 4065,
+        "afterBytes": 68,
+        "beforeUtf8": "        .select({ id: userGroup.id })\n"
+      },
+      {
+        "offset": 4908,
+        "afterBytes": 68,
+        "beforeUtf8": "        .select({ id: userGroup.id })\n"
+      },
+      {
+        "offset": 5183,
+        "afterBytes": 71,
+        "beforeUtf8": "        .select({ uid: userTable.uid })\n"
+      },
+      {
+        "offset": 5675,
+        "afterBytes": 69,
+        "beforeUtf8": "      .select({ uid: userTable.uid })\n"
+      },
+      {
+        "offset": 10106,
+        "afterBytes": 70,
+        "beforeUtf8": "          .select({ id: userGroup.id })\n"
+      },
+      {
+        "offset": 10410,
+        "afterBytes": 71,
+        "beforeUtf8": "        .select({ uid: userTable.uid })\n"
+      },
+      {
+        "offset": 11491,
+        "afterBytes": 71,
+        "beforeUtf8": "        .select({ uid: userTable.uid })\n"
+      },
+      {
+        "offset": 11848,
+        "afterBytes": 70,
+        "beforeUtf8": "          .select({ id: userGroup.id })\n"
+      },
+      {
+        "offset": 12189,
+        "afterBytes": 70,
+        "beforeUtf8": "          .select({ id: userLabel.id })\n"
+      },
+      {
+        "offset": 13540,
+        "afterBytes": 68,
+        "beforeUtf8": "        .select({ id: userLabel.id })\n"
+      },
+      {
+        "offset": 14420,
+        "afterBytes": 71,
+        "beforeUtf8": "        .select({ uid: userTable.uid })\n"
+      },
+      {
+        "offset": 14801,
+        "afterBytes": 70,
+        "beforeUtf8": "          .select({ id: userLabel.id })\n"
+      }
+    ]
+  },
+  {
+    "index": 2476,
+    "chunkStart": 2464,
+    "chunkEntriesSha256": "e418273fe38c60e058aa183bfea50001f9e69d665cdb6c7c0d39d9964a9583ba",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 6482,
+      "sha256": "ed15bc8157492ea3a2fc0759a322dbfd70f58ef3e3d60e277743acf2d8299e60",
+      "gitBlobSha1": "60ddeaf21741bb3e7eb9f810cb931a5bb0381c2c"
+    },
+    "file": "workers-ts/src/controllers/api/v1/StoreOrderWriteoffController.ts",
+    "current": {
+      "bytes": 6482,
+      "sha256": "ed15bc8157492ea3a2fc0759a322dbfd70f58ef3e3d60e277743acf2d8299e60",
+      "gitBlobSha1": "60ddeaf21741bb3e7eb9f810cb931a5bb0381c2c"
+    },
+    "predecessor": {
+      "bytes": 6002,
+      "sha256": "3ecdaeaa779b7ab8f06fb959073f685a2a788f37d304e0104a9e64f936e93deb",
+      "gitBlobSha1": "acc719cc7d9725e82cd6558f1a18e2bd11096626"
+    },
+    "inverseEdits": [
+      {
+        "offset": 279,
+        "afterBytes": 154,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2752,
+        "afterBytes": 263,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3105,
+        "afterBytes": 89,
+        "beforeUtf8": "  return jsonOk(c, rows);\n"
+      }
+    ]
+  },
+  {
+    "index": 2495,
+    "chunkStart": 2464,
+    "chunkEntriesSha256": "e418273fe38c60e058aa183bfea50001f9e69d665cdb6c7c0d39d9964a9583ba",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 10794,
+      "sha256": "ef0d403d9891fa4821a7c7c61e1213da78faf05b0afb5ee53005c2445df7164e",
+      "gitBlobSha1": "7f5c85d18439d983b77c98b887be45d49ff7d9ad"
+    },
+    "file": "workers-ts/src/controllers/out/OutApiController.ts",
+    "current": {
+      "bytes": 10794,
+      "sha256": "ef0d403d9891fa4821a7c7c61e1213da78faf05b0afb5ee53005c2445df7164e",
+      "gitBlobSha1": "7f5c85d18439d983b77c98b887be45d49ff7d9ad"
+    },
+    "predecessor": {
+      "bytes": 10750,
+      "sha256": "21bab85795333324ac30e7684409f0c64b09e7e183efbc245939480f1f639f45",
+      "gitBlobSha1": "d9e1ab165877ea286994f3676de0a3ae8f8f211b"
+    },
+    "inverseEdits": [
+      {
+        "offset": 3721,
+        "afterBytes": 22,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3853,
+        "afterBytes": 22,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 470,
+    "chunkStart": 448,
+    "chunkEntriesSha256": "9f247a3b56db2661b0ab7c17220a349e0e6ca9b581a5723349988b32baee983f",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 49978,
+      "sha256": "c2764c476f5a8d7fdb34e21a47edf1056e12b827d35e66271e0ad104b2e5fad2",
+      "gitBlobSha1": "509d35daf074d146642f213023c3a34b65cd9657"
+    },
+    "file": "view/admin-ts/src/pages/operations/EnterpriseWechat.vue",
+    "current": {
+      "bytes": 49978,
+      "sha256": "c2764c476f5a8d7fdb34e21a47edf1056e12b827d35e66271e0ad104b2e5fad2",
+      "gitBlobSha1": "509d35daf074d146642f213023c3a34b65cd9657"
+    },
+    "predecessor": {
+      "bytes": 26286,
+      "sha256": "5ddd993245ca7ffdedaf16978435a278cd7f435dda7ff265d0172cb7d9ae5cec",
+      "gitBlobSha1": "2edcd15111e2874e2908827157ad7b11c7d618dc"
+    },
+    "inverseEdits": [
+      {
+        "offset": 282,
+        "afterBytes": 97,
+        "beforeUtf8": "      <el-tag type=\"warning\" effect=\"dark\" size=\"large\">目录只读 · 动作受控处置</el-tag>\n"
+      },
+      {
+        "offset": 462,
+        "afterBytes": 388,
+        "beforeUtf8": "      description=\"成员/客户同步、渠道码变更、主动欢迎语、打标签、群发与朋友圈投递均未开放。这里只允许对 UNKNOWN/DEAD 后置动作做有权限、幂等且不可变审计的人工处置；风险重试仅在 authority 核验后由服务端异步执行。列表中的人员标识、手机号和邮箱默认脱敏。\"\n"
+      },
+      {
+        "offset": 919,
+        "afterBytes": 336,
+        "beforeUtf8": "    <section class=\"summary-grid\" aria-label=\"企业微信迁移概览\">\n"
+      },
+      {
+        "offset": 1840,
+        "afterBytes": 13,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2254,
+        "afterBytes": 125,
+        "beforeUtf8": "      <div class=\"toolbar\">\n"
+      },
+      {
+        "offset": 2633,
+        "afterBytes": 420,
+        "beforeUtf8": "          <el-option label=\"正常 / 已启用\" :value=\"activeSection === 'member' ? 1 : 0\" />\n          <el-option label=\"其他状态\" :value=\"activeSection === 'member' ? 4 : 1\" />\n"
+      },
+      {
+        "offset": 3074,
+        "afterBytes": 2195,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5328,
+        "afterBytes": 80,
+        "beforeUtf8": "        <span class=\"result-count\">共 {{ total }} 条</span>\n"
+      },
+      {
+        "offset": 5421,
+        "afterBytes": 218,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5640,
+        "afterBytes": 83,
+        "beforeUtf8": "      <div class=\"desktop-table\">\n"
+      },
+      {
+        "offset": 6272,
+        "afterBytes": 304,
+        "beforeUtf8": "              <span v-else-if=\"column.kind === 'time'\">{{ formatTime(row[column.key]) }}</span>\n"
+      },
+      {
+        "offset": 6676,
+        "afterBytes": 408,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7248,
+        "afterBytes": 270,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7605,
+        "afterBytes": 101,
+        "beforeUtf8": "      <div class=\"mobile-list\" v-loading=\"loading\">\n"
+      },
+      {
+        "offset": 8194,
+        "afterBytes": 627,
+        "beforeUtf8": "              <dd>{{ column.kind === \"time\" ? formatTime(row[column.key]) : displayValue(row[column.key]) }}</dd>\n"
+      },
+      {
+        "offset": 8861,
+        "afterBytes": 116,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9120,
+        "afterBytes": 77,
+        "beforeUtf8": "        v-if=\"total > pageSize\"\n"
+      },
+      {
+        "offset": 9403,
+        "afterBytes": 3430,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 13138,
+        "afterBytes": 86,
+        "beforeUtf8": "          <el-tag :type=\"actionAuthority === 'verified' ? 'success' : 'info'\" effect=\"plain\">\n            远端写权限：{{ actionAuthority === \"verified\" ? \"已核验\" : \"关闭\" }}\n          </el-tag>\n"
+      },
+      {
+        "offset": 13856,
+        "afterBytes": 89,
+        "beforeUtf8": "        <span class=\"result-count\">共 {{ actionTotal }} 条</span>\n"
+      },
+      {
+        "offset": 13958,
+        "afterBytes": 181,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 14140,
+        "afterBytes": 55,
+        "beforeUtf8": "      <div class=\"desktop-table\">\n"
+      },
+      {
+        "offset": 15599,
+        "afterBytes": 114,
+        "beforeUtf8": "              <el-button v-if=\"canDecide(row)\" type=\"primary\" link @click=\"openDecision(row)\">人工处置</el-button>\n              <span v-else>—</span>\n"
+      },
+      {
+        "offset": 15800,
+        "afterBytes": 79,
+        "beforeUtf8": "      <div class=\"mobile-list\" v-loading=\"actionLoading\">\n"
+      },
+      {
+        "offset": 16451,
+        "afterBytes": 111,
+        "beforeUtf8": "          <el-button v-if=\"canDecide(row)\" type=\"primary\" plain @click=\"openDecision(row)\">人工处置</el-button>\n"
+      },
+      {
+        "offset": 16714,
+        "afterBytes": 55,
+        "beforeUtf8": "        v-if=\"actionTotal > pageSize\"\n"
+      },
+      {
+        "offset": 16974,
+        "afterBytes": 103,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 17093,
+        "afterBytes": 1054,
+        "beforeUtf8": "    <el-dialog v-model=\"decisionVisible\" title=\"人工处置企业微信动作\" width=\"min(520px, 92vw)\" destroy-on-close>\n      <el-alert\n        v-if=\"selectedAction?.action_type === 'WELCOME_SEND'\"\n        title=\"欢迎码是 20 秒内单次使用凭据，UNKNOWN/DEAD 不允许重发。\"\n        type=\"warning\"\n        show-icon\n        :closable=\"false\"\n      />\n      <el-form label-position=\"top\" class=\"decision-form\">\n        <el-form-item label=\"动作\">\n          <span>#{{ selectedAction?.id }} · {{ selectedAction ? actionTypeText(selectedAction.action_type) : \"—\" }}</span>\n        </el-form-item>\n        <el-form-item label=\"处置方式\" required>\n          <el-select v-model=\"decision.operation\" class=\"full-width\">\n            <el-option v-for=\"operation in availableOperations\" :key=\"operation\" :value=\"operation\" :label=\"operationText(operation)\" />\n          </el-select>\n        </el-form-item>\n        <el-form-item label=\"处置理由（8～500 字；勿填客户、员工、欢迎码或标签内容）\" required>\n          <el-input v-model=\"decision.reason\" type=\"textarea\" :rows=\"4\" maxlength=\"500\" show-word-limit placeholder=\"仅填写对账依据与处置结论，不录入个人信息或凭据\" />\n        </el-form-item>\n        <el-form-item v-if=\"decision.operation === 'CONFIRM_SUCCEEDED'\" label=\"Provider 参考号（可选，仅保存摘要）\">\n          <el-input v-model=\"decision.providerReference\" maxlength=\"256\" />\n        </el-form-item>\n        <el-form-item v-if=\"decision.operation === 'RETRY_WITH_RISK'\">\n          <el-checkbox v-model=\"decision.riskAccepted\">我已完成对账，并接受远端副作用可能重复的风险</el-checkbox>\n        </el-form-item>\n      </el-form>\n      <template #footer>\n        <el-button @click=\"decisionVisible = false\">取消</el-button>\n        <el-button type=\"primary\" :loading=\"decisionSubmitting\" @click=\"submitDecision\">提交不可变处置记录</el-button>\n"
+      },
+      {
+        "offset": 18254,
+        "afterBytes": 167,
+        "beforeUtf8": "      <span>C8 动作结构已进入生产数据库，但 authority 仍关闭；真实租户、旧媒体素材迁移、预发和发布批准完成前不得启用。</span>\n"
+      },
+      {
+        "offset": 18482,
+        "afterBytes": 1131,
+        "beforeUtf8": "import { computed, onMounted, reactive, ref } from \"vue\";\n"
+      },
+      {
+        "offset": 19655,
+        "afterBytes": 148,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 19812,
+        "afterBytes": 29,
+        "beforeUtf8": "  apiDecideEnterpriseWechatContactAction,\n"
+      },
+      {
+        "offset": 19871,
+        "afterBytes": 152,
+        "beforeUtf8": "  apiEnterpriseWechatContactActions,\n"
+      },
+      {
+        "offset": 22134,
+        "afterBytes": 119,
+        "beforeUtf8": "    { key: \"name\", label: \"渠道码\", width: 170, primary: true }, { key: \"type\", label: \"在线规则\", width: 90 },\n"
+      },
+      {
+        "offset": 22800,
+        "afterBytes": 281,
+        "beforeUtf8": "    { key: \"assigned_member_count\", label: \"成员数\", width: 85 }, { key: \"template_type\", label: \"发送方式\", width: 90 },\n"
+      },
+      {
+        "offset": 23515,
+        "afterBytes": 128,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 24792,
+        "afterBytes": 87,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 25062,
+        "afterBytes": 858,
+        "beforeUtf8": "const filters = reactive<{ keyword: string; status: number | \"\" }>({ keyword: \"\", status: \"\" });\n"
+      },
+      {
+        "offset": 26019,
+        "afterBytes": 175,
+        "beforeUtf8": "const actionStatuses: ContactActionStatus[] = [\"UNKNOWN\", \"DEAD\", \"RETRYABLE\", \"PENDING\", \"PROCESSING\", \"SUCCEEDED\", \"SKIPPED\", \"EXPIRED\", \"CLOSED\"];\n"
+      },
+      {
+        "offset": 26421,
+        "afterBytes": 57,
+        "beforeUtf8": "const actionAuthority = ref<\"verified\" | \"disabled\">(\"disabled\");\n"
+      },
+      {
+        "offset": 26616,
+        "afterBytes": 672,
+        "beforeUtf8": "const decisionVisible = ref(false);\nconst decisionSubmitting = ref(false);\nconst selectedAction = ref<ContactActionRow | null>(null);\nconst decision = reactive<{\n  requestKey: string;\n  operation: ContactActionDecision[\"operation\"];\n  reason: string;\n  riskAccepted: boolean;\n  providerReference: string;\n}>({ requestKey: \"\", operation: \"CLOSE\", reason: \"\", riskAccepted: false, providerReference: \"\" });\nconst availableOperations = computed<ContactActionDecision[\"operation\"][]>(() => {\n  const row = selectedAction.value;\n  if (!row) return [];\n  const operations: ContactActionDecision[\"operation\"][] = [];\n  if (row.status === \"UNKNOWN\") operations.push(\"CONFIRM_SUCCEEDED\");\n  if (row.action_type !== \"WELCOME_SEND\") operations.push(\"RETRY_WITH_RISK\");\n  operations.push(\"CLOSE\");\n  return operations;\n});\n"
+      },
+      {
+        "offset": 27425,
+        "afterBytes": 1973,
+        "beforeUtf8": "function formatTime(value: unknown): string { const epoch = Number(value); return epoch ? new Date(epoch * 1000).toLocaleString(\"zh-CN\", { hour12: false }) : \"—\"; }\nfunction statusText(value: unknown): string { const status = Number(value); if (activeSection.value === \"member\") return status === 1 ? \"已激活\" : status === 4 ? \"未激活\" : `状态 ${status}`; return status === 0 ? \"正常\" : status === 1 ? \"异常\" : `状态 ${status}`; }\nfunction statusType(value: unknown): \"success\" | \"warning\" | \"info\" { const status = Number(value); return activeSection.value === \"member\" ? (status === 1 ? \"success\" : \"warning\") : (status === 0 || status === 1 && activeSection.value === \"channel\" ? \"success\" : \"info\"); }\n"
+      },
+      {
+        "offset": 30449,
+        "afterBytes": 0,
+        "beforeUtf8": "function canDecide(row: ContactActionRow): boolean { return row.status === \"UNKNOWN\" || row.status === \"DEAD\"; }\n"
+      },
+      {
+        "offset": 30450,
+        "afterBytes": 3286,
+        "beforeUtf8": "async function loadRows(targetPage = 1) {\n  loading.value = true;\n  page.value = targetPage;\n"
+      },
+      {
+        "offset": 33744,
+        "afterBytes": 7941,
+        "beforeUtf8": "    const data = await apiEnterpriseWechatCatalog(activeSection.value, {\n      page: targetPage, limit: pageSize, keyword: filters.keyword, status: activeTab.value.hasStatus ? filters.status : undefined,\n    });\n    rows.value = data.list;\n    total.value = data.count;\n"
+      },
+      {
+        "offset": 41705,
+        "afterBytes": 253,
+        "beforeUtf8": "    ElMessage.error(error instanceof Error ? error.message : \"企业微信目录加载失败\");\n  } finally { loading.value = false; }\n"
+      },
+      {
+        "offset": 41961,
+        "afterBytes": 384,
+        "beforeUtf8": "function changeSection() { filters.keyword = \"\"; filters.status = \"\"; void loadRows(1); }\n\nasync function loadActions(targetPage = 1) {\n  actionLoading.value = true;\n  actionPage.value = targetPage;\n  try {\n    const data = await apiEnterpriseWechatContactActions({\n      page: targetPage,\n      limit: pageSize,\n      status: actionFilters.status || undefined,\n      action_type: actionFilters.actionType || undefined,\n    });\n    actionRows.value = data.list;\n    actionTotal.value = data.count;\n    actionAuthority.value = data.remote_write_authority;\n  } catch (error) {\n    ElMessage.error(error instanceof Error ? error.message : \"企业微信动作台账加载失败\");\n  } finally { actionLoading.value = false; }\n"
+      },
+      {
+        "offset": 42348,
+        "afterBytes": 533,
+        "beforeUtf8": "function openDecision(row: ContactActionRow) {\n  selectedAction.value = row;\n  decision.requestKey = crypto.randomUUID();\n  decision.operation = row.status === \"UNKNOWN\" ? \"CONFIRM_SUCCEEDED\" : row.action_type === \"WELCOME_SEND\" ? \"CLOSE\" : \"RETRY_WITH_RISK\";\n  decision.reason = \"\";\n  decision.riskAccepted = false;\n  decision.providerReference = \"\";\n  decisionVisible.value = true;\n}\n\nasync function submitDecision() {\n  const row = selectedAction.value;\n  const reason = decision.reason.trim();\n  if (!row || reason.length < 8) { ElMessage.warning(\"请填写至少 8 个字的处置理由\"); return; }\n  if (decision.operation === \"RETRY_WITH_RISK\" && !decision.riskAccepted) { ElMessage.warning(\"必须明确接受重复副作用风险\"); return; }\n  decisionSubmitting.value = true;\n"
+      },
+      {
+        "offset": 42889,
+        "afterBytes": 608,
+        "beforeUtf8": "    await apiDecideEnterpriseWechatContactAction(row.id, {\n      request_key: decision.requestKey,\n      operation: decision.operation,\n      reason,\n      risk_accepted: decision.operation === \"RETRY_WITH_RISK\" ? true : undefined,\n      provider_reference: decision.operation === \"CONFIRM_SUCCEEDED\" ? decision.providerReference.trim() || undefined : undefined,\n    });\n    ElMessage.success(\"处置记录已提交\");\n    decisionVisible.value = false;\n    await loadActions(actionPage.value);\n  } catch (error) {\n    ElMessage.error(error instanceof Error ? error.message : \"动作处置失败\");\n  } finally { decisionSubmitting.value = false; }\n"
+      },
+      {
+        "offset": 43499,
+        "afterBytes": 1043,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 44543,
+        "afterBytes": 938,
+        "beforeUtf8": "onMounted(async () => {\n  try { summary.value = await apiEnterpriseWechatSummary(); }\n  catch (error) { ElMessage.error(error instanceof Error ? error.message : \"企业微信概览加载失败\"); }\n  await Promise.all([loadRows(1), loadActions(1)]);\n});\n"
+      },
+      {
+        "offset": 45507,
+        "afterBytes": 165,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 47133,
+        "afterBytes": 543,
+        "beforeUtf8": ".toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) 160px auto 1fr; gap: 10px; align-items: center; margin: 4px 0 16px; }.result-count { justify-self: end; color: #7b8883; font-size: 13px; }.mobile-list { display: none; }.pager { justify-content: flex-end; margin-top: 16px; }\n"
+      },
+      {
+        "offset": 48536,
+        "afterBytes": 298,
+        "beforeUtf8": "@media (max-width: 1050px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.catalog-head,.action-head { align-items: flex-start; flex-direction: column; gap: 8px; }.catalog-tabs { width: 100%; } }\n"
+      },
+      {
+        "offset": 49084,
+        "afterBytes": 695,
+        "beforeUtf8": "  .toolbar,.action-toolbar { grid-template-columns: 1fr; }.result-count { justify-self: start; }.desktop-table { display: none; }.mobile-list { display: grid; gap: 10px; }.mobile-card { padding: 14px; border: 1px solid #e4ebe8; border-radius: 10px; background: #fff; }.mobile-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }.mobile-card dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 7px 10px; margin: 14px 0 0; font-size: 12px; }.mobile-card dt { color: #87938f; }.mobile-card dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: #354740; }.boundary-note { flex-direction: column; gap: 5px; }\n"
+      },
+      {
+        "offset": 49781,
+        "afterBytes": 188,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3748,
+    "chunkStart": 3744,
+    "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 10191,
+      "sha256": "9cea220eadb25aef939bb6ecf3ada477a0b07126227376ae17507bd0e5a19fc7",
+      "gitBlobSha1": "ce409005b2078f4297d2b8ccfc3900cf602fc7eb"
+    },
+    "file": "workers-ts/src/services/user/WithdrawalEffectsService.ts",
+    "current": {
+      "bytes": 10191,
+      "sha256": "9cea220eadb25aef939bb6ecf3ada477a0b07126227376ae17507bd0e5a19fc7",
+      "gitBlobSha1": "ce409005b2078f4297d2b8ccfc3900cf602fc7eb"
+    },
+    "predecessor": {
+      "bytes": 10101,
+      "sha256": "67cc1e30656657329cf7ae7e47fd8dbf0c7c553b42c298055a7ae051a1e69d00",
+      "gitBlobSha1": "32f02fd6ec46711b4fe5dc751f206bc1607337d8"
+    },
+    "inverseEdits": [
+      {
+        "offset": 451,
+        "afterBytes": 161,
+        "beforeUtf8": "import { createImmutableDelivery, type OrderNotificationOutboxEvent } from \"@/services/order/OrderNotificationOutboxService\";\n"
+      },
+      {
+        "offset": 1792,
+        "afterBytes": 105,
+        "beforeUtf8": "  const payload: WithdrawalNoticeOutboxPayload = {\n"
+      },
+      {
+        "offset": 2170,
+        "afterBytes": 6,
+        "beforeUtf8": "  };\n"
+      }
+    ]
+  },
+  {
+    "index": 3771,
+    "chunkStart": 3744,
+    "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 63144,
+      "sha256": "ebcd8d0efaedca6b68dc15c117bc62cdffde904f563192a604590e892cf3ab53",
+      "gitBlobSha1": "e2f663bfb0ac37a7c8ceea4489d145b1106ca7f2"
+    },
+    "file": "workers-ts/src/services/work/EnterpriseWechatCatalogService.ts",
+    "current": {
+      "bytes": 63144,
+      "sha256": "ebcd8d0efaedca6b68dc15c117bc62cdffde904f563192a604590e892cf3ab53",
+      "gitBlobSha1": "e2f663bfb0ac37a7c8ceea4489d145b1106ca7f2"
+    },
+    "predecessor": {
+      "bytes": 56370,
+      "sha256": "3cbe8ed10669081853cc0f1eb568e64735cdaeb817a27c9b2b4424c1961020ed",
+      "gitBlobSha1": "ed6776cd49a94b6a3f27a5d8af5ca9a9eef1115f"
+    },
+    "inverseEdits": [
+      {
+        "offset": 39,
+        "afterBytes": 7,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 65,
+        "afterBytes": 13,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 177,
+        "afterBytes": 18,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 548,
+        "afterBytes": 780,
+        "beforeUtf8": "import { ValidateException } from \"@/utils/errors\";\n"
+      },
+      {
+        "offset": 45473,
+        "afterBytes": 579,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 46254,
+        "afterBytes": 496,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 46901,
+        "afterBytes": 164,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 54810,
+        "afterBytes": 98,
+        "beforeUtf8": "  async templates(query: Record<string, string>) {\n"
+      },
+      {
+        "offset": 55011,
+        "afterBytes": 567,
+        "beforeUtf8": "    const type = optionalStatus(query.type);\n"
+      },
+      {
+        "offset": 55691,
+        "afterBytes": 97,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 55866,
+        "afterBytes": 269,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 57132,
+        "afterBytes": 37,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 57489,
+        "afterBytes": 591,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 58127,
+        "afterBytes": 191,
+        "beforeUtf8": "      this.container.db.select().from(workMoment).where(where)\n        .orderBy(desc(workMoment.createTime), desc(workMoment.id)).limit(limit).offset((page - 1) * limit),\n      this.container.db.select({ value: count() }).from(workMoment).where(where),\n"
+      },
+      {
+        "offset": 58339,
+        "afterBytes": 60,
+        "beforeUtf8": "      list: rows.map((row) => ({\n"
+      },
+      {
+        "offset": 58535,
+        "afterBytes": 74,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 59134,
+        "afterBytes": 3137,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 62528,
+        "afterBytes": 134,
+        "beforeUtf8": "        .orderBy(desc(workWelcome.sort), desc(workWelcome.id)).limit(limit).offset((page - 1) * limit),\n"
+      }
+    ]
+  },
+  {
+    "index": 3775,
+    "chunkStart": 3744,
+    "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 80740,
+      "sha256": "d8c372eae00a183ad3c9118e82b1087f209101dfebc2ffa9ab4dd18a75231491",
+      "gitBlobSha1": "119b8c6a3871a9a69f7096c852d6a81376b6aa83"
+    },
+    "file": "workers-ts/src/services/work/EnterpriseWechatContextService.ts",
+    "current": {
+      "bytes": 80740,
+      "sha256": "d8c372eae00a183ad3c9118e82b1087f209101dfebc2ffa9ab4dd18a75231491",
+      "gitBlobSha1": "119b8c6a3871a9a69f7096c852d6a81376b6aa83"
+    },
+    "predecessor": {
+      "bytes": 79888,
+      "sha256": "3010e446d253882198971754d565a98ef420fd6aa595614b84f0669350f37903",
+      "gitBlobSha1": "740dd337304ed2aeb4e56a110894798c86b5051d"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 109,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 29803,
+        "afterBytes": 2042,
+        "beforeUtf8": "    const rows = await this.container.db.select().from(storeOrder).where(and(\n      eq(storeOrder.id, id),\n      eq(storeOrder.uid, scope.client.uid),\n      eq(storeOrder.isSystemDel, 0),\n      eq(storeOrder.isDel, 0),\n      eq(storeOrder.storeId, 0),\n      eq(storeOrder.pid, 0),\n      inArray(storeOrder.refundType, [...CUSTOMER_ORDER_REFUND_TYPES]),\n    )).limit(1);\n    if (!rows[0]) throw new NotFoundException(\"订单不存在或不属于当前客户\");\n    const [projected] = await this.projectOrders(rows);\n    await this.signOrderImages([projected]);\n    const users = await this.container.db.select({\n      uid: user.uid,\n      real_name: user.realName,\n      nickname: user.nickname,\n      avatar: user.avatar,\n      phone: user.phone,\n      group_id: user.groupId,\n      now_money: user.nowMoney,\n      integral: user.integral,\n      spread_uid: user.spreadUid,\n      status: user.status,\n    }).from(user).where(and(\n      eq(user.uid, scope.client.uid),\n      eq(user.status, 1),\n      eq(user.isDel, 0),\n      isNull(user.deleteTime),\n    )).limit(1);\n    if (!users[0]) throw new NotFoundException(\"用户信息不存在\");\n    const [avatar] = await signAttachmentReferences(this.env.APP_KEY, [users[0].avatar]);\n    return { orderInfo: projected, userInfo: { ...users[0], avatar } };\n"
+      },
+      {
+        "offset": 76997,
+        "afterBytes": 111,
+        "beforeUtf8": "  private async projectOrders(rows: Array<typeof storeOrder.$inferSelect>) {\n"
+      },
+      {
+        "offset": 77235,
+        "afterBytes": 43,
+        "beforeUtf8": "      this.container.db.select().from(storeOrderCartInfo)\n"
+      },
+      {
+        "offset": 77396,
+        "afterBytes": 52,
+        "beforeUtf8": "      this.container.db.select().from(storeOrderRefund).where(and(\n"
+      }
+    ]
+  },
+  {
+    "index": 3758,
+    "chunkStart": 3744,
+    "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 52951,
+      "sha256": "7b9af6d14911c9428a97864426cca425f49eda56c8fd401c1ffa80b059d1ed2b",
+      "gitBlobSha1": "886e271d9b2cb6a0612a42bb7b7f884b303d4c11"
+    },
+    "file": "workers-ts/src/services/wechat/WechatCallbackService.ts",
+    "current": {
+      "bytes": 52951,
+      "sha256": "7b9af6d14911c9428a97864426cca425f49eda56c8fd401c1ffa80b059d1ed2b",
+      "gitBlobSha1": "886e271d9b2cb6a0612a42bb7b7f884b303d4c11"
+    },
+    "predecessor": {
+      "bytes": 40364,
+      "sha256": "8d6f615e775abf7f16dc7f04357d9415aecba35339b437653833365f4637a3b1",
+      "gitBlobSha1": "b42d07a956cc0d9393c49111d0e2b3d978b1a9a9"
+    },
+    "inverseEdits": [
+      {
+        "offset": 226,
+        "afterBytes": 73,
+        "beforeUtf8": "import { createContainerFromDb, withTx } from \"@/lib/di\";\n"
+      },
+      {
+        "offset": 1472,
+        "afterBytes": 635,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2309,
+        "afterBytes": 30,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2387,
+        "afterBytes": 17,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2874,
+        "afterBytes": 57,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4909,
+        "afterBytes": 251,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 6465,
+        "afterBytes": 1047,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9338,
+        "afterBytes": 333,
+        "beforeUtf8": "    const appIdKey = source === \"official\" ? \"wechat_appid\" : \"routine_appId\";\n    const appId = await new SystemConfigService(this.container, this.env).get(appIdKey);\n    const token = source === \"official\"\n      ? this.env.WECHAT_OFFICIAL_CALLBACK_TOKEN ?? \"\"\n      : this.env.WECHAT_MINI_CALLBACK_TOKEN ?? \"\";\n    const aesKey = source === \"official\"\n      ? this.env.WECHAT_OFFICIAL_CALLBACK_AES_KEY ?? \"\"\n      : this.env.WECHAT_MINI_CALLBACK_AES_KEY ?? \"\";\n"
+      },
+      {
+        "offset": 9808,
+        "afterBytes": 61,
+        "beforeUtf8": "    return { appId, token, aesKey };\n"
+      },
+      {
+        "offset": 10052,
+        "afterBytes": 26,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 10179,
+        "afterBytes": 178,
+        "beforeUtf8": "      return decryptWechatCallback(echo, config.aesKey, config.appId);\n"
+      },
+      {
+        "offset": 10363,
+        "afterBytes": 136,
+        "beforeUtf8": "    await verifyWechatPlainChallenge(query, echo, config.token);\n    return echo;\n"
+      },
+      {
+        "offset": 10999,
+        "afterBytes": 1364,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 12450,
+        "afterBytes": 1690,
+        "beforeUtf8": "    const reply = await this.resolveReply(normalized);\n    const persisted = await this.persist(normalized, reply);\n"
+      },
+      {
+        "offset": 14380,
+        "afterBytes": 46,
+        "beforeUtf8": "      responseBody: replyXml\n"
+      },
+      {
+        "offset": 14514,
+        "afterBytes": 32,
+        "beforeUtf8": "        : \"success\",\n"
+      },
+      {
+        "offset": 16840,
+        "afterBytes": 1780,
+        "beforeUtf8": "  private async persist(\n    callback: NormalizedWechatCallback,\n    reply: Record<string, unknown>,\n  ): Promise<{\n    eventId: number;\n    outboxId: number;\n    replayKey: string;\n    duplicate: boolean;\n    reply: Record<string, unknown>;\n  }> {\n    const canonical = canonicalNormalized(callback);\n    const [payloadHash, subjectKeyHash, eventKey] = await Promise.all([\n      wechatCallbackSha(\"SHA-256\", canonical),\n      wechatCallbackSha(\"SHA-256\", callback.subjectKey),\n      wechatCallbackSha(\n        \"SHA-256\",\n        callback.payload.msgId\n          ? `${callback.source}:${callback.appId}:msg:${callback.payload.msgId}`\n          : canonical,\n      ),\n    ]);\n"
+      },
+      {
+        "offset": 18710,
+        "afterBytes": 43,
+        "beforeUtf8": "    return withTx(this.container, async (tx) => {\n"
+      },
+      {
+        "offset": 18870,
+        "afterBytes": 519,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 21489,
+        "afterBytes": 84,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 21766,
+        "afterBytes": 151,
+        "beforeUtf8": "    });\n"
+      },
+      {
+        "offset": 22031,
+        "afterBytes": 736,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 25653,
+        "afterBytes": 883,
+        "beforeUtf8": "    if (typeof claim === \"string\" || \"kind\" in claim) return claim;\n"
+      },
+      {
+        "offset": 26594,
+        "afterBytes": 405,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 27168,
+        "afterBytes": 90,
+        "beforeUtf8": "      const prepared = await this.prepareProjection(claim.event, type);\n"
+      },
+      {
+        "offset": 28006,
+        "afterBytes": 142,
+        "beforeUtf8": "  private async claim(message: WechatCallbackOutboxMessage): Promise<ClaimedCallback | Exclude<ProcessResult, \"completed\">> {\n"
+      },
+      {
+        "offset": 28885,
+        "afterBytes": 372,
+        "beforeUtf8": "      if (outbox.status === \"COMPLETED\") return \"already-completed\";\n      if (outbox.status === \"DEAD\" || event.status === \"DEAD\") return \"dead\";\n"
+      },
+      {
+        "offset": 29459,
+        "afterBytes": 150,
+        "beforeUtf8": "      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${event.source}:${event.subjectKeyHash}`}, 0))`);\n"
+      },
+      {
+        "offset": 29769,
+        "afterBytes": 52,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 30710,
+        "afterBytes": 121,
+        "beforeUtf8": "        return \"dead\";\n"
+      },
+      {
+        "offset": 31447,
+        "afterBytes": 219,
+        "beforeUtf8": "    const rows = await withTx(this.container, (tx) => tx.select().from(wechatCallbackWatermark).where(and(\n        eq(wechatCallbackWatermark.source, event.source),\n        eq(wechatCallbackWatermark.projectionType, type),\n        eq(wechatCallbackWatermark.subjectKeyHash, event.subjectKeyHash),\n      )).limit(1));\n    return !!rows[0] && !newerThanWatermark(event, rows[0]);\n"
+      },
+      {
+        "offset": 31671,
+        "afterBytes": 1447,
+        "beforeUtf8": "  private async prepareProjection(event: WechatCallbackEvent, type: ProjectionType): Promise<PreparedProjection> {\n"
+      },
+      {
+        "offset": 33470,
+        "afterBytes": 553,
+        "beforeUtf8": "        const prepared = await new WechatAuthService(this.container, this.env)\n          .reconcileOfficialSubscriber(openid);\n"
+      },
+      {
+        "offset": 35576,
+        "afterBytes": 87,
+        "beforeUtf8": "    if (type === \"receipt\") return { receiptApplied: await this.applyReceipt(String(payload.orderNo ?? \"\")) };\n"
+      },
+      {
+        "offset": 35830,
+        "afterBytes": 246,
+        "beforeUtf8": "    if (!uid || !ticket) return;\n"
+      },
+      {
+        "offset": 37290,
+        "afterBytes": 327,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 38442,
+        "afterBytes": 25,
+        "beforeUtf8": "      profile: event.source === \"mini\" ? \"routine\" : \"wechat\",\n"
+      },
+      {
+        "offset": 38866,
+        "afterBytes": 246,
+        "beforeUtf8": "  private async applyReceipt(providerOrderNo: string): Promise<boolean> {\n"
+      },
+      {
+        "offset": 40498,
+        "afterBytes": 58,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 40605,
+        "afterBytes": 80,
+        "beforeUtf8": "      const watermarks = await tx.select().from(wechatCallbackWatermark).where(and(\n        eq(wechatCallbackWatermark.source, claim.event.source),\n        eq(wechatCallbackWatermark.projectionType, type),\n        eq(wechatCallbackWatermark.subjectKeyHash, claim.event.subjectKeyHash),\n      )).limit(1).for(\"update\");\n      const watermark = watermarks[0];\n"
+      },
+      {
+        "offset": 41606,
+        "afterBytes": 33,
+        "beforeUtf8": "          subjectKeyHash: claim.event.subjectKeyHash,\n"
+      },
+      {
+        "offset": 43752,
+        "afterBytes": 185,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 44042,
+        "afterBytes": 415,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 44532,
+        "afterBytes": 66,
+        "beforeUtf8": "        subscribeTime: subscribe ? profile?.subscribeTime ?? event.eventTime : 0,\n"
+      },
+      {
+        "offset": 44622,
+        "afterBytes": 68,
+        "beforeUtf8": "          unionid: profile.unionid,\n"
+      },
+      {
+        "offset": 44953,
+        "afterBytes": 487,
+        "beforeUtf8": "      }).where(and(eq(wechatUser.openid, openid), eq(wechatUser.userType, \"wechat\"), eq(wechatUser.isDel, 0)))\n"
+      },
+      {
+        "offset": 45483,
+        "afterBytes": 103,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 48790,
+        "afterBytes": 151,
+        "beforeUtf8": ""
+      }
+    ],
+    "appOriginal": {
+      "current": {
+        "bytes": 40364,
+        "sha256": "8d6f615e775abf7f16dc7f04357d9415aecba35339b437653833365f4637a3b1",
+        "gitBlobSha1": "b42d07a956cc0d9393c49111d0e2b3d978b1a9a9"
+      },
+      "predecessor": {
+        "bytes": 41664,
+        "sha256": "8c268bc238d98d9fdae73d71969f03713c69db716f08c995e00696a21747caad",
+        "gitBlobSha1": "1839e7be302e0f8ae2fa69079e070a0fe7a20218"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1457,
+          "afterBytes": 0,
+          "beforeUtf8": "import { readOfficialAccountCallbackConfig } from './OfficialAccountRuntimeConfig';\n"
+        },
+        {
+          "offset": 1659,
+          "afterBytes": 0,
+          "beforeUtf8": "  verifyWechatPlainSignature,\n"
+        },
+        {
+          "offset": 1707,
+          "afterBytes": 0,
+          "beforeUtf8": "  wechatXmlText,\n"
+        },
+        {
+          "offset": 2177,
+          "afterBytes": 0,
+          "beforeUtf8": "  mode: 0 | 1 | 2;\n"
+        },
+        {
+          "offset": 7286,
+          "afterBytes": 463,
+          "beforeUtf8": "    if (source === 'official') return readOfficialAccountCallbackConfig(this.container, this.env);\n    const appId = await new SystemConfigService(this.container, this.env).get('routine_appId');\n    const token = this.env.WECHAT_MINI_CALLBACK_TOKEN ?? '';\n    const aesKey = this.env.WECHAT_MINI_CALLBACK_AES_KEY ?? '';\n"
+        },
+        {
+          "offset": 7886,
+          "afterBytes": 37,
+          "beforeUtf8": "    return { appId, token, aesKey, mode: 2 };\n"
+        },
+        {
+          "offset": 8866,
+          "afterBytes": 0,
+          "beforeUtf8": "    return this.receiveNormalized(source, plaintext, config, true);\n  }\n\n  /** Official-account opt-in database modes. Mini callbacks continue through\n   * receiveEncrypted and their independent deployment-only credentials. */\n  async receiveOfficial(query: WechatCallbackQuery, outerXml: string): Promise<ReceiveResult> {\n    const config = await this.config('official');\n    const hasEncrypted = wechatXmlText(outerXml, 'Encrypt') !== null || Boolean(query.msgSignature);\n    if (config.mode === 2 || hasEncrypted) {\n      if (config.mode === 0) throw new Error('wechat_callback_plain_mode_required');\n      if (!query.msgSignature) throw new Error('wechat_callback_encrypted_mode_required');\n      const encrypted = wechatEncryptedXmlValue(outerXml);\n      await verifyWechatEncryptedSignature(query, encrypted, config.token);\n      return this.receiveNormalized('official', decryptWechatCallback(encrypted, config.aesKey, config.appId), config, true);\n    }\n    await verifyWechatPlainSignature(query, config.token);\n    return this.receiveNormalized('official', outerXml, config, false);\n  }\n\n  private async receiveNormalized(source: WechatCallbackSource, plaintext: string, config: CallbackConfig, encryptedReply: boolean): Promise<ReceiveResult> {\n"
+        },
+        {
+          "offset": 9309,
+          "afterBytes": 29,
+          "beforeUtf8": "      responseBody: replyXml ? encryptedReply\n"
+        },
+        {
+          "offset": 9426,
+          "afterBytes": 21,
+          "beforeUtf8": "        : replyXml : \"success\",\n"
+        }
+      ]
+    }
+  },
+  {
+    "index": 3765,
+    "chunkStart": 3744,
+    "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 14315,
+      "sha256": "9326581bd3c1f6ffb61ffe701ed2f92e04b628223373e6efdf38865a4655860b",
+      "gitBlobSha1": "ea3493574e318b99206093d9a9952b34de4f9396"
+    },
+    "file": "workers-ts/src/services/wechat/WechatNotificationProvider.ts",
+    "current": {
+      "bytes": 14444,
+      "sha256": "b399d1124a2b9b7df3477e05b7fa66bf4a6b58fa44341952e1afc6b270399991",
+      "gitBlobSha1": "3cf11136c4f32ea1c8c06fd6409e9085be315b39"
+    },
+    "predecessor": {
+      "bytes": 9600,
+      "sha256": "e8ae0876a984d54b438379b32ba9bec517123989d1e5b0e2c2f01904f34cb30a",
+      "gitBlobSha1": "94d4d41bed659e8fa5622ebffa1448d0be0e4e94"
+    },
+    "inverseEdits": [
+      {
+        "offset": 165,
+        "afterBytes": 39,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 230,
+        "afterBytes": 142,
+        "beforeUtf8": "import { SystemConfigService } from \"@/services/system/SystemConfigService\";\n"
+      },
+      {
+        "offset": 437,
+        "afterBytes": 292,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2928,
+        "afterBytes": 0,
+        "beforeUtf8": "function maskedContact(value: string): string {\n  return value.length >= 7 ? `${value.slice(0, 3)}****${value.slice(7)}` : value;\n}\n\n"
+      },
+      {
+        "offset": 3187,
+        "afterBytes": 86,
+        "beforeUtf8": "    payload: WechatTemplateNotificationPayload,\n"
+      },
+      {
+        "offset": 3360,
+        "afterBytes": 77,
+        "beforeUtf8": "    const data = await this.postWithToken(\"official\", \"cgi-bin/message/template/send\", {\n"
+      },
+      {
+        "offset": 3967,
+        "afterBytes": 649,
+        "beforeUtf8": "    await this.postWithToken(\"routine\", \"cgi-bin/message/subscribe/send\", {\n"
+      },
+      {
+        "offset": 4924,
+        "afterBytes": 70,
+        "beforeUtf8": "    openid: string,\n    payload: WechatShippingNotificationPayload,\n"
+      },
+      {
+        "offset": 5081,
+        "afterBytes": 420,
+        "beforeUtf8": "    const merchantId = (await new SystemConfigService(this.container, this.env)\n      .get(\"pay_weixin_mchid\")).trim();\n    if (!merchantId) throw new WechatProviderConfigurationError(\"微信商户号尚未配置\");\n    const expressCompany = payload.logisticsType === 1\n      ? await this.deliveryId(payload.expressCompanyName)\n      : \"\";\n    const body: Record<string, unknown> = {\n      order_key: {\n        order_number_type: 2,\n        mchid: merchantId,\n        transaction_id: payload.transactionId,\n      },\n      logistics_type: payload.logisticsType,\n      delivery_mode: payload.deliveryMode,\n      upload_time: new Date().toISOString(),\n      payer: { openid },\n      shipping_list: [{\n        tracking_no: payload.trackingNumber,\n        express_company: expressCompany,\n        item_desc: payload.itemDescription,\n        contact: payload.receiverContact\n          ? { receiver_contact: maskedContact(payload.receiverContact) }\n          : {},\n      }],\n    };\n    if (payload.deliveryMode === 2) body.is_all_delivered = payload.isAllDelivered;\n    await this.postWithToken(\"routine\", \"wxa/sec/order/upload_shipping_info\", body);\n    return { providerReference: \"\", requestId: \"\", responseCode: \"0\" };\n"
+      },
+      {
+        "offset": 5506,
+        "afterBytes": 303,
+        "beforeUtf8": "  private async deliveryId(companyName: string): Promise<string> {\n    const { appId } = await this.credentials(\"routine\");\n    const cacheKey = `wechat_shipping_delivery_list:${appId}`;\n    let mapping = await cacheGet<Record<string, string>>(cacheKey, this.env);\n    if (!mapping) {\n      const data = await this.postWithToken(\n        \"routine\",\n        \"cgi-bin/express/delivery/open_msg/get_delivery_list\",\n        {},\n      );\n      mapping = {};\n      for (const item of data.delivery_list ?? []) {\n        const name = item.delivery_name?.trim() ?? \"\";\n        const id = item.delivery_id?.trim() ?? \"\";\n        if (name && id) mapping[name] = id;\n      }\n      await cacheSet(cacheKey, mapping, this.env, 6 * 3_600);\n"
+      },
+      {
+        "offset": 5815,
+        "afterBytes": 5374,
+        "beforeUtf8": "    return mapping[companyName] ?? \"ZTO\";\n"
+      },
+      {
+        "offset": 11225,
+        "afterBytes": 0,
+        "beforeUtf8": "    type: \"official\" | \"routine\",\n"
+      },
+      {
+        "offset": 11309,
+        "afterBytes": 112,
+        "beforeUtf8": "    let token = await this.accessToken(type);\n"
+      },
+      {
+        "offset": 11632,
+        "afterBytes": 328,
+        "beforeUtf8": "      await cacheDelete(await this.tokenCacheKey(type), this.env);\n      token = await this.accessToken(type, true);\n"
+      },
+      {
+        "offset": 12752,
+        "afterBytes": 249,
+        "beforeUtf8": "  private async accessToken(type: \"official\" | \"routine\", force = false): Promise<string> {\n    const credentials = await this.credentials(type);\n    const cacheKey = await this.tokenCacheKey(type, credentials.appId);\n"
+      },
+      {
+        "offset": 13864,
+        "afterBytes": 567,
+        "beforeUtf8": "  private async credentials(type: \"official\" | \"routine\") {\n    const config = new SystemConfigService(this.container, this.env);\n    const appIdKey = type === \"official\" ? \"wechat_appid\" : \"routine_appId\";\n    const secretKey = type === \"official\" ? \"wechat_appsecret\" : \"routine_appsecret\";\n    const values = await config.getMany([appIdKey, secretKey]);\n    const appId = values[appIdKey]?.trim() ?? \"\";\n    const secret = values[secretKey]?.trim() ?? \"\";\n    if (!appId || !secret) {\n      throw new WechatProviderConfigurationError(\n        type === \"official\" ? \"公众号 AppID 或 AppSecret 尚未配置\" : \"小程序 AppID 或 AppSecret 尚未配置\",\n      );\n"
+      },
+      {
+        "offset": 14437,
+        "afterBytes": 0,
+        "beforeUtf8": "    return { appId, secret };\n"
+      },
+      {
+        "offset": 14442,
+        "afterBytes": 0,
+        "beforeUtf8": "  private async tokenCacheKey(type: \"official\" | \"routine\", appId?: string): Promise<string> {\n    if (type === \"official\") return \"wechat_access_token\";\n    const resolved = appId ?? (await this.credentials(type)).appId;\n    return `routine_access_token:${resolved}`;\n  }\n"
+      }
+    ],
+    "appOriginal": {
+      "current": {
+        "bytes": 9600,
+        "sha256": "e8ae0876a984d54b438379b32ba9bec517123989d1e5b0e2c2f01904f34cb30a",
+        "gitBlobSha1": "94d4d41bed659e8fa5622ebffa1448d0be0e4e94"
+      },
+      "predecessor": {
+        "bytes": 10937,
+        "sha256": "3c2bfb9cdf333b3941ba75ee09762b5eb70ef75f8595e44aeae70a39fcf9d463",
+        "gitBlobSha1": "e29bc6dab0415ce9adacfce22923318bcf254679"
+      },
+      "inverseEdits": [
+        {
+          "offset": 268,
+          "afterBytes": 0,
+          "beforeUtf8": "import { readOfficialAccountCredentials, officialCredentialCacheKey, type OfficialAccountCredentials } from \"./OfficialAccountRuntimeConfig\";\n"
+        },
+        {
+          "offset": 333,
+          "afterBytes": 0,
+          "beforeUtf8": "import { ValidateException } from \"@/utils/errors\";\n"
+        },
+        {
+          "offset": 6367,
+          "afterBytes": 46,
+          "beforeUtf8": "    const official = type === 'official' ? await this.officialCredentials() : undefined;\n    let token = await this.accessToken(type, false, official);\n"
+        },
+        {
+          "offset": 6624,
+          "afterBytes": 117,
+          "beforeUtf8": "      if (official && (await this.officialCredentials()).stamp !== official.stamp) {\n        throw new WechatProviderConfigurationError('公众号账户配置已变化，请稍后重试');\n      }\n      await cacheDelete(official ? officialCredentialCacheKey(official, 'access-token') : await this.tokenCacheKey(type), this.env);\n      token = await this.accessToken(type, true, official);\n"
+        },
+        {
+          "offset": 7533,
+          "afterBytes": 218,
+          "beforeUtf8": "  private async accessToken(type: \"official\" | \"routine\", force = false, snapshot?: OfficialAccountCredentials): Promise<string> {\n    const official = type === 'official' ? snapshot ?? await this.officialCredentials() : undefined;\n    const credentials = official ?? await this.credentials(type);\n    const cacheKey = official ? officialCredentialCacheKey(official, 'access-token') : await this.tokenCacheKey(type, credentials.appId);\n"
+        },
+        {
+          "offset": 8674,
+          "afterBytes": 0,
+          "beforeUtf8": "    if (type === 'official') return this.officialCredentials();\n"
+        },
+        {
+          "offset": 8744,
+          "afterBytes": 163,
+          "beforeUtf8": "    const appIdKey = \"routine_appId\";\n    const secretKey = \"routine_appsecret\";\n"
+        },
+        {
+          "offset": 9152,
+          "afterBytes": 123,
+          "beforeUtf8": "        \"小程序 AppID 或 AppSecret 尚未配置\",\n"
+        },
+        {
+          "offset": 9325,
+          "afterBytes": 0,
+          "beforeUtf8": "  private async officialCredentials(): Promise<OfficialAccountCredentials> {\n    try {\n      return await readOfficialAccountCredentials(this.container, this.env);\n    } catch (error) {\n      // This validation occurs before HTTP (or after an explicit invalid-token\n      // rejection). Missing/oversized configuration is a known failure; SQL\n      // and transport faults retain the delivery ledger's conservative handling.\n      if (error instanceof ValidateException) {\n        throw new WechatProviderConfigurationError(error.message);\n      }\n      throw error;\n    }\n  }\n\n"
+        },
+        {
+          "offset": 9420,
+          "afterBytes": 59,
+          "beforeUtf8": "    if (type === \"official\") return officialCredentialCacheKey(await this.officialCredentials(), 'access-token');\n"
+        }
+      ]
+    }
+  }
+]

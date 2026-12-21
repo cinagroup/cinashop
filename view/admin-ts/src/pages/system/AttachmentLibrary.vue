@@ -7,6 +7,14 @@
     <el-alert v-if="!canView" type="warning" :closable="false" title="当前账号没有素材查看权限" />
     <el-alert v-else-if="!canManage" type="info" :closable="false" title="当前账号可查看素材；修改需要素材管理权限" />
     <template v-if="canView">
+      <DirectStorage v-if="canManage && auth.userInfo?.division_id === 0 && permission('storage_type.manage') && permission('storage_profile.manage')"
+        :key="'direct-' + sessionVersion" @changed="storageVersion++" />
+      <StorageInventory v-if="canManage && auth.userInfo?.division_id === 0 && permission('storage_sync.manage')"
+        :key="'sync-' + sessionVersion" @changed="storageVersion++" />
+      <StorageCreation v-if="canManage && permission('storage_create.manage')" :key="'create-' + sessionVersion" @registered="storageVersion++" />
+      <StorageProfile v-if="canManage && permission('storage_profile.manage')" :key="'profile-' + sessionVersion + '-' + storageVersion" />
+      <UploadOrigin v-if="canManage && permission('system.manage') && permission('upload_origin.manage')" :key="'origin-' + sessionVersion" :disabled="controller.locked" @changed="reload" />
+      <StorageStatus v-if="canManage && permission('storage_status.manage')" :key="sessionVersion + '-' + storageVersion" />
       <el-card shadow="never" class="toolbar-card">
         <div class="toolbar">
           <el-select :model-value="state.query.pid" :disabled="controller.locked" aria-label="当前图片分类" @change="changeCategory">
@@ -40,6 +48,7 @@
           <div class="asset-body">
             <el-checkbox v-if="canManage" :model-value="state.selected.includes(item.att_id)" :disabled="!controller.writable" :aria-label="'选择' + item.real_name" @change="toggle(item, $event)">选择</el-checkbox>
             <strong :title="item.real_name">{{ item.real_name }}</strong><span>{{ item.att_size }} · {{ item.time || '时间未知' }}</span>
+            <AttachmentDownload v-if="canView && permission('attachment_download.view')" :item="item" />
             <div v-if="canManage" class="row-actions"><el-button link :disabled="!controller.writable" @click="controller.openRename(item)">重命名</el-button><el-button type="danger" link :disabled="!controller.writable" @click="controller.remove(item)">删除</el-button></div>
           </div>
         </article>
@@ -63,11 +72,19 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import type { UploadRequestOptions } from 'element-plus';
 import { ElMessageBox } from 'element-plus';
+import DirectStorage from '@/components/DirectStorage.vue';
+import AttachmentDownload from '@/components/AttachmentDownload.vue';
+import StorageInventory from '@/components/StorageInventory.vue';
+import StorageCreation from '@/components/StorageCreation.vue';
+import StorageProfile from '@/components/StorageProfile.vue';
+import UploadOrigin from '@/components/UploadOrigin.vue';
+import StorageStatus from '@/components/StorageStatus.vue';
 import { useAuthStore } from '@/stores/auth';
 import { getAdminSession, getToken } from '@/utils/auth';
 import { apiAttachmentCategories, apiAttachmentCategoryCreate, apiAttachmentDelete, apiAttachmentList, apiAttachmentMove, apiAttachmentRename, apiAttachmentStorage, apiAttachmentUpload, type AttachmentItem } from '@/api/attachment';
 import { AttachmentLibraryController, attachmentPreview } from '@/utils/attachmentLibrary';
 
+const storageVersion = ref(0);
 const auth = useAuthStore(), sessionVersion = ref(0), searchName = ref(''), categoryDialog = ref(false), categoryName = ref('');
 let alive = false, syncing = false, stored = localStorage.getItem('admin_session'), storageAbort: AbortController | null = null;
 const identity = computed(() => `${auth.token}:${auth.userInfo?.id ?? 0}:${auth.userInfo?.level ?? ''}:${auth.uniqueAuth.join(',')}`);

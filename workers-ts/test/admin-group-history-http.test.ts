@@ -87,8 +87,9 @@ it.each(groups)('isolates $domain from other groups, generic roles, writes and e
     expect((await get(`${target}&config_name=${foreign.config}`, access(g.grant))).status).toBe(400);
   }
   for (const [verb, suffix] of [['POST', ''], ['PUT', '/1'], ['DELETE', '/1'], ['GET', '/1'], ['GET', '/create']])
-    expect(requiredAdminPermission(verb, url + suffix)).toBe(g.domain === 'order' && !(verb === 'GET' && suffix === '/1')
-      ? 'order_images.manage' : null);
+    expect(requiredAdminPermission(verb, url + suffix)).toBe(verb === 'GET' && suffix === '/1' ? null
+      : g.domain === 'seckill' ? 'seckill_group.manage' : g.domain === 'usermenu' ? 'user_menu_group.manage'
+        : ['order', 'poster'].includes(g.domain) ? `${g.domain}_images.manage` : null);
 });
 
 it('retains the historic merchant link without granting access to arbitrary targets', async () => {
@@ -118,7 +119,7 @@ it('refuses unreviewed and duplicate header fields without exposing their values
 
 it('rejects malformed queries, duplicated definitions, unsafe media and stale permissions', async () => {
   const url = path('order'), role = access('order.view');
-  for (const query of ['', 'gid=01', 'gid=11&gid=11', 'gid=11&status=2', 'gid=11&limit=101', 'gid=11&supplier_id=1'])
+  for (const query of ['', 'gid=01', 'gid=11&gid=11', 'gid=11&status=2', 'gid=11&config_name=', 'gid=11&limit=101', 'gid=11&supplier_id=1'])
     expect((await get(`${url}?${query}`, role)).status).toBe(400);
   await f.db.insert(systemGroup).values({ id: 99, configName: ' ORDER_DETAILS_IMAGES ' });
   try { expect((await get(url + '?gid=11', role)).status).toBe(404); }

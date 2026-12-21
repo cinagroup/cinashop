@@ -31,7 +31,7 @@ import { MAX_WECHAT_LIVE_MEDIA_REFERENCES, publicWechatLivePictures, type Wechat
 const INVALID_TOKEN_CODES = new Set([40001, 40014, 42001]);
 const MAX_WECHAT_JSON_BYTES = 512 * 1024;
 const ROOM_SYNC_PAGE_SIZE = 50;
-const GOODS_SYNC_PAGE_SIZE = 50;
+const GOODS_SYNC_PAGE_SIZE = 20;
 const ANCHOR_SYNC_PAGE_SIZE = 30;
 const LIVE_SYNC_LOCK = 7_404_001;
 const LIVE_ADMIN_LOCK = 7_404_002;
@@ -360,23 +360,20 @@ class WechatLiveApiClient {
 
   async goodsStatuses(goodsIds: number[], credentials: RoutineCredentials): Promise<RemoteLiveGoodsStatus[]> {
     if (!goodsIds.length) return [];
-    const query = new URLSearchParams();
-    for (const goodsId of goodsIds) query.append("goods_ids[]", String(goodsId));
+    const requested = new Set(goodsIds);
     const data = await this.request("wxa/business/getgoodswarehouse", {
-      method: "GET",
-      query,
+      method: "POST",
+      body: { goods_ids: [...requested] },
     }, credentials);
-    const raw = Array.isArray(data.goods)
-      ? data.goods
-      : Array.isArray(data.goods_list)
-        ? data.goods_list
-        : [];
-    return raw.flatMap((value): RemoteLiveGoodsStatus[] => {
-      if (!isRecord(value)) return [];
-      const goodsId = safeInteger(value.goods_id);
-      const auditStatus = safeInteger(value.audit_status, -1);
-      if (goodsId <= 0 || auditStatus < 0) return [];
-      return [{ goodsId, auditStatus }];
+    const raw = data.goods ?? data.goods_list;
+    if (!Array.isArray(raw) || raw.length > requested.size || ("goods" in data && "goods_list" in data)
+      || ("errcode" in data && data.errcode !== 0))
+      throw new WechatLiveApiError(502, "微信直播商品状态列表无效");
+    return raw.map((value): RemoteLiveGoodsStatus => {
+      if (!isRecord(value) || typeof value.goods_id !== "number" || !requested.delete(value.goods_id)
+        || typeof value.audit_status !== "number" || ![0, 1, 2, 3].includes(value.audit_status))
+        throw new WechatLiveApiError(502, "微信直播商品状态与查询不符");
+      return { goodsId: value.goods_id, auditStatus: value.audit_status };
     });
   }
 
@@ -442,6 +439,7 @@ class WechatLiveApiClient {
     options.query?.forEach((value, key) => url.searchParams.append(key, value));
     const response = await this.fetcher(url, {
       method: options.method,
+      redirect: "error",
       headers: options.method === "POST" ? { "Content-Type": "application/json" } : undefined,
       body: options.method === "POST" ? JSON.stringify(options.body ?? {}) : undefined,
       signal: AbortSignal.timeout(WECHAT_FETCH_TIMEOUT_MS),
@@ -1056,11 +1054,12 @@ export class WechatLiveService {
 
   private async syncGoodsFromSource(message: ScheduledMaintenanceMessage, credentials: RoutineCredentials): Promise<Record<string, unknown>> {
     const candidates = await this.container.db
-      .select({ id: liveGoods.id, goodsId: liveGoods.goodsId })
+      .select({ id: liveGoods.id, goodsId: liveGoods.goodsId, status: liveGoods.auditStatus, version: sql<string>`xmin::text` })
       .from(liveGoods)
       .where(and(
         gt(liveGoods.id, message.cursor),
         gt(liveGoods.goodsId, 0),
+        eq(liveGoods.isDel, 0),
         inArray(liveGoods.auditStatus, [0, 1]),
       ))
       .orderBy(asc(liveGoods.id))
@@ -1069,11 +1068,16 @@ export class WechatLiveService {
     let updated = 0;
     await withRoutineCredentials(this.container, this.env, credentials.stamp, async ({ db: tx }) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${LIVE_SYNC_LOCK}, 2)`);
-      for (const status of statuses) {
+      const remote = new Map(statuses.map(row => [row.goodsId, row.auditStatus]));
+      for (const row of candidates) {
+        const auditStatus = remote.get(row.goodsId);
+        if (auditStatus === undefined || auditStatus === row.status) continue;
+        // A delayed read must not overwrite a withdrawal, resubmission or deletion.
         const changed = await tx
           .update(liveGoods)
-          .set({ auditStatus: status.auditStatus })
-          .where(eq(liveGoods.goodsId, status.goodsId))
+          .set({ auditStatus })
+          .where(and(eq(liveGoods.id, row.id), eq(liveGoods.goodsId, row.goodsId), eq(liveGoods.isDel, 0),
+            eq(liveGoods.auditStatus, row.status), sql`xmin::text=${row.version}`))
           .returning({ id: liveGoods.id });
         updated += changed.length;
       }

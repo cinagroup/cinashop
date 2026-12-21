@@ -1,8 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { sql } from "drizzle-orm";
+import { createContainerFromDb, type DbClient } from "@/lib/di";
+import { SupplierProductManagementService } from "@/services/supplier/SupplierProductManagementService";
+import { financeMemoryPostgres } from "./helpers/financePostgres";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import {
-  storeProductAttrValue,
+  storeProduct, storeProductAttr, storeProductAttrValue, storeProductRelation, storeProductDescription,
+  storeProductCoupon, storeCouponIssue, systemConfig, systemAttachment,
   storeProductSkuRetirementLog,
 } from "@/models/schema";
 import {
@@ -167,7 +172,9 @@ describe("controlled product SKU retirement", () => {
     expect(retirement).toContain("当前阶段仅支持实物、卡密或手工虚拟商品SKU退役");
     expect(retirement).toContain("/supplierapi/product/product/sku/${action}");
     expect(supplierProducts).toContain("await replaceProductSkuEditor(tx");
-    expect(supplierProducts).toContain("loadProductSkuEditor(this.container.db");
+    const detail = supplierProducts.slice(supplierProducts.indexOf("  async productDetail("), supplierProducts.indexOf("  async recycleProduct("));
+    expect(detail).toContain("loadProductSkuEditor(tx, productId, product.specType)");
+    expect(detail).not.toContain("this.container.db");
     expect(supplierProducts).not.toContain("tx.delete(storeProductAttrValue)");
     expect(supplierProducts).not.toContain("商品存在受控退役SKU");
     expect(api).toContain('url: "/product/product/sku/retire"');
@@ -177,6 +184,47 @@ describe("controlled product SKU retirement", () => {
     expect(page).toContain("恢复选中SKU");
     expect(page).toContain("if (!result.verified)");
   });
+
+  it("reads owned active and retired SKUs in the same read-only snapshot as their product", async () => {
+    const f = await financeMemoryPostgres([storeProduct, storeProductAttr, storeProductAttrValue,
+      storeProductRelation, storeProductDescription, storeProductCoupon, storeCouponIssue, systemConfig, systemAttachment]);
+    try {
+      await f.db.insert(storeProduct).values([
+        { id: 41, type: 2, relationId: 20, specType: 1, storeName: "自营商品" },
+        { id: 42, type: 2, relationId: 30, specType: 1, storeName: "其他供应商" },
+        { id: 43, type: 2, relationId: 20, isDel: 1, storeName: "已删除" },
+      ]);
+      await f.db.insert(storeProductAttr).values({ productId: 41, type: 0, attrName: "颜色", attrValues: "蓝,绿" });
+      await f.db.insert(storeProductAttrValue).values([
+        { id: 101, productId: 41, type: 0, unique: "active01", suk: "蓝", stock: 5 },
+        { id: 102, productId: 41, type: 0, unique: "retire01", suk: "绿", isRetired: 1, sales: 8 },
+        { id: 103, productId: 41, type: 3, unique: "pink0001", suk: "蓝", isRetired: 1 },
+        { id: 104, productId: 42, type: 0, unique: "other001", suk: "绿", isRetired: 1 },
+      ]);
+      let snapshots = 0;
+      const guarded = new Proxy(f.db, {
+        get(target, property, receiver) {
+          if (property === "transaction") return (read: (tx: DbClient) => Promise<unknown>) =>
+            target.transaction(async tx => {
+              snapshots++;
+              const result = await read(tx as unknown as DbClient);
+              const [mode] = await tx.execute(sql`SELECT current_setting('transaction_read_only') AS ro,
+                current_setting('transaction_isolation') AS isolation`);
+              expect(mode).toMatchObject({ ro: "on", isolation: "repeatable read" });
+              return result;
+            });
+          if (["select", "execute", "query", "$client"].includes(String(property))) throw Error("read outside transaction");
+          return Reflect.get(target, property, receiver);
+        },
+      });
+      const service = new SupplierProductManagementService(createContainerFromDb(guarded));
+      const detail = await service.productDetail(20, 41);
+      expect(snapshots).toBe(1);
+      expect(detail.attrs).toEqual([expect.objectContaining({ id: 101, unique: "active01", detail: { 颜色: "蓝" }, stock: 5, is_retired: 0 })]);
+      expect(detail.retired_attrs).toEqual([expect.objectContaining({ id: 102, unique: "retire01", detail: { 颜色: "绿" }, sales: 8, is_retired: 1 })]);
+      for (const id of [42, 43]) await expect(service.productDetail(20, id)).rejects.toThrow("商品不存在或不属于当前供应商");
+    } finally { await f.close(); }
+  }, 30000);
 
   it("keeps the production audit and migration bounded, authenticated, idempotent, and self-cleaning", () => {
     const worker = readFileSync(

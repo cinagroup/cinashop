@@ -60,7 +60,7 @@ const flush = async () => {
 
 function login(permissions = ["log.view"], token = "log-token-a", id = 20) {
   storage.set("admin_token", token);
-  storage.set("admin_session", JSON.stringify({ userInfo: { id, account: "operator", level: 1, roles: "" }, menus: [], uniqueAuth: permissions }));
+  storage.set("admin_session", JSON.stringify({ userInfo: { id, account: "operator", level: 1, division_id: 0, roles: "" }, menus: [], uniqueAuth: permissions }));
 }
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -182,4 +182,46 @@ it("clears and aborts both requests when the page unmounts", async () => {
   expect(fixture.view.list.value).toEqual([]);
   expect(fixture.view.admins.value).toEqual([]);
   expect(runtime.messages.state.errors).toEqual([]);
+});
+
+it("requires confirmation, retries only the original archive and clears the receipt on session change", async () => {
+  const prompt = vi.fn().mockReturnValueOnce(null).mockReturnValue("确认归档90天前的平台旧操作日志");
+  Object.assign(browser, { prompt });
+  const viewer = await mount();
+  try {
+    await viewer.view.archive();
+    expect(prompt).not.toHaveBeenCalled();
+    expect(viewer.calls).toHaveLength(2);
+  } finally { viewer.close(); }
+  const path = "/system/refresh_cache/log";
+  let n = 0;
+  const f = await mount(["system_log_archive.manage","log.view","system.manage"], config => {
+    if (config.url !== path) return config.url === "/log/admin-options" ? { info: [] } : response(1);
+    const id = config.headers["Idempotency-Key"];
+    return { request_id: ++n === 1 ? "wrong" : id, cleared: 200, more: true, replayed: true };
+  });
+  try {
+    await f.view.archive();
+    expect(f.calls).toHaveLength(2);
+    await f.view.archive();
+    const key = f.view.pendingArchive.value;
+    expect(key).toMatch(/^[a-f0-9-]{36}$/);
+    expect(f.view.archiveMessage.value).toContain(key);
+    expect(f.calls).toHaveLength(3);
+    await f.view.archive();
+    expect(f.calls).toHaveLength(5);
+    expect(f.view.archiveMessage.value).toContain("已归档 200 条");
+    expect(f.view.archiveMessage.value).toContain("再次确认");
+    expect(f.view.pendingArchive.value).toBe("");
+    for (const req of f.calls.slice(2,4)) {
+      expect(req.method).toBe("get");
+      expect(req.url).toBe(path);
+      expect(req.headers["Idempotency-Key"]).toBe(key);
+      expect(req.headers["X-Admin-Confirmed"]).toBe("archive-platform-logs:90:200:" + key);
+    }
+    login(["log.view"],"replacement",30);
+    browser.dispatchEvent(new Event("admin-session-changed"));
+    expect(f.view.archiveMessage.value).toBe("");
+    expect(f.view.canArchive.value).toBe(false);
+  } finally { f.close(); }
 });

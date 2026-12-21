@@ -61,6 +61,12 @@
         <el-button v-if="canManage" type="primary" @click="$router.push('/product/create')">
           添加商品
         </el-button>
+        <ProductRecycleClear v-if="query.type === 6 && canAdjustStock && permission('product_purge.manage') && permission('product_recycle_clear.manage')"
+          :context-key="stockContext" @saved="stockSaved" />
+        <ProductErpImport v-if="canManage && erpEnabled === true && permission('erp.connection.manage') && permission('attachment.view') && permission('product_erp_import.manage')"
+          :options="filterOptions.categories" :context-key="stockContext" @saved="stockSaved" />
+        <ProductCrawl v-if="canCrawl" :options="filterOptions.categories" :erp-enabled="erpEnabled"
+          :can-save="permission('product_collect_save.manage')" :can-browse="permission('attachment.view')" @saved="stockSaved" />
       </div>
 
       <div v-if="canMutateState" class="batch-toolbar">
@@ -123,6 +129,9 @@
               {{ row.is_show === 1 ? "下架" : "上架" }}
             </el-button>
             <el-button v-if="canManage && [0,1].includes(row.is_del)" link :type="row.is_del === 1 ? 'primary' : 'danger'" @click="openRecycle(row)">{{ row.is_del === 1 ? '恢复' : '移入回收站' }}</el-button>
+            <ProductPurge v-if="canAdjustStock && permission('product_purge.manage') && row.is_del === 1 &&
+              row.is_show === 0 && row.type === 0 && row.relation_id === 0 && row.product_type === 0"
+              :row="row" :context-key="stockContext" @saved="stockSaved" />
             <el-button v-if="canManage && query.type === 0" link type="primary" @click="openModeration(row, 'verify')">审核</el-button>
             <el-button v-if="canManage && row.is_verify === 1 && row.is_del === 0" link type="danger" @click="openModeration(row, 'remove')">强制下架</el-button>
             <el-button v-if="canReplyView" link type="primary" @click="viewReplies(row)">查看评价</el-button>
@@ -256,8 +265,12 @@ import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from "vue"
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { getToken, getAdminSession } from "@/utils/auth";
+import ProductCrawl from '@/components/ProductCrawl.vue';
 import ProductStockDialog from './ProductStockDialog.vue';
 import ProductRecycleDialog from './ProductRecycleDialog.vue';
+import ProductErpImport from '@/components/ProductErpImport.vue';
+import ProductRecycleClear from '@/components/ProductRecycleClear.vue';
+import ProductPurge from '@/components/ProductPurge.vue';
 import ProductModerationDialog from './ProductModerationDialog.vue';
 import type { ProductModerationMode } from '@/api/productModeration';
 import { apiAdminStockErpEnabled } from '@/api/productStock';
@@ -296,6 +309,8 @@ function permission(key: string): boolean {
     (auth.userInfo.level === 0 || auth.uniqueAuth.includes(key) && session.uniqueAuth.includes(key));
 }
 const canView = computed(() => permission("product.view")), canManage = computed(() => canView.value && permission("product.manage"));
+const canCrawl = computed(() => canManage.value && permission('product_collect.manage')
+  && permission('product_copy_config.view') && (permission('config.view') || permission('config.manage')));
 const canReplyView = computed(() => canView.value && (permission("reply.view") || permission("reply.manage")));
 const canMutateState = computed(() => canManage.value && [1, 2].includes(Number(query.type)));
 function copyProduct(row: AdminProductCatalogItem): void {

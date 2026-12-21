@@ -34,7 +34,7 @@
 
 ## 保留项目
 
-后续更新：第 2 项四组已按[固定组历史读取合同](admin-group-history.md)接入列表和表头，以下历史说明保留，未据此开放写操作。
+第六十六批依据[固定配置组合同](admin-group-history.md)接入四组的列表和表头，以及订单详情图片的维护。以下为首次调查时的判断。
 
 1. **明确空方法**。组合数据合同第 32 行记录 `SystemGroupData.read($id)` 原为空方法。六个同目标的裸 GET `/setting/{group,sign,seckill,order,usermenu,poster}_data/:id` 不接成现代详情。带 `/edit` 的表单另有独立依据。
 2. **缺少固定组与授权证据**。`audit/admin-frontend-inventory-current.json` 记录订单详情动态图、个人中心菜单和分销海报页面，但标题不能确定对应写入组及字段。现有个人中心整体保存同时覆盖 `member`、`routine_my_menus` 和 `routine_my_banner`。海报读取还区分 `spread_banner` 与 `routine_spread_banner` 回退。秒杀时段现行存于 `store_seckill_time`。尚不能据此把四个通用别名指向这些表或开放整组编辑。`/setting/group_all` 的通用组目录也不能缩成六组运营图片后宣称完整。

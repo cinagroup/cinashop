@@ -75,8 +75,14 @@ function runtime(options={}){
    if(name.startsWith('@/'))return load(path.join(root,name.slice(2)));if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name));return require(name);
   },exports,window,localStorage,StorageEvent,cryptoPort);
   if(file.endsWith('/utils/request.ts'))exports.default.defaults.adapter=async config=>{
-   const call={method:String(config.method).toUpperCase(),url:config.url,body:config.data?typeof config.data==='string'?JSON.parse(config.data):copy(config.data):undefined,signal:config.signal,headers:config.headers?.toJSON?.()??config.headers,actor_id:actor.userInfo?.id,params:config.params};io.push(call);
-   const result=await(options.send?options.send(call,()=>answer(call)):answer(call));
+   const call={method:String(config.method).toUpperCase(),url:config.url,body:config.data?typeof config.data==='string'?JSON.parse(config.data):copy(config.data):undefined,signal:config.signal,headers:config.headers?.toJSON?.()??config.headers,actor_id:actor.userInfo?.id,params:config.params};
+   let result;
+   if(options.storeLogin && call.method==='GET' && /^\/store\/store\/login\/[1-9]\d*$/.test(call.url)){
+    result=await options.storeLogin(call);
+   }else{
+    io.push(call);
+    result=await(options.send?options.send(call,()=>answer(call)):answer(call));
+   }
    const response={status:result.httpStatus??200,statusText:'local transport',headers:{},config,data:{status:result.status??200,msg:result.msg??'ok',data:result.data}};
    if(response.status>=400)throw new axios.AxiosError(response.data.msg,'ERR_BAD_RESPONSE',config,null,response);
    return response;

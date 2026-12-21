@@ -1,0 +1,446 @@
+[
+  {
+    "index": 2535,
+    "chunkStart": 2528,
+    "chunkEntriesSha256": "3a5623152081bee0a9700015dbc6855cf0ac4c001a5affc4b33528a30c9e6902",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 7470,
+      "sha256": "b09bdc3046dd395f1d8c50066cbd6bde1f3be78f40935674263711da6376deb5",
+      "gitBlobSha1": "79b40ca071f1e5639ac74ba0cf928037b3dd1f8c"
+    },
+    "file": "workers-ts/src/dao/product/StoreProductDao.ts",
+    "current": {
+      "bytes": 7470,
+      "sha256": "b09bdc3046dd395f1d8c50066cbd6bde1f3be78f40935674263711da6376deb5",
+      "gitBlobSha1": "79b40ca071f1e5639ac74ba0cf928037b3dd1f8c"
+    },
+    "predecessor": {
+      "bytes": 7275,
+      "sha256": "26078d8582c8b5b2ba3646ed16c2c1fc5613b22e6c0ae7507279ba13abba3512",
+      "gitBlobSha1": "b6000854fc5d5dd5d518cd144255d12c9ec7dea3"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1422,
+        "afterBytes": 106,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5391,
+        "afterBytes": 118,
+        "beforeUtf8": "    q = q.orderBy(orderSQL);\n"
+      }
+    ]
+  },
+  {
+    "index": 2547,
+    "chunkStart": 2528,
+    "chunkEntriesSha256": "3a5623152081bee0a9700015dbc6855cf0ac4c001a5affc4b33528a30c9e6902",
+    "predecessorCommit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+    "predecessorTree": "1d5591a680c513774299498902a6cf4422f84157",
+    "checkpoint": {
+      "bytes": 25170,
+      "sha256": "81ced69ea1cae1c3d386daed2e041b17a976f145bff15bfcad47f804d80e4aa0",
+      "gitBlobSha1": "f248c2005086b1b825f9fe27981fa48343a66f95"
+    },
+    "file": "workers-ts/src/env.ts",
+    "current": {
+      "bytes": 27901,
+      "sha256": "1b7652c31eace5129cdbfb35ea55862c6242800d3e4f634adfab06b8236cdd29",
+      "gitBlobSha1": "4a0ff2c41bb18bba3035e64073343b383d2deef5"
+    },
+    "predecessor": {
+      "bytes": 25170,
+      "sha256": "81ced69ea1cae1c3d386daed2e041b17a976f145bff15bfcad47f804d80e4aa0",
+      "gitBlobSha1": "f248c2005086b1b825f9fe27981fa48343a66f95"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 437,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 521,
+        "afterBytes": 139,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 850,
+        "afterBytes": 90,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2501,
+        "afterBytes": 720,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4327,
+        "afterBytes": 756,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5990,
+        "afterBytes": 203,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 13516,
+        "afterBytes": 122,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 23091,
+        "afterBytes": 264,
+        "beforeUtf8": ""
+      }
+    ],
+    "appOriginal": {
+      "current": {
+        "bytes": 25170,
+        "sha256": "81ced69ea1cae1c3d386daed2e041b17a976f145bff15bfcad47f804d80e4aa0",
+        "gitBlobSha1": "f248c2005086b1b825f9fe27981fa48343a66f95"
+      },
+      "predecessor": {
+        "bytes": 23585,
+        "sha256": "d6036bf1c79dc82d965dbee35d3aa9986a90d046a92a88d7e8ad235b85e2310c",
+        "gitBlobSha1": "2bfe785997716a047769202272313a835ac3c6e2"
+      },
+      "inverseEdits": [
+        {
+          "offset": 84,
+          "afterBytes": 190,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 936,
+          "afterBytes": 899,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 12779,
+          "afterBytes": 25,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 13300,
+          "afterBytes": 185,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 22929,
+          "afterBytes": 286,
+          "beforeUtf8": ""
+        }
+      ]
+    }
+  },
+  {
+    "index": 2549,
+    "chunkStart": 2528,
+    "chunkEntriesSha256": "3a5623152081bee0a9700015dbc6855cf0ac4c001a5affc4b33528a30c9e6902",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 19574,
+      "sha256": "e1c2a0257d9512ce79876ccf7678c3caeb463d3b95dbcc0fe1da507e7ac99b84",
+      "gitBlobSha1": "f457629920d12a3ca15cc596def5959fd30af85e"
+    },
+    "file": "workers-ts/src/lib/di.ts",
+    "current": {
+      "bytes": 19574,
+      "sha256": "e1c2a0257d9512ce79876ccf7678c3caeb463d3b95dbcc0fe1da507e7ac99b84",
+      "gitBlobSha1": "f457629920d12a3ca15cc596def5959fd30af85e"
+    },
+    "predecessor": {
+      "bytes": 10753,
+      "sha256": "2dcc293c5e1153eb679cfaa39e5237eec41409a6f200ce79b0fd1b5abc4d832c",
+      "gitBlobSha1": "532c7641392604ad0addca8b63bfde051ff81b02"
+    },
+    "inverseEdits": [
+      {
+        "offset": 2162,
+        "afterBytes": 279,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 10370,
+        "afterBytes": 8542,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 2557,
+    "chunkStart": 2528,
+    "chunkEntriesSha256": "3a5623152081bee0a9700015dbc6855cf0ac4c001a5affc4b33528a30c9e6902",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 1181,
+      "sha256": "5c87175d174ea949fd560f7fa0616fa69238cab0e3ad5b9ae39fcf34c2cd7eb3",
+      "gitBlobSha1": "57c8f0264e8aa212b7c1a57ab8bd351f57d1c94e"
+    },
+    "file": "workers-ts/src/middleware/cors.ts",
+    "current": {
+      "bytes": 1181,
+      "sha256": "5c87175d174ea949fd560f7fa0616fa69238cab0e3ad5b9ae39fcf34c2cd7eb3",
+      "gitBlobSha1": "57c8f0264e8aa212b7c1a57ab8bd351f57d1c94e"
+    },
+    "predecessor": {
+      "bytes": 1150,
+      "sha256": "ad4c2a20475a6753159a30c0d231dd9406f6459fbb64d6b77a8cfc1dbdd4ba7c",
+      "gitBlobSha1": "4fdeb18b8e2e85ab71df62592b171ba16d2867d2"
+    },
+    "inverseEdits": [
+      {
+        "offset": 886,
+        "afterBytes": 31,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3078,
+    "chunkStart": 3072,
+    "chunkEntriesSha256": "2049451d313fb85227aea947d7d2f0f35df88a9d07dfc0ed43bd535db9c02639",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 12942,
+      "sha256": "20b9a91da0db37aa984d071136f14bc475129b11ce48e29063beb2a803871819",
+      "gitBlobSha1": "79fb18c64660a553a56847c50972ab0e20caac7e"
+    },
+    "file": "workers-ts/src/services/activity/ProductCouponService.ts",
+    "current": {
+      "bytes": 12942,
+      "sha256": "20b9a91da0db37aa984d071136f14bc475129b11ce48e29063beb2a803871819",
+      "gitBlobSha1": "79fb18c64660a553a56847c50972ab0e20caac7e"
+    },
+    "predecessor": {
+      "bytes": 12756,
+      "sha256": "19754197de72f8d28f26c84a5ea96c432773ff7a1c47aaec6d92b81f22df8d31",
+      "gitBlobSha1": "33f7f2f6fecd761be7debae4b8a02927ca632c06"
+    },
+    "inverseEdits": [
+      {
+        "offset": 5069,
+        "afterBytes": 282,
+        "beforeUtf8": "    return Number(\n      BigInt(input.eligibleSubtotalCents) * BigInt(100 - payPercent) / 100n,\n    );\n"
+      },
+      {
+        "offset": 5506,
+        "afterBytes": 63,
+        "beforeUtf8": "function normalizeCouponIds(value: unknown): number[] {\n"
+      }
+    ]
+  },
+  {
+    "index": 3088,
+    "chunkStart": 3072,
+    "chunkEntriesSha256": "2049451d313fb85227aea947d7d2f0f35df88a9d07dfc0ed43bd535db9c02639",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 5752,
+      "sha256": "44c435d19f76bc2f1ec7be3a3df36e7d20e617a4a0388adad5eca17e2eb1e6cd",
+      "gitBlobSha1": "3b5d3685bda2ea69cbc8a615cb8841a37f73066d"
+    },
+    "file": "workers-ts/src/services/activity/StoreIntegralOrderService.ts",
+    "current": {
+      "bytes": 5752,
+      "sha256": "44c435d19f76bc2f1ec7be3a3df36e7d20e617a4a0388adad5eca17e2eb1e6cd",
+      "gitBlobSha1": "3b5d3685bda2ea69cbc8a615cb8841a37f73066d"
+    },
+    "predecessor": {
+      "bytes": 5849,
+      "sha256": "542c1f0003aeb9ed1bfc9b565be53354d5814425c7a1f96eaa0ede96c2d7fb28",
+      "gitBlobSha1": "5899e7e3f0816e93e9ad69351676483c38c90ac6"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1977,
+        "afterBytes": 29,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2212,
+        "afterBytes": 60,
+        "beforeUtf8": "    const order = await service.detail(uid, orderId);\n    if (order.type !== INTEGRAL_ORDER_TYPE || order.paid !== 1) {\n      throw new NotFoundException(\"积分订单不存在\");\n    }\n"
+      }
+    ]
+  },
+  {
+    "index": 3091,
+    "chunkStart": 3072,
+    "chunkEntriesSha256": "2049451d313fb85227aea947d7d2f0f35df88a9d07dfc0ed43bd535db9c02639",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 27979,
+      "sha256": "d17c8b269ae95fbdf4ad7015c88a0cb058c5a741aa0cf56f588e688257440cc0",
+      "gitBlobSha1": "cb28220d42759be45dc74de5abca04789bccd9c3"
+    },
+    "file": "workers-ts/src/services/activity/V2CouponCompatibilityService.ts",
+    "current": {
+      "bytes": 27979,
+      "sha256": "d17c8b269ae95fbdf4ad7015c88a0cb058c5a741aa0cf56f588e688257440cc0",
+      "gitBlobSha1": "cb28220d42759be45dc74de5abca04789bccd9c3"
+    },
+    "predecessor": {
+      "bytes": 23486,
+      "sha256": "a7b53b099cf9c95cec0d5db463329288464a75db960c8555cffdd7c212584f8e",
+      "gitBlobSha1": "16b088c62a13f2a5392b42a301407560747b8e45"
+    },
+    "inverseEdits": [
+      {
+        "offset": 43,
+        "afterBytes": 19,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 616,
+        "afterBytes": 151,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 11209,
+        "afterBytes": 825,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 12134,
+        "afterBytes": 3682,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 16122,
+        "afterBytes": 46,
+        "beforeUtf8": "    const orders: SQL[] = [];\n    if (query.priceOrder !== \"\" && query.priceOrder !== \"0\") {\n      const price = sql`CASE WHEN ${storeCouponIssue.type} <= 1\n        THEN ${storeCouponIssue.couponPrice}::numeric\n        ELSE 100 - ${storeCouponIssue.couponPrice}::numeric END`;\n      orders.push(query.priceOrder === \"desc\" ? desc(price) : asc(price));\n    }\n    if (query.timeOrder !== \"\" && query.timeOrder !== \"0\") {\n      orders.push(query.timeOrder === \"desc\"\n        ? desc(storeCouponIssue.addTime)\n        : asc(storeCouponIssue.addTime));\n    }\n    if (query.defaultOrder !== \"\" && query.defaultOrder !== \"0\") {\n      orders.push(desc(storeCouponIssue.sort), desc(storeCouponIssue.id));\n    }\n    orders.push(desc(storeCouponIssue.sort), desc(storeCouponIssue.id));\n"
+      },
+      {
+        "offset": 18355,
+        "afterBytes": 318,
+        "beforeUtf8": "      const membershipEnabled = String(memberCardStatus || \"1\") === \"1\";\n"
+      },
+      {
+        "offset": 19753,
+        "afterBytes": 105,
+        "beforeUtf8": "  private async productContext(productId: number): Promise<ProductContext> {\n"
+      },
+      {
+        "offset": 19979,
+        "afterBytes": 162,
+        "beforeUtf8": "      .select({ id: storeProduct.id, cateId: storeProduct.cateId, brandId: storeProduct.brandId })\n"
+      },
+      {
+        "offset": 21016,
+        "afterBytes": 78,
+        "beforeUtf8": "      productId,\n"
+      },
+      {
+        "offset": 23959,
+        "afterBytes": 127,
+        "beforeUtf8": "  private async sampleProducts(issueIds: readonly number[]): Promise<Map<number, LegacyCouponProduct[]>> {\n"
+      },
+      {
+        "offset": 25281,
+        "afterBytes": 127,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3240,
+    "chunkStart": 3232,
+    "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 7584,
+      "sha256": "63cc552643ca365fadeba3ae44411793b2de70bbf5c755bff2f438dfb0b53755",
+      "gitBlobSha1": "5d1dc5e7a969eb3992720542a623df5a91cb1374"
+    },
+    "file": "workers-ts/src/services/admin/AdminRefundDecisionService.ts",
+    "current": {
+      "bytes": 7584,
+      "sha256": "63cc552643ca365fadeba3ae44411793b2de70bbf5c755bff2f438dfb0b53755",
+      "gitBlobSha1": "5d1dc5e7a969eb3992720542a623df5a91cb1374"
+    },
+    "predecessor": {
+      "bytes": 4635,
+      "sha256": "a75193ad0cda59b3f09d70d789fadecd2973faf5a10b88e1ac23b5db27cf9e93",
+      "gitBlobSha1": "2d0ab63bcbefeed3802ac73b3b79b917612046a3"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 39,
+        "beforeUtf8": "import { eq } from 'drizzle-orm';\n"
+      },
+      {
+        "offset": 327,
+        "afterBytes": 110,
+        "beforeUtf8": "import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';\n"
+      },
+      {
+        "offset": 2854,
+        "afterBytes": 2915,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3241,
+    "chunkStart": 3232,
+    "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 8178,
+      "sha256": "741c816d030dd2384325e2d902b94d11fd2a7f64619886c69f126c26a6efbe64",
+      "gitBlobSha1": "6da999bf59bfa003d0bc31f22b70440a075ed127"
+    },
+    "file": "workers-ts/src/services/admin/AdminRefundOperationLedger.ts",
+    "current": {
+      "bytes": 8178,
+      "sha256": "741c816d030dd2384325e2d902b94d11fd2a7f64619886c69f126c26a6efbe64",
+      "gitBlobSha1": "6da999bf59bfa003d0bc31f22b70440a075ed127"
+    },
+    "predecessor": {
+      "bytes": 7106,
+      "sha256": "64f80c876dd729fd3d47f771a04c31e384a97b7c2d184e1cc529e31d943a5cec",
+      "gitBlobSha1": "1686e84ba4327189420147465b88fae7e95696ac"
+    },
+    "inverseEdits": [
+      {
+        "offset": 2578,
+        "afterBytes": 340,
+        "beforeUtf8": "    set_config('statement_timeout', LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text || 'ms',true),\n    set_config('lock_timeout', LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='lock_timeout'),0),1500)::text || 'ms',true)`);\n"
+      },
+      {
+        "offset": 3052,
+        "afterBytes": 136,
+        "beforeUtf8": "  await tx.execute(sql`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}::int,${Number.parseInt(hash.slice(0,8),16)|0}::int)`);\n"
+      },
+      {
+        "offset": 3475,
+        "afterBytes": 117,
+        "beforeUtf8": "    .from(sql`admin_refund_operation`).where(sql`admin_id=${adminId} AND request_key=${key}::uuid`).limit(2);\n"
+      },
+      {
+        "offset": 5986,
+        "afterBytes": 125,
+        "beforeUtf8": "  await tx.execute(sql`INSERT INTO admin_refund_operation(admin_id,request_key,request_hash,refund_id,action,outcome)\n"
+      },
+      {
+        "offset": 7175,
+        "afterBytes": 1003,
+        "beforeUtf8": ""
+      }
+    ]
+  }
+]

@@ -17,7 +17,13 @@
 | GET `/adminapi/copyright` | `config.view`。只取公开展示配置 `copyright_context,copyright_image,image_site_url`。不写入授权或版权设置。 |
 | GET `/adminapi/setting/admin/logout` | 有效平台会话本人。逐次校验唯一 Bearer 及 `X-Admin-Confirmed: logout-current-admin`，成功返回空数据及“退出成功”。 |
 
-两项展示读取均拒绝正文和参数。GET 和 HEAD 先在只读事务内复核角色，再经应用连接读取普通配置及缓存，返回前复核会话时限。字段沿用 `/api/admin/erp/config` 与 `/api/get_copyright`，旧接口未取得逐字段响应样本。保留现有调用端和权限。
+两项管理端展示读取均拒绝正文和参数。GET 和 HEAD 在只读事务内复核角色，返回前复核会话时限。ERP 开关仍用应用连接读取普通配置和缓存。版权展示拒绝身份选择头，在同一只读事务中读取平台配置。
+
+### 版权展示字段
+
+[管理端](../src/controllers/api/v1/AdminLegacyHeaderController.ts)和[商城端](../src/controllers/api/v1/PublicController.ts)曾直接返回三项通用配置的缓存值，可能展示旧文案或带凭据的地址。现在与[供应商](../src/controllers/supplier/SupplierCopyrightController.ts)和[平台设置](../src/controllers/api/v1/AdminCopyrightSettingsController.ts)共用[版权展示读取](../src/services/system/CopyrightDisplay.ts)，只取平台优先级最高的三项，不读取或回填通用缓存。正文仅返回纯文本，图片允许公开相对路径或 HTTPS 地址，站点地址仅返回 HTTPS 源。缺失或不符合条件的值返回空字符串，不回退到低优先级旧行。PC 页脚字段仍仅由设置页读取。
+
+[合成回归](../test/admin-legacy-header-http.test.ts)分别请求 `/adminapi/copyright` 和 `/api/get_copyright`，核对缓存与数据库不一致、门店同名行、带令牌的图片、含账号的站点地址、HEAD 和配置只读性。展示字段沿用现有商城响应，旧后台调用未给出逐字段响应样本。保存和服务商授权另见[缺失合同](admin-pending-common-evidence.md#商业授权的查询和申请)。
 
 [退出操作](../src/controllers/api/v1/AdminLegacyLogoutController.ts)拒绝 HEAD、额外账号、跨站、预取及导航。只读事务内复核账号与密码版本，之后仅用鉴权层确定的会话键撤销本次登录。不修改密码、其他令牌或角色。未配置令牌存储返回不可用，令牌不存在、已失效或存储失败均不能返回退出成功。现行[管理端会话管理](../../view/admin-ts/src/stores/auth.ts)的本地退出流程未变。[合成退出测试](../test/admin-legacy-logout-http.test.ts)使用隔离账号和内存令牌，不操作真实登录。展示读取见[管理导航测试](../test/admin-legacy-header-http.test.ts)。
 

@@ -20,9 +20,11 @@ export async function update(c: Context<AppHonoEnv>) {
   const keys = [...raw.matchAll(/"(?:[^"\\]|\\.)*"([\t\n\r ]*:)?/gu)].filter(match => match[1]);
   if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== 2
     || keys.length !== 2) throw new ValidateException('分类快捷编辑字段无效或重复');
+  // As in the category tree, only the authenticated supplier determines ownership. Ignore legacy tenant headers.
   const supplierId = c.get('supplierId');
-  if (!supplierId || supplierId !== c.get('supplierInfo')?.id) throw new ValidateException('供应商身份无效');
+  const actor = await categoryActor(c);
+  if (!supplierId || supplierId !== c.get('supplierInfo')?.id || actor.id !== c.get('supplierAdminId')) throw new ValidateException('供应商身份无效');
   const service = new SupplierProductCategoryService(c.get('container'));
-  const result = await service.quickEdit(supplierId, Number(id), input as Record<string, unknown>, await categoryActor(c));
+  const result = await service.quickEdit(supplierId, Number(id), input as Record<string, unknown>, actor);
   return jsonOk(c, result, '分类修改成功');
 }

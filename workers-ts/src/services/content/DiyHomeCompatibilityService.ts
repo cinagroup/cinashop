@@ -400,6 +400,7 @@ export class DiyHomeCompatibilityService {
   async getDiy(idValue: unknown) {
     const id = legacyInteger(idValue);
     const fields = {
+      deleted: systemDise.isDel,
       title: systemDise.title,
       value: systemDise.value,
       is_show: systemDise.isShow,
@@ -413,14 +414,17 @@ export class DiyHomeCompatibilityService {
     let rows = await this.container.db.select(fields).from(systemDise).where(
       id !== 0
         ? eq(systemDise.id, id)
-        : and(eq(systemDise.status, 1), eq(systemDise.type, 1), eq(systemDise.isDiy, 1)),
+        : and(eq(systemDise.status, 1), eq(systemDise.type, 1), eq(systemDise.isDiy, 1), eq(systemDise.isDel, 0)),
     ).limit(1);
+    // A tombstone is distinct from an unknown ID. Never render deleted
+    // components or substitute the default page for a removed deep link.
     if (!rows[0]) {
       rows = await this.container.db.select(fields).from(systemDise)
-        .where(eq(systemDise.templateName, "default")).limit(1);
+        .where(and(eq(systemDise.templateName, "default"), eq(systemDise.isDel, 0))).limit(1);
     }
     const row = rows[0];
     if (!row) return [];
+    if (row.deleted !== 0) return [];
     const parsed = parseLegacyDiyJson(row.value);
     const components = transformLegacyHomeComponents(parsed, id !== 0);
     const routineContactType = await this.config.get("routine_contact_type");
@@ -430,7 +434,7 @@ export class DiyHomeCompatibilityService {
         component.routine_contact_type = parseConfigInteger(routineContactType, 0);
       }
     }
-    const page = { ...row };
+    const { deleted: _deleted, ...page } = row;
     await renderDiyEditorialMedia(this.container.db, this.env.APP_KEY, components, page);
     return { ...page, value: components };
   }
@@ -439,8 +443,8 @@ export class DiyHomeCompatibilityService {
     const id = legacyInteger(idValue);
     const rows = await this.container.db.select({ version: systemDise.version }).from(systemDise).where(
       id !== 0
-        ? eq(systemDise.id, id)
-        : and(eq(systemDise.status, 1), eq(systemDise.type, 1), eq(systemDise.isDiy, 1)),
+        ? and(eq(systemDise.id, id), eq(systemDise.isDel, 0))
+        : and(eq(systemDise.status, 1), eq(systemDise.type, 1), eq(systemDise.isDiy, 1), eq(systemDise.isDel, 0)),
     ).limit(1);
     return { version: rows[0]?.version ?? null };
   }

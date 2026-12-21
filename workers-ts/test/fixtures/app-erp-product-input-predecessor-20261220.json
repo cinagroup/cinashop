@@ -1,0 +1,37 @@
+[
+  {
+    "index": 3158,
+    "chunkStart": 3136,
+    "chunkEntriesSha256": "87e384e56d7924ba94660eef597e5d4c1275a81e078ba7bb7389e8b7176951d4",
+    "predecessorCommit": "4b100edc928eba1f7bc05c3a7dafbd8bf4cd66b1",
+    "predecessorTree": "46a57ea3901ea3d8c1001d031aa3273d1c549513",
+    "checkpoint": {
+      "bytes": 25244,
+      "sha256": "a6e4fe9f18fdee382759fc40de16d0640e7e8a98d3c9a0e5b797b0a152e91279",
+      "gitBlobSha1": "0a338122c178faa1517666aa27109f7f0588db2c"
+    },
+    "file": "workers-ts/src/services/admin/AdminLegacyProductInput.ts",
+    "current": {
+      "bytes": 25244,
+      "sha256": "a6e4fe9f18fdee382759fc40de16d0640e7e8a98d3c9a0e5b797b0a152e91279",
+      "gitBlobSha1": "0a338122c178faa1517666aa27109f7f0588db2c"
+    },
+    "predecessor": {
+      "bytes": 25121,
+      "sha256": "6d8f25e3baea268104d3b630d31227f970d644d57d943945fe3f628bc0ea186c",
+      "gitBlobSha1": "55f298d51607160f536be05dd71436a6d1be1e92"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 77,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 16798,
+        "afterBytes": 222,
+        "beforeUtf8": "  if (options.erpOpen && productType === 0 && (!code || skuRows.some(sku => !sku.code))) throw new ValidateException('开启ERP时商品及每个SKU均须填写商品编码');\n"
+      }
+    ]
+  }
+]

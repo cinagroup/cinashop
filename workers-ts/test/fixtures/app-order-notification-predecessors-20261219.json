@@ -1,0 +1,807 @@
+[
+  {
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "index": 3459,
+    "chunkStart": 3456,
+    "chunkEntriesSha256": "17f6f54af66401ef981647856db8dc4561d4139c6809fa4452e6ad846d656052",
+    "file": "workers-ts/src/services/order/OrderNotificationDeliveryService.ts",
+    "current": {
+      "bytes": 28738,
+      "sha256": "f915cbd77ee59c7e8b567a7bf20b5689d7c46a2d20e47a6d43d304cab2b0a05b",
+      "gitBlobSha1": "2b7ef7d7d59244734086feec1df22d28e34cb010"
+    },
+    "predecessor": {
+      "bytes": 20158,
+      "sha256": "9502662e8ff1002791ffc887a77328ed65ffb2591f6842e10d28baaedfba8d02",
+      "gitBlobSha1": "b03a60455a9e3d2add9292a34c4e059158434d7e"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 834,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 1298,
+        "afterBytes": 44,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2140,
+        "afterBytes": 801,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4173,
+        "afterBytes": 1627,
+        "beforeUtf8": "    /^(?:order\\.delivery\\.notice:[1-9]\\d*(?::city:[1-9]\\d*)?|(?:order\\.refund\\.refused\\.notice|order\\.pink\\.success\\.notice|withdrawal\\.(?:applied|approved|refused)\\.notice):[1-9]\\d*|order\\.price\\.revision:[1-9]\\d{0,9}:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|order\\.second_card\\.(?:advent|expired)\\.notice:[1-9]\\d*:[1-9]\\d*)$/.test(message.eventKey) &&\n    isChannel(message.channel);\n"
+      },
+      {
+        "offset": 6809,
+        "afterBytes": 20,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7563,
+        "afterBytes": 466,
+        "beforeUtf8": "    if (typeof payload.url !== \"string\" || payload.url.length > 512) {\n"
+      },
+      {
+        "offset": 9095,
+        "afterBytes": 230,
+        "beforeUtf8": "export class OrderNotificationDeliveryService {\n  constructor(\n    private readonly container: Container,\n    private readonly env: Env,\n  ) {}\n"
+      },
+      {
+        "offset": 9461,
+        "afterBytes": 615,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 10196,
+        "afterBytes": 103,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 10539,
+        "afterBytes": 114,
+        "beforeUtf8": "        lte(orderNotificationDelivery.availableTime, now),\n"
+      },
+      {
+        "offset": 11220,
+        "afterBytes": 399,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 12325,
+        "afterBytes": 45,
+        "beforeUtf8": "      await this.env.ORDER_QUEUE.sendBatch(claimed.map((row) => ({\n"
+      },
+      {
+        "offset": 12594,
+        "afterBytes": 478,
+        "beforeUtf8": "      })));\n"
+      },
+      {
+        "offset": 14520,
+        "afterBytes": 929,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 15588,
+        "afterBytes": 1522,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 17204,
+        "afterBytes": 393,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 18696,
+        "afterBytes": 298,
+        "beforeUtf8": "    assertPayload(claim.channel, claim.payload);\n"
+      },
+      {
+        "offset": 20842,
+        "afterBytes": 98,
+        "beforeUtf8": "        claim.payload as WechatTemplateNotificationPayload,\n"
+      },
+      {
+        "offset": 22248,
+        "afterBytes": 538,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 23904,
+        "afterBytes": 639,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 26830,
+        "afterBytes": 0,
+        "beforeUtf8": "  private async markExpiredProviderCallsUnknown(now: number, eventKey?: string): Promise<number> {\n    const conditions: SQL[] = [\n      eq(orderNotificationDelivery.status, \"PROCESSING\"),\n      lte(orderNotificationDelivery.leaseUntil, now),\n    ];\n    if (eventKey) conditions.push(eq(orderNotificationDelivery.eventKey, eventKey));\n    const rows = await withTx(this.container, (tx) => tx\n      .update(orderNotificationDelivery)\n      .set({\n        status: \"UNKNOWN\",\n        leaseToken: \"\",\n        leaseUntil: 0,\n        lastError: \"provider_result_unknown_after_expired_lease\",\n        updateTime: now,\n      })\n      .where(and(...conditions))\n      .returning({ id: orderNotificationDelivery.id }));\n    return rows.length;\n  }\n"
+      }
+    ],
+    "checkpoint": {
+      "bytes": 27923,
+      "sha256": "8bf89e0f004c2dee97938ace9b99a5f797e901733d234ca1e5ba7e203ff2e436",
+      "gitBlobSha1": "9490149a8db557649f0dc04d3da6c91f6a2ce1e0"
+    }
+  },
+  {
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "index": 3460,
+    "chunkStart": 3456,
+    "chunkEntriesSha256": "17f6f54af66401ef981647856db8dc4561d4139c6809fa4452e6ad846d656052",
+    "file": "workers-ts/src/services/order/OrderNotificationOutboxService.ts",
+    "current": {
+      "bytes": 65560,
+      "sha256": "a7e044496a317a2a57c6cb361af51d406cd5ece8f452a6ae9c9b0f277dce5081",
+      "gitBlobSha1": "7b08211d034d3f2081ed412ac5a82a583cca6c03"
+    },
+    "predecessor": {
+      "bytes": 43797,
+      "sha256": "e340d7107300dbcedbf57312f577064edf9990b38604ed6c1f0b69b6cf337c04",
+      "gitBlobSha1": "cea66a6a34dddd5ad57f71ed81ee4a303ef94669"
+    },
+    "inverseEdits": [
+      {
+        "offset": 63,
+        "afterBytes": 1100,
+        "beforeUtf8": "import type { DbClient } from \"@/lib/di\";\n"
+      },
+      {
+        "offset": 1690,
+        "afterBytes": 46,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 1905,
+        "afterBytes": 52,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2129,
+        "afterBytes": 209,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2407,
+        "afterBytes": 80,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2947,
+        "afterBytes": 45,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3241,
+        "afterBytes": 26,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3319,
+        "afterBytes": 20,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3963,
+        "afterBytes": 83,
+        "beforeUtf8": "type NotificationResult = \"created\" | \"already-created\" | \"disabled\";\n"
+      },
+      {
+        "offset": 6233,
+        "afterBytes": 166,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7474,
+        "afterBytes": 1693,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9387,
+        "afterBytes": 86,
+        "beforeUtf8": "      | OrderRefundRefusedNoticeOutboxPayload\n"
+      },
+      {
+        "offset": 9578,
+        "afterBytes": 108,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9738,
+        "afterBytes": 4588,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 14532,
+        "afterBytes": 15,
+        "beforeUtf8": "      payload: input.payload,\n"
+      },
+      {
+        "offset": 15398,
+        "afterBytes": 112,
+        "beforeUtf8": "    !payloadEquals(event.payload, input.payload)\n"
+      },
+      {
+        "offset": 15860,
+        "afterBytes": 46,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 17773,
+        "afterBytes": 20,
+        "beforeUtf8": "    now,\n"
+      },
+      {
+        "offset": 18034,
+        "afterBytes": 46,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 18813,
+        "afterBytes": 20,
+        "beforeUtf8": "    now,\n"
+      },
+      {
+        "offset": 18839,
+        "afterBytes": 2313,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 22585,
+        "afterBytes": 104,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 23018,
+        "afterBytes": 161,
+        "beforeUtf8": "    payload: { orderId: input.orderId, orderNo: input.orderNo, userId: input.userId, pinkId: input.pinkId, people: input.people }, now,\n"
+      },
+      {
+        "offset": 23355,
+        "afterBytes": 82,
+        "beforeUtf8": "  | OrderRefundRefusedNoticeOutboxPayload\n"
+      },
+      {
+        "offset": 23976,
+        "afterBytes": 113,
+        "beforeUtf8": "  requiredString(payload.orderNo, \"通知订单号\", 32);\n"
+      },
+      {
+        "offset": 25188,
+        "afterBytes": 460,
+        "beforeUtf8": "  if (eventType === ORDER_REFUND_REFUSED_NOTICE_EVENT) {\n"
+      },
+      {
+        "offset": 29988,
+        "afterBytes": 84,
+        "beforeUtf8": "    | OrderRefundRefusedNoticeOutboxPayload\n"
+      },
+      {
+        "offset": 30168,
+        "afterBytes": 78,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 32166,
+        "afterBytes": 190,
+        "beforeUtf8": "function shippingTitleFromSnapshot(value: string | null): string {\n  if (!value || value.length > 1_048_576) return \"\";\n"
+      },
+      {
+        "offset": 32429,
+        "afterBytes": 392,
+        "beforeUtf8": "    const productInfo = parsed.productInfo;\n    if (!productInfo || typeof productInfo !== \"object\" || Array.isArray(productInfo)) return \"\";\n    const storeName = (productInfo as Record<string, unknown>).store_name;\n    if (typeof storeName !== \"string\" || !storeName) return \"\";\n    const cartNum = parsed.cart_num;\n    return typeof cartNum === \"number\" || typeof cartNum === \"string\"\n      ? `${storeName} * ${String(cartNum)}`\n      : storeName;\n  } catch {\n    return \"\";\n  }\n"
+      },
+      {
+        "offset": 33060,
+        "afterBytes": 84,
+        "beforeUtf8": "    | OrderRefundRefusedNoticeOutboxPayload\n"
+      },
+      {
+        "offset": 33594,
+        "afterBytes": 47,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 34046,
+        "afterBytes": 47,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 35929,
+        "afterBytes": 136,
+        "beforeUtf8": "  if (!order || order.uid !== payload.userId || order.orderId !== payload.orderNo) {\n"
+      },
+      {
+        "offset": 36132,
+        "afterBytes": 905,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 37581,
+        "afterBytes": 72,
+        "beforeUtf8": "    .map((row) => shippingTitleFromSnapshot(row.cartInfo))\n"
+      },
+      {
+        "offset": 39924,
+        "afterBytes": 115,
+        "beforeUtf8": "  } else if (eventType === ORDER_REFUND_REFUSED_NOTICE_EVENT) {\n"
+      },
+      {
+        "offset": 40124,
+        "afterBytes": 288,
+        "beforeUtf8": "      order_id: refusal.orderNo,\n"
+      },
+      {
+        "offset": 42059,
+        "afterBytes": 3598,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 46717,
+        "afterBytes": 3004,
+        "beforeUtf8": "  const status = input.skipReason ? \"SKIPPED\" : \"PENDING\";\n"
+      },
+      {
+        "offset": 50138,
+        "afterBytes": 32,
+        "beforeUtf8": "      payload: input.deliveryPayload,\n"
+      },
+      {
+        "offset": 50216,
+        "afterBytes": 35,
+        "beforeUtf8": "      lastError: input.skipReason ?? \"\",\n"
+      },
+      {
+        "offset": 51543,
+        "afterBytes": 66,
+        "beforeUtf8": "    canonicalJson(row.payload) !== canonicalJson(input.deliveryPayload)\n"
+      },
+      {
+        "offset": 51870,
+        "afterBytes": 84,
+        "beforeUtf8": "    | OrderRefundRefusedNoticeOutboxPayload\n"
+      },
+      {
+        "offset": 52131,
+        "afterBytes": 27,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 52814,
+        "afterBytes": 55,
+        "beforeUtf8": "    if (config?.isRoutine === 1) {\n"
+      },
+      {
+        "offset": 53556,
+        "afterBytes": 158,
+        "beforeUtf8": "  const isRefund = event.eventType === ORDER_REFUND_REFUSED_NOTICE_EVENT;\n"
+      },
+      {
+        "offset": 54098,
+        "afterBytes": 132,
+        "beforeUtf8": "        ? { order_id: payload.orderNo }\n"
+      },
+      {
+        "offset": 55028,
+        "afterBytes": 75,
+        "beforeUtf8": "    const templateMark = isRefund ? \"46232\" : \"42984\";\n"
+      },
+      {
+        "offset": 55175,
+        "afterBytes": 197,
+        "beforeUtf8": "    const data: Record<string, string> = isRefund\n"
+      },
+      {
+        "offset": 55471,
+        "afterBytes": 64,
+        "beforeUtf8": "          thing6: \"审核未通过\",\n"
+      },
+      {
+        "offset": 56513,
+        "afterBytes": 215,
+        "beforeUtf8": "  if (routineEnabled) {\n"
+      },
+      {
+        "offset": 57143,
+        "afterBytes": 76,
+        "beforeUtf8": "      : delivery?.deliveryType === \"express\"\n        ? {\n            character_string2: delivery.deliveryId,\n            thing1: utf8Prefix(delivery.deliveryName, 20),\n            time3: chinaDateTime(now),\n            thing5: context.storeName,\n          }\n        : {\n            thing8: context.storeName,\n            character_string1: payload.orderNo,\n            name4: routineDeliveryName(delivery?.deliveryName ?? \"\"),\n            phone_number10: delivery?.deliveryId ?? \"\",\n          };\n"
+      },
+      {
+        "offset": 58259,
+        "afterBytes": 67,
+        "beforeUtf8": "  if (!shippingOpen || context.order.isChannel !== 1 || context.order.payType !== \"weixin\") return;\n"
+      },
+      {
+        "offset": 58370,
+        "afterBytes": 52,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 58596,
+        "afterBytes": 95,
+        "beforeUtf8": "      tx.select({ orderId: storeOrder.orderId }).from(storeOrder)\n"
+      },
+      {
+        "offset": 59035,
+        "afterBytes": 48,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 59134,
+        "afterBytes": 998,
+        "beforeUtf8": "  const logisticsType = context.order.shippingType !== 1\n    ? 4\n    : delivery.deliveryType === \"express\" ? 1 : (delivery.deliveryType === \"send\" || delivery.deliveryType === \"city_delivery\") ? 2 : 3;\n  const transactionId = context.order.tradeNo.trim();\n  const target = context.routineOpenid;\n"
+      },
+      {
+        "offset": 60743,
+        "afterBytes": 75,
+        "beforeUtf8": "    skipReason: !target\n      ? \"target_not_configured\"\n      : !transactionId ? \"transaction_not_configured\" : undefined,\n"
+      },
+      {
+        "offset": 61068,
+        "afterBytes": 90,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 61350,
+        "afterBytes": 84,
+        "beforeUtf8": "    | OrderRefundRefusedNoticeOutboxPayload\n"
+      },
+      {
+        "offset": 61518,
+        "afterBytes": 373,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 63132,
+        "afterBytes": 679,
+        "beforeUtf8": "  await stageExternalNotifications(tx, event, payload, mark, template, context, now);\n  if (!template || template.isSystem !== 1 || payload.userId === 0) return \"disabled\";\n"
+      },
+      {
+        "offset": 63812,
+        "afterBytes": 431,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 64691,
+        "afterBytes": 25,
+        "beforeUtf8": "      addTime: now,\n"
+      },
+      {
+        "offset": 64842,
+        "afterBytes": 68,
+        "beforeUtf8": "  if (inserted[0]) return \"created\";\n"
+      },
+      {
+        "offset": 65499,
+        "afterBytes": 59,
+        "beforeUtf8": "  return \"already-created\";\n"
+      }
+    ],
+    "checkpoint": {
+      "bytes": 47304,
+      "sha256": "2a808a7a8f8d916670ca5560eaf78f0e08da69ddcf5a5ba6bfd32dd4702d14b6",
+      "gitBlobSha1": "d9ea1825238f24db16d591a9089028839b5b919d"
+    }
+  },
+  {
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "index": 3461,
+    "chunkStart": 3456,
+    "chunkEntriesSha256": "17f6f54af66401ef981647856db8dc4561d4139c6809fa4452e6ad846d656052",
+    "file": "workers-ts/src/services/order/OrderOutboxService.ts",
+    "current": {
+      "bytes": 46269,
+      "sha256": "4c9751e466a7857e3dfff1b4f618f5e59c3be013fedf42372b180a5bde08687f",
+      "gitBlobSha1": "a8c67f26aa4bf5348294bc8bd3dda2530b91dfe1"
+    },
+    "predecessor": {
+      "bytes": 35154,
+      "sha256": "7f2e9dd5cd105032b2d85d7b7f6941ad43b9c41e970413e8e62688c66c724e64",
+      "gitBlobSha1": "64d53306d0c617396855432c5e5ae441927de905"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 1060,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 1121,
+        "afterBytes": 6,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 1428,
+        "afterBytes": 7,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2160,
+        "afterBytes": 548,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2785,
+        "afterBytes": 37,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4981,
+        "afterBytes": 274,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5751,
+        "afterBytes": 176,
+        "beforeUtf8": "export interface OrderOutboxEnvironment {\n"
+      },
+      {
+        "offset": 8020,
+        "afterBytes": 871,
+        "beforeUtf8": "    /^(?:order\\.delivery\\.notice:[1-9]\\d*(?::city:[1-9]\\d*)?|(?:order\\.pink\\.success\\.notice|order\\.refund\\.refused\\.notice|withdrawal\\.(?:applied|approved|refused)\\.notice|withdrawal\\.staff\\.refresh):[1-9]\\d*|order\\.second_card\\.(?:advent|expired)\\.notice:[1-9]\\d*:[1-9]\\d*|order\\.price\\.revision:[1-9]\\d{0,9}:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|product\\.(?:stock|recycle|save)\\.effects:[1-9]\\d{0,9}:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(message.eventKey)\n"
+      },
+      {
+        "offset": 10105,
+        "afterBytes": 235,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 12085,
+        "afterBytes": 216,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 12483,
+        "afterBytes": 15,
+        "beforeUtf8": "      payload: { orderId: order.id, orderNo: order.orderId },\n"
+      },
+      {
+        "offset": 12663,
+        "afterBytes": 391,
+        "beforeUtf8": "    .returning({ id: storeOrderOutbox.id, eventKey: storeOrderOutbox.eventKey });\n  if (inserted[0]) return inserted[0];\n"
+      },
+      {
+        "offset": 13870,
+        "afterBytes": 82,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 14060,
+        "afterBytes": 412,
+        "beforeUtf8": "  ) {}\n"
+      },
+      {
+        "offset": 15255,
+        "afterBytes": 641,
+        "beforeUtf8": "    const eligible = or(\n      and(\n        inArray(storeOrderOutbox.status, [\"PENDING\", \"FAILED\"]),\n        lte(storeOrderOutbox.availableTime, now),\n      ),\n      and(\n        inArray(storeOrderOutbox.status, [\"ENQUEUING\", \"ENQUEUED\", \"PROCESSING\"]),\n        lte(storeOrderOutbox.leaseUntil, now),\n"
+      },
+      {
+        "offset": 18455,
+        "afterBytes": 1546,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 20690,
+        "afterBytes": 79,
+        "beforeUtf8": "        await this.upgradePaidBuyer(event.aggregateId,event.payload);\n"
+      },
+      {
+        "offset": 21392,
+        "afterBytes": 121,
+        "beforeUtf8": "  private async upgradePaidBuyer(aggregateId:number,payload:OrderOutboxPayload):Promise<void> {\n"
+      },
+      {
+        "offset": 22011,
+        "afterBytes": 359,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 25690,
+        "afterBytes": 457,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 27324,
+        "afterBytes": 368,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 28603,
+        "afterBytes": 78,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 31882,
+        "afterBytes": 1082,
+        "beforeUtf8": "      let robotGap: WithdrawalWecomGap | null = null;\n"
+      },
+      {
+        "offset": 33608,
+        "afterBytes": 222,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 35967,
+        "afterBytes": 483,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 38933,
+        "afterBytes": 191,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 40058,
+        "afterBytes": 71,
+        "beforeUtf8": "        robotGap = await processWithdrawalApplication(tx, event, now,\n"
+      },
+      {
+        "offset": 40457,
+        "afterBytes": 1440,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 41958,
+        "afterBytes": 818,
+        "beforeUtf8": "        await processOrderNotificationOutboxEvent(tx, event, now);\n"
+      },
+      {
+        "offset": 43489,
+        "afterBytes": 24,
+        "beforeUtf8": "      return robotGap;\n"
+      },
+      {
+        "offset": 43620,
+        "afterBytes": 302,
+        "beforeUtf8": "      event: \"withdrawal_wecom_robot_gap\", component: \"queue\", operation: \"notification_delivery\",\n"
+      },
+      {
+        "offset": 46023,
+        "afterBytes": 42,
+        "beforeUtf8": ""
+      }
+    ],
+    "checkpoint": {
+      "bytes": 45006,
+      "sha256": "693a0aab314e1ae9f1ea6eb195dfc531d19145e52cd826707ab0ace12e4d5019",
+      "gitBlobSha1": "bf746654eec79e220f0508d71431b8914ddf1cfc"
+    }
+  },
+  {
+    "predecessorCommit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+    "predecessorTree": "b137360486f2d176e35e869a37a907f4d488608f",
+    "index": 3462,
+    "chunkStart": 3456,
+    "chunkEntriesSha256": "17f6f54af66401ef981647856db8dc4561d4139c6809fa4452e6ad846d656052",
+    "file": "workers-ts/src/services/order/OrderPaidOutboxQueueConsumer.ts",
+    "current": {
+      "bytes": 6680,
+      "sha256": "9e8e934a07a6eca9a2c8e8f982cae0a1fbb15c1da74562632bd1ae1e482f03a1",
+      "gitBlobSha1": "179d9ea35fa48b5ec0c54f6746e131ae83cbab72"
+    },
+    "predecessor": {
+      "bytes": 5042,
+      "sha256": "65cf59412974c86b0f7ead62a265c8aab424e50bb83a3450f050cc1d28503826",
+      "gitBlobSha1": "2f958083315201eaaa69aaeb0e43fd3fed0963f0"
+    },
+    "inverseEdits": [
+      {
+        "offset": 307,
+        "afterBytes": 92,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 400,
+        "afterBytes": 173,
+        "beforeUtf8": "type OrderPaidOutboxProcessor = Pick<OrderOutboxService, \"processMessage\">;\n"
+      },
+      {
+        "offset": 1959,
+        "afterBytes": 75,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2746,
+        "afterBytes": 1374,
+        "beforeUtf8": ""
+      }
+    ],
+    "checkpoint": {
+      "bytes": 6249,
+      "sha256": "a211880cb6e7436081d088d7c83ce31c88fc2737778bf561dfccee1627ab53e5",
+      "gitBlobSha1": "5629a9107b0ff3f6fa796ef4d5f8dfa73383f85c"
+    }
+  },
+  {
+    "predecessorCommit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+    "predecessorTree": "b137360486f2d176e35e869a37a907f4d488608f",
+    "index": 3463,
+    "chunkStart": 3456,
+    "chunkEntriesSha256": "17f6f54af66401ef981647856db8dc4561d4139c6809fa4452e6ad846d656052",
+    "file": "workers-ts/src/services/order/OrderPromotionGiftRefund.ts",
+    "current": {
+      "bytes": 9385,
+      "sha256": "31a9da0d4e2a4b9b3e173c6b3c0ebe3cd4e7d47750b0e3b572ba0523edbe2ae2",
+      "gitBlobSha1": "370ec60a2069b05032d18c18ff2299be6c50b0fa"
+    },
+    "predecessor": {
+      "bytes": 9444,
+      "sha256": "03b84c57582b3bd453bde35cfef857101ca0a4e3b9a6466e841a6051579ac3dc",
+      "gitBlobSha1": "bce8e14a5d4bd869e071615be39c3b86dcfcdaee"
+    },
+    "inverseEdits": [
+      {
+        "offset": 389,
+        "afterBytes": 67,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7326,
+        "afterBytes": 42,
+        "beforeUtf8": "    || !payload || typeof payload !== 'object' || Array.isArray(payload)\n    || Object.keys(payload).length !== 2 || !('orderId' in payload) || !('orderNo' in payload)\n"
+      }
+    ],
+    "checkpoint": {
+      "bytes": 9385,
+      "sha256": "31a9da0d4e2a4b9b3e173c6b3c0ebe3cd4e7d47750b0e3b572ba0523edbe2ae2",
+      "gitBlobSha1": "370ec60a2069b05032d18c18ff2299be6c50b0fa"
+    }
+  },
+  {
+    "predecessorCommit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+    "predecessorTree": "1d5591a680c513774299498902a6cf4422f84157",
+    "index": 3466,
+    "chunkStart": 3456,
+    "chunkEntriesSha256": "17f6f54af66401ef981647856db8dc4561d4139c6809fa4452e6ad846d656052",
+    "file": "workers-ts/src/services/order/OrderQueueDeadLetterService.ts",
+    "current": {
+      "bytes": 28206,
+      "sha256": "4be9f1783a1a67a4bd7d5f9f8be117dffc09cd054df36b75219d31c918867261",
+      "gitBlobSha1": "029097d8d81ef34709c75510d8af78217af4e813"
+    },
+    "predecessor": {
+      "bytes": 24606,
+      "sha256": "f394485460ac807813689da1a1f86184f04bd1d46198f2f4b4446defd6ff7fdb",
+      "gitBlobSha1": "adacb9a89c14b5dc3a08d689e5958221cfaa7b44"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 469,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 1010,
+        "afterBytes": 401,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8768,
+        "afterBytes": 2164,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 17679,
+        "afterBytes": 102,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 23994,
+        "afterBytes": 464,
+        "beforeUtf8": ""
+      }
+    ],
+    "checkpoint": {
+      "bytes": 24606,
+      "sha256": "f394485460ac807813689da1a1f86184f04bd1d46198f2f4b4446defd6ff7fdb",
+      "gitBlobSha1": "adacb9a89c14b5dc3a08d689e5958221cfaa7b44"
+    }
+  }
+]

@@ -1,4 +1,6 @@
-import { readWithdrawalApplicationInput } from '@/services/user/UserWithdrawalApplicationInput';
+import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { issueCorrection } from '@/services/user/WithdrawalCorrection';
+import { withdrawalView, readWithdrawalApplicationInput } from '@/services/user/UserWithdrawalApplicationInput';
 /**
  * 分销 + 发票控制器
  *
@@ -91,6 +93,15 @@ export async function extractCash(c: C) {
   c.header("Cache-Control", "private, no-store");
   const uid = c.get("uid");
   if (!uid) return jsonFail(c, "请先登录");
+  // A separately confirmed correction only issues a member consent code.
+  // The nested payload is never passed to the withdrawal or outbox writers.
+  if (new URL(c.req.url).searchParams.get("view") === "withdrawal_correction") {
+    withdrawalView(c.req.raw, 'withdrawal_correction');
+    if (c.req.method !== 'POST' || new URL(c.req.url).pathname !== '/api/extract/cash' ||
+        c.req.header('Idempotency-Key') !== undefined) throw new ValidateException('请使用原提现申请进行确认');
+    return jsonOk(c, await issueCorrection(c.get('container'), c.env.APP_KEY, uid,
+      c.get('socketAuthVersion') ?? '', await legacyWriteBody(c.req.raw, 4096)), '已生成收款资料更正确认码');
+  }
   const raw: unknown = new URL(c.req.url).searchParams.has("view") ? {} : await c.req.json().catch(() => ({}));
   const body = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
   const svc = new UserFinanceService(c.get("container"));

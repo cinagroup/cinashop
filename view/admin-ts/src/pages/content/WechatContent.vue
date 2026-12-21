@@ -59,7 +59,7 @@
             <el-table-column label="操作" width="270" fixed="right">
               <template #default="{ row }">
                 <el-button link type="primary" @click="openReply(row)">编辑</el-button>
-                <el-button link type="primary" @click="openReplyCode(row)">二维码</el-button>
+                <el-button link type="primary" :disabled="row.status !== 1" @click="openReplyCode(row)">二维码</el-button>
                 <el-button link :type="row.status === 1 ? 'warning' : 'success'" @click="toggleReply(row)">{{ row.status === 1 ? "停用" : "启用" }}</el-button>
                 <el-button link type="danger" @click="removeReply(row)">删除</el-button>
               </template>
@@ -69,6 +69,7 @@
         </el-tab-pane>
 
         <el-tab-pane label="图文内容" name="news">
+          <WechatNewsPush v-if="activeTab === 'news'" />
           <div class="section-head">
             <div><h3>图文消息组</h3><small>每组 1–8 篇文章；删除分组不会删除 CMS 历史文章。</small></div>
             <el-button type="primary" @click="openNews()">新增图文</el-button>
@@ -151,11 +152,15 @@
     <el-dialog v-model="replyCodeDialog" title="回复二维码" width="min(440px, 92vw)">
       <div class="reply-code-panel">
         <div v-if="replyCode.status === 'ready' && replyCode.url" class="reply-code-image"><el-image :src="replyCode.url" fit="contain"><template #error><span>二维码图片加载失败</span></template></el-image></div>
-        <el-alert v-else title="二维码正在队列中生成，可关闭窗口后稍后查看或再次提交。" type="warning" :closable="false" show-icon />
+        <el-alert v-else :title="replyCodeLoading ? '正在查询二维码' : '暂无可用二维码。已提交生成任务时，请稍后刷新。'" type="warning" :closable="false" show-icon />
         <p>关键词：<strong>{{ replyCodeKey }}</strong></p>
-        <small>生成操作不会在页面请求内直连微信接口；队列任务可安全重试。</small>
+        <a v-if="replyCode.url && !previewCode" :href="replyCode.url" rel="noopener noreferrer" target="_blank">打开原图并保存</a>
       </div>
-      <template #footer><el-button @click="replyCodeDialog = false">关闭</el-button><el-button type="primary" :loading="replyCodeLoading" @click="provisionReplyCode">{{ replyCode.status === "ready" ? "重新检查" : "重试生成" }}</el-button></template>
+      <template #footer>
+        <el-button @click="replyCodeDialog = false">关闭</el-button>
+        <el-button :loading="replyCodeLoading" @click="loadReplyCode(false)">刷新</el-button>
+        <el-button v-if="canGenerate && replyCode.status === 'pending'" type="primary" :loading="replyCodeLoading" @click="loadReplyCode(true)">提交生成任务</el-button>
+      </template>
     </el-dialog>
 
     <el-dialog v-model="newsDialog" :title="newsForm.id ? '编辑图文消息' : '新增图文消息'" width="min(980px, 96vw)" destroy-on-close>
@@ -187,7 +192,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import WechatNewsPush from "@/components/WechatNewsPush.vue";
+import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from "vue";
+import { useAuthStore } from "@/stores/auth";
+import { getToken } from "@/utils/auth";
+import { downloadReplyCode } from "@/api/replyCode";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   apiWechatMediaList,
@@ -309,8 +318,58 @@ async function saveReply() {
   finally { replySaving.value = false; }
 }
 async function toggleReply(row: WechatReplyItem) { try { await apiWechatReplyStatus(row.id, row.status === 1 ? 0 : 1); ElMessage.success("状态已更新"); await loadReplies(); } catch (error) { ElMessage.error((error as Error).message || "操作失败"); } }
-async function openReplyCode(row: WechatReplyItem) { replyCodeId.value = row.id; replyCodeKey.value = row.key; Object.assign(replyCode, { status: "pending", url: "" }); replyCodeDialog.value = true; replyCodeLoading.value = true; try { const current = await apiWechatReplyCodeStatus(row.id); Object.assign(replyCode, current); if (current.status !== "ready") Object.assign(replyCode, await apiWechatReplyCodeProvision(row.id)); } catch (error) { ElMessage.error((error as Error).message || "加载回复二维码失败"); } finally { replyCodeLoading.value = false; } }
-async function provisionReplyCode() { if (!replyCodeId.value) return; replyCodeLoading.value = true; try { const result = replyCode.status === "ready" ? await apiWechatReplyCodeStatus(replyCodeId.value) : await apiWechatReplyCodeProvision(replyCodeId.value); Object.assign(replyCode, result); ElMessage.success(result.status === "ready" ? "二维码已就绪" : result.queued ? "生成任务已提交" : "任务暂未入队，请稍后重试"); } catch (error) { ElMessage.error((error as Error).message || "提交生成任务失败"); } finally { replyCodeLoading.value = false; } }
+const previewCode = import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") === "1";
+const auth = useAuthStore();
+const canGenerate = computed(() => auth.userInfo?.level === 0 || auth.uniqueAuth.includes("wechat_content.manage"));
+let codeRequest: AbortController | undefined;
+function clearReplyCode() {
+  codeRequest?.abort();
+  codeRequest = undefined;
+  replyCodeLoading.value = false;
+  replyCodeId.value = 0;
+  replyCodeKey.value = "";
+  Object.assign(replyCode, { status: "pending", url: "" });
+}
+watch(replyCodeDialog, open => { if (!open) clearReplyCode(); }, { flush: "sync" });
+watch([() => auth.token, () => auth.uniqueAuth.join(","), () => auth.userInfo?.level], () => {
+  replyCodeDialog.value = false;
+}, { flush: "sync" });
+onBeforeUnmount(clearReplyCode);
+function openReplyCode(row: WechatReplyItem) {
+  if (row.status !== 1) return;
+  clearReplyCode();
+  replyCodeId.value = row.id;
+  replyCodeKey.value = row.key;
+  replyCodeDialog.value = true;
+  void loadReplyCode(false);
+}
+async function loadReplyCode(generate: boolean) {
+  const id = replyCodeId.value;
+  if (!id || replyCodeLoading.value || (generate && !canGenerate.value)) return;
+  const task = new AbortController();
+  codeRequest = task;
+  replyCodeLoading.value = true;
+  try {
+    if (!previewCode && (!auth.token || auth.token !== getToken())) throw Error("请重新登录后查询");
+    if (generate) {
+      const result = await apiWechatReplyCodeProvision(id);
+      if (task.signal.aborted || auth.token !== getToken()) return;
+      if (result.status !== "ready") {
+        ElMessage.info(result.queued ? "生成任务已提交" : "任务暂未入队，请稍后重试");
+        return;
+      }
+    }
+    const current = previewCode ? await apiWechatReplyCodeStatus(id) : await downloadReplyCode(id, task.signal);
+    if (!task.signal.aborted) Object.assign(replyCode, current);
+  } catch (error) {
+    if (!task.signal.aborted) {
+      replyCodeDialog.value = false;
+      ElMessage.error((error as Error).message || "加载回复二维码失败");
+    }
+  } finally {
+    if (codeRequest === task) replyCodeLoading.value = false;
+  }
+}
 async function removeReply(row: WechatReplyItem) { try { await ElMessageBox.confirm(`确认删除关键词回复「${row.key}」？`, "删除确认", { type: "warning" }); await apiWechatReplyDelete(row.id); ElMessage.success("回复已删除"); await loadReplies(); } catch (error) { if (error !== "cancel") ElMessage.error((error as Error).message || "删除失败"); } }
 
 async function loadNews() {

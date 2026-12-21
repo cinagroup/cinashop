@@ -3,6 +3,7 @@ import type { Container, DbClient } from '@/lib/di';
 import { legacyCategory as category, workChannelCode as code, workGroupChatAuth as auth } from '@/models/schema';
 import { NotFoundException } from '@/utils/errors';
 import type { AdminAuthorityActor } from './AdminAuthorityWriteService';
+import { channelTag, channelVersion } from './AdminLegacyWorkChannelWrite';
 import { historyEntries, historyLabel, readWorkHistory } from './AdminLegacyWorkHistoryRead';
 
 const metadata = {
@@ -13,9 +14,9 @@ const metadata = {
 const missing = () => new NotFoundException('企微历史记录不存在');
 const present = (field: SQLWrapper) => sql<boolean>`${field} ~ '[^[:space:]]'`;
 
-async function channel(db: DbClient, id: number) {
+async function channel(db: DbClient, id: number, actor: AdminAuthorityActor, key: string) {
   const [row] = await db.select({
-    name: code.name, type: code.type, status: code.status, category_name: category.name,
+    ...channelVersion, name: code.name, type: code.type, status: code.status, category_name: category.name,
     members: code.userids, has_reserve_member: present(code.reserveUserid), skip_verify: code.skipVerify,
     add_upper_limit: code.addUpperLimit, welcome_type: code.welcomeType,
     welcome_configured: present(code.welcomeWords), labels_configured: present(code.labelId),
@@ -24,9 +25,10 @@ async function channel(db: DbClient, id: number) {
     eq(category.group, 4), eq(category.type, 0), eq(category.relationId, 0), eq(category.ownerId, 0)))
     .where(and(eq(code.id, id), isNull(code.deleteTime)));
   if (!row) throw missing();
-  const { name, category_name, members, ...settings } = row;
-  return { ...metadata, ...settings, name: historyLabel(name), category_name: historyLabel(category_name),
-    assigned_member_count: historyEntries(members, 'skip-empty') };
+  const { name, category_name, members, channelVersion: version, categoryVersion, ...settings } = row;
+  return { tag: channelTag(key, actor, id, { channelVersion: version, categoryVersion }),
+    data: { ...metadata, ...settings, name: historyLabel(name), category_name: historyLabel(category_name),
+    assigned_member_count: historyEntries(members, 'skip-empty') } };
 }
 
 async function groupAuth(db: DbClient, id: number) {
@@ -39,6 +41,7 @@ async function groupAuth(db: DbClient, id: number) {
   return { ...metadata, ...row, name: historyLabel(row.name), group_name: historyLabel(row.group_name) };
 }
 
-export function workHistory(container: Container, actor: AdminAuthorityActor, kind: 'channel' | 'groupAuth', id: number) {
-  return readWorkHistory(container, actor, async db => kind === 'channel' ? channel(db, id) : groupAuth(db, id));
+export function workHistory(container: Container, actor: AdminAuthorityActor, kind: 'channel' | 'groupAuth', id: number, key: string) {
+  return readWorkHistory(container, actor, async db => kind === 'channel' ? channel(db, id, actor, key)
+    : { tag: null, data: await groupAuth(db, id) });
 }

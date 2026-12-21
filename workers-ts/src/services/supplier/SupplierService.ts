@@ -10,10 +10,12 @@ import {
   systemSupplier,
 } from "@/models/schema";
 import { createToken, md5 } from "@/utils/jwt";
-import { setTokenBucket } from "@/utils/cache";
+import { checkSupplierLoginTarget, consumeSupplierLoginTarget } from "./SupplierLoginTarget";
+import { clearToken, setTokenBucket } from "@/utils/cache";
 import { HttpApiException, NotFoundException, ValidateException } from "@/utils/errors";
 import { SupplierPermissionService } from "@/services/supplier/SupplierPermissionService";
 import { SupplierProductManagementService } from "@/services/supplier/SupplierProductManagementService";
+import { inSupplierDirectory } from './SupplierOrderArchiveVisibility';
 import { SupplierOrderReadService, type SupplierOrderQuery } from './SupplierOrderReadService';
 import { SupplierPickingSheetReadService } from './SupplierPickingSheetReadService';
 export { normalizeSupplierPickingSheetIds, projectPickingSheetCartItem, type PickingSheetCartSource } from './SupplierPickingSheetReadService';
@@ -179,7 +181,7 @@ export class SupplierService {
     private readonly env: Env,
   ) {}
 
-  async login(account: string, password: string) {
+  async login(account: string, password: string, target?: string) {
     const normalizedAccount = account.trim();
     if (!normalizedAccount || !password) throw new ValidateException("请输入账号和密码");
 
@@ -196,6 +198,10 @@ export class SupplierService {
     const valid = await bcrypt.compare(password, normalizeBcryptHash(admin.pwd));
     if (!valid) throw new ValidateException("账号或密码错误");
     const isPrimary = supplier.adminId === admin.id;
+    if (target !== undefined) {
+      if (!isPrimary) throw new ValidateException("请使用对应供应商主账号");
+      await checkSupplierLoginTarget(this.container.db, this.env, admin, target);
+    }
     const permissions = await new SupplierPermissionService(this.container.db).permissionsFor(
       { id: admin.id, roles: admin.roles, isPrimary },
       supplier.id,
@@ -209,6 +215,9 @@ export class SupplierService {
       "supplier",
       md5(admin.pwd),
       this.env.APP_KEY,
+      "cinashop",
+      undefined,
+      target === undefined ? undefined : crypto.randomUUID(),
     );
     await setTokenBucket(
       md5(token),
@@ -220,7 +229,14 @@ export class SupplierService {
       },
       this.env,
     );
-    await this.container.systemAdminDao.update(admin.id, {
+    if (target !== undefined) {
+      try {
+        await consumeSupplierLoginTarget(this.container, this.env, admin, target);
+      } catch (error) {
+        await clearToken(md5(token), this.env).catch(() => undefined);
+        throw error;
+      }
+    } else await this.container.systemAdminDao.update(admin.id, {
       lastTime: Math.floor(Date.now() / 1000),
       loginCount: admin.loginCount + 1,
     });
@@ -611,18 +627,14 @@ export class SupplierService {
   async updateOrderRemark(supplierId: number, orderId: number, remark: string) {
     const normalized = remark.trim();
     if (normalized.length > 512) throw new ValidateException("备注不能超过 512 个字符");
-    const rows = await this.container.db
-      .update(storeOrder)
-      .set({ remark: normalized })
-      .where(
-        and(
-          eq(storeOrder.id, orderId),
-          eq(storeOrder.supplierId, supplierId),
-          eq(storeOrder.isSystemDel, 0),
-        ),
-      )
-      .returning({ id: storeOrder.id });
-    if (!rows[0]) throw new NotFoundException("订单不存在或不属于当前供应商");
+    const scope = and(eq(storeOrder.id, orderId), eq(storeOrder.supplierId, supplierId), eq(storeOrder.isSystemDel, 0));
+    await withTx(this.container, async tx => {
+      // Take the same order lock before checking for a concurrent archive.
+      const [row] = await tx.select({ id: storeOrder.id }).from(storeOrder).where(scope).for('update');
+      const changed = row && await tx.update(storeOrder).set({ remark: normalized })
+        .where(and(scope, inSupplierDirectory)).returning({ id: storeOrder.id });
+      if (!changed?.length) throw new NotFoundException("订单不存在或不属于当前供应商");
+    });
   }
 
 }

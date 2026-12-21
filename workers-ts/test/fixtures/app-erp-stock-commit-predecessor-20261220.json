@@ -1,0 +1,32 @@
+[
+  {
+    "index": 3382,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "df347eb8706ac15a35f142b50e8ad3b319a23b9a",
+    "predecessorTree": "57a9c71d881df78fe2d732896ffc0f67b88b3f9a",
+    "checkpoint": {
+      "bytes": 11972,
+      "sha256": "8fc9860cfe78912109deb17827fb454331e4edb459bee026c027ac26bdf58692",
+      "gitBlobSha1": "a7fcf744c1f58009c163390ca13a4a48feedab51"
+    },
+    "file": "workers-ts/src/services/erp/ErpStockService.ts",
+    "current": {
+      "bytes": 11972,
+      "sha256": "8fc9860cfe78912109deb17827fb454331e4edb459bee026c027ac26bdf58692",
+      "gitBlobSha1": "a7fcf744c1f58009c163390ca13a4a48feedab51"
+    },
+    "predecessor": {
+      "bytes": 11227,
+      "sha256": "546b3d9025c35024fce1cb8b14b4935ec867d36341d8b2a2bd85deaf120315e7",
+      "gitBlobSha1": "0b979c2d411c090263d7440fd758f86acec169af"
+    },
+    "inverseEdits": [
+      {
+        "offset": 9718,
+        "afterBytes": 745,
+        "beforeUtf8": ""
+      }
+    ]
+  }
+]

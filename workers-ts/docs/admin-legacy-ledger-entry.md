@@ -15,4 +15,4 @@
 
 `test/admin-legacy-ledger-http.test.ts` 在隔离的 PGlite 实例上比较新旧响应，检查菜单授权、快照漂移、跨账本隔离、鉴权失败和审计写入失败回滚。现行客户端仍使用原 TypeScript 路径。
 
-快照中 `UserPoint/index` 和 `integral_statistics` 对应同一日志目录及统计卡。另有 `pointRecord`、`pointRecordRemark` 独立操作，缺少其记录来源、备注目标和授权证据，保留两项缺口。
+快照中 `UserPoint/index` 和 `integral_statistics` 对应同一日志目录及统计卡。第二百零三批已按[独立内部备注合同](admin-finance-and-point-form-evidence.md#积分记录和内部备注)接入 `pointRecord`、`pointRecordRemark`。初次核对时，缺少其记录来源、备注目标和授权证据，保留两项缺口。

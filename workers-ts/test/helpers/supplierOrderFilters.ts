@@ -1,6 +1,6 @@
 import { eq, SQL, sql } from 'drizzle-orm';
 import { getTableConfig, PgDialect } from 'drizzle-orm/pg-core';
-import { storeOrder, storeOrderCartInfo, storeProduct, user, userAddress, storeSeckill, storeBargain, storeCombination } from '@/models/schema';
+import { storeOrder, storeOrderCartInfo, storeProduct, user, userAddress, storeSeckill, storeBargain, storeCombination, systemLog } from '@/models/schema';
 import { supplierOrderDistributionFixture } from './supplierOrderDistribution';
 
 export const supplierOrderFilterIds = { single: 100, root: 200, first: 201, second: 202, platform: 300, allocated: 301, foreign: 900,
@@ -12,7 +12,7 @@ export const supplierOrderFilterIds = { single: 100, root: 200, first: 201, seco
 export async function supplierOrderFiltersFixture() {
   const f = await supplierOrderDistributionFixture();
   try {
-    const extra = [user, userAddress, storeSeckill, storeBargain, storeCombination], dialect = new PgDialect();
+    const extra = [user, userAddress, storeSeckill, storeBargain, storeCombination, systemLog], dialect = new PgDialect();
     for (const table of extra) {
       const definition = getTableConfig(table), columns = definition.columns.map(column => {
         const value = column.default, initial = value === undefined ? '' : ` DEFAULT ${value instanceof SQL ? dialect.sqlToQuery(value).sql : dialect.sqlToQuery(sql`${value}`.inlineParams()).sql}`;
@@ -43,6 +43,7 @@ export async function supplierOrderFiltersFixture() {
     const grantReader = async (role: string) => {
       if (!/^cinashop_runtime_[a-f0-9]{32}$/.test(role)) throw Error('Unowned filter LOGIN');
       await f.grantReader(role);
+      await f.exec(`GRANT SELECT(type, merchant_id, path) ON public.system_log TO "${role}"`);
       await f.exec(`GRANT SELECT ON public."user",public.user_address,public.store_product,public.store_seckill,public.store_bargain,public.store_combination TO "${role}"`);
     };
     type Peer = Parameters<Parameters<typeof f.withReader>[0]>[0];

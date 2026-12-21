@@ -12,6 +12,7 @@ vi.mock('@/lib/di', async original => ({ ...await original<typeof import('@/lib/
 const path = '/adminapi/user/user', form = path + '/create';
 const grant = 'user_registration.manage', manage = 'user.manage', full = manage + ',' + grant;
 const alternate = full + ',level.manage', denied = [full + ',config.manage', grant, manage, 'user.view,' + grant, manage + ',9552,9553'];
+const infoForm = form + '?target=save_info', saveInfo = path + '/save', infoMenu = manage + ',9554';
 const phone = '13800000001', nickname = '合成建档';
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
 const snapshot = async () => ({
@@ -21,10 +22,10 @@ const snapshot = async () => ({
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No registration calls'));
   f = await adminLegacyHttp([user, communityUser, systemLog, systemConfig, userLabel, userLabelRelation, legacyCategory],
-    [full, alternate, ...denied]);
+    [full, alternate, ...denied, infoMenu]);
   session.mockReturnValue(f.session);
   await f.db.update(systemAdmin).set({ divisionId: 7 }).where(eq(systemAdmin.id, 8102));
-  await f.db.insert(systemMenus).values([form, path].map((apiUrl, index) => ({
+  await f.db.insert(systemMenus).values([form, path, saveInfo].map((apiUrl, index) => ({
     id: 9552 + index, type: 1, authType: 2, access: 1, apiUrl, uniqueAuth: grant, methods: index ? 'POST' : 'GET',
   })));
   await f.exec('CREATE UNIQUE INDEX user_active_phone_uq ON "user"(phone) WHERE is_del=0 AND delete_time IS NULL AND phone<>\'\'');
@@ -159,4 +160,68 @@ it('matches the existing registration flag reader for each non-gift switch combi
     expect(await call()).toMatchObject({ status: 200, data: { is_newcomer: legacy.flags.isNewcomer,
       is_first_order: legacy.flags.isFirstOrder } });
   }
+});
+
+async function infoInput() {
+  const result = await call(undefined, full, infoForm);
+  expect(result).toMatchObject({ status: 200, data: { action: 'user/user/save', method: 'POST' } });
+  const fields = Object.fromEntries(result.data.rules.map(row => [row.field, row.value]));
+  return { request_id: fields.request_id, revision: fields.revision, phone, nickname };
+}
+
+it('creates through save_info with a distinct registration form, audit and replay scope', async () => {
+  expect(requiredAdminPermission('POST', saveInfo)).toBe(grant);
+  for (const verb of ['GET', 'HEAD', 'PUT', 'DELETE']) expect(requiredAdminPermission(verb, saveInfo)).toBeNull();
+  expect(requiredAdminPermission('PUT', path + '/5')).toBe(manage);
+  const data = await infoInput(), ordinary = await input(), before = await snapshot();
+  expect((await call(data)).status).toBe(409);
+  expect((await call(ordinary, full, saveInfo)).status).toBe(409);
+  expect((await call(data, alternate, saveInfo)).status).toBe(409);
+  expect(await snapshot()).toEqual(before);
+  const created = await call(data, full, saveInfo);
+  expect(created).toMatchObject({ status: 200, data: { replayed: false } });
+  const uid = created.data.uid, after = await snapshot();
+  expect(after.users).toMatchObject([{ uid, phone, nickname, userType: 'h5', nowMoney: '0.00', level: 0, integral: 0, spreadUid: 0 }]);
+  expect(after.profiles).toMatchObject([{ relationId: uid, nickname, type: 2 }]);
+  expect(after.logs).toMatchObject([{ adminId: 8100, method: 'POST', type: 'legacy_user_create',
+    path: '/user/user/save/request/' + data.request_id }]);
+  expect(JSON.stringify(after.logs)).not.toMatch(/合成建档|13800000001/);
+  expect(await call(data, full, saveInfo)).toMatchObject({ status: 200, data: { uid, replayed: true } });
+  expect((await call(data)).status).toBe(409);
+  expect((await call({ ...data, nickname: '不同' }, full, saveInfo)).status).toBe(409);
+  expect((await call(await infoInput(), full, saveInfo)).status).toBe(409);
+  expect(await snapshot()).toEqual(after);
+});
+
+it('does not let an old menu, a caller-selected identity, or a modified form redirect registration', async () => {
+  const data = await infoInput(), before = await snapshot();
+  for (const role of [...denied, infoMenu]) {
+    expect((await call(undefined, role, infoForm)).status).toBe(ApiErrorCode.ERR_AUTH);
+    expect((await call(data, role, saveInfo)).status).toBe(ApiErrorCode.ERR_AUTH);
+  }
+  for (const url of [infoForm + '&x=1', infoForm + '&target=save_info', form + '?target=save', form + '?uid=5'])
+    expect((await call(undefined, full, url)).status).toBe(400);
+  for (const extra of [{ uid: 5 }, { id: 5 }, { pwd: 'PRIVATE' }, { spread_uid: 1 }, { now_money: '20' }, { target: 'save_info' }])
+    expect((await call({ ...data, ...extra }, full, saveInfo)).status).toBe(400);
+  expect((await call(data, full, saveInfo + '?uid=1')).status).toBe(400);
+  expect((await call(data, full, saveInfo, { 'x-supplier-id': '1' })).status).toBe(400);
+  await f.db.update(systemRole).set({ rules: manage }).where(eq(systemRole.id, 8100));
+  expect((await call(data, full, saveInfo)).status).toBe(ApiErrorCode.ERR_AUTH);
+  expect(await snapshot()).toEqual(before);
+});
+
+it('rolls back save_info when the audit disappears and rechecks gifts before retry', async () => {
+  const data = await infoInput(), before = await snapshot();
+  await f.exec('CREATE FUNCTION lose_receipt() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN DELETE FROM system_log; RETURN NEW; END $$;'
+    + ' CREATE TRIGGER lose_receipt AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION lose_receipt()');
+  try {
+    // Loss of a just-inserted audit is a server integrity failure, not a stale form.
+    expect((await call(data, full, saveInfo)).status).toBe(500);
+    expect(await snapshot()).toEqual(before);
+  } finally { await f.exec('DROP TRIGGER lose_receipt ON system_log; DROP FUNCTION lose_receipt()'); }
+  await f.db.insert(systemConfig).values({ menuName: 'register_coupon_status', value: '1' });
+  const enabled = await snapshot();
+  expect((await call(data, full, saveInfo)).status).toBe(409);
+  expect((await call(undefined, full, infoForm)).status).toBe(409);
+  expect(await snapshot()).toEqual(enabled);
 });

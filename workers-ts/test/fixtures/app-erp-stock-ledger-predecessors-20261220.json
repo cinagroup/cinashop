@@ -1,0 +1,72 @@
+[
+  {
+    "index": 3374,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "9b67dabd36ec2958e5bf031f598f2503178fd8fa",
+    "predecessorTree": "c2c87125eefc26f180b96be42829a77de8de75db",
+    "checkpoint": {
+      "bytes": 8379,
+      "sha256": "3dad4e647862c5107c6e9437cf1f28af992a3ab596bc5f154fcd54bc7295ce90",
+      "gitBlobSha1": "7e68edd04e974afc795f83488c354f3a358e9918"
+    },
+    "file": "workers-ts/src/services/erp/ErpInput.ts",
+    "current": {
+      "bytes": 8379,
+      "sha256": "3dad4e647862c5107c6e9437cf1f28af992a3ab596bc5f154fcd54bc7295ce90",
+      "gitBlobSha1": "7e68edd04e974afc795f83488c354f3a358e9918"
+    },
+    "predecessor": {
+      "bytes": 8102,
+      "sha256": "534ebc375b51d53d3be9e4f2472eafe78f77b9ddf539718015c929579bd59b2e",
+      "gitBlobSha1": "c8dff84bd3353134052c51aef8ad811a2e2e3ebe"
+    },
+    "inverseEdits": [
+      {
+        "offset": 6061,
+        "afterBytes": 421,
+        "beforeUtf8": "      return {code:erpText(data.sku_id,'ERP SKU',50),quantity:erpInteger(data.qty,'ERP 库存',0),shopId:erpInteger(data.shop_id,'ERP 店铺'),\n"
+      }
+    ]
+  },
+  {
+    "index": 3382,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "9b67dabd36ec2958e5bf031f598f2503178fd8fa",
+    "predecessorTree": "c2c87125eefc26f180b96be42829a77de8de75db",
+    "checkpoint": {
+      "bytes": 9207,
+      "sha256": "ce5ef77f419cfff4b77dba13cd144b9c0c317db55d19a578d5011373b29ae9d1",
+      "gitBlobSha1": "f0fb4625e52964764602466da5cffe7592423b2a"
+    },
+    "file": "workers-ts/src/services/erp/ErpStockService.ts",
+    "current": {
+      "bytes": 9207,
+      "sha256": "ce5ef77f419cfff4b77dba13cd144b9c0c317db55d19a578d5011373b29ae9d1",
+      "gitBlobSha1": "f0fb4625e52964764602466da5cffe7592423b2a"
+    },
+    "predecessor": {
+      "bytes": 8551,
+      "sha256": "9748f97f9a371ef0a4e61dc82ceaa6adb18f6197eab1e04d6a80f7f9fe2ac219",
+      "gitBlobSha1": "6669891cb698d301527753a4e1f4b52bec62c492"
+    },
+    "inverseEdits": [
+      {
+        "offset": 5462,
+        "afterBytes": 153,
+        "beforeUtf8": "      const expectedSkus=new Map(allSkus.map(row=>[row.id,{...row}]));let updated=0;\n"
+      },
+      {
+        "offset": 6631,
+        "afterBytes": 216,
+        "beforeUtf8": "        if(!audit||Object.entries(record).some(([key,value])=>audit[key as keyof typeof audit]!==value))throw erpConflict('ERP 库存流水写入不一致');updated++;\n"
+      },
+      {
+        "offset": 7608,
+        "afterBytes": 618,
+        "beforeUtf8": "      const completed=await this.operations.complete(tx,admission,{updated});\n"
+      }
+    ]
+  }
+]

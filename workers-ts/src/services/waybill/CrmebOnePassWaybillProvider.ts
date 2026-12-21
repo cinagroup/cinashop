@@ -442,3 +442,35 @@ export async function listCrmebOnePassExpressCatalog(
   try { raw = JSON.parse(result.text); } catch { throw catalogInvalid(); }
   return checkedCrmebExpressCatalog(raw);
 }
+
+export type MerchantShipmentInquiry = { operation: 'catalog' } | {
+  operation: 'price'; kuaidicom: string; send_address: string; address: string; weight: string; service_type: string;
+};
+
+/** A shipment inquiry never creates or cancels a shipment. Recheck the operator after
+ * authentication, before sending any addresses. Leave the envelope intact for strict decoding. */
+export async function readCrmebMerchantShipment(credentials: CrmebOnePassCredentials, inquiry: MerchantShipmentInquiry,
+  authorize: () => Promise<void>, fetcher: typeof fetch = fetch): Promise<string> {
+  let token: string;
+  try { token = await accessToken(credentials, fetcher); }
+  catch (error) {
+    if (error instanceof WaybillConfigurationError) throw error;
+    throw new WaybillPreflightError('商家寄件认证失败');
+  }
+  await authorize();
+  const headers = { Authorization: `Bearer-${token}`, Accept: 'application/json' };
+  try {
+    let result: { response: Response; text: string };
+    if (inquiry.operation === 'catalog') {
+      result = await getProviderJson('v2/shipment/get_kuaidi_coms', new URLSearchParams(), headers, fetcher, MAX_CATALOG_RESPONSE_BYTES);
+    } else {
+      const form = new FormData();
+      for (const key of ['kuaidicom', 'send_address', 'address', 'weight', 'service_type'] as const) form.set(key, inquiry[key]);
+      result = await postForm('v2/shipment/price', form, headers, fetcher);
+    }
+    if (result.response.status !== 200 || result.text.includes('\uFFFD')) throw new Error();
+    return result.text;
+  } catch {
+    throw new WaybillPreflightError('商家寄件查询失败');
+  }
+}

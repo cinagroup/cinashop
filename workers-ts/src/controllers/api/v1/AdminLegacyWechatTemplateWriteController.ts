@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { deleteWechatTemplate } from '@/services/admin/AdminLegacyWechatTemplateDelete';
 import { writeWechatTemplate } from '@/services/admin/AdminLegacyWechatTemplateWrite';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -44,3 +45,18 @@ export const routineStatus = status('routine');
 export const wechatStatus = status('wechat');
 export const updateRoutine = update('routine');
 export const updateWechat = update('wechat');
+
+function remove(channel: 0 | 1) {
+  return async (c: C) => {
+    const { headers, body } = c.req.raw;
+    if (body !== null || (headers.get('content-length') ?? '0') !== '0'
+      || ['transfer-encoding', 'content-encoding', 'x-store-id', 'x-supplier-id', 'x-merchant-id'].some(k => headers.has(k)))
+      throw new ValidateException('模板删除不接受正文或租户参数');
+    const result = await deleteWechatTemplate(c.get('container'), actor(c), c.env.APP_KEY, channel,
+      Number(c.req.param('id')), headers.get('if-match') ?? '', headers.get('idempotency-key') ?? '');
+    return jsonOk(c, result, '本地消息模板已删除');
+  };
+}
+
+export const deleteRoutine = remove(0);
+export const deleteWechat = remove(1);

@@ -8,6 +8,7 @@
       </div>
       <el-button type="primary" @click="openAccount()">创建 API 账户</el-button>
     </header>
+    <OutPushSettings ref="pushSettings" @saved="loadAccounts" />
 
     <el-alert
       title="旧系统明文凭据与任意外部推送不会在 Worker 中执行"
@@ -51,7 +52,7 @@
             <el-table-column label="权限" width="100"><template #default="{ row }">{{ row.rules.length }} 项</template></el-table-column>
             <el-table-column label="凭据" min-width="170"><template #default="{ row }"><el-tag :type="row.credential_state === 'hashed' ? 'success' : 'danger'" effect="plain">{{ row.credential_state === 'hashed' ? 'bcrypt 哈希' : '需轮换' }}</el-tag><div v-if="row.legacy_plaintext_present" class="danger-note">源数据含明文副本</div></template></el-table-column>
             <el-table-column label="最近使用" min-width="175"><template #default="{ row }">{{ formatTime(row.last_time) }}</template></el-table-column>
-            <el-table-column label="操作" width="220" fixed="right"><template #default="{ row }"><el-button link type="primary" @click="openAccount(row)">编辑</el-button><el-button link :type="row.status === 1 ? 'warning' : 'success'" @click="toggleStatus(row)">{{ row.status === 1 ? '禁用' : '启用' }}</el-button><el-button link type="danger" @click="removeAccount(row)">删除</el-button></template></el-table-column>
+            <el-table-column label="操作" width="260" fixed="right"><template #default="{ row }"><el-button link @click="pushSettings?.open(row)">推送</el-button><el-button link type="primary" @click="openAccount(row)">编辑</el-button><el-button link :type="row.status === 1 ? 'warning' : 'success'" @click="toggleStatus(row)">{{ row.status === 1 ? '禁用' : '启用' }}</el-button><el-button link type="danger" @click="removeAccount(row)">删除</el-button></template></el-table-column>
           </el-table>
         </div>
 
@@ -59,7 +60,7 @@
           <article v-for="row in accounts" :key="row.id" class="mobile-card">
             <div class="mobile-title"><div><strong>{{ row.appid }}</strong><small>{{ row.title || '未填写描述' }}</small></div><el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? '启用' : '禁用' }}</el-tag></div>
             <p>{{ row.rules.length }} 项授权 · {{ row.credential_state === 'hashed' ? '凭据已哈希' : '凭据需轮换' }}</p>
-            <div class="mobile-actions"><el-button size="small" @click="openAccount(row)">编辑</el-button><el-button size="small" @click="toggleStatus(row)">{{ row.status === 1 ? '禁用' : '启用' }}</el-button><el-button size="small" type="danger" plain @click="removeAccount(row)">删除</el-button></div>
+            <div class="mobile-actions"><el-button size="small" @click="pushSettings?.open(row)">推送</el-button><el-button size="small" @click="openAccount(row)">编辑</el-button><el-button size="small" @click="toggleStatus(row)">{{ row.status === 1 ? '禁用' : '启用' }}</el-button><el-button size="small" type="danger" plain @click="removeAccount(row)">删除</el-button></div>
           </article>
           <el-empty v-if="!accounts.length && !loading" description="暂无 API 账户" />
         </div>
@@ -141,6 +142,7 @@
 </template>
 
 <script setup lang="ts">
+import OutPushSettings from "@/components/OutPushSettings.vue";
 import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
@@ -159,6 +161,7 @@ import {
 
 type RulesTree = { getCheckedKeys: (leafOnly?: boolean) => Array<string | number>; setCheckedKeys: (keys: number[]) => void };
 
+const pushSettings = ref<InstanceType<typeof OutPushSettings>>();
 const activeTab = ref("accounts");
 const loading = ref(false);
 const saving = ref(false);

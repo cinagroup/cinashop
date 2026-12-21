@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import type { AttachmentObjectCleanupMessage, Env } from "@/env";
+import { adminReadSnapshot } from "@/services/admin/AdminReadSnapshot";
 import { withTx, type Container, type DbClient } from "@/lib/di";
 import {
   systemAttachment,
@@ -27,6 +28,32 @@ const MAX_ATTACHMENT_VARIANT_DIMENSION = 2_048;
 const CATEGORY_LOCK_NAMESPACE = 505_609;
 const MAX_VIDEO_CHUNKS = 100;
 const TEMP_VIDEO_CHUNK_TTL_SECONDS = 12 * 60 * 60;
+
+// The binding is the authority. A database row, even one marked active,
+// cannot supply credentials or select a different object store at runtime.
+export function storageBinding(env: Pick<Env, 'ASSETS_BUCKET'>) {
+  const bucket = env.ASSETS_BUCKET;
+  const configured = !!bucket && typeof bucket.get === 'function' && typeof bucket.put === 'function';
+  return { type: R2_IMAGE_TYPE, name: 'Cloudflare R2', binding: 'ASSETS_BUCKET', configured, private: true };
+}
+
+export function readStorageCatalog(container: Container, env: Pick<Env, 'ASSETS_BUCKET'>, offset: number, limit: number) {
+  const t = systemStorage, active = storageBinding(env);
+  return adminReadSnapshot(container, async ({ db }) => {
+    const visible = eq(t.isDelete, 0);
+    const rows = await db.select({
+      id: t.id, name: t.name, type: t.type, region: t.region, acl: t.acl, domain: t.domain,
+      cname: t.cname, is_ssl: t.isSsl, status: t.status, is_delete: t.isDelete,
+      add_time: t.addTime, update_time: t.updateTime,
+      // The key string must never cross the SQL projection boundary.
+      access_key_configured: sql<boolean>`length(${t.accessKey}) > 0`,
+    }).from(t).where(visible).orderBy(desc(t.id)).limit(limit).offset(offset);
+    const [total] = await db.select({ count: sql<number>`count(*)::int` }).from(t).where(visible);
+    if (!total || !Number.isSafeInteger(total.count) || rows.length !== Math.min(limit, Math.max(0, total.count - offset)))
+      throw new Error('存储列表读取不完整');
+    return { list: rows.map(row => ({ ...row, runtime_authority: false })), count: total.count, active };
+  });
+}
 
 export interface AttachmentImageVariant {
   name: "mid";
@@ -504,6 +531,20 @@ export class AttachmentService {
     return this.storeMedia(scope, file, pidValue);
   }
 
+  /** Bind the specific import authorization and its audit to the same
+   * transaction as the canonical attachment, with regular R2 cleanup. */
+  async uploadAuthorizedAdminImage(file: File, pid: number, policy: {
+    scanToken?: string;
+    session: () => Promise<void>;
+    authorize: (tx: DbClient) => Promise<void>;
+    finish: (tx: DbClient, id: number) => Promise<void>;
+  }) {
+    if ((policy.scanToken !== undefined && !/^[a-f0-9]{32}$/.test(policy.scanToken)) || typeof policy.session !== 'function'
+      || typeof policy.authorize !== 'function' || typeof policy.finish !== 'function')
+      throw new ValidateException('素材上传凭据无效');
+    return this.storeMedia(adminAttachmentScope(), file, pid, policy.authorize, false, policy);
+  }
+
   async uploadUserVideo(uid: number, file: File) {
     const scope = userAttachmentScope(uid);
     return this.storeMedia(scope, file, 0, tx => assertActiveMediaUser(tx, uid), true);
@@ -519,7 +560,8 @@ export class AttachmentService {
   }
 
   private async storeMedia(scope: AttachmentScope | AssistedFormAttachmentScope, file: File, pidValue: unknown,
-    authorizeMetadata?: (tx: DbClient) => Promise<void>, video = false) {
+    authorizeMetadata?: (tx: DbClient) => Promise<void>, video = false,
+    policy?: { scanToken?: string; session: () => Promise<void>; finish: (tx: DbClient, id: number) => Promise<void> }) {
     let detected: { mime: string; extension: string };
     const fileType = video ? 2 : 1;
     const mediaName = video ? "视频" : "图片";
@@ -593,6 +635,8 @@ export class AttachmentService {
     let metadataWriteStarted = false;
     let metadataCallbackCompleted = false;
     try {
+      // Recheck the issuer's token bucket after R2, outside the SQL transaction.
+      await policy?.session();
       id = await withTx(this.container, async (tx) => {
         await authorizeMetadata?.(tx);
         if (scope.moduleType !== 5) {
@@ -623,6 +667,7 @@ export class AttachmentService {
           imageType: R2_IMAGE_TYPE,
           moduleType: scope.moduleType,
           realName: originalName,
+          ...(policy ? { scanToken: policy.scanToken ?? '' } : {}),
         };
         const matchesMetadata = (row: typeof systemAttachment.$inferSelect | undefined, expected: typeof metadata) =>
           row !== undefined && Object.entries(expected).every(([field, value]) => {
@@ -657,6 +702,12 @@ export class AttachmentService {
           })) {
             throw new ValidateException(`${mediaName}记录未完整保存，请重试`);
           }
+        }
+        if (policy) {
+          await policy.finish(tx, attachmentId);
+          const [saved] = await tx.select().from(systemAttachment).where(eq(systemAttachment.attId, attachmentId));
+          if (!matchesMetadata(saved, { ...metadata, attDir: canonical, sattDir: canonical }))
+            throw new ValidateException('导入图片记录已变化，请重新上传');
         }
         metadataCallbackCompleted = true;
         return attachmentId;
@@ -1415,38 +1466,7 @@ export class AttachmentService {
   async legacyStorageList(query: Record<string, string>) {
     const page = pageValue(query.page, 1);
     const limit = Math.min(100, pageValue(query.limit, 20));
-    const where = eq(systemStorage.isDelete, 0);
-    const [rows, totals] = await Promise.all([
-      this.container.db.select().from(systemStorage).where(where)
-        .orderBy(desc(systemStorage.id)).limit(limit).offset((page - 1) * limit),
-      this.container.db.select({ count: sql<number>`count(*)::int` }).from(systemStorage).where(where),
-    ]);
-    return {
-      list: rows.map((row) => ({
-        id: row.id,
-        type: row.type,
-        name: row.name,
-        region: row.region,
-        acl: row.acl,
-        domain: row.domain,
-        cname: row.cname,
-        is_ssl: row.isSsl,
-        status: row.status,
-        is_delete: row.isDelete,
-        add_time: row.addTime,
-        update_time: row.updateTime,
-        access_key_configured: row.accessKey.length > 0,
-        runtime_authority: false,
-      })),
-      count: Number(totals[0]?.count ?? 0),
-      active: {
-        type: R2_IMAGE_TYPE,
-        name: "Cloudflare R2",
-        binding: "ASSETS_BUCKET",
-        configured: true,
-        private: true,
-      },
-    };
+    return readStorageCatalog(this.container, this.env, (page - 1) * limit, limit);
   }
 
   async processObjectCleanup(message: AttachmentObjectCleanupMessage): Promise<{ deleted: number }> {

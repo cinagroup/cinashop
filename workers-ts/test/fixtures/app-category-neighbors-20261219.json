@@ -1,0 +1,117 @@
+[
+  {
+    "index": 2398,
+    "chunkStart": 2368,
+    "chunkEntriesSha256": "ad62069eacbb4431f1c459114e7d8c88a05fd9284ae2a53e6fc22ca4716a9bff",
+    "file": "workers-ts/src/controllers/api/v1/AdminRefundOperationController.ts",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "current": {
+      "bytes": 6571,
+      "sha256": "8142318d57cedf20d8587d53ac8cbb3fc4381926abb6b6a0460541faecd87758",
+      "gitBlobSha1": "472861973ff0766d9660463872a9aa7ec4e1374c"
+    },
+    "checkpoint": {
+      "bytes": 6571,
+      "sha256": "8142318d57cedf20d8587d53ac8cbb3fc4381926abb6b6a0460541faecd87758",
+      "gitBlobSha1": "472861973ff0766d9660463872a9aa7ec4e1374c"
+    },
+    "predecessor": {
+      "bytes": 5866,
+      "sha256": "5d2e6b0a94b9c8ba125ec44219be9792f0dee644b03a89a61404a4c8a7407daa",
+      "gitBlobSha1": "e9cb4491791f8893561e5cc19f614aff3288a126"
+    },
+    "inverseEdits": [
+      {
+        "offset": 770,
+        "afterBytes": 123,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5628,
+        "afterBytes": 582,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3203,
+    "chunkStart": 3200,
+    "chunkEntriesSha256": "32052d14b6aef8e0046c2e3cce142d312ce3dd8975cae9a25aadb2e5ef5f67ed",
+    "file": "workers-ts/src/services/admin/AdminPointStatisticService.ts",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "current": {
+      "bytes": 8996,
+      "sha256": "d4c7a86722ca13d325fcbb89203611376913cc3cbb5fe45132c2d11893f432a1",
+      "gitBlobSha1": "66cd707a79c7d31d4d79faade99446ff7f265906"
+    },
+    "checkpoint": {
+      "bytes": 8996,
+      "sha256": "d4c7a86722ca13d325fcbb89203611376913cc3cbb5fe45132c2d11893f432a1",
+      "gitBlobSha1": "66cd707a79c7d31d4d79faade99446ff7f265906"
+    },
+    "predecessor": {
+      "bytes": 8551,
+      "sha256": "29218587aba5ac8359be42beffb42d170a1b56b737956714d0d017737fa3c9f0",
+      "gitBlobSha1": "a419321b8838def64c34ed42cfaf2fb824144825"
+    },
+    "inverseEdits": [
+      {
+        "offset": 75,
+        "afterBytes": 66,
+        "beforeUtf8": "import { and, eq, gte, inArray, lt, sql } from \"drizzle-orm\";\n"
+      },
+      {
+        "offset": 7826,
+        "afterBytes": 341,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8205,
+        "afterBytes": 118,
+        "beforeUtf8": "      type: userBill.type,\n"
+      },
+      {
+        "offset": 8453,
+        "afterBytes": 67,
+        "beforeUtf8": "      inArray(userBill.type, [...new Set(types)]),\n"
+      },
+      {
+        "offset": 8570,
+        "afterBytes": 24,
+        "beforeUtf8": "    )).groupBy(userBill.type);\n"
+      }
+    ]
+  },
+  {
+    "index": 3216,
+    "chunkStart": 3200,
+    "chunkEntriesSha256": "32052d14b6aef8e0046c2e3cce142d312ce3dd8975cae9a25aadb2e5ef5f67ed",
+    "file": "workers-ts/src/services/admin/AdminProductFictitiousReplyService.ts",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "current": {
+      "bytes": 33415,
+      "sha256": "bee576600dfa4324afdca8a0bc5fba2c9908badd0724b8be070a4187d9a1633f",
+      "gitBlobSha1": "8a4d6c70db754a182448d4f729eaeefa85a6fa97"
+    },
+    "checkpoint": {
+      "bytes": 33415,
+      "sha256": "bee576600dfa4324afdca8a0bc5fba2c9908badd0724b8be070a4187d9a1633f",
+      "gitBlobSha1": "8a4d6c70db754a182448d4f729eaeefa85a6fa97"
+    },
+    "predecessor": {
+      "bytes": 33331,
+      "sha256": "eaa28ceb2f9e2384eedba408afd4ee9ed03f37337e862a660fa428c777b82946",
+      "gitBlobSha1": "b1d76f61add5cdcd82ca9d6bb19f8108fa71ee54"
+    },
+    "inverseEdits": [
+      {
+        "offset": 24702,
+        "afterBytes": 246,
+        "beforeUtf8": "        isReply: 0, merchantReply: '', merchantReplyContent: '', merchantReplyTime: 0, praise: 0, viewsNum: 0, status: 1, top: 0, isDel: 0, addTime: timestamp };\n"
+      }
+    ]
+  }
+]

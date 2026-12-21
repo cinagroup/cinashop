@@ -1,3 +1,5 @@
+import { supplierPuzzle } from '@/services/auth/LoginPuzzle';
+import { preview as previewOrderArchive } from './SupplierOrderArchiveController';
 import { supplierUserLabelCatalog } from '@/services/supplier/SupplierProductUserLabels';
 import { purchasedLabelRuntimeFromEnv } from '@/services/order/PurchasedProductLabelRuntimeDeclaration';
 import { supplierProductCouponCatalog } from '@/services/supplier/SupplierProductCoupons';
@@ -200,6 +202,13 @@ export async function login(c: SupplierContext) {
   const body = await readJsonObject(c);
   const account = typeof body.account === "string" ? body.account : "";
   const password = typeof body.pwd === "string" ? body.pwd : "";
+  await supplierPuzzle.consume(c.env, c.req.raw, account.trim());
+  if (Object.hasOwn(body, "supplier_target")) {
+    if (/[?#]/u.test(c.req.url) || Object.keys(body).length !== 3 || typeof body.supplier_target !== "string"
+      || ["authorization","authori-zation","x-supplier-id","x-admin-id","x-store-id","x-tenant-id","x-merchant-id"]
+        .some(key => c.req.raw.headers.has(key))) throw new ValidateException("供应商登录目标无效");
+    return jsonOk(c, await service(c).login(account, password, body.supplier_target), "登录成功");
+  }
   return jsonOk(c, await service(c).login(account, password), "登录成功");
 }
 
@@ -731,6 +740,7 @@ export async function pickingSheets(c: SupplierContext) {
 }
 
 export async function orderDetail(c: SupplierContext) {
+  if (new URL(c.req.url).searchParams.has('action')) return previewOrderArchive(c);
   const { supplierId } = supplierIdentity(c);
   if (!/^[1-9]\d{0,9}$/.test(c.req.param("id") ?? "")) throw new ValidateException("订单ID错误");
   const orderId = positiveId(c.req.param("id"), "订单ID");

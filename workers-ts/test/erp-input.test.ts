@@ -18,3 +18,29 @@ describe('bounded ERP callback JSON and exact legacy business selectors',()=>{
     expect(()=>parseErpCallback('refund-receive',{action_name:'取消收货'})).toThrow('尚不支持');expect(()=>parseErpCallback('cancel',{so_id:'A',admin_id:1})).toThrow('未知');
   });
 });
+
+describe('ERP exact numeric fields', () => {
+  it.each(['1e-400','0.999999999999999999999','1.00000000000000001','100000000000000001e-17','-2.00000000000000001'])(
+    'refuses a fractional token before conversion to the integer %s', token => {
+      expect(() => erpUniqueJson('{"items":[{"qty":' + token + '}]}')).toThrow();
+    });
+  it('keeps valid decimals and exact integer scales', () => {
+    expect(erpUniqueJson('[0.00,6.000,0.001e3,60e-1,1.24e2,0.25,1.5e-1,0e-400,"1e-400"]'))
+      .toEqual([0,6,1,6,124,0.25,0.15,0,'1e-400']);
+  });
+  it.each(['application/json','application/json;charset=UTF-8','Application/JSON ; charset = "utf-8"'])(
+    'accepts UTF-8 JSON with %s', async contentType => {
+      const request = new Request('https://erp.invalid',{ method:'POST', body:'{"id":2}', headers:{ 'content-type':contentType } });
+      expect(await erpReadJson(request)).toEqual({id:2});
+    });
+});
+
+it('enforces cent precision on selected JSON keys without rounding or changing unrelated numbers', () => {
+  const amounts = new Set(['price']);
+  expect(erpUniqueJson('{"price":12300e-4,"weight":0.125,"rows":[{"price":0.01000}]}', amounts))
+    .toEqual({price:1.23, weight:0.125, rows:[{price:0.01}]});
+  expect(erpUniqueJson('{"price":0.125}')).toEqual({price:0.125});
+  for (const value of ['0.001','1.23000000000000000001','1231e-3','1e-400','0.0099999999999999999']) {
+    expect(() => erpUniqueJson('{"rows":[{"pr\\u0069ce":' + value + '}]}', amounts)).toThrow();
+  }
+});

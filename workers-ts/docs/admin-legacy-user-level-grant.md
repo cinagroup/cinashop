@@ -24,8 +24,18 @@
 
 无效输入或非候选等级返回 400，用户不可用返回 404，版本过期、历史冲突和锁冲突返回 409。成功后的旧签名重发会因版本变化拒绝，重新获取的候选也不包含已得等级。超时或容量超限返回 503，审计写入或回读失败返回 500，失败回滚。[专项合成 HTTP 测试](../test/admin-legacy-user-level-grant-http.test.ts)覆盖真实表单到事务、用户端折扣回读、二次升级、角色组合、越权、重放、历史冲突和即时与延迟触发器造成的失败。并发提交两个同版本请求用于核对仅有一个选择生效。内存 PostgreSQL 夹具只有单一连接，不能证明原生 PG16 的跨会话锁调度。
 
-## 仍缺依据的相邻动作
+## 清除普通会员等级
 
-第 2207、2209 行已按[赠送会员时长](admin-legacy-membership-duration.md)的独立合同接入。仅支持赠送。第 2211 行的 DELETE `user/del_level/:id` 仍缺撤销等级后如何保留当前经验、取得记录及历史权益的依据。
+清单第 2211 行 DELETE `/adminapi/user/del_level/:id` 按 UID 清除普通等级。[已签入的 UserLevelServices.php](../audit/level-author-source-binding-20261026.json#L43) 第 75 至 92 行的 `delUserLevel` 将该用户等级记录置为 `is_del=1,status=0`，将其经验账单置为 `status=-1`。存档未证实原控制器如何同步账户、页面怎样确认或完整成功响应。以下是迁移后的调用约定。
 
-普通等级定义与任务的九条未决入口分列在[任务证据复核](admin-ordinary-level-task-evidence.md)。
+1. 普通平台管理员须有 `user.manage`、`level.manage` 和直接授予的 `user_level_remove.manage`。数字菜单不授予清除权。调用 `GET /adminapi/user/give_level/:id?action=remove` 读取用户编号、当前等级编号、有效等级数、经验、有效经验账单数、提交路径、方法和版本。无参数的原赠送表单不变。
+2. 核对后向上述 DELETE 路径发无正文、无查询的请求，将版本用双引号包裹放入 `If-Match`，以独立 UUID v4 作为 `Idempotency-Key`。版本绑定管理员、会话、用户、等级目录、历史及全部经验账单。成功返回 `uid,cleared,replayed`。同一会话凭原请求重试时仅在回执和清除后的状态仍匹配时重放。输入错误返回 400，用户不符合条件或无等级返回 404，版本、历史、账单或回执冲突返回 409。
+3. [服务](../src/services/admin/AdminLegacyUserLevelRemoval.ts)只处理已激活、无付费权益的普通账户，拒绝重复、归属不明和待处理的经验记录。目录、个人等级历史和个人经验账单各最多 5000 行，超限拒绝。写事务用 NOWAIT 保护等级目录，对 `user_level` 和 `user_bill` 取表级 SHARE ROW EXCLUSIVE 锁，防止核对时插入新行。这会与其他用户的并发写入冲突。锁定用户及关联记录后重验版本，停用全部有效等级并使有效经验账单失效。保留账单原额、事件键、非经验记录及已失效历史。审计只写回执摘要和操作元数据。立即执行延迟约束，再回读核对并复核权限，异常整体回滚。
+
+[同类账户清除](../src/services/out/OutUserService.ts#L519)提供了等级和经验归零的依据。本入口保留 `level_status=1`，因为[激活流程](../src/services/user/UserLevelService.ts#L453)会向未激活用户发放余额、积分和优惠券。清除等级不能重新开放领取。经验明细只读取有效账单。以后重新达到门槛时，[订单奖励](../src/services/order/OrderRewardService.ts#L547)可重新启用历史等级，不恢复旧经验账单。该流程可能同时保留多个等级，折扣取整也与手工赠送不同。
+
+[合成 HTTP 测试](../test/admin-legacy-user-level-removal-http.test.ts)调用实际订单奖励函数构造多等级，验证全部清除、赠送校验不变、越权、过期确认、重试、账单及账户异常回滚。另由用户端服务读取本人和他人的经验账单，确认无法重复激活。模拟增加新经验后重新检测等级，核对只有达标等级恢复，旧清除回执不能覆盖新等级。PGlite 不证明原生 PG16 下的多连接互斥或结算计价锁。
+
+## 相邻动作
+
+第 2207、2209 行见[赠送会员时长](admin-legacy-membership-duration.md)。普通等级定义详情、快速编辑及其余七项任务见[任务证据复核](admin-ordinary-level-task-evidence.md)。

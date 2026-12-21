@@ -59,15 +59,17 @@ export async function visibleVideoVersion(db: DbClient, id: number, admin: numbe
   return version(key, admin, row);
 }
 
-async function checkMedia(tx: DbClient, row: State) {
+export async function checkMedia(tx: DbClient, row: Pick<State, 'image' | 'clip' | 'standalone'>, lock = true) {
   const ids = [row.image, row.clip].map(value => parseCanonicalAttachmentId(value));
   if (!row.standalone || ids.some((id, i) => !id || id > 2147483647 || [row.image, row.clip][i] !== '/api/assets/' + id))
     throw new ValidateException('仅支持平台本地素材且无商品关联的视频');
-  await tx.select({ id: systemAttachment.attId }).from(systemAttachment)
-    .where(inArray(systemAttachment.attId, ids as number[])).orderBy(systemAttachment.attId).for('share', { noWait: true });
+  const query = tx.select({ id: systemAttachment.attId, version: sql<string>`xmin::text` }).from(systemAttachment)
+    .where(inArray(systemAttachment.attId, ids as number[])).orderBy(systemAttachment.attId);
+  const media = await (lock ? query.for('share', { noWait: true }) : query);
   const [cover] = await publicProductPictures(tx, [{ image: row.image, type: 0, relationId: 0 }]);
   const [clip] = await publicDiyPresentationVideos(tx, [row.clip]);
-  if (cover !== row.image || clip !== row.clip) throw new ValidateException('短视频素材不可用');
+  if (media.length !== 2 || cover !== row.image || clip !== row.clip) throw new ValidateException('短视频素材不可用');
+  return media;
 }
 
 export function curateVideo(container: Container, actor: AdminAuthorityActor, key: string, kind: VideoSwitch,

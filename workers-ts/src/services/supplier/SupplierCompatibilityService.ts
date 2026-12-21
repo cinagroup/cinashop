@@ -6,6 +6,8 @@ import {
   storeOrderRefund,
   systemMenus,
 } from "@/models/schema";
+import { unshippedOrderStatusPredicate } from '@/services/order/OrderReadStatusPredicate';
+import { activeDeliveryReminder } from './SupplierDeliveryReminder';
 import { ValidateException } from "@/utils/errors";
 
 const UTC8_OFFSET_SECONDS = 8 * 60 * 60;
@@ -184,16 +186,10 @@ export class SupplierCompatibilityService {
     validSupplierId(supplierId);
     const [orders, refunds] = await Promise.all([
       this.container.db
-        .select({ count: sql<number>`COUNT(*)::int` })
+        .select({ count: sql<number>`COUNT(*)::int`,
+          reminders: sql<number>`COUNT(*) FILTER (WHERE ${activeDeliveryReminder(supplierId)})::int` })
         .from(storeOrder)
-        .where(and(
-          eq(storeOrder.supplierId, supplierId),
-          eq(storeOrder.pid, 0),
-          eq(storeOrder.paid, 1),
-          eq(storeOrder.status, 1),
-          eq(storeOrder.isDel, 0),
-          eq(storeOrder.isSystemDel, 0),
-        )),
+        .where(and(eq(storeOrder.supplierId, supplierId), sql`${storeOrder.pid}>=0`, unshippedOrderStatusPredicate())),
       this.container.db
         .select({ count: sql<number>`COUNT(*)::int` })
         .from(storeOrderRefund)
@@ -207,9 +203,11 @@ export class SupplierCompatibilityService {
     const result: Array<Record<string, string | number>> = [];
     const orderCount = orders[0]?.count ?? 0;
     const refundCount = refunds[0]?.count ?? 0;
+    const reminded = orders[0]?.reminders ?? 0;
     if (orderCount > 0) {
       result.push({
-        title: `您有${orderCount}个待发货的订单`, type: "bulb", url: "/supplier/order/list?type=7&status=1",
+        title: `您有${orderCount}个待发货的订单` + (reminded ? `，其中${reminded}个收到平台发货提醒` : ''),
+        type: "bulb", url: "/supplier/order/list",
         icon: "md-bulb", iconColor: "#87d068", read: 0, time: 0,
       });
     }

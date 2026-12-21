@@ -25,7 +25,7 @@ export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables
     if (!name || !/^[a-z0-9_]{1,64}$/u.test(name)) throw new ValidateException('配置标识无效');
     expected = '/adminapi/setting/config/get_system/' + name;
   }
-  const parameter = /\/:(id|qid|card_batch_id|type|uid)(?=\/(?:edit|status)$|$)/u.exec(expected);
+  const parameter = /\/:(id|qid|card_batch_id|type|uid|video_id)(?=\/(?:edit|status|refund_edit)$|$)/u.exec(expected);
   if (parameter) {
     const id = c.req.param(parameter[1]);
     const couponScope = expected === '/adminapi/marketing/coupon/create/:type';

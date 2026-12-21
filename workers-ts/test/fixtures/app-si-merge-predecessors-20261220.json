@@ -1,0 +1,332 @@
+[
+  {
+    "index": 1022,
+    "chunkStart": 992,
+    "chunkEntriesSha256": "718a409dcf459b02bd430955db189fe9e94ad7299134e1adc37be4f6cecd6026",
+    "predecessorCommit": "7502e303cec882e1e2f33f9e8b2e271a0a46ab71",
+    "predecessorTree": "8fcf46ee25b36f7863af1991f4a851b3f69e0156",
+    "checkpoint": {
+      "bytes": 55326,
+      "sha256": "645bb3088f2cecfc19f30cd1d5cb8469e109c3cce1b1390dd303a94547d96879",
+      "gitBlobSha1": "d80184f30e5e7e783aa27ff907b603a7770aff96"
+    },
+    "file": "view/supplier-ts/src/pages/Orders.vue",
+    "current": {
+      "bytes": 55326,
+      "sha256": "645bb3088f2cecfc19f30cd1d5cb8469e109c3cce1b1390dd303a94547d96879",
+      "gitBlobSha1": "d80184f30e5e7e783aa27ff907b603a7770aff96"
+    },
+    "predecessor": {
+      "bytes": 52548,
+      "sha256": "b22ede24dc451c3c5b14064913065c880d54122f425dd12b3c99a18648d15f3e",
+      "gitBlobSha1": "bf8babde116f46bd321acaeaf822b06244f38a4d"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1079,
+        "afterBytes": 95,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4202,
+        "afterBytes": 119,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4977,
+        "afterBytes": 36,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5757,
+        "afterBytes": 25,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7018,
+        "afterBytes": 109,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9948,
+        "afterBytes": 136,
+        "beforeUtf8": "const canManageWaybills = computed(() => !invalidated.value && auth.can(\"supplier.waybill.manage\"));\n"
+      },
+      {
+        "offset": 22073,
+        "afterBytes": 64,
+        "beforeUtf8": "function selectExpress(companyId: number | \"\") {\n"
+      },
+      {
+        "offset": 22217,
+        "afterBytes": 73,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 22396,
+        "afterBytes": 1393,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 47765,
+        "afterBytes": 982,
+        "beforeUtf8": "          <el-alert v-else title=\"签发会异步执行；结果未知时系统不会盲目重签，请到电子面单账本人工核对。\" type=\"info\" :closable=\"false\" show-icon />\n"
+      },
+      {
+        "offset": 53513,
+        "afterBytes": 80,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 1035,
+    "chunkStart": 1024,
+    "chunkEntriesSha256": "042223e26ae51e060f33fc06a58e5f0c71d0eeb6a08e36e52408605851fe82bf",
+    "predecessorCommit": "7502e303cec882e1e2f33f9e8b2e271a0a46ab71",
+    "predecessorTree": "8fcf46ee25b36f7863af1991f4a851b3f69e0156",
+    "checkpoint": {
+      "bytes": 10839,
+      "sha256": "a0b6cd4f34cafe6e26a968b5d5f44e2a8d75490fda1a09f2738825df54e5f3a8",
+      "gitBlobSha1": "8c4d9ede0bea47aceb60f55d74512a6e545b1174"
+    },
+    "file": "view/supplier-ts/src/pages/Settings.vue",
+    "current": {
+      "bytes": 10839,
+      "sha256": "a0b6cd4f34cafe6e26a968b5d5f44e2a8d75490fda1a09f2738825df54e5f3a8",
+      "gitBlobSha1": "8c4d9ede0bea47aceb60f55d74512a6e545b1174"
+    },
+    "predecessor": {
+      "bytes": 3602,
+      "sha256": "78364c8066dbbd35dfc57a8181488f04c252ad00b3ca22a264773749e8c040d6",
+      "gitBlobSha1": "a5a3a061926c51f9959f2a87d1ebab42df909e55"
+    },
+    "inverseEdits": [
+      {
+        "offset": 25,
+        "afterBytes": 72,
+        "beforeUtf8": "import { onMounted, ref } from \"vue\";\n"
+      },
+      {
+        "offset": 139,
+        "afterBytes": 245,
+        "beforeUtf8": "import { getStoreConfig, saveStoreConfig } from \"@/api/supplier\";\n"
+      },
+      {
+        "offset": 456,
+        "afterBytes": 118,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 575,
+        "afterBytes": 29,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 725,
+        "afterBytes": 3379,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4129,
+        "afterBytes": 25,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4178,
+        "afterBytes": 34,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4220,
+        "afterBytes": 161,
+        "beforeUtf8": "    config.value = await getStoreConfig(\"store_electronic_sheet\");\n"
+      },
+      {
+        "offset": 4401,
+        "afterBytes": 104,
+        "beforeUtf8": "    ElMessage.error(error instanceof Error ? error.message : \"履约配置加载失败\");\n"
+      },
+      {
+        "offset": 4603,
+        "afterBytes": 117,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4896,
+        "afterBytes": 27,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5017,
+        "afterBytes": 98,
+        "beforeUtf8": "    ElMessage.error(error instanceof Error ? error.message : \"配置保存失败\");\n"
+      },
+      {
+        "offset": 5352,
+        "afterBytes": 107,
+        "beforeUtf8": "        <p>管理默认快递公司、模板、云打印机与发件信息；一号通凭据仅由 Worker Secret 注入</p>\n"
+      },
+      {
+        "offset": 5501,
+        "afterBytes": 103,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5641,
+        "afterBytes": 60,
+        "beforeUtf8": "      title=\"敏感密钥不会从服务端回显；已配置的密钥留空即可保持不变。\"\n"
+      },
+      {
+        "offset": 5767,
+        "afterBytes": 107,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 6427,
+        "afterBytes": 272,
+        "beforeUtf8": "        <el-form label-position=\"top\" class=\"settings-form\">\n          <el-form-item v-for=\"field in group.fields\" :key=\"field.key\" :label=\"field.label\">\n"
+      },
+      {
+        "offset": 7460,
+        "afterBytes": 1150,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8868,
+        "afterBytes": 105,
+        "beforeUtf8": "          <el-button type=\"primary\" :loading=\"saving === group.key\" @click=\"save(group)\">\n"
+      },
+      {
+        "offset": 9032,
+        "afterBytes": 43,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9146,
+        "afterBytes": 1693,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 2268,
+    "chunkStart": 2240,
+    "chunkEntriesSha256": "26a4cd1d4532e312933b5c92ac211078dd778d9e5b34c43a197f4722e0c70c0b",
+    "predecessorCommit": "7502e303cec882e1e2f33f9e8b2e271a0a46ab71",
+    "predecessorTree": "8fcf46ee25b36f7863af1991f4a851b3f69e0156",
+    "checkpoint": {
+      "bytes": 19808,
+      "sha256": "d2c44958ae1fa96fb95050cd0b9f7c11b01ac08db68ddfd66040aa148026fc92",
+      "gitBlobSha1": "49275f9354211db10603d5385786c7fb26693191"
+    },
+    "file": "workers-ts/scripts/route-parity-audit.ts",
+    "current": {
+      "bytes": 19808,
+      "sha256": "d2c44958ae1fa96fb95050cd0b9f7c11b01ac08db68ddfd66040aa148026fc92",
+      "gitBlobSha1": "49275f9354211db10603d5385786c7fb26693191"
+    },
+    "predecessor": {
+      "bytes": 19077,
+      "sha256": "aba9633edd7b3ddf34cc4b639898a8d19bf995400b1361213ed82fca5e0aac83",
+      "gitBlobSha1": "d16f3d63b6fbde0c472d83320088c9190fe18a4b"
+    },
+    "inverseEdits": [
+      {
+        "offset": 2441,
+        "afterBytes": 68,
+        "beforeUtf8": "    tsFiles: [],\n"
+      },
+      {
+        "offset": 8148,
+        "afterBytes": 471,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 15389,
+        "afterBytes": 130,
+        "beforeUtf8": "  const unavailable = matched.filter((route) => tsByKey.get(key(route))?.unavailable);\n"
+      },
+      {
+        "offset": 17493,
+        "afterBytes": 55,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 19483,
+        "afterBytes": 111,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3656,
+    "chunkStart": 3648,
+    "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
+    "predecessorCommit": "7502e303cec882e1e2f33f9e8b2e271a0a46ab71",
+    "predecessorTree": "8fcf46ee25b36f7863af1991f4a851b3f69e0156",
+    "checkpoint": {
+      "bytes": 28653,
+      "sha256": "c32a9bd04c590ef322d7694914cb535d7f59fd6aad5f338cb8967d31ba8911e7",
+      "gitBlobSha1": "d9a4aca4c7c31a35585d201d43355a5f4fbca5c5"
+    },
+    "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
+    "current": {
+      "bytes": 28653,
+      "sha256": "c32a9bd04c590ef322d7694914cb535d7f59fd6aad5f338cb8967d31ba8911e7",
+      "gitBlobSha1": "d9a4aca4c7c31a35585d201d43355a5f4fbca5c5"
+    },
+    "predecessor": {
+      "bytes": 28389,
+      "sha256": "541b13f5e53cf793c43b130a7ce0d776f190960a191b4996fbd1d0bcca75a794",
+      "gitBlobSha1": "09d2f2660bfd51948542cfd5bf130c30322444b2"
+    },
+    "inverseEdits": [
+      {
+        "offset": 7737,
+        "afterBytes": 287,
+        "beforeUtf8": "  if (route === 'copyright') return readMethod(method) ? [] : null;\n"
+      },
+      {
+        "offset": 24054,
+        "afterBytes": 116,
+        "beforeUtf8": "      if (path.startsWith('product/category/set_category/')) continue;\n"
+      }
+    ]
+  },
+  {
+    "index": 5535,
+    "chunkStart": 5504,
+    "chunkEntriesSha256": "fa7913e929e57119107afddf19d635913202720fcaaad15c42209e1b5d46a706",
+    "predecessorCommit": "7502e303cec882e1e2f33f9e8b2e271a0a46ab71",
+    "predecessorTree": "8fcf46ee25b36f7863af1991f4a851b3f69e0156",
+    "checkpoint": {
+      "bytes": 5446,
+      "sha256": "430a0afd5e7067a4fbf378ad3d8fb9dd910416738b88997e21e19d09ab514c21",
+      "gitBlobSha1": "56ab4a3ee3c460bcab78293a0e9d524c0282a949"
+    },
+    "file": "workers-ts/test/route-parity-audit.test.ts",
+    "current": {
+      "bytes": 5446,
+      "sha256": "430a0afd5e7067a4fbf378ad3d8fb9dd910416738b88997e21e19d09ab514c21",
+      "gitBlobSha1": "56ab4a3ee3c460bcab78293a0e9d524c0282a949"
+    },
+    "predecessor": {
+      "bytes": 2804,
+      "sha256": "b7ef62702956d697be73882c654057466943f557b312902d1db57695ff4157fb",
+      "gitBlobSha1": "1787793e2957ee5747a8307a8527a6172e66a3c5"
+    },
+    "inverseEdits": [
+      {
+        "offset": 47,
+        "afterBytes": 51,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 368,
+        "afterBytes": 2591,
+        "beforeUtf8": ""
+      }
+    ]
+  }
+]

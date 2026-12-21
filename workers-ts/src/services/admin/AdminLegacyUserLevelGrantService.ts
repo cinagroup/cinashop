@@ -31,7 +31,7 @@ const levelFields = { id: definition.id, grade: definition.grade, name: definiti
   expNum: definition.expNum, isShow: definition.isShow, merId: definition.merId, isPay: definition.isPay,
   isForever: definition.isForever, money: definition.money, validDate: definition.validDate, revision: sql<string>`xmin::text` };
 
-async function readState(tx: DbClient, uid: number, lock: boolean) {
+async function readState(tx: DbClient, uid: number, lock: boolean, removal = false) {
   // The mobile transition sets level_status=1. Requiring it up front prevents
   // the grant from activating an account or replacing the activation rewards.
   const query = tx.select({ uid: user.uid, level: user.level, exp: user.exp, revision: sql<string>`xmin::text`,
@@ -40,7 +40,7 @@ async function readState(tx: DbClient, uid: number, lock: boolean) {
     eq(user.isMoneyLevel, 0), eq(user.isEverLevel, 0), eq(user.overdueTime, 0), eq(user.adminid, 0), eq(user.partnerId, 0),
     eq(user.divisionType, 0), eq(user.divisionStatus, 0), eq(user.divisionId, 0), eq(user.agentId, 0), eq(user.staffId, 0)));
   const [account] = await (lock ? query.for('update', { noWait: true }) : query);
-  if (!account) throw new NotFoundException('未找到可赠送等级的用户');
+  if (!account) throw new NotFoundException(removal ? '未找到可清除普通等级的用户' : '未找到可赠送等级的用户');
   const levels = await tx.select(levelFields).from(definition).where(eq(definition.isDel, 0))
     .orderBy(asc(definition.grade), asc(definition.id)).limit(5001);
   const userHistory = tx.select({ ...getTableColumns(history), revision: sql<string>`xmin::text` }).from(history)
@@ -65,7 +65,7 @@ function duplicates(values: (string | number)[]) {
 }
 const rate = (level: Level) => Number(level.discount) || 100;
 
-function options({ account, levels, records }: State) {
+function options({ account, levels, records }: State, removal = false) {
   const names = duplicates(levels.map(row => row.name.trim())), grades = duplicates(levels.map(row => row.grade));
   const thresholds = duplicates(levels.map(row => row.expNum));
   const ordinary = levels.filter(row => row.id > 0 && row.merId === 0 && row.isPay === 0 && row.money === '0.00'
@@ -81,9 +81,13 @@ function options({ account, levels, records }: State) {
   // only one consistent ordinary history and never reuse an earlier grant.
   for (const row of records) {
     const level = byId.get(row.levelId), active = account.level === row.levelId;
+    // Order rewards retain earned lower tiers and truncate discounts. Manual
+    // grants instead retire the previous tier and round its discount.
+    const earned = removal && row.status === 1 && row.isDel === 0 && level && level.expNum <= Number(account.exp);
     if (!level || !current || seen.has(row.levelId) || row.merId !== 0 || row.validTime !== 0 || row.isForever !== 1
-      || row.grade !== level.grade || row.discount !== Math.round(Number(level.discount))
-      || (active ? row.status !== 1 || row.isDel !== 0 : row.status !== 0 || row.isDel !== 1 || row.grade >= current.grade))
+      || row.grade !== level.grade || (row.discount !== Math.round(Number(level.discount))
+        && !(removal && row.discount === Math.trunc(Number(level.discount))))
+      || (active ? row.status !== 1 || row.isDel !== 0 : row.grade >= current.grade || (!earned && (row.status !== 0 || row.isDel !== 1))))
       throw conflict();
     seen.add(row.levelId);
   }
@@ -176,4 +180,15 @@ export class AdminLegacyUserLevelGrantService {
       await assertAdminLegacyProductReadDeadline(tx, this.actor);
     });
   }
+}
+
+// Removal and grant must agree on the same ordinary account and membership history.
+export async function readLevelRemovalState(tx: DbClient, uid: number, lock: boolean, cleared: boolean) {
+  const state = await readState(tx, uid, lock, true);
+  if (!cleared) {
+    if (!state.account.level) throw new NotFoundException('用户尚无普通等级');
+    options(state, true);
+  } else if (state.account.level !== 0 || state.account.exp !== '0.00' || !state.records.length ||
+    state.records.some(row => row.status !== 0 || row.isDel !== 1)) throw conflict();
+  return state;
 }

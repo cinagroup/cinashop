@@ -15,3 +15,5 @@
 列表行仅返回 `id,uid,order_id,price,give_price,refund_price,paid,paid_type,recharge_type,recharge_type_label,add_time,pay_time,nickname,avatar,user_deleted,user_missing,issues`。金额是两位小数字符串，时间是 Unix 秒；正常 `paid` 为 0/1，历史坏值保留原数并标为“状态异常”，不伪装成待付款。用户文字字段缺失时为空串；头像只透传有效 http(s) URL 或站内单斜杠路径，反斜杠及其他格式变为空串。`issues` 标注孤儿用户、订单身份/状态/金额、支付或创建时间等可识别的历史异常。详情在相同行字段上追加 `trade_no,channel_type,store_id,staff_id,remarks,phone,real_name`，缺失文字为空串。接口设置 `private, no-store`，没有充值记录之外的余额、用户账本或支付提供方密钥投影。
 
 本批没有退款、删除、导出接口。旧退款全额调用支付提供方，随后更新退款字段、扣除余额/赠送额并记账；Worker 的充值支付回调与对账已具备加锁、金额/交易号核验和原子入账，但没有相应的充值退款幂等协议。旧未付删除是物理删行，可能与已发起的支付意图及异步回调竞态。旧导出由浏览器循环全部页，缺少数据量、敏感字段及任务边界。上述能力需单独设计、验证和授权后才可迁移；因此旧页面迁移状态仍为 **partial**，上线/生产数据验收也未完成。
+
+后续接入的[经审批的未付充值单删除](admin-recharge-legacy-reads.md#经审批的未付充值单删除)沿用列表摘要，额外要求独立审批和删除权限。首批只读权限不变。

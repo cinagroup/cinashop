@@ -196,6 +196,17 @@ export function projectProviderReaderWiring(file: string, source: string): strin
 
 /** Input to the November operations/transport proofs after their newer, independently checked layers. */
 export function projectProviderHistoricalInput(file: string, source: string): string {
+  // Reconstruct the complete pre-shipment provider before the original transport inverse.
+  if (file === 'workers-ts/src/services/waybill/CrmebOnePassWaybillProvider.ts') {
+    const data = readFileSync(resolve(import.meta.dirname, '../fixtures/app-legacy-operations-predecessors-20261211.json'));
+    type Member = Omit<Row, 'inverseEdits'> & { index: number; inverseEdits: {offset: number; afterBytes: number; beforeUtf8: string}[] };
+    const members = (JSON.parse(decode(data)) as {members: Member[]}).members.filter(member => member.file === file);
+    if (members.length !== 1 || members[0].index !== 3749 || sha(Buffer.from(JSON.stringify(members[0]))) !== 'cb8383ea66eb6ed04db1ee7bb0059ef2862a8b08a8f42831f96e6e03081dfdab')
+      throw Error('Shipment provider predecessor differs');
+    const member = members[0];
+    source = reverse({ ...member, inverseEdits: member.inverseEdits.map(edit =>
+      ({ start: edit.offset, removeBytes: edit.afterBytes, restoreUtf8: edit.beforeUtf8 })) }, source);
+  }
   // The capacity test reaches this provider readport as physical source;
   // restore its exact D288 image once before applying the older provider proof.
   if (file === 'workers-ts/test/ci-gate-capacity.test.ts')
@@ -213,13 +224,29 @@ const d309LegacyController = 'workers-ts/src/controllers/api/v1/AdminProductDeta
 // The historical early readport must verify the full physical image before
 // a later no-row return; neither runtime nor current inventories read this view.
 const d313UnchangedInputs = new Set([
+  'workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts',
   'workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts',
   'view/supplier-ts/package.json',
   'view/supplier-ts/src/router.ts',
 ]);
-export const isMembershipInput = (file: string) => file === d309LegacyController || d313UnchangedInputs.has(file) || membershipInputs.some(item => item.file === file);
+export const isMembershipInput = (file: string) => file === 'workers-ts/test/admin-permission.test.ts' || file === d309LegacyController || d313UnchangedInputs.has(file) || membershipInputs.some(item => item.file === file);
+
+// The declaration-only change predates the inventory query's CHAR(8) fix.
+// Restore that exact declaration image before comparing emitted code.
+export function projectDeclarationInput(file: string, source: string): string {
+  if (file !== 'workers-ts/src/services/product/VirtualProductInventoryService.ts') return source;
+  const row = declaration.sources.find(item => item.file === file);
+  if (!row) throw Error('Inventory declaration proof missing');
+  return reverse({
+    file, current: { bytes: 34532, sha256: 'cdb3ed54160c9bc186edd1a3387b2cd7db3c18b054c80e533a7699d91c6da778',
+      gitBlobSha1: 'da97cddaed06f01cc78a4d29a2a4f3cb3cc006b5' },
+    predecessor: row.current,
+    inverseEdits: [{ start: 15291, removeBytes: 159, restoreUtf8: '        unique: storeProductAttrValue.unique,\n' }],
+  }, source);
+}
 
 export function projectMembershipInput(file: string, source: string): string {
+  source = projectDeclarationInput(file, source);
   // The Admin router reaches this older membership reader as actual source.
   if (file === 'view/admin-ts/src/router/index.ts' || file === d309LegacyController || d313UnchangedInputs.has(file)) source = projectAdminFormSettingsLogoutHistoricalInput(file, source);
   if (file === "view/uniapp-ts/src/config/navigation.ts") source = projectIntegralCouponWorkHistoricalInput(file, projectInviteDashboardHistoricalInput(file,source));
@@ -242,6 +269,17 @@ export function projectMembershipInput(file: string, source: string): string {
   if (file === subscriptionLottery.auth.file) source = reverse(subscriptionLottery.auth, source);
   if (file === unionWitness.auth.file) source = reverse(unionWitness.auth, source);
   if (file === firstBinding.auth.file) source = reverse(firstBinding.auth, source);
+  // Undo the review version only after matching the complete current controller.
+  if (file === 'workers-ts/src/controllers/api/v1/AdminCrudController.ts') source = reverse({
+    file, current: {"bytes": 111890, "sha256": "07c35cfa27907b45f4a688cc5d83350f2018ce01903027f9c706563aa11a33f5", "gitBlobSha1": "7427a6f3224a620a067eeca1ab084f9dd6cb27af"},
+    predecessor: proof.membershipInputs[2].current,
+    inverseEdits: [{"start": 1500, "removeBytes": 107, "restoreUtf8": ""}, {"start": 68486, "removeBytes": 41, "restoreUtf8": ""}, {"start": 68575, "removeBytes": 71, "restoreUtf8": ""}, {"start": 69384, "removeBytes": 176, "restoreUtf8": "  await new UserWithdrawalService(c.get(\"container\")).review(id, status, body.fail_msg);\n"}],
+  }, source);
+  if (file === 'workers-ts/test/admin-permission.test.ts') source = reverse({
+    file, current: {"bytes": 63163, "sha256": "9020ede2f071c7cc12fc2aa2786067953b8171dd8002a5ac8f34a505c0cfacaa", "gitBlobSha1": "92e0494c116ce4816bddb35ba18b701255fb92c4"},
+    predecessor: {"bytes": 62783, "sha256": "0e909d50e58a7c05b239c5af04f46102aa5448b9e4d6499ceb40c74801a41d2f", "gitBlobSha1": "7d6c5f0772ed28183ca1d7dd96ddba2a5cdc62b5"},
+    inverseEdits: [{"start": 23201, "removeBytes": 476, "restoreUtf8": "      expect(requiredAdminPermission(\"GET\", \"/adminapi/supplier/supplier/login/4\")).toBeNull();\n"}],
+  }, source);
   const row = membershipInputs.find(item => item.file === file);
   return row ? reverse(row, source) : source;
 }
@@ -277,9 +315,32 @@ const couponWindowDao: Row = {
   ],
 };
 
+/** Verify the inventory write and SKU snapshot before reading the D275 checkout. */
+export function projectErpCheckoutPredecessor(file: string, source: string): string {
+  if (file !== 'workers-ts/src/services/order/StoreOrderCreateService.ts') return source;
+  const original = integralCouponWork.sources[18];
+  if (original?.file !== file) throw Error('ERP checkout predecessor differs');
+  return reverse({
+    file, current: {"bytes": 193669, "sha256": "0e2941fad8e8f90b9a29629bee213183bf2f3eaf83a36559745f887692892ce3", "gitBlobSha1": "9bb2bc969b3011d965b2cdf9f5818b94f210a224"},
+    predecessor: original.current,
+    inverseEdits: [
+      {"start": 145452, "removeBytes": 90, "restoreUtf8": "          .returning({ id: storeProductAttrValue.id });\n"},
+      {"start": 153372, "removeBytes": 465, "restoreUtf8": ""},
+      {"start": 157578, "removeBytes": 175, "restoreUtf8": ""}
+    ],
+  }, source);
+}
+
 /** The complete D275 physical image is admitted before any older proof layer.
  * This always refuses the predecessor as a new current image. */
 export function projectIntegralCouponWorkHistoricalInput(file: string, source: string): string {
+  source = projectErpCheckoutPredecessor(file, source);
+  // Restore the complete presale finance controller before its older reader.
+  if (file === 'workers-ts/src/controllers/api/v1/UserFinanceController.ts') return reverse({
+    file, current: {"bytes": 12456, "sha256": "750930561375294da1a98d5dcc5b890b93d8f4cdda583f945e952978a1145b50", "gitBlobSha1": "a6f9942a24349d1a6b2e81ae6f204f9959495c40"},
+    predecessor: presaleBusiness.sources[6].current,
+    inverseEdits: [{"start": 0, "removeBytes": 259, "restoreUtf8": "import { readWithdrawalApplicationInput } from '@/services/user/UserWithdrawalApplicationInput';\n"}, {"start": 4213, "removeBytes": 711, "restoreUtf8": ""}],
+  }, source);
   if (file === couponWindowDao.file) return reverse(couponWindowDao, source);
   const row = integralCouponWork.sources.find(item => item.file === file);
   return row ? reverse(row, source) : source;
@@ -293,6 +354,41 @@ export function projectCatalogueAddressHistoricalInput(file:string,source:string
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  // The avatar reader changed on the checkpoint side. The mini-program
+  // provider changed on main. Each parent must start at its exact merge image.
+  // Both the parent reader and the direct merge suite must verify the
+  // identical physical harness before undoing its single import change.
+  if (file === 'workers-ts/test/admin-user-filter-source-binding.test.ts') {
+    if (sha(Buffer.from(source)) !== '6707915f215bf8e399a0957b73e82df8f5894edc6e1d202f9b14c2f36ec4d410')
+      throw Error('User filter replay harness complete current source differs');
+    const previous = source.replace("from './helpers/migrationMergeMainReplay'", "from './helpers/migrationMergeMainReport'");
+    if (sha(Buffer.from(previous)) !== '4f7f447bca5cd64e51996bf3cd5bf2281eecdae09543225abce2dc224e5f83c7')
+      throw Error('User filter replay predecessor differs');
+    return previous;
+  }
+  const predecessor = file === 'workers-ts/src/services/kefu/KefuAuthService.ts'
+    ? { index: 3384, digest: '1a2346307a1e2ec81ee329332a3cd7ae2ee457add7eba5c4e54322cd35220d7b' }
+    : file === 'workers-ts/test/supplier-order-generations.test.ts'
+    ? { index: 5706, digest: '655a8b79a36ca14781a9db7375cf4778e3c6db28c0925ddd68403520cfcaaa33' }
+    : file === 'workers-ts/src/services/content/DiyHomeCompatibilityService.ts'
+    ? { index: 3312, digest: 'e8ced587eb2e0ea684279352f0e1aee1c8008354bb402284391f28523e1be8d0' }
+    : file === 'workers-ts/src/services/wechat/OfficialAccountQrcodeService.ts'
+      ? { index: 3753, digest: 'edbb7c066b80c033a6664c62effcdf0fc59b990b18b45e31873c975b46307bd0' }
+    : file === 'workers-ts/src/services/wechat/WechatLiveService.ts'
+      ? { index: 3762, digest: 'e7f28300d1d91b8cc0bb957c8c90c4b18c634fba6ead0498e68102c06f8fff7e' }
+    : file === 'workers-ts/src/services/wechat/WechatMiniProgramCodeService.ts'
+      ? { index: 3764, digest: 'f44730cbf2d702a2a09cd006de916f936fc349ac40ed82dcfc8c8af9ac96ec93' }
+      : undefined;
+  if (predecessor) {
+    const data = readFileSync(resolve(import.meta.dirname, '../fixtures/app-legacy-operations-predecessors-20261211.json'));
+    type Member = Omit<Row, 'inverseEdits'> & { index: number; inverseEdits: {offset: number; afterBytes: number; beforeUtf8: string}[] };
+    const rows = (JSON.parse(decode(data)) as {members: Member[]}).members.filter(row => row.file === file);
+    if (rows.length !== 1 || rows[0].index !== predecessor.index || sha(Buffer.from(JSON.stringify(rows[0]))) !== predecessor.digest)
+      throw Error('DIY reader predecessor differs');
+    const row = rows[0];
+    return reverse({ ...row, inverseEdits: row.inverseEdits.map(edit =>
+      ({ start: edit.offset, removeBytes: edit.afterBytes, restoreUtf8: edit.beforeUtf8 })) }, source);
+  }
   // These three physical Admin inputs were verified by their exact D291
   // early readports and the older independent reader chain before reaching
   // this merge gate. Admit only the complete already restored October image,
@@ -364,9 +460,23 @@ export function projectMigrationMergeInput(file: string, source: string): string
 }
 
 /** Restore the product sources read by the accepted October Admin author proofs. */
-export const isAdminAuthorInput = (file: string) => adminAuthorInputs.some(row => row.file === file);
+const attachmentSource = 'workers-ts/src/services/system/AttachmentService.ts';
+export const isAdminAuthorInput = (file: string) => file === attachmentSource || adminAuthorInputs.some(row => row.file === file);
 
 export function projectAdminAuthorInput(file: string, source: string): string {
+  // Profile, Store and Staff observed exactly this pre-import service. Verify
+  // the whole native image and reverse only the pinned attachment edits.
+  if (file === attachmentSource) {
+    const data = readFileSync(resolve(import.meta.dirname, '../fixtures/app-legacy-operations-predecessors-20261211.json'));
+    type Member = Omit<Row, 'inverseEdits'> & { index: number; inverseEdits: {offset: number; afterBytes: number; beforeUtf8: string}[] };
+    const rows = (JSON.parse(decode(data)) as {members: Member[]}).members.filter(row => row.file === file);
+    if (rows.length !== 1 || rows[0].index !== 3710 || sha(Buffer.from(JSON.stringify(rows[0]))) !== '60a50e519e4486c3d4edebbf797abd942d3b250346551ff51245904b099caae3'
+      || rows[0].predecessor.sha256 !== '242ba0d529c6edcd6e753d452c30ddef116937f26441303a1c3f41617efd681e')
+      throw Error('Attachment import predecessor differs');
+    const row = rows[0];
+    return reverse({ ...row, inverseEdits: row.inverseEdits.map(edit =>
+      ({ start: edit.offset, removeBytes: edit.afterBytes, restoreUtf8: edit.beforeUtf8 })) }, source);
+  }
   const row = adminAuthorInputs.find(item => item.file === file);
   return row ? reverse(row, source) : source;
 }

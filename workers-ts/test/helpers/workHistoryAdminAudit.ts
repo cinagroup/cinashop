@@ -1,3 +1,4 @@
+import { projectAdminLegacyOperationsPredecessor } from './adminProductShippingTemplateAdminAudit';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -35,6 +36,8 @@ export function verifyWorkHistoryAdminReport(source: Buffer): void {
 }
 
 export function restoreWorkHistoryAdminInput(file: string, source: Buffer): Buffer {
+  if (file === 'view/admin-ts/src/pages/operations/EnterpriseWechat.vue')
+    source = Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(source)));
   source = restoreAdminFormSettingsLogoutAdminInput(file, source);
   source = restoreSearchDiscoveryAdminInput(file, source);
   source = restoreWorkMomentDetailAdminInput(file, source);

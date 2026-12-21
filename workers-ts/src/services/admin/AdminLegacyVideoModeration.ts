@@ -1,11 +1,12 @@
 import { createHmac } from 'node:crypto';
-import { and, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, or, sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
 import { systemConfig, video, videoComment as comment } from '@/models/schema';
 import { ApiErrorCode, AuthException, HttpApiException, NotFoundException, ValidateException } from '@/utils/errors';
 import { loadAdminAuthorityLiveActor, withAdminAuthorityWriteTx, type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
 import { recordLegacyMutation } from './AdminLegacyMutationLog';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
+import { authoredVideoComment } from './AdminLegacyVideoComment';
 import { videoEnabled } from './AdminLegacyShortVideoCuration';
 import { hasAdminPermission } from './AdminPermissionService';
 
@@ -24,7 +25,7 @@ const projection = {
   revision: sql<string>`xmin::text`,
   guard: sql<string>`encode(sha256(convert_to((to_jsonb(${comment}) - 'is_del')::text,'UTF8')),'hex')`,
 };
-const eligible = and(eq(comment.type, 0), eq(comment.relationId, 0), gt(comment.uid, 0),
+const eligible = and(eq(comment.type, 0), eq(comment.relationId, 0), or(gt(comment.uid, 0), authoredVideoComment),
   sql`((${comment.pid} = 0 and ${comment.isReply} = 0) or (${comment.pid} > 0 and ${comment.isReply} = 1))`);
 
 function version(key: string, actor: AdminAuthorityActor, row: {

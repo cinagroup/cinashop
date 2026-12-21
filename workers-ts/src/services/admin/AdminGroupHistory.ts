@@ -40,11 +40,11 @@ function label(value: unknown) {
 export function groupHistoryDefinition(raw: string | null, domain: HistoryDomain) {
   const fields = parse(raw), allowed = scopes[domain].keys;
   if (!Array.isArray(fields) || !fields.length || fields.length > allowed.length) throw broken();
-  const seen = new Set<string>(), labels = new Map<string, string>();
+  const fieldTypes = new Map<string, string>(), labels = new Map<string, string>();
   const columns = fields.map(item => {
     const { title: key, name, type, param } = object(item);
-    if (typeof key !== 'string' || !allowed.includes(key) || seen.has(key) || typeof type !== 'string') throw broken();
-    seen.add(key);
+    if (typeof key !== 'string' || !allowed.includes(key) || fieldTypes.has(key) || typeof type !== 'string') throw broken();
+    fieldTypes.set(key, type);
     if (key === 'pic') {
       if (type !== 'upload' && type !== 'uploads') throw broken();
       return { key, title: label(name), type: 'img', minWidth: 60 };
@@ -60,8 +60,8 @@ export function groupHistoryDefinition(raw: string | null, domain: HistoryDomain
     }
     return { key, title: label(name), minWidth: key === 'url' ? 200 : 100 };
   });
-  if (allowed.some(key => key !== 'type' && !seen.has(key))) throw broken();
-  return { columns, labels };
+  if (allowed.some(key => key !== 'type' && !fieldTypes.has(key))) throw broken();
+  return { columns, labels, fieldTypes };
 }
 
 function project(raw: string | null, domain: HistoryDomain, labels: Map<string, string>) {
@@ -105,7 +105,7 @@ export function readGroupHistory(container: Container, actor: AdminAuthorityActo
   for (const key of params.keys()) if (!keys.includes(key) || params.getAll(key).length !== 1) throw invalid();
   const gid = params.has('gid') ? positive(params.get('gid')!) : undefined;
   const config = params.get('config_name');
-  if ((!gid && !config) || (config && config !== scope.name)) throw invalid();
+  if ((!gid && !config) || (config !== null && config !== scope.name)) throw invalid();
   const page = positive(params.get('page') ?? '1'), limit = positive(params.get('limit') ?? '20');
   const offset = (page - 1) * limit, status = params.get('status') ?? '';
   if (limit > 100 || offset > 5000 || !['', '0', '1'].includes(status)) throw invalid();

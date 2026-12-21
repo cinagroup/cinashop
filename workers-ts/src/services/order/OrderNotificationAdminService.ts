@@ -224,7 +224,7 @@ export function prepareNotificationTemplate(input: NotificationTemplateSaveInput
 
 // Withdrawal dispatch accepts either its semantic key or the numeric import
 // key. The two semantic Mini Program events do not conflict with each other.
-function templateSources(mark: string, legacyType: number) {
+export function templateSources(mark: string, legacyType: number) {
   const pairs = legacyType === 0
     ? [['3098', 'order_user_groups_success'], ['1470', 'user_extract'], ['1470', 'user_balance_change']]
     : [['51729', 'user_extract']];

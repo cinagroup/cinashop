@@ -84,7 +84,7 @@ export async function videoFileManifest(file: File, chunkSize = VIDEO_CHUNK_SIZE
 }
 async function receipt(pending: PendingVideoUpload, call: Promise<AxiosResponse<unknown>>) { return parseVideoReceipt(await getData(call), pending); }
 export const apiVideoQuery = (pending: PendingVideoUpload, signal?: AbortSignal) => receipt(pending, request.get(`/file/video_uploads/${id(pending.upload_id)}`, { signal }));
-export const apiVideoInitialize = (pending: PendingVideoUpload, manifest: VideoManifest, signal?: AbortSignal) => receipt(pending, request.post(`/file/video_uploads/${id(pending.upload_id)}`, validateVideoManifest(manifest), { signal }));
+export const apiVideoInitialize = async (pending: PendingVideoUpload, manifest: VideoManifest, signal?: AbortSignal, fresh = true) => receipt(pending, request.post(`/file/video_uploads/${id(pending.upload_id)}`, fresh ? await signedInitialization(pending, manifest, signal) : validateVideoManifest(manifest), { signal }));
 export function apiVideoPart(pending: PendingVideoUpload, part: number, bytes: Uint8Array, signal?: AbortSignal) {
   if (!positive(part, 100) || !bytes.length || bytes.length > 5 * 1024 * 1024) throw Error('视频分片无效');
   return receipt(pending, request.put(`/file/video_uploads/${id(pending.upload_id)}/parts/${part}`, bytes.slice().buffer, { signal, timeout: 120000, headers: { 'Content-Type': 'application/octet-stream' } }));
@@ -95,4 +95,25 @@ export async function apiVideoPreview(pending: PendingVideoUpload, expectedUrl: 
   const value = await getData<{ url: string; src: string }>(request.get(`/file/video_uploads/${id(pending.upload_id)}/preview`, { signal }));
   if (value.url !== expectedUrl || typeof value.src !== 'string' || !value.src.startsWith(expectedUrl + '?') || !value.src.includes('signature=')) throw Error('视频预览身份无效');
   return value.src;
+}
+
+// Keep the short-lived initialization token out of the resume record.
+// An existing upload already has a server-pinned manifest.
+async function signedInitialization(pending: PendingVideoUpload, source: VideoManifest, signal?: AbortSignal) {
+  const manifest = validateVideoManifest({ ...source, sha256: [...source.sha256] });
+  const { filename, total_size, chunk_size, sha256, pid } = manifest;
+  const input = new TextEncoder().encode(JSON.stringify([filename, total_size, chunk_size, sha256, pid]));
+  const digest = await crypto.subtle.digest('SHA-256', input);
+  const manifest_sha256 = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  const params = { upload_id: id(pending.upload_id), manifest_sha256 };
+  signal?.throwIfAborted();
+  const grant = object(await getData(request.get('/product/product/get_temp_keys', { params, signal })));
+  signal?.throwIfAborted();
+  const token = grant.upload_token;
+  if (grant.upload_id !== params.upload_id || grant.actor_id !== pending.actor_id || Object.hasOwn(grant, 'supplier_id')
+    || grant.max_bytes !== VIDEO_MAX_SIZE || grant.max_chunk_bytes !== 5 * 1024 * 1024
+    || typeof token !== 'string' || !/^v1\.[1-9]\d{9}\.[a-f0-9]{64}\.[a-f0-9]{64}$/u.test(token)
+    || token.split('.')[2] !== manifest_sha256 || Number(token.split('.')[1]) !== grant.expires_at)
+    throw Error('视频上传凭证与当前任务不一致');
+  return { manifest, upload_token: token };
 }

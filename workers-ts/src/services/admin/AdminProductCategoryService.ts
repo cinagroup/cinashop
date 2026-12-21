@@ -5,7 +5,9 @@ import {storeProductCategory,storeProduct,storeProductRelation,storeProductCate,
 import {ApiErrorCode,AuthException,HttpApiException,NotFoundException,ServiceUnavailableException,ValidateException} from '@/utils/errors';
 import {md5} from '@/utils/jwt';
 import {AdminPermissionService,hasAdminPermission,PRODUCT_CATEGORY_SELECTION_PERMISSION} from './AdminPermissionService';
-import {acquireAdminAuthorityWriteBarrier} from './AdminAuthorityWriteService';
+import { acquireAdminAuthorityWriteBarrier, loadAdminAuthorityLiveActor } from './AdminAuthorityWriteService';
+import { recordLegacyMutation } from './AdminLegacyMutationLog';
+import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import {tryLockProductWrite} from '@/services/product/ProductAssociationService';
 import {parseCanonicalAttachmentId} from '@/services/system/AttachmentService';
 import {publicProductCategoryPictures,renderProductCategoryPictures} from '@/services/product/ProductCategoryAssetPolicy';
@@ -141,6 +143,51 @@ export class AdminProductCategoryService {
     await this.audit(tx,actor,current?'update':'create',[saved.id,...affected.filter(row=>row.id!==id).map(row=>row.id)],method);const stamp=await this.verify(tx,expected);if(baseline)await this.verifyProducts(tx,baseline);return {id:saved.id,revision:stamp};
   }
   async save(id:number,body:unknown,actor:AdminProductCategoryActor){id=categoryId(id,true);const input=parseProductCategoryInput(body);return this.transaction(actor,true,false,tx=>this.saveInTx(tx,id,input,actor,id?'PUT':'POST'));}
+  async quickEdit(id: number, body: Record<string, unknown>, actor: AdminProductCategoryActor) {
+    id = categoryId(id);
+    const fields = categoryObject(body, ['expected_revision', 'cate_name', 'sort']);
+    const expected = fields.expected_revision;
+    if (Object.keys(fields).length !== 2 || typeof expected !== 'string' || !/^[a-f0-9]{64}$/u.test(expected))
+      throw new ValidateException('请提交分类版本和单个编辑字段');
+    let patch: { cateName: string } | { sort: number };
+    if (Object.hasOwn(fields, 'cate_name')) {
+      const { cateName } = parseProductCategoryInput({ cate_name: fields.cate_name });
+      if (/[<>\p{Cs}]/u.test(cateName)) throw new ValidateException('分类名称无效');
+      patch = { cateName };
+    } else {
+      if (typeof fields.sort !== 'number' || !Number.isInteger(fields.sort) || fields.sort < 0 || fields.sort > 1000000)
+        throw new ValidateException('分类排序须为 0 至 1000000 的整数');
+      patch = { sort: fields.sort };
+    }
+    // Reuse the full editor's authority barrier, category lock and catalog revision.
+    return this.transaction(actor, true, false, async tx => {
+      const check = async () => {
+        const live = await loadAdminAuthorityLiveActor(tx, actor, 'category_quick.manage');
+        if (live.divisionId !== 0) throw new AuthException('仅限平台分类管理员', ApiErrorCode.ERR_AUTH);
+        await assertAdminLegacyProductReadDeadline(tx, actor);
+      };
+      await check();
+      const rows = await this.catalog(tx, true);
+      const current = this.row(rows, id);
+      if (revision(rows) !== expected) throw new HttpApiException('分类已变化，请刷新后重试', 409, 409);
+      if ('cateName' in patch && rows.some(row => row.id !== id && row.pid === current.pid && row.cateName === patch.cateName))
+        throw new ValidateException('同一父级下分类已经存在');
+      const next = { ...current, ...patch };
+      if (same(current, next)) {
+        await check();
+        return { id, revision: expected, changed: false };
+      }
+      const [saved] = await tx.update(storeProductCategory).set(patch)
+        .where(and(owner, eq(storeProductCategory.id, id))).returning();
+      if (!same(saved, next)) throw Error('分类快捷编辑回执异常');
+      await recordLegacyMutation(tx, { adminId: actor.id, method: 'PUT', type: 'product_category_catalog',
+        path: 'product/category/set_category/:id', page: '商品分类快捷编辑',
+        action: JSON.stringify({ operation: 'set_category', ids: [id], field: 'cateName' in patch ? 'cate_name' : 'sort' }) });
+      const stamp = await this.verify(tx, rows.map(row => row.id === id ? next : row));
+      await check();
+      return { id, revision: stamp, changed: true };
+    });
+  }
   async modernSave(body:unknown,actor:AdminProductCategoryActor){
     const raw=categoryObject(body,['id','pid','cate_name','pic','big_pic','sort','is_show','expected_revision']),id=raw.id===undefined?0:categoryId(raw.id,true);
     return this.transaction(actor,true,false,async tx=>{const rows=await this.catalog(tx,true),current=id?this.row(rows,id):undefined,pid=raw.pid===undefined?(current?chain(rows,current.id).slice(0,-1):[]):Array.isArray(raw.pid)?raw.pid:categoryId(raw.pid,true)===0?[0]:chain(rows,categoryId(raw.pid));

@@ -1,7 +1,5 @@
 # 平台按订单拒绝售后
 
-**整合说明**：这里按订单主键定位唯一申请，是受限替代合同。PHP 公共 Order::no_refund 实际按售后申请主键查询，不能声称兼容仅传旧 ID 和原因的客户端。平台提交需另带申请 ID、签名版本与幂等键；供应商自用 `/supplierapi/order/no_refund/:id` 保持以售后主键查询的独立合同。
-
 ## 自营订单
 
 [旧路由](../audit/legacy-route-authority.json)第 1382、1384 行和[已签入的管理端 order.js](../audit/delivery-author-source-binding-20261026.json)第 169 行表明 `GET /adminapi/order/no_refund/:id` 的路径编号为订单主键，调用者取回拒绝表单。同路径的 PUT 按表单执行。提交字段、回执和并发前置条件采用以下受限协议，未取得旧表单的完整快照。

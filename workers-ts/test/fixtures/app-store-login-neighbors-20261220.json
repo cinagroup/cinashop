@@ -1,0 +1,877 @@
+[
+  {
+    "index": 1568,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+    "predecessorTree": "edca4f82a05e63729386916e360560f656ebdc0a",
+    "checkpoint": {
+      "bytes": 59244,
+      "sha256": "5d70ecf79f906664ac3039f0f581590f97001fcfb6b68b2f9726b241482ca3fd",
+      "gitBlobSha1": "73d2a0fd56b5571cc3d961922426b14bfbd4c503"
+    },
+    "file": "view/uniapp-ts/src/pages/goods/detail.vue",
+    "current": {
+      "bytes": 59785,
+      "sha256": "75541e72552e48df6d518b31329632f30054cc838c9cde0634bcacb53ec4ac38",
+      "gitBlobSha1": "285c71f80815cf49066b9f54a8a52c57821f08a6"
+    },
+    "predecessor": {
+      "bytes": 57301,
+      "sha256": "30a46bd620480b96436ec9e80e30ec7128dbf96346d8a2e3cd4a2e72dc15a733",
+      "gitBlobSha1": "eb8cd04df8515f3da767862e55e79a5b629e6b76"
+    },
+    "inverseEdits": [
+      {
+        "offset": 328,
+        "afterBytes": 1426,
+        "beforeUtf8": "      <view v-if=\"preparedCart || purchaseNeedsRefresh || ordinaryRecovery || ordinaryRecoveryInvalid\" class=\"purchase-recovery\" role=\"status\">\n"
+      },
+      {
+        "offset": 4190,
+        "afterBytes": 105,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5368,
+        "afterBytes": 192,
+        "beforeUtf8": "      <view v-if=\"design.showService.includes(0)\" class=\"detail-module service-entry\" @tap=\"marketingVisible=true\">优惠与促销 <text>{{coupons.length?`${coupons.length}张可领优惠券`:'查看活动'}} ›</text></view>\n"
+      },
+      {
+        "offset": 7275,
+        "afterBytes": 44,
+        "beforeUtf8": "                :src=\"p\"\n"
+      },
+      {
+        "offset": 13538,
+        "afterBytes": 778,
+        "beforeUtf8": "      <view v-if=\"marketingVisible\" class=\"mask\" @tap=\"marketingVisible=false\"><view class=\"sheet\" @tap.stop><view class=\"module-heading\">优惠与促销<button size=\"mini\" @tap=\"marketingVisible=false\">关闭</button></view><view v-if=\"marketingError\" role=\"alert\">{{marketingError}}<button size=\"mini\" @tap=\"retryMarketing\">重新读取活动</button></view><view v-for=\"promotion in promotions\" :key=\"promotion.id\" class=\"promotion-row\"><view>{{promotion.name}}</view><view>{{promotion.desc}}</view></view><view v-for=\"coupon in coupons\" :key=\"coupon.id\" class=\"coupon-row\"><view>{{coupon.title}} · ¥{{coupon.price}}<view>满 ¥{{coupon.minimum}} 可用</view></view><button size=\"mini\" :disabled=\"couponLoading===coupon.id || receivedCoupons.includes(coupon.id)\" @tap=\"receiveCoupon(coupon.id)\">{{receivedCoupons.includes(coupon.id)?'已处理领取':'领取'}}</button></view><view v-if=\"!coupons.length&&!promotions.length&&!marketingError\" class=\"reply-empty\">暂无可用优惠</view></view></view>\n"
+      },
+      {
+        "offset": 18193,
+        "afterBytes": 213,
+        "beforeUtf8": "            {{ buying ? \"处理中…\" : maxNum <= 0 ? \"暂无库存\" : skuMode === \"buy\" ? \"立即购买\" : \"加入购物车\" }}\n"
+      },
+      {
+        "offset": 20620,
+        "afterBytes": 76,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 20820,
+        "afterBytes": 426,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 21394,
+        "afterBytes": 54,
+        "beforeUtf8": "import { ref, computed, watch } from \"vue\";\n"
+      },
+      {
+        "offset": 22707,
+        "afterBytes": 0,
+        "beforeUtf8": "import { apiCouponReceive } from '@/api/activity';\n"
+      },
+      {
+        "offset": 24347,
+        "afterBytes": 331,
+        "beforeUtf8": "const coupons=ref<Array<{id:number;title:string;price:string;minimum:string}>>([]),promotions=ref<Array<{id:number;name:string;desc:string}>>([]),receivedCoupons=ref<number[]>([]),couponLoading=ref(0),cartCount=ref(0);\n"
+      },
+      {
+        "offset": 27107,
+        "afterBytes": 260,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 27617,
+        "afterBytes": 520,
+        "beforeUtf8": "const purchaseLocked = computed(() => buying.value || packageBuying.value || navigating.value || !!preparedCart.value || purchaseNeedsRefresh.value && !ordinaryRecovery.value);\n"
+      },
+      {
+        "offset": 29523,
+        "afterBytes": 60,
+        "beforeUtf8": "function openSku(mode: \"cart\" | \"buy\") {\n"
+      },
+      {
+        "offset": 29978,
+        "afterBytes": 47,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 30093,
+        "afterBytes": 325,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 31408,
+        "afterBytes": 134,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 36889,
+        "afterBytes": 533,
+        "beforeUtf8": "async function retryMarketing(){if(!visible.value||!detail.value||!design.value.showService.includes(0))return;const current=currentView();marketingError.value='';try{const data=await apiProductMarketing(detail.value.id);if(current()){coupons.value=data.coupons;promotions.value=data.promotions;}}catch{if(current())marketingError.value='优惠活动读取失败，请重试';}}\nasync function receiveCoupon(id:number){if(!visible.value||!detail.value||couponLoading.value||!coupons.value.some(row=>row.id===id)||receivedCoupons.value.includes(id))return;\n  if(!authStore.isLoggedIn)return navigate('/pages/auth/login');const current=currentView();couponLoading.value=id;\n  try{await apiCouponReceive(id);if(current()){receivedCoupons.value.push(id);uni.showToast({title:'优惠券领取已处理',icon:'success'});}}\n  catch{if(current())marketingError.value='优惠券领取未确认，可在优惠券页面核对后重新读取';}finally{if(current())couponLoading.value=0;}\n}\nfunction previewReply(urls:string[],current:string){if(visible.value&&urls.includes(current))uni.previewImage({urls:[...urls],current});}\n"
+      },
+      {
+        "offset": 42355,
+        "afterBytes": 48,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 43036,
+        "afterBytes": 160,
+        "beforeUtf8": "  servicePanel.value='';marketingVisible.value=false;marketingError.value='';replyError.value='';recommendError.value='';coupons.value=[];promotions.value=[];receivedCoupons.value=[];couponLoading.value=0;cartCount.value=0;\n"
+      },
+      {
+        "offset": 44998,
+        "afterBytes": 80,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 45593,
+        "afterBytes": 61,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 46142,
+        "afterBytes": 49,
+        "beforeUtf8": "  restoreOrdinaryRecovery();\n"
+      }
+    ]
+  },
+  {
+    "index": 1569,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 12792,
+      "sha256": "0bc7d8c770a6703e8ad1c0cb7c7d771092a5d7051223a5b223481f53fda66cd6",
+      "gitBlobSha1": "2191900b7aae958e432e4a0430ebc93f9907c559"
+    },
+    "file": "view/uniapp-ts/src/pages/goods/list.vue",
+    "current": {
+      "bytes": 12792,
+      "sha256": "0bc7d8c770a6703e8ad1c0cb7c7d771092a5d7051223a5b223481f53fda66cd6",
+      "gitBlobSha1": "2191900b7aae958e432e4a0430ebc93f9907c559"
+    },
+    "predecessor": {
+      "bytes": 8932,
+      "sha256": "110edefe6352a45ca556b011c9ba9afda56f7a9a2d3c1896787ea16ebc562ff4",
+      "gitBlobSha1": "b6032fcf6cb2084104165b6d9434ffcb28e6ceb6"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1140,
+        "afterBytes": 2091,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3860,
+        "afterBytes": 139,
+        "beforeUtf8": "    <view v-if=\"error\" class=\"empty\" role=\"alert\">{{ error }}<button size=\"mini\" @tap=\"fetch(!goods.length)\">重新读取商品</button></view>\n"
+      },
+      {
+        "offset": 4190,
+        "afterBytes": 210,
+        "beforeUtf8": "    <view v-if=\"goods.length && hasMore\" class=\"load-more\" @tap=\"loadMore\">加载更多</view>\n    <view v-if=\"goods.length && !hasMore\" class=\"load-more\">没有更多了</view>\n"
+      },
+      {
+        "offset": 4544,
+        "afterBytes": 271,
+        "beforeUtf8": "import { ref, watch } from \"vue\";\nimport { onLoad, onShow, onHide, onUnload, onReachBottom } from \"@dcloudio/uni-app\";\nimport { apiCategoryProducts, apiCategoryTree } from \"@/api/product\";\n"
+      },
+      {
+        "offset": 4861,
+        "afterBytes": 293,
+        "beforeUtf8": "import { categoryQuery, categoryPath, type CategoryScope } from '../../../../common/categoryCatalog';\nimport type { GoodsItem, CategoryNode } from \"@/types/product\";\n"
+      },
+      {
+        "offset": 5155,
+        "afterBytes": 1624,
+        "beforeUtf8": "const goods = ref<GoodsItem[]>([]);\nconst loading = ref(true);\nconst page = ref(1);\nconst limit = 10;\nconst hasMore = ref(true);\nconst sortType = ref(\"\");\nconst keyword = ref(\"\");\nconst cid = ref<number | undefined>();\nconst sid = ref<number | undefined>(), tid = ref<number | undefined>();\nconst categories = ref<CategoryNode[]>([]);\nconst activeCateId = ref<number | undefined>();\nconst auth = useAuthStore(), visible = ref(false), error = ref('');\nlet generation = 0, categoryGeneration = 0, disposed = false, routeValid = true;\nfunction owner() { const actor = {version:auth.sessionVersion,token:auth.token,uid:auth.uid}; return ()=>visible.value&&!disposed&&actor.version===auth.sessionVersion&&actor.token===auth.token&&actor.uid===auth.uid; }\n"
+      },
+      {
+        "offset": 6780,
+        "afterBytes": 1537,
+        "beforeUtf8": "const placeholder = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect fill='%23eee' width='100%25' height='100%25'/%3E%3C/svg%3E\";\n\nasync function fetch(reset = false) {\n  if (!visible.value || disposed || !routeValid || !reset && (loading.value || !hasMore.value)) return;\n  if (reset) {\n    page.value = 1;\n    goods.value = [];\n  }\n  const current=owner(),request=++generation,requestedPage=page.value;\n  loading.value = true; error.value='';\n  try {\n    const params = { page: requestedPage, limit, ...(keyword.value ? {keyword:keyword.value} : {}), ...(cid.value?{cid:cid.value}:{}), ...(sid.value?{sid:sid.value}:{}), ...(tid.value?{tid:tid.value}:{}) };\n    const result = await apiCategoryProducts({...params,...(sortType.value==='sales'?{salesOrder:'desc' as const}:sortType.value==='price_asc'?{priceOrder:'asc' as const}:sortType.value==='price_desc'?{priceOrder:'desc' as const}:{})});\n    if(!current()||request!==generation)return;\n    const seen=new Set(goods.value.map(item=>item.id)); goods.value=goods.value.concat(result.list.filter(item=>!seen.has(item.id)));\n    hasMore.value = requestedPage * limit < result.count && result.list.length === limit;\n    page.value = requestedPage + 1;\n  } catch (e) {\n    if(current()&&request===generation)error.value=e instanceof Error?e.message:'商品列表读取失败';\n  } finally {\n    if(current()&&request===generation)loading.value=false;\n  }\n"
+      },
+      {
+        "offset": 8319,
+        "afterBytes": 0,
+        "beforeUtf8": "\nfunction setSort(type: string) {\n  sortType.value = type;\n  fetch(true);\n}\n\n/** 切换一级分类 tab */\nfunction switchCate(cateId: number | undefined) {\n  activeCateId.value = cateId;\n  cid.value = cateId;\n  sid.value=undefined;tid.value=undefined;\n  fetch(true);\n}\n\n/** 从分类树中找 cid 所属的一级分类 (二级分类定位到父级高亮) */\nfunction findParentId(tree: CategoryNode[], target: number): number | undefined {\n  return categoryPath(tree,target)[0]?.id;\n}\n\nfunction togglePrice() {\n  sortType.value = sortType.value === \"price_asc\" ? \"price_desc\" : \"price_asc\";\n  fetch(true);\n}\n\nfunction goDetail(id: number) {\n  if(visible.value&&goods.value.some(item=>item.id===id))uni.navigateTo({ url: `/pages/goods/detail?id=${id}` });\n}\n\nfunction loadMore() {\n  if (hasMore.value) fetch();\n}\n\nfunction setRoute(options:Record<string,unknown>){\n  generation++;categoryGeneration++;goods.value=[];error.value='';routeValid=true;\n  try{const scope:CategoryScope=categoryQuery(options);cid.value=scope.cid;sid.value=scope.sid;tid.value=scope.tid;\n    const word=options.keyword??options.searchValue??'';if(typeof word!=='string'||[...word].length>100||/[\\u0000-\\u001f\\u007f]/u.test(word))throw Error('搜索文字无效');keyword.value=word.trim();}\n  catch(e){routeValid=false;error.value=e instanceof Error?e.message:'商品分类链接无效';}\n}\nasync function readCategories(){const current=owner(),request=++categoryGeneration;try{const tree=await apiCategoryTree();if(current()&&request===categoryGeneration){categories.value=tree;const selected=tid.value??sid.value??cid.value;activeCateId.value=selected?findParentId(tree,selected):undefined;}}catch{/* 商品列表仍按原范围读取，分类导航不猜测。 */}}\n"
+      },
+      {
+        "offset": 8454,
+        "afterBytes": 384,
+        "beforeUtf8": "    try{const params=new URLSearchParams(window.location.hash.split('?').slice(1).join('?'));for(const key of ['cid','sid','tid','keyword','searchValue'])if(params.getAll(key).length>1)throw Error();setRoute(Object.fromEntries(params));}\n    catch{setRoute({cid:'invalid'});}return true;\n"
+      },
+      {
+        "offset": 8872,
+        "afterBytes": 1161,
+        "beforeUtf8": "function show(){if(disposed)return;visible.value=true;readHashRoute();void fetch(true);void readCategories();}\nfunction hide(){visible.value=false;generation++;categoryGeneration++;loading.value=false;}\nfunction hashChanged(){if(visible.value&&!disposed){readHashRoute();void fetch(true);void readCategories();}}\nonLoad(options=>setRoute(options??{}));onShow(show);onHide(hide);onUnload(()=>{disposed=true;hide();\n"
+      },
+      {
+        "offset": 10048,
+        "afterBytes": 193,
+        "beforeUtf8": "  if(typeof window!=='undefined')window.removeEventListener('hashchange',hashChanged);\n"
+      },
+      {
+        "offset": 10257,
+        "afterBytes": 236,
+        "beforeUtf8": "watch(()=>auth.sessionVersion,()=>{generation++;categoryGeneration++;goods.value=[];categories.value=[];void Promise.resolve().then(()=>{if(visible.value&&!disposed){void fetch(true);void readCategories();}});},{flush:'sync'});\n"
+      },
+      {
+        "offset": 10506,
+        "afterBytes": 182,
+        "beforeUtf8": "if(typeof window!=='undefined')window.addEventListener('hashchange',hashChanged);\n"
+      },
+      {
+        "offset": 10698,
+        "afterBytes": 25,
+        "beforeUtf8": "\nonReachBottom(() => {\n  if (hasMore.value) fetch();\n});\n"
+      },
+      {
+        "offset": 11486,
+        "afterBytes": 1297,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 1570,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+    "predecessorTree": "edca4f82a05e63729386916e360560f656ebdc0a",
+    "checkpoint": {
+      "bytes": 5560,
+      "sha256": "daf64eae0b8e240a36315e9483977b7dde8385a00b4e20130bb8901e0854dde1",
+      "gitBlobSha1": "ca8a43ec2866b137fe689927f162499eee7d20a2"
+    },
+    "file": "view/uniapp-ts/src/pages/goods/productCommunity.vue",
+    "current": {
+      "bytes": 5560,
+      "sha256": "daf64eae0b8e240a36315e9483977b7dde8385a00b4e20130bb8901e0854dde1",
+      "gitBlobSha1": "ca8a43ec2866b137fe689927f162499eee7d20a2"
+    },
+    "predecessor": {
+      "bytes": 4862,
+      "sha256": "07a6726dafecbb67bab2ffa8383d5d67044bdc2eac96478390957e62c6681a18",
+      "gitBlobSha1": "6e3e3937fe23835dc269db2d95f7a6c917e063d7"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 3371,
+        "beforeUtf8": "<template><ThemePage><view class=\"product-community\">\n  <view class=\"heading\">商品晒单</view><view class=\"notice\">仅显示与当前商品关联的公开内容</view>\n  <view v-if=\"error\" class=\"error\" role=\"alert\">{{error}}<button :disabled=\"loading\" @tap=\"load(page)\">重新读取</button></view>\n  <view v-if=\"loading\" role=\"status\">正在读取商品晒单…</view>\n  <view v-for=\"post in list\" :key=\"post.id\" class=\"post\" @tap=\"open(post)\"><image v-if=\"post.image\" :src=\"post.image\" mode=\"aspectFill\"/><view>{{post.title || '商品晒单'}}<text>{{post.contentType===2?'视频':'图文'}} ›</text></view></view>\n  <view v-if=\"!loading&&!error&&!list.length\" class=\"notice\">当前页暂无商品晒单</view>\n  <view class=\"pagination\"><button size=\"mini\" :disabled=\"loading||page===1\" @tap=\"load(page-1)\">上一页</button><text>第 {{page}} 页 · 共 {{count}} 条</text><button size=\"mini\" :disabled=\"loading||page*10>=count\" @tap=\"load(page+1)\">下一页</button></view>\n</view><DiySuspendedNavigation/></ThemePage></template>\n"
+      },
+      {
+        "offset": 3448,
+        "afterBytes": 509,
+        "beforeUtf8": "import { ref,watch } from 'vue';\nimport { onLoad,onShow,onHide,onUnload } from '@dcloudio/uni-app';\nimport { apiProductCommunity,type DetailCommunity } from '@/api/productDetailDesign';\nimport { useAuthStore } from '@/stores/auth';\nimport { productDetailId } from '../../../../common/productDetailRoute';\nconst auth=useAuthStore(),list=ref<DetailCommunity[]>([]),count=ref(0),page=ref(1),loading=ref(false),error=ref('');\nlet productId=0,visible=false,disposed=false,generation=0,queued=false;\nfunction clear(){generation++;list.value=[];count.value=0;loading.value=false;error.value='';}\nasync function load(target=1){if(!visible||disposed||!productId||!Number.isSafeInteger(target)||target<1||target>1000)return;\n  const current=++generation,owner={version:auth.sessionVersion,token:auth.token,uid:auth.uid};\n  const same=()=>!disposed&&visible&&current===generation&&owner.version===auth.sessionVersion&&owner.token===auth.token&&owner.uid===auth.uid;\n  loading.value=true;error.value='';try{const result=await apiProductCommunity(productId,target,10);if(same()){list.value=result.list;count.value=result.count;page.value=target;}}\n  catch{if(same())error.value='商品晒单读取失败，当前内容可能已过期，请重新读取';}finally{if(same())loading.value=false;}\n"
+      },
+      {
+        "offset": 3959,
+        "afterBytes": 0,
+        "beforeUtf8": "function open(post:DetailCommunity){if(!visible||disposed||!list.value.includes(post))return;const epoch=generation,owner={version:auth.sessionVersion,token:auth.token,uid:auth.uid};uni.navigateTo({url:post.contentType===2?`/pages/discover/discoverVideo/index?id=${post.id}`:`/pages/discover/workspace?id=${post.id}`,fail:()=>{if(visible&&!disposed&&epoch===generation&&owner.version===auth.sessionVersion&&owner.token===auth.token&&owner.uid===auth.uid)error.value='晒单页面未打开，请重试';}});}\nfunction routeId(value:unknown){clear();try{productId=productDetailId(value);}catch{productId=0;error.value='商品晒单链接无效';}}\nfunction hashRoute():boolean{\n  // #ifdef H5\n  if(typeof window!=='undefined'){const route=window.location.hash.replace(/^#/u,'').split('?');if(route[0]!=='/pages/goods/productCommunity')return false;\n    try{if(window.location.hash.length>8192)throw Error('链接过长');const query=new URLSearchParams(route[1]??'');if(query.getAll('productId').length!==1)throw Error('商品标识重复');const id=productDetailId(query.get('productId'));if(id!==productId)routeId(String(id));}\n    catch{routeId(undefined);}return true;\n  }\n  // #endif\n  return false;\n}\nfunction changed(){if(visible&&!disposed&&hashRoute())void load(1);}\nonLoad(query=>{routeId(query?.productId);hashRoute();});\nonShow(()=>{visible=true;hashRoute();void load(page.value);});onHide(()=>{visible=false;clear();});onUnload(()=>{disposed=true;visible=false;clear();\n  // #ifdef H5\n  if(typeof window!=='undefined')window.removeEventListener('hashchange',changed);\n  // #endif\n});\n// #ifdef H5\nif(typeof window!=='undefined')window.addEventListener('hashchange',changed);\n// #endif\nwatch(()=>[auth.sessionVersion,auth.token,auth.uid],()=>{clear();if(!queued){queued=true;Promise.resolve().then(()=>{queued=false;void load(1);});}},{flush:'sync'});\n"
+      },
+      {
+        "offset": 3969,
+        "afterBytes": 1591,
+        "beforeUtf8": "<style scoped>.product-community{padding:24rpx 24rpx calc(60rpx + env(safe-area-inset-bottom))}.heading{font-size:34rpx;font-weight:600}.notice{font-size:25rpx;color:#777;padding:20rpx 0}.error{color:#a72823;padding:20rpx;background:#fff0ed}.post{background:#fff;padding:20rpx;margin:18rpx 0;display:flex;gap:20rpx}.post image{width:180rpx;height:180rpx;flex-shrink:0}.post>view{flex:1;overflow-wrap:anywhere}.post text{display:block;color:#888;font-size:24rpx;margin-top:14rpx}.pagination{display:flex;justify-content:space-between;align-items:center;gap:16rpx;font-size:24rpx}</style>\n"
+      }
+    ]
+  },
+  {
+    "index": 1573,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 9575,
+      "sha256": "df69e505e65465f11f9a12b12ff9167fd2ce0c3c6fd59342dce9f20e8b2d9b29",
+      "gitBlobSha1": "fa901f297cea78f136b3d41d8b880bae34a5f22e"
+    },
+    "file": "view/uniapp-ts/src/pages/merchant/delivery.vue",
+    "current": {
+      "bytes": 9575,
+      "sha256": "df69e505e65465f11f9a12b12ff9167fd2ce0c3c6fd59342dce9f20e8b2d9b29",
+      "gitBlobSha1": "fa901f297cea78f136b3d41d8b880bae34a5f22e"
+    },
+    "predecessor": {
+      "bytes": 9511,
+      "sha256": "2eb30eaf18a90200e3950b69095e651a7526870143985d38545dd0ace17a0925",
+      "gitBlobSha1": "ebd541e0ca502641902d1405a68898c0024a205b"
+    },
+    "inverseEdits": [
+      {
+        "offset": 5821,
+        "afterBytes": 314,
+        "beforeUtf8": "const deliveryModes=computed(()=>[{type:1,label:'手工快递',disabled:order.value?.product_type!==0},{type:2,label:'门店配送',disabled:order.value?.product_type!==0||!defaults.value?.self_delivery_status},{type:3,label:'虚拟发货',disabled:order.value?.product_type!==3}]);\n"
+      },
+      {
+        "offset": 7022,
+        "afterBytes": 465,
+        "beforeUtf8": "  if(detail.product_type===0&&type.value===3||detail.product_type===3&&type.value!==3)throw Error('当前商品类型与发货方式不符');if(type.value===1){const carrier=carriers.value[carrierIndex.value];if(!carrier||!tracking.value.trim())throw Error('请选择快递公司并填写真实单号');payload={type:1,express_record_type:1,delivery_name:carrier.name,delivery_code:carrier.code,delivery_id:tracking.value.trim()};}\n"
+      }
+    ]
+  },
+  {
+    "index": 1576,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 7519,
+      "sha256": "dc08a772cd49cda666fd362029b78b3e8b3bd343a32fbe664ccbad24740f4fb8",
+      "gitBlobSha1": "a272e214d49c8aa3fc54a89534414a1520665d3b"
+    },
+    "file": "view/uniapp-ts/src/pages/merchant/orders.vue",
+    "current": {
+      "bytes": 7519,
+      "sha256": "dc08a772cd49cda666fd362029b78b3e8b3bd343a32fbe664ccbad24740f4fb8",
+      "gitBlobSha1": "a272e214d49c8aa3fc54a89534414a1520665d3b"
+    },
+    "predecessor": {
+      "bytes": 6865,
+      "sha256": "a7f5486d22b5fe2b799e7d8f61d05fb1a33b2ec6fe6a591108d0ed5eee05e245",
+      "gitBlobSha1": "710b05d0e0dec32a66e5c4010973eaac86f652e1"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 2604,
+        "beforeUtf8": "<template><MerchantShell title=\"门店订单管理\" :manager=\"manager\"><view class=\"merchant-card\"><view class=\"merchant-controls\"><input v-model=\"keyword\" maxlength=\"128\" placeholder=\"电话 / 昵称 / 订单号 / 商品名称\" @confirm=\"search\" /><button @tap=\"search\">搜索</button></view><view class=\"merchant-tabs\"><button v-for=\"tab in tabs\" :key=\"String(tab.status)\" :class=\"{active:status===tab.status}\" @tap=\"chooseStatus(tab.status)\">{{ tab.name }}</button></view><view class=\"merchant-controls\"><picker :range=\"dateLabels\" :value=\"dateIndex\" @change=\"changeDate\"><view>日期：{{ dateLabels[dateIndex] }} ⌄</view></picker><picker :range=\"paymentLabels\" :value=\"paymentIndex\" @change=\"changePayment\"><view>付款：{{ paymentLabels[paymentIndex] }} ⌄</view></picker></view><text class=\"merchant-muted\">当前筛选共 {{ total }} 笔订单</text></view><view v-for=\"order in orders\" :key=\"order.id\" class=\"merchant-card\" data-merchant=\"order-card\"><view class=\"merchant-order-header merchant-click\" @tap=\"openDetail(order)\"><view class=\"merchant-stack\"><text class=\"strong\">{{ order.order_id }}</text><text class=\"merchant-muted\">{{ order._add_time }} · {{ order.type_name }}</text></view><text class=\"merchant-status\">{{ order._status._title }}</text></view><view class=\"merchant-divider\" /><MerchantCart v-for=\"cart in order.cartInfo\" :key=\"cart.id\" :cart=\"cart\" /><view class=\"merchant-row\"><text>共 {{ order.total_num }} 件</text><text class=\"merchant-money\">实付 ¥{{ order.pay_price }}</text></view><text v-if=\"order.is_all_refund\" class=\"merchant-muted\">全部退款</text><text v-else-if=\"order.refund.length\" class=\"merchant-muted\">包含部分退款申请</text><MerchantActions :item=\"order\" :capabilities=\"manager.context.value?.data.capabilities\" :busy=\"manager.busy.value\" @action=\"action => openAction(order,action)\" /><button class=\"merchant-full-button\" :disabled=\"status===-4\" @tap=\"openDetail(order)\">{{ status===-4 ? '已删除订单仅保留列表记录' : '查看完整详情' }}</button></view><view v-if=\"!orders.length\" class=\"merchant-empty\">当前筛选暂无订单</view><button v-if=\"hasMore\" class=\"merchant-full-button\" :disabled=\"paging\" @tap=\"more\">{{ paging ? '读取中…' : '加载更多订单' }}</button><MerchantOperationPanel v-if=\"editing\" :manager=\"manager\" :order=\"editing\" :action=\"editingAction\" @close=\"editing=null\" @saved=\"saved\" /></MerchantShell></template>\n"
+      },
+      {
+        "offset": 7029,
+        "afterBytes": 176,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7215,
+        "afterBytes": 304,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 1580,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 18521,
+      "sha256": "46555a9cf58d3eeef0f831bf19723fa9f277b6ebc108d24c374cd9910c6b0623",
+      "gitBlobSha1": "bfa1b88c2f34163336967f04ca3f66f222ad3773"
+    },
+    "file": "view/uniapp-ts/src/pages/order/confirm.vue",
+    "current": {
+      "bytes": 18521,
+      "sha256": "46555a9cf58d3eeef0f831bf19723fa9f277b6ebc108d24c374cd9910c6b0623",
+      "gitBlobSha1": "bfa1b88c2f34163336967f04ca3f66f222ad3773"
+    },
+    "predecessor": {
+      "bytes": 15025,
+      "sha256": "7b6c1a52905b9af75db296bc503b50a32fc9ecf29364722a1a1e625278122a18",
+      "gitBlobSha1": "eecabd2724b0d6347bd670a58b08346efef5454e"
+    },
+    "inverseEdits": [
+      {
+        "offset": 290,
+        "afterBytes": 147,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2954,
+        "afterBytes": 1024,
+        "beforeUtf8": "          <button v-for=\"store in stores\" :key=\"store.id\" class=\"address\" :class=\"{ active: storeId === store.id }\" :disabled=\"locked\" @tap=\"storeId = store.id\">\n"
+      },
+      {
+        "offset": 4094,
+        "afterBytes": 379,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4493,
+        "afterBytes": 507,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7241,
+        "afterBytes": 616,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9710,
+        "afterBytes": 392,
+        "beforeUtf8": "      <SystemFormFields :key=\"formRevision\" v-model=\"customForm\" :title=\"formName\" :disabled=\"formLocked\" @pending=\"uploads = $event\" />\n"
+      },
+      {
+        "offset": 13148,
+        "afterBytes": 76,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 13720,
+        "afterBytes": 215,
+        "beforeUtf8": "const { loading, error, load, locked, formLocked, items, displayItems, addresses, stores, addressId, storeId, shippingType, setShipping, contact, mark,\n"
+      },
+      {
+        "offset": 14140,
+        "afterBytes": 332,
+        "beforeUtf8": "  coupons, couponId, couponScope, selectCoupon, loadCoupons, pending, submissionError, submitting, canSubmit, submit } = useCheckout();\n"
+      },
+      {
+        "offset": 14731,
+        "afterBytes": 97,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 16857,
+        "afterBytes": 298,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 1581,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 8846,
+      "sha256": "46a073e02a069e59716a3168ad5e508436f75eeb40bda56ee2e7a346a38b6b9c",
+      "gitBlobSha1": "69d298b6adcb7f5dc93d3a6d6920dc00fc3cf8e1"
+    },
+    "file": "view/uniapp-ts/src/pages/order/express.vue",
+    "current": {
+      "bytes": 8846,
+      "sha256": "46a073e02a069e59716a3168ad5e508436f75eeb40bda56ee2e7a346a38b6b9c",
+      "gitBlobSha1": "69d298b6adcb7f5dc93d3a6d6920dc00fc3cf8e1"
+    },
+    "predecessor": {
+      "bytes": 5887,
+      "sha256": "62968e8aba6f152735b0b11b9539788d8509f98574d0e5f4b9c0948aca522c12",
+      "gitBlobSha1": "ff359668daa2f169b3cc61fccc433470aaff1d69"
+    },
+    "inverseEdits": [
+      {
+        "offset": 25,
+        "afterBytes": 2180,
+        "beforeUtf8": "  <view class=\"express-page\">\n    <view v-if=\"result && displayResult\" class=\"body\">\n      <scroll-view v-if=\"result.packages.length > 1\" class=\"package-list\" scroll-x>\n        <view class=\"package-row\">\n          <view\n            v-for=\"item in result.packages\"\n            :key=\"item.orderId\"\n            class=\"package-chip\"\n            :class=\"{ active: selectedPackageId === item.orderId }\"\n            @tap=\"selectedPackageId = item.orderId\"\n          >\n            {{ item.expressName || '快递包裹' }} {{ item.expressNo }}\n          </view>\n"
+      },
+      {
+        "offset": 2221,
+        "afterBytes": 808,
+        "beforeUtf8": "      </scroll-view>\n\n      <!-- 快递信息 -->\n      <view class=\"info-card\">\n        <view class=\"info-row\">\n          <text class=\"label\">订单号</text>\n          <text class=\"value\">{{ displayResult.orderId }}</text>\n"
+      },
+      {
+        "offset": 3045,
+        "afterBytes": 2131,
+        "beforeUtf8": "        <view class=\"info-row\">\n          <text class=\"label\">物流状态</text>\n          <text\n            class=\"status-tag\"\n            :class=\"{ done: displayResult.trackingState === 'delivered', exception: displayResult.trackingState === 'exception' }\"\n          >\n            {{ displayResult.deliveryStatus }}\n          </text>\n        </view>\n        <view class=\"info-row\" v-if=\"displayResult.expressNo\">\n          <text class=\"label\">快递</text>\n          <text class=\"value\">{{ displayResult.expressName }} {{ displayResult.expressNo }}</text>\n        </view>\n      </view>\n\n      <view v-if=\"displayResult.message\" class=\"tracking-notice\">{{ displayResult.message }}</view>\n\n      <!-- 物流轨迹 -->\n      <view class=\"traces-card\" v-if=\"displayResult.traces.length\">\n        <view class=\"card-title\">物流轨迹</view>\n        <view class=\"trace-list\">\n          <view\n            v-for=\"(t, i) in displayResult.traces\"\n            :key=\"`${t.time}-${i}`\"\n            class=\"trace-item\"\n            :class=\"{ first: i === 0, last: i === displayResult.traces.length - 1 }\"\n          >\n            <view class=\"trace-dot\" :class=\"{ active: i === 0 }\" />\n            <view class=\"trace-line\" v-if=\"i < displayResult.traces.length - 1\" />\n            <view class=\"trace-content\">\n              <text class=\"trace-status\">{{ t.status }}</text>\n              <text class=\"trace-text\">{{ t.content }}</text>\n              <text class=\"trace-time\">{{ t.time }}</text>\n"
+      },
+      {
+        "offset": 5214,
+        "afterBytes": 173,
+        "beforeUtf8": "        </view>\n      </view>\n      <view v-else-if=\"!displayResult.message\" class=\"empty\">承运商尚未返回物流轨迹</view>\n"
+      },
+      {
+        "offset": 5399,
+        "afterBytes": 31,
+        "beforeUtf8": "    <view v-else class=\"empty\">{{ loading ? '查询中...' : '未找到物流信息' }}</view>\n  </view>\n  <DiySuspendedNavigation />\n"
+      },
+      {
+        "offset": 5457,
+        "afterBytes": 0,
+        "beforeUtf8": "\n"
+      },
+      {
+        "offset": 5534,
+        "afterBytes": 1190,
+        "beforeUtf8": "import { computed, ref } from \"vue\";\nimport { onLoad } from \"@dcloudio/uni-app\";\nimport { apiOrderExpress } from \"@/api/order\";\n\nconst result = ref<Awaited<ReturnType<typeof apiOrderExpress>> | null>(null);\nconst loading = ref(true);\nconst selectedPackageId = ref(\"\");\nconst displayResult = computed(() => {\n  if (!result.value) return null;\n  return (\n    result.value.packages.find((item) => item.orderId === selectedPackageId.value) ??\n    result.value\n  );\n});\n\nonLoad(async (query) => {\n  const orderId = (query?.orderId as string) ?? \"\";\n  if (!orderId) {\n    loading.value = false;\n    return;\n  }\n  try {\n    result.value = await apiOrderExpress(orderId);\n    selectedPackageId.value = result.value.packages[0]?.orderId ?? \"\";\n  } catch {\n    result.value = null;\n  } finally {\n    loading.value = false;\n  }\n});\n"
+      },
+      {
+        "offset": 6734,
+        "afterBytes": 0,
+        "beforeUtf8": "\n"
+      },
+      {
+        "offset": 6749,
+        "afterBytes": 2088,
+        "beforeUtf8": ".express-page {\n  padding: 20rpx;\n}\n\n.info-card {\n  background: #fff;\n  border-radius: 16rpx;\n  padding: 24rpx;\n  margin-bottom: 20rpx;\n}\n\n.package-list {\n  width: 100%;\n  margin-bottom: 20rpx;\n  white-space: nowrap;\n}\n\n.package-row {\n  display: inline-flex;\n  gap: 16rpx;\n}\n\n.package-chip {\n  display: inline-flex;\n  align-items: center;\n  min-height: 64rpx;\n  padding: 0 24rpx;\n  border: 2rpx solid #e5e7eb;\n  border-radius: 32rpx;\n  background: #fff;\n  color: #666;\n  font-size: 24rpx;\n}\n\n.package-chip.active {\n  border-color: var(--view-theme, #e93323);\n  color: var(--view-theme, #e93323);\n  background: var(--view-minorColorT, rgba(233, 51, 35, 0.1));\n}\n\n.tracking-notice {\n  margin-bottom: 20rpx;\n  padding: 20rpx 24rpx;\n  border-radius: 12rpx;\n  color: #805b24;\n  background: #fff8e8;\n  font-size: 24rpx;\n  line-height: 1.5;\n}\n\n.info-row {\n  display: flex;\n  align-items: center;\n  padding: 12rpx 0;\n}\n\n.label {\n  font-size: 26rpx;\n  color: #999;\n  width: 140rpx;\n}\n\n.value {\n  font-size: 26rpx;\n  color: #333;\n  flex: 1;\n}\n\n.status-tag {\n  font-size: 24rpx;\n  color: #ff9900;\n  background: #fff7e6;\n  padding: 6rpx 18rpx;\n  border-radius: 8rpx;\n}\n\n.status-tag.done {\n  color: #52c41a;\n  background: #f6ffed;\n}\n\n.status-tag.exception {\n  color: var(--view-theme, #e93323);\n  background: #fff2f0;\n}\n\n.traces-card {\n  background: #fff;\n  border-radius: 16rpx;\n  padding: 24rpx;\n}\n\n.card-title {\n  font-size: 28rpx;\n  font-weight: 600;\n  margin-bottom: 20rpx;\n}\n\n.trace-list {\n  position: relative;\n}\n\n.trace-item {\n  position: relative;\n  padding-left: 40rpx;\n  padding-bottom: 36rpx;\n}\n\n.trace-dot {\n  position: absolute;\n  left: 8rpx;\n  top: 8rpx;\n  width: 16rpx;\n  height: 16rpx;\n  border-radius: 50%;\n  background: #ddd;\n  z-index: 1;\n}\n\n.trace-dot.active {\n  background: var(--view-theme, #e93323);\n}\n\n.trace-line {\n  position: absolute;\n  left: 15rpx;\n  top: 24rpx;\n  width: 2rpx;\n  bottom: 0;\n  background: #eee;\n}\n\n.trace-content {\n  display: flex;\n  flex-direction: column;\n  gap: 6rpx;\n}\n\n.trace-status {\n  font-size: 26rpx;\n  font-weight: 600;\n  color: var(--view-theme, #e93323);\n}\n\n.trace-text {\n  font-size: 24rpx;\n  color: #666;\n}\n\n.trace-time {\n  font-size: 22rpx;\n  color: #bbb;\n}\n\n.empty {\n  text-align: center;\n  color: #999;\n  font-size: 26rpx;\n  padding: 80rpx 0;\n}\n"
+      }
+    ]
+  },
+  {
+    "index": 1582,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 13064,
+      "sha256": "1f7a5ee2a7509f7c1e748ec3ceffcc36b8a9f905a1fc18893adda5c40d81651a",
+      "gitBlobSha1": "edfefba07c7da835fe897c7cc959f122a93bf6a4"
+    },
+    "file": "view/uniapp-ts/src/pages/order/list.vue",
+    "current": {
+      "bytes": 13064,
+      "sha256": "1f7a5ee2a7509f7c1e748ec3ceffcc36b8a9f905a1fc18893adda5c40d81651a",
+      "gitBlobSha1": "edfefba07c7da835fe897c7cc959f122a93bf6a4"
+    },
+    "predecessor": {
+      "bytes": 12346,
+      "sha256": "579535c87645ee3a13f56b4fae04d54cb8e7682b69311934014129322bdd1069",
+      "gitBlobSha1": "9accb88c66e4311eaa34bc38817afafa1bf290bf"
+    },
+    "inverseEdits": [
+      {
+        "offset": 53,
+        "afterBytes": 83,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3446,
+        "afterBytes": 268,
+        "beforeUtf8": "import { createOrderList, initialOrderList, orderListFilter, orderListQuery, orderListHash, customerOrderStatus as statusText } from \"../../../../common/orderListState\";\n"
+      },
+      {
+        "offset": 4212,
+        "afterBytes": 115,
+        "beforeUtf8": "let visible = false, disposed = false, navigationVersion = 0, lastHash = '', routeValid = true;\n"
+      },
+      {
+        "offset": 4553,
+        "afterBytes": 162,
+        "beforeUtf8": "    && uid === auth.uid && version === auth.sessionVersion && token === auth.token };\n"
+      },
+      {
+        "offset": 5259,
+        "afterBytes": 51,
+        "beforeUtf8": "  if (!visible || disposed) return;\n"
+      },
+      {
+        "offset": 5547,
+        "afterBytes": 282,
+        "beforeUtf8": "      const hash = '#/pages/order/list' + (next === undefined ? '' : `?status=${next}`);\n"
+      },
+      {
+        "offset": 6327,
+        "afterBytes": 85,
+        "beforeUtf8": "  if (reset) { clearView(); await controller.refresh(list.status); }\n"
+      },
+      {
+        "offset": 8969,
+        "afterBytes": 48,
+        "beforeUtf8": "function setRoute(query: { status?: unknown; type?: unknown }) {\n"
+      },
+      {
+        "offset": 9032,
+        "afterBytes": 195,
+        "beforeUtf8": "  try { list.status = orderListQuery(query); routeValid = true; }\n"
+      },
+      {
+        "offset": 9566,
+        "afterBytes": 388,
+        "beforeUtf8": "      const route = orderListHash(lastHash);\n      if (route === null) { clearView(); routeValid = false; return true; }\n      setRoute({ status: route.status }); void load(true); return true;\n    } catch (error) { clearView(); routeValid = false; list.error = error instanceof Error ? error.message : '筛选无效'; list.refreshRequired = true; return true; }\n"
+      },
+      {
+        "offset": 10711,
+        "afterBytes": 80,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 1585,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+    "predecessorTree": "edca4f82a05e63729386916e360560f656ebdc0a",
+    "checkpoint": {
+      "bytes": 12467,
+      "sha256": "b01cdbd87cdf25a764db05c876dd68af9bb6d6cdb04377f9efb5abf04c649a47",
+      "gitBlobSha1": "abe2e342b3d75bf518c19f4fece6218897200d94"
+    },
+    "file": "view/uniapp-ts/src/pages/order/refundDetail.vue",
+    "current": {
+      "bytes": 12467,
+      "sha256": "b01cdbd87cdf25a764db05c876dd68af9bb6d6cdb04377f9efb5abf04c649a47",
+      "gitBlobSha1": "abe2e342b3d75bf518c19f4fece6218897200d94"
+    },
+    "predecessor": {
+      "bytes": 12354,
+      "sha256": "6a0c6b439b53158814162821370acf0b9262e07086ec6b60517c26ed3a4c5ae0",
+      "gitBlobSha1": "3cecf3e780af40910f728d7de630b3dc469b0c32"
+    },
+    "inverseEdits": [
+      {
+        "offset": 4393,
+        "afterBytes": 100,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8346,
+        "afterBytes": 231,
+        "beforeUtf8": "const { auth, state, detail, busy, canCancel, canReturn, uploadReturnImage, submitReturn, removeReturnImage, routeError, navigationError, load, goList, goOrder, goService, login, cancel } = useRefundRecords('detail');\n"
+      }
+    ]
+  },
+  {
+    "index": 1587,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 7639,
+      "sha256": "8f9a5623907a1592f4f340d7acb3b6fb0916377a7dc65bbcd301f17e9b0db9a6",
+      "gitBlobSha1": "f1c741e8643e12e8893ea351fa99805aeeed3536"
+    },
+    "file": "view/uniapp-ts/src/pages/order/reply.vue",
+    "current": {
+      "bytes": 7639,
+      "sha256": "8f9a5623907a1592f4f340d7acb3b6fb0916377a7dc65bbcd301f17e9b0db9a6",
+      "gitBlobSha1": "f1c741e8643e12e8893ea351fa99805aeeed3536"
+    },
+    "predecessor": {
+      "bytes": 6285,
+      "sha256": "60b0ab16f4b23d1d3c6681c21eeca1dc3f4e78200ac03c9a413457e773903ac4",
+      "gitBlobSha1": "c9e6d31a2e842c16c9be65368f443001cd51d374"
+    },
+    "inverseEdits": [
+      {
+        "offset": 11,
+        "afterBytes": 4711,
+        "beforeUtf8": "  <ThemePage>\n  <view class=\"reply-page\">\n    <view v-if=\"order\" class=\"body\">\n      <!-- 订单商品 -->\n      <view class=\"goods-card\">\n        <view v-for=\"item in orderItems\" :key=\"item.id\" class=\"goods-line\">\n          <view class=\"goods-info\">\n            <view class=\"goods-name\">{{ item.name }}</view>\n            <view class=\"goods-sku\">{{ item.sku }}</view>\n          </view>\n          <view class=\"goods-price\">¥{{ item.price }}</view>\n        </view>\n"
+      },
+      {
+        "offset": 4736,
+        "afterBytes": 153,
+        "beforeUtf8": "\n      <!-- 评分 -->\n      <view class=\"score-card\">\n        <view class=\"score-row\">\n          <text class=\"score-label\">商品质量</text>\n          <view class=\"stars\">\n            <text v-for=\"n in 5\" :key=\"n\" class=\"star\" :class=\"{ on: n <= form.productScore }\" @tap=\"form.productScore = n\">★</text>\n          </view>\n        </view>\n        <view class=\"score-row\">\n          <text class=\"score-label\">服务态度</text>\n          <view class=\"stars\">\n            <text v-for=\"n in 5\" :key=\"n\" class=\"star\" :class=\"{ on: n <= form.serviceScore }\" @tap=\"form.serviceScore = n\">★</text>\n          </view>\n        </view>\n        <view class=\"score-row\">\n          <text class=\"score-label\">物流速度</text>\n          <view class=\"stars\">\n            <text v-for=\"n in 5\" :key=\"n\" class=\"star\" :class=\"{ on: n <= form.logisticsScore }\" @tap=\"form.logisticsScore = n\">★</text>\n          </view>\n        </view>\n      </view>\n\n      <!-- 评价内容 -->\n      <view class=\"comment-card\">\n        <textarea\n          v-model=\"form.comment\"\n          class=\"comment-textarea\"\n          placeholder=\"分享你的购物体验, 帮助更多买家...\"\n          :maxlength=\"512\"\n        />\n        <view class=\"submit-btn\" :class=\"{ disabled: submitting }\" @tap=\"submit\">\n          {{ submitting ? \"提交中...\" : \"提交评价\" }}\n        </view>\n      </view>\n    </view>\n    <view v-else class=\"empty\">订单不存在</view>\n  </view>\n  </ThemePage>\n"
+      },
+      {
+        "offset": 4901,
+        "afterBytes": 0,
+        "beforeUtf8": "\n"
+      },
+      {
+        "offset": 4926,
+        "afterBytes": 168,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5146,
+        "afterBytes": 636,
+        "beforeUtf8": "import { ref, computed } from \"vue\";\nimport { onLoad } from \"@dcloudio/uni-app\";\nimport { apiOrderDetail, apiReplySubmit } from \"@/api/order\";\nimport type { OrderInfo } from \"@/types/order\";\n\nconst order = ref<OrderInfo | null>(null);\nconst submitting = ref(false);\nconst form = ref({\n  productScore: 5,\n  serviceScore: 5,\n  logisticsScore: 5,\n  comment: \"\",\n});\n\ninterface ReplyOrderItem {\n  id: number;\n  unique: string;\n  name: string;\n  price: string;\n  sku: string;\n}\n\nfunction parseSnapshot(value: unknown): Record<string, unknown> {\n  if (value && typeof value === \"object\") return value as Record<string, unknown>;\n  if (typeof value !== \"string\") return {};\n  try {\n    const parsed = JSON.parse(value);\n    return parsed && typeof parsed === \"object\" ? (parsed as Record<string, unknown>) : {};\n  } catch {\n    return {};\n  }\n}\n\nconst orderItems = computed<ReplyOrderItem[]>(() => {\n  const rows = order.value?.cart_info ?? [];\n  return rows.map((item) => {\n    const snapshot = parseSnapshot(item.cart_info);\n    const product = parseSnapshot(snapshot.product ?? snapshot.productInfo ?? snapshot);\n    const sku = parseSnapshot(snapshot.sku ?? product.attrInfo);\n    return {\n      id: item.id,\n      unique: item.unique,\n      name: String(product.storeName ?? product.store_name ?? \"商品\"),\n      price: String(sku.price ?? product.price ?? \"0\"),\n      sku: String(sku.suk ?? \"\"),\n    };\n  });\n});\n\nasync function submit() {\n  if (!order.value || submitting.value) return;\n  if (order.value.status !== 2) {\n    return uni.showToast({ title: \"当前订单不能评价\", icon: \"none\" });\n  }\n  if (!form.value.comment.trim()) {\n    return uni.showToast({ title: \"请填写评价内容\", icon: \"none\" });\n  }\n  const items = orderItems.value;\n  if (!items.length) return uni.showToast({ title: \"订单商品不存在\", icon: \"none\" });\n\n  submitting.value = true;\n  try {\n    // 逐商品提交评价 (unique 从 cart_info 取)\n    for (const item of items) {\n      const unique = item.unique;\n      if (!unique) continue;\n      await apiReplySubmit({\n        unique,\n        comment: form.value.comment.trim(),\n        productScore: form.value.productScore,\n        serviceScore: form.value.serviceScore,\n        logisticsScore: form.value.logisticsScore,\n      });\n    }\n    uni.showToast({ title: \"评价成功, 感谢您的反馈\", icon: \"success\" });\n    setTimeout(() => uni.navigateBack(), 1200);\n  } catch (e) {\n    uni.showToast({ title: (e as Error).message || \"评价失败\", icon: \"none\" });\n  } finally {\n    submitting.value = false;\n  }\n}\n\nonLoad(async (query) => {\n  const orderId = (query?.orderId as string) ?? \"\";\n  if (!orderId) return;\n  try {\n    order.value = await apiOrderDetail(orderId);\n  } catch {\n    order.value = null;\n  }\n});\n"
+      },
+      {
+        "offset": 5792,
+        "afterBytes": 0,
+        "beforeUtf8": "\n"
+      },
+      {
+        "offset": 5807,
+        "afterBytes": 1823,
+        "beforeUtf8": ".body {\n  padding: 20rpx;\n}\n\n.goods-card {\n  background: #fff;\n  border-radius: 16rpx;\n  padding: 24rpx;\n  margin-bottom: 20rpx;\n}\n\n.goods-line {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 12rpx 0;\n}\n\n.goods-name {\n  font-size: 28rpx;\n  color: #333;\n}\n\n.goods-sku {\n  font-size: 22rpx;\n  color: #999;\n  margin-top: 4rpx;\n}\n\n.goods-price {\n  font-size: 26rpx;\n  color: var(--view-priceColor, #e93323);\n  font-weight: 600;\n}\n\n.score-card {\n  background: #fff;\n  border-radius: 16rpx;\n  padding: 24rpx;\n  margin-bottom: 20rpx;\n}\n\n.score-row {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 14rpx 0;\n}\n\n.score-label {\n  font-size: 26rpx;\n  color: #333;\n}\n\n.stars {\n  display: flex;\n  gap: 12rpx;\n}\n\n.star {\n  font-size: 40rpx;\n  color: #ddd;\n}\n\n.star.on {\n  color: #ff9900;\n}\n\n.comment-card {\n  background: #fff;\n  border-radius: 16rpx;\n  padding: 24rpx;\n}\n\n.comment-textarea {\n  width: 100%;\n  height: 220rpx;\n  background: #f7f7f7;\n  border-radius: 12rpx;\n  padding: 20rpx;\n  box-sizing: border-box;\n  font-size: 26rpx;\n}\n\n.submit-btn {\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  text-align: center;\n  border-radius: 40rpx;\n  padding: 22rpx 0;\n  font-size: 30rpx;\n  margin-top: 20rpx;\n}\n\n.submit-btn.disabled {\n  opacity: 0.6;\n  pointer-events: none;\n}\n\n.empty {\n  text-align: center;\n  color: #999;\n  font-size: 26rpx;\n  padding: 120rpx 0;\n}\n"
+      }
+    ]
+  },
+  {
+    "index": 1589,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 8293,
+      "sha256": "7a56e1ff81f6a76f3b1cffd77436bf5901e35abedd9f42f883b4a2a96062cc7a",
+      "gitBlobSha1": "f800a4c32422b4493a92b4e28c27d2dea25de576"
+    },
+    "file": "view/uniapp-ts/src/pages/user/address.vue",
+    "current": {
+      "bytes": 8293,
+      "sha256": "7a56e1ff81f6a76f3b1cffd77436bf5901e35abedd9f42f883b4a2a96062cc7a",
+      "gitBlobSha1": "f800a4c32422b4493a92b4e28c27d2dea25de576"
+    },
+    "predecessor": {
+      "bytes": 10847,
+      "sha256": "e38742d924405041d10f1a302348956dcc1de5e086fceab96436aafdaca6bc31",
+      "gitBlobSha1": "b6571181d769f8303250d6037569666cf268ce18"
+    },
+    "inverseEdits": [
+      {
+        "offset": 25,
+        "afterBytes": 686,
+        "beforeUtf8": "  <view class=\"page\">\n    <view v-if=\"addresses.length\" class=\"addr-list\">\n      <view class=\"addr-card\" v-for=\"addr in addresses\" :key=\"addr.id\">\n        <view class=\"addr-top\">\n          <text class=\"addr-name\">{{ addr.real_name }}</text>\n          <text class=\"addr-phone\">{{ addr.phone }}</text>\n          <text v-if=\"addr.is_default\" class=\"default-tag\">默认</text>\n"
+      },
+      {
+        "offset": 727,
+        "afterBytes": 1015,
+        "beforeUtf8": "        <view class=\"addr-detail\">\n          {{ addr.province }}{{ addr.city }}{{ addr.district }}{{ addr.detail }}\n"
+      },
+      {
+        "offset": 1758,
+        "afterBytes": 2815,
+        "beforeUtf8": "        <view class=\"addr-actions\">\n          <text v-if=\"!addr.is_default\" class=\"act\" @tap=\"setDefault(addr)\">设为默认</text>\n          <text class=\"act\" @tap=\"openEdit(addr)\">编辑</text>\n          <text class=\"act danger\" @tap=\"del(addr)\">删除</text>\n"
+      },
+      {
+        "offset": 4615,
+        "afterBytes": 31,
+        "beforeUtf8": "    <view v-else class=\"empty\">暂无地址</view>\n\n    <!-- 新增按钮 -->\n    <view class=\"add-btn\" @tap=\"openEdit()\">＋ 新增地址</view>\n\n    <!-- 编辑弹窗 -->\n    <view v-if=\"showForm\" class=\"mask\" @tap=\"showForm = false\">\n      <view class=\"sheet\" @tap.stop>\n        <view class=\"sheet-title\">{{ form.id ? \"编辑地址\" : \"新增地址\" }}</view>\n        <input v-model=\"form.real_name\" class=\"sheet-input\" type=\"text\" placeholder=\"收货人姓名\" />\n        <input v-model=\"form.phone\" class=\"sheet-input\" type=\"text\" placeholder=\"手机号\" />\n\n        <!-- 省市区三级选择器 -->\n        <view class=\"region-picker\" @tap=\"regionVisible = true\">\n          <text v-if=\"form.province\" class=\"region-text\">\n            {{ form.province }} {{ form.city }} {{ form.district }}\n          </text>\n          <text v-else class=\"region-placeholder\">请选择省市区</text>\n          <text class=\"region-arrow\">›</text>\n        </view>\n\n        <input v-model=\"form.detail\" class=\"sheet-input\" type=\"text\" placeholder=\"详细地址 (街道门牌号)\" />\n        <view class=\"sheet-btn\" @tap=\"save\">保存</view>\n      </view>\n    </view>\n\n    <!-- 省市区选择弹窗 (三列联动) -->\n    <view v-if=\"regionVisible\" class=\"mask\" @tap=\"regionVisible = false\">\n      <view class=\"sheet\" @tap.stop>\n        <view class=\"sheet-title\">选择省市区</view>\n        <view class=\"region-cols\">\n          <!-- 省 -->\n          <scroll-view scroll-y class=\"region-col\">\n            <view\n              v-for=\"(p, pi) in regionProvs\"\n              :key=\"p.name\"\n              class=\"region-opt\"\n              :class=\"{ active: pi === provIdx }\"\n              @tap=\"pickProv(pi)\"\n            >\n              {{ p.name }}\n            </view>\n          </scroll-view>\n          <!-- 市 -->\n          <scroll-view scroll-y class=\"region-col\">\n            <view\n              v-for=\"(c, ci) in currentCities\"\n              :key=\"c.name\"\n              class=\"region-opt\"\n              :class=\"{ active: ci === cityIdx }\"\n              @tap=\"pickCity(ci)\"\n            >\n              {{ c.name }}\n            </view>\n          </scroll-view>\n          <!-- 区 -->\n          <scroll-view scroll-y class=\"region-col\">\n            <view\n              v-for=\"(d, di) in currentDistricts\"\n              :key=\"d\"\n              class=\"region-opt\"\n              :class=\"{ active: di === districtIdx }\"\n              @tap=\"pickDistrict(di)\"\n            >\n              {{ d }}\n            </view>\n          </scroll-view>\n        </view>\n        <view class=\"sheet-btn\" @tap=\"confirmRegion\">确定</view>\n      </view>\n    </view>\n  </view>\n  <DiySuspendedNavigation />\n"
+      },
+      {
+        "offset": 4751,
+        "afterBytes": 815,
+        "beforeUtf8": "import { ref, reactive, computed } from \"vue\";\nimport { onShow } from \"@dcloudio/uni-app\";\nimport {\n  apiAddressList,\n  apiAddressSave,\n  apiAddressSetDefault,\n  apiAddressDel,\n} from \"@/api/order\";\nimport { REGIONS } from \"@/utils/region\";\nimport type { UserAddress } from \"@/types/order\";\n\nconst addresses = ref<UserAddress[]>([]);\nconst showForm = ref(false);\nconst regionVisible = ref(false);\nconst provIdx = ref(0);\nconst cityIdx = ref(0);\nconst districtIdx = ref(0);\nconst form = reactive({\n  id: 0,\n  real_name: \"\",\n  phone: \"\",\n  province: \"\",\n  city: \"\",\n  district: \"\",\n  city_id: 0,\n  detail: \"\",\n});\n\nconst regionProvs = REGIONS;\nconst currentCities = computed(() => regionProvs[provIdx.value]?.cities ?? []);\nconst currentDistricts = computed(\n  () => currentCities.value[cityIdx.value]?.districts ?? [],\n);\n\nfunction pickProv(pi: number) {\n  provIdx.value = pi;\n  cityIdx.value = 0;\n  districtIdx.value = 0;\n"
+      },
+      {
+        "offset": 5568,
+        "afterBytes": 0,
+        "beforeUtf8": "\nfunction pickCity(ci: number) {\n  cityIdx.value = ci;\n  districtIdx.value = 0;\n}\n\nfunction pickDistrict(di: number) {\n  districtIdx.value = di;\n}\n\nfunction confirmRegion() {\n  const p = regionProvs[provIdx.value];\n  const c = currentCities.value[cityIdx.value];\n  const d = currentDistricts.value[districtIdx.value];\n  if (p && c && d) {\n    const regionChanged = form.province !== p.name\n      || form.city !== c.name\n      || form.district !== d;\n    form.province = p.name;\n    form.city = c.name;\n    form.district = d;\n    // 静态地区数据不含数据库 ID；地区变化后交由后端按名称重新解析，\n    // 避免把编辑前的 city_id 与新省市区组合保存。\n    if (regionChanged) form.city_id = 0;\n  }\n  regionVisible.value = false;\n}\n\nasync function load() {\n  try {\n    addresses.value = await apiAddressList();\n  } catch (e) {\n    console.error(\"地址加载失败\", e);\n  }\n}\n\nfunction openEdit(addr?: UserAddress) {\n  if (addr) {\n    form.id = addr.id;\n    form.real_name = addr.real_name;\n    form.phone = addr.phone;\n    form.province = addr.province || \"\";\n    form.city = addr.city || \"\";\n    form.district = addr.district || \"\";\n    form.city_id = addr.city_id ?? 0;\n    form.detail = addr.detail;\n    // 回填选择器索引\n    const pi = regionProvs.findIndex((p) => p.name === form.province);\n    if (pi >= 0) {\n      provIdx.value = pi;\n      const ci = regionProvs[pi].cities.findIndex((c) => c.name === form.city);\n      if (ci >= 0) {\n        cityIdx.value = ci;\n        const di = regionProvs[pi].cities[ci].districts.findIndex(\n          (district) => district === form.district,\n        );\n        districtIdx.value = di >= 0 ? di : 0;\n      } else {\n        cityIdx.value = 0;\n        districtIdx.value = 0;\n      }\n    } else {\n      provIdx.value = 0;\n      cityIdx.value = 0;\n      districtIdx.value = 0;\n    }\n  } else {\n    form.id = 0;\n    form.real_name = \"\";\n    form.phone = \"\";\n    form.province = \"\";\n    form.city = \"\";\n    form.district = \"\";\n    form.city_id = 0;\n    form.detail = \"\";\n    provIdx.value = 0;\n    cityIdx.value = 0;\n    districtIdx.value = 0;\n  }\n  showForm.value = true;\n}\n\nasync function save() {\n  if (!form.real_name || !form.phone) {\n    return uni.showToast({ title: \"请填写姓名和手机号\", icon: \"none\" });\n  }\n  if (!form.province) {\n    return uni.showToast({ title: \"请选择省市区\", icon: \"none\" });\n  }\n  if (!form.detail) {\n    return uni.showToast({ title: \"请填写详细地址\", icon: \"none\" });\n  }\n  try {\n    await apiAddressSave({\n      id: form.id || undefined,\n      real_name: form.real_name,\n      phone: form.phone,\n      province: form.province,\n      city: form.city,\n      district: form.district,\n      city_id: form.city_id,\n      detail: form.detail,\n    });\n    uni.showToast({ title: \"保存成功\", icon: \"success\" });\n    showForm.value = false;\n    load();\n  } catch (e) {\n    uni.showToast({ title: e instanceof Error ? e.message : \"保存失败\", icon: \"none\" });\n  }\n}\n\nasync function setDefault(addr: UserAddress) {\n  try {\n    await apiAddressSetDefault(addr.id);\n    uni.showToast({ title: \"已设为默认\", icon: \"success\" });\n    await load();\n  } catch (e) {\n    uni.showToast({ title: e instanceof Error ? e.message : \"操作失败\", icon: \"none\" });\n  }\n}\n\nasync function del(addr: UserAddress) {\n  try {\n    await apiAddressDel(addr.id);\n    uni.showToast({ title: \"已删除\", icon: \"success\" });\n    load();\n  } catch (e) {\n    uni.showToast({ title: e instanceof Error ? e.message : \"删除失败\", icon: \"none\" });\n  }\n}\n\nonShow(load);\n"
+      },
+      {
+        "offset": 5594,
+        "afterBytes": 2690,
+        "beforeUtf8": ".page {\n  padding: 20rpx;\n  padding-bottom: 140rpx;\n}\n\n.addr-card {\n  background: #fff;\n  border-radius: 16rpx;\n  padding: 24rpx;\n  margin-bottom: 20rpx;\n}\n\n.addr-top {\n  display: flex;\n  align-items: center;\n  gap: 16rpx;\n}\n\n.addr-name {\n  font-size: 30rpx;\n  font-weight: 600;\n}\n\n.addr-phone {\n  color: #999;\n  font-size: 26rpx;\n}\n\n.default-tag {\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  font-size: 20rpx;\n  border-radius: 6rpx;\n  padding: 2rpx 10rpx;\n}\n\n.addr-detail {\n  font-size: 26rpx;\n  color: #666;\n  margin: 12rpx 0;\n  line-height: 1.5;\n}\n\n.addr-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 24rpx;\n  border-top: 1rpx solid #f5f5f5;\n  padding-top: 16rpx;\n}\n\n.act {\n  font-size: 24rpx;\n  color: #666;\n}\n\n.act.danger {\n  color: var(--view-theme, #e93323);\n}\n\n.empty {\n  text-align: center;\n  color: #999;\n  padding: 100rpx 0;\n  font-size: 26rpx;\n}\n\n.add-btn {\n  position: fixed;\n  bottom: 30rpx;\n  left: 30rpx;\n  right: 30rpx;\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  text-align: center;\n  padding: 24rpx;\n  border-radius: 44rpx;\n  font-size: 30rpx;\n  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));\n}\n\n.mask {\n  position: fixed;\n  inset: 0;\n  background: rgba(0, 0, 0, 0.5);\n  z-index: 100;\n  display: flex;\n  align-items: flex-end;\n}\n\n.sheet {\n  background: #fff;\n  width: 100%;\n  border-radius: 24rpx 24rpx 0 0;\n  padding: 30rpx;\n  max-height: 75vh;\n  display: flex;\n  flex-direction: column;\n}\n\n.sheet-title {\n  font-size: 32rpx;\n  font-weight: 600;\n  text-align: center;\n  margin-bottom: 24rpx;\n}\n\n.sheet-input {\n  background: #f7f7f7;\n  border-radius: 12rpx;\n  padding: 20rpx 24rpx;\n  margin-bottom: 20rpx;\n  font-size: 28rpx;\n}\n\n.sheet-btn {\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  text-align: center;\n  padding: 22rpx;\n  border-radius: 40rpx;\n  font-size: 30rpx;\n  margin-top: 10rpx;\n}\n\n.region-picker {\n  background: #f7f7f7;\n  border-radius: 12rpx;\n  padding: 20rpx 24rpx;\n  margin-bottom: 20rpx;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.region-text {\n  font-size: 28rpx;\n}\n\n.region-placeholder {\n  font-size: 28rpx;\n  color: #999;\n}\n\n.region-arrow {\n  color: #bbb;\n  font-size: 32rpx;\n}\n\n.region-cols {\n  display: flex;\n  height: 420rpx;\n  margin-bottom: 20rpx;\n}\n\n.region-col {\n  flex: 1;\n  height: 100%;\n  border-right: 1rpx solid #f2f2f2;\n}\n\n.region-col:last-child {\n  border-right: none;\n}\n\n.region-opt {\n  padding: 22rpx 16rpx;\n  font-size: 26rpx;\n  color: #555;\n  text-align: center;\n}\n\n.region-opt.active {\n  color: var(--view-theme, #e93323);\n  font-weight: 600;\n  background: var(--view-minorColorT, rgba(233, 51, 35, 0.1));\n}\n"
+      }
+    ]
+  },
+  {
+    "index": 1591,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 5928,
+      "sha256": "dd01135c06926c1d399ef8d781b5a9191eaa78f58139d14a324ecb822810bc98",
+      "gitBlobSha1": "5b4d6dd5b4d2d732bcb699b29af5ce63f4cdcf81"
+    },
+    "file": "view/uniapp-ts/src/pages/user/balanceLogs.vue",
+    "current": {
+      "bytes": 5928,
+      "sha256": "dd01135c06926c1d399ef8d781b5a9191eaa78f58139d14a324ecb822810bc98",
+      "gitBlobSha1": "5b4d6dd5b4d2d732bcb699b29af5ce63f4cdcf81"
+    },
+    "predecessor": {
+      "bytes": 4336,
+      "sha256": "649558b35ae36deef8475e7e5311d6eaa70c3aa04e3461666cbc99787bd3e5c9",
+      "gitBlobSha1": "17b6f1310baf73721c5f48012c0a9e53f6081c12"
+    },
+    "inverseEdits": [
+      {
+        "offset": 25,
+        "afterBytes": 589,
+        "beforeUtf8": "  <view class=\"balance-logs\">\n    <!-- 余额总览 -->\n    <view class=\"balance-card\">\n      <view class=\"balance-label\">当前余额</view>\n      <view class=\"balance-num\">¥{{ balance }}</view>\n    </view>\n\n    <!-- 余额明细 -->\n    <view class=\"filter-bar\">\n      <view\n        v-for=\"f in filters\"\n        :key=\"f.value\"\n        class=\"filter-item\"\n        :class=\"{ active: filter === f.value }\"\n        @tap=\"switchFilter(f.value)\"\n      >\n        {{ f.name }}\n"
+      },
+      {
+        "offset": 628,
+        "afterBytes": 2782,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3422,
+        "afterBytes": 31,
+        "beforeUtf8": "\n    <view v-if=\"filteredList.length\" class=\"log-list\">\n      <view v-for=\"l in filteredList\" :key=\"(l as any).id\" class=\"log-item\">\n        <view class=\"log-left\">\n          <view class=\"log-title\">{{ (l as any).title }}</view>\n          <view class=\"log-mark\">{{ (l as any).mark || \"\" }}</view>\n          <view class=\"log-time\">{{ formatTime((l as any).addTime) }}</view>\n        </view>\n        <view class=\"log-right\" :class=\"{ income: (l as any).pm === 1 }\">\n          {{ (l as any).pm === 1 ? \"+\" : \"-\" }}¥{{ (l as any).number }}\n        </view>\n      </view>\n    </view>\n    <view v-else class=\"empty\">暂无余额明细</view>\n\n    <view v-if=\"hasMore\" class=\"load-more\" @tap=\"loadMore\">加载更多</view>\n  </view>\n  <DiySuspendedNavigation />\n"
+      },
+      {
+        "offset": 3480,
+        "afterBytes": 0,
+        "beforeUtf8": "\n"
+      },
+      {
+        "offset": 3557,
+        "afterBytes": 274,
+        "beforeUtf8": "import { ref, computed, onMounted } from \"vue\";\nimport { http } from \"@/utils/request\";\n\nconst list = ref<unknown[]>([]);\nconst balance = ref(\"0.00\");\nconst page = ref(1);\nconst hasMore = ref(true);\nconst filter = ref(0);\n\nconst filters = [\n  { value: 0, name: \"全部\" },\n  { value: 1, name: \"收入\" },\n  { value: 2, name: \"支出\" },\n];\n\nfunction switchFilter(value: number) {\n  filter.value = value;\n  load(true);\n}\n\nconst filteredList = computed(() => {\n  if (filter.value === 1) return list.value.filter((l) => (l as any).pm === 1);\n  if (filter.value === 2) return list.value.filter((l) => (l as any).pm === 0);\n  return list.value;\n});\n\nfunction formatTime(ts: number): string {\n  if (!ts) return \"\";\n  const d = new Date(ts * 1000);\n  const p = (n: number) => String(n).padStart(2, \"0\");\n  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;\n}\n\nasync function load(reset = false) {\n  if (reset) {\n    page.value = 1;\n    list.value = [];\n  }\n  try {\n    const rows = await http.get<unknown[]>(\"/user/balance\", { page: page.value, limit: 20 });\n    list.value = [...list.value, ...rows];\n    hasMore.value = rows.length >= 20;\n  } catch {\n    hasMore.value = false;\n  }\n}\n\nasync function loadMore() {\n  page.value += 1;\n  await load();\n}\n\nonMounted(async () => {\n  await load(true);\n  try {\n    const info = await http.get<Record<string, unknown>>(\"/user/info\");\n    balance.value = String(info.now_money ?? \"0.00\");\n  } catch {\n    // 静默\n  }\n});\n"
+      },
+      {
+        "offset": 3841,
+        "afterBytes": 0,
+        "beforeUtf8": "\n"
+      },
+      {
+        "offset": 3856,
+        "afterBytes": 2063,
+        "beforeUtf8": ".balance-logs {\n  padding: 20rpx;\n}\n\n.balance-card {\n  background: linear-gradient(135deg, var(--view-theme, #e93323), var(--view-gradient, #FF7931));\n  border-radius: 16rpx;\n  padding: 30rpx;\n  color: #fff;\n  margin-bottom: 20rpx;\n}\n\n.balance-label {\n  font-size: 24rpx;\n  opacity: 0.9;\n}\n\n.balance-num {\n  font-size: 48rpx;\n  font-weight: 700;\n  margin-top: 8rpx;\n}\n\n.filter-bar {\n  display: flex;\n  gap: 20rpx;\n  margin-bottom: 20rpx;\n}\n\n.filter-item {\n  flex: 1;\n  text-align: center;\n  padding: 14rpx 0;\n  background: #fff;\n  border-radius: 12rpx;\n  font-size: 26rpx;\n  color: #666;\n}\n\n.filter-item.active {\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  font-weight: 600;\n}\n\n.log-list {\n  background: #fff;\n  border-radius: 16rpx;\n  padding: 0 24rpx;\n}\n\n.log-item {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 20rpx 0;\n  border-bottom: 1rpx solid #f7f7f7;\n}\n\n.log-title {\n  font-size: 26rpx;\n  color: #333;\n}\n\n.log-mark {\n  font-size: 22rpx;\n  color: #999;\n  margin-top: 4rpx;\n}\n\n.log-time {\n  font-size: 20rpx;\n  color: #ccc;\n  margin-top: 4rpx;\n}\n\n.log-right {\n  font-size: 28rpx;\n  color: #999;\n  font-weight: 600;\n}\n\n.log-right.income {\n  color: #e93323;\n}\n\n.empty {\n  text-align: center;\n  color: #999;\n  font-size: 26rpx;\n  padding: 100rpx 0;\n}\n\n.load-more {\n  text-align: center;\n  color: #999;\n  font-size: 26rpx;\n  padding: 24rpx;\n}\n"
+      }
+    ]
+  },
+  {
+    "index": 1596,
+    "chunkStart": 1568,
+    "chunkEntriesSha256": "2299de45b71a4b02d89c8bf28325c1192f5a643ed0c2ef18f387b335701ebcb8",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 7557,
+      "sha256": "11d44b52662aaca166de140819cf7e60c7e04bf583d34d68eccb358cd583b36a",
+      "gitBlobSha1": "60634b0bd922ca3405fede4d391f945aa376703b"
+    },
+    "file": "view/uniapp-ts/src/pages/user/couponCenter.vue",
+    "current": {
+      "bytes": 7557,
+      "sha256": "11d44b52662aaca166de140819cf7e60c7e04bf583d34d68eccb358cd583b36a",
+      "gitBlobSha1": "60634b0bd922ca3405fede4d391f945aa376703b"
+    },
+    "predecessor": {
+      "bytes": 3275,
+      "sha256": "719e9c65c55d1340b17c5efd54c137566bf044f2e47ff609fd6e7e5563aefc31",
+      "gitBlobSha1": "2eab733bac792f8895bcd63fe3809e73ebdceef8"
+    },
+    "inverseEdits": [
+      {
+        "offset": 25,
+        "afterBytes": 781,
+        "beforeUtf8": "  <view class=\"coupon-center\">\n    <view v-if=\"list.length\" class=\"coupon-list\">\n      <view v-for=\"c in list\" :key=\"(c as any).id\" class=\"coupon-card\">\n        <view class=\"coupon-left\">\n          <view class=\"coupon-price\">\n            <text class=\"price-symbol\">¥</text>\n            <text class=\"price-num\">{{ (c as any).couponPrice || (c as any).price || \"0\" }}</text>\n          </view>\n          <view class=\"coupon-limit\">满{{ (c as any).useMinPrice || (c as any).use_min_price || 0 }}可用</view>\n"
+      },
+      {
+        "offset": 822,
+        "afterBytes": 2860,
+        "beforeUtf8": "        <view class=\"coupon-right\">\n          <view class=\"coupon-name\">{{ (c as any).couponTitle || (c as any).title || \"优惠券\" }}</view>\n          <view class=\"coupon-valid\">有效期 {{ (c as any).day || 7 }} 天</view>\n          <view class=\"receive-btn\" @tap=\"receive(c)\">立即领取</view>\n"
+      },
+      {
+        "offset": 3698,
+        "afterBytes": 683,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4407,
+        "afterBytes": 31,
+        "beforeUtf8": "    <view v-else class=\"empty\">暂无可用优惠券</view>\n  </view>\n  <DiySuspendedNavigation />\n"
+      },
+      {
+        "offset": 4465,
+        "afterBytes": 0,
+        "beforeUtf8": "\n"
+      },
+      {
+        "offset": 4490,
+        "afterBytes": 32,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4574,
+        "afterBytes": 243,
+        "beforeUtf8": "import { ref, onMounted } from \"vue\";\nimport { http } from \"@/utils/request\";\n\nconst list = ref<unknown[]>([]);\n\nasync function load() {\n  try {\n    list.value = await http.get<unknown[]>(\"/coupons\");\n  } catch {\n    list.value = [];\n  }\n}\n\nasync function receive(c: unknown) {\n  try {\n    const id = Number((c as any).id);\n    if (!id) return uni.showToast({ title: \"券ID无效\", icon: \"none\" });\n    await http.post<null>(\"/coupon/receive\", { id });\n    uni.showToast({ title: \"领取成功\", icon: \"success\" });\n    load();\n  } catch (e) {\n    uni.showToast({ title: (e as Error).message || \"领取失败\", icon: \"none\" });\n  }\n}\n\nonMounted(load);\n"
+      },
+      {
+        "offset": 4827,
+        "afterBytes": 0,
+        "beforeUtf8": "\n"
+      },
+      {
+        "offset": 4842,
+        "afterBytes": 2706,
+        "beforeUtf8": ".coupon-center {\n  padding: 20rpx;\n}\n\n.coupon-list {\n  display: flex;\n  flex-direction: column;\n  gap: 20rpx;\n}\n\n.coupon-card {\n  background: #fff;\n  border-radius: 16rpx;\n  display: flex;\n  overflow: hidden;\n  position: relative;\n}\n\n.coupon-card::before,\n.coupon-card::after {\n  content: \"\";\n  position: absolute;\n  width: 24rpx;\n  height: 24rpx;\n  background: #f5f5f5;\n  border-radius: 50%;\n  top: 50%;\n  transform: translateY(-50%);\n  z-index: 1;\n}\n\n.coupon-card::before {\n  left: -12rpx;\n}\n\n.coupon-card::after {\n  right: -12rpx;\n}\n\n.coupon-left {\n  width: 200rpx;\n  background: linear-gradient(135deg, var(--view-theme, #e93323), var(--view-gradient, #FF7931));\n  color: #fff;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  padding: 24rpx 0;\n}\n\n.price-symbol {\n  font-size: 28rpx;\n}\n\n.price-num {\n  font-size: 56rpx;\n  font-weight: 700;\n}\n\n.coupon-limit {\n  font-size: 20rpx;\n  opacity: 0.9;\n  margin-top: 8rpx;\n}\n\n.coupon-right {\n  flex: 1;\n  padding: 24rpx;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n}\n\n.coupon-name {\n  font-size: 28rpx;\n  font-weight: 600;\n  color: #333;\n}\n\n.coupon-valid {\n  font-size: 22rpx;\n  color: #999;\n  margin: 8rpx 0 16rpx;\n}\n\n.receive-btn {\n  align-self: flex-end;\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  font-size: 24rpx;\n  padding: 10rpx 30rpx;\n  border-radius: 28rpx;\n}\n\n.empty {\n  text-align: center;\n  color: #999;\n  font-size: 26rpx;\n  padding: 120rpx 0;\n}\n"
+      }
+    ]
+  }
+]

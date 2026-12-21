@@ -32,7 +32,7 @@ async function decision(c: C, status: 1 | -1) {
   const body = await legacyWriteBody(c.req.raw, 2048);
   const actor = { id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '',
     expiresAt: c.get('socketTokenExp') ?? 0 };
-  await reviewAdminWithdrawal(c.get('container'), actor, Number(c.req.param('id')), status, body);
+  await reviewAdminWithdrawal(c.get('container'), actor, Number(c.req.param('id')), status, body, c.env.APP_KEY);
   return jsonOk(c, null, status === 1 ? '已通过' : '已拒绝');
 }
 

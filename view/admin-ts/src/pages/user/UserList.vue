@@ -49,6 +49,8 @@
           <button v-for="tab in USER_SOURCE_TABS" :key="tab.value" type="button" role="tab" :aria-selected="source === tab.value"
             :class="{ active: source === tab.value }" :disabled="moneyDialog.loading" @click="changeSource(tab.value)">{{ tab.label }}</button>
         </nav>
+        <WechatFollowerSync v-if="owner.canManage.value && (owner.auth.userInfo?.level === 0 || ['user_registration.manage','wechat_user_sync.manage'].every(key => owner.auth.uniqueAuth.includes(key)))"
+          :key="owner.identity.value" @synced="load(page)" />
         <div class="list-toolbar"><span>用户列表 <small>共 {{ total }} 位用户</small></span><el-button :loading="loading" :disabled="moneyDialog.loading" @click="load(page)">刷新</el-button></div>
         <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon class="notice"><template #default><el-button link type="primary" @click="load(page)">重试</el-button></template></el-alert>
         <el-alert v-if="unavailable.length" :title="`部分已应用条件已不可用：${unavailable.join('、')}。筛选仍保留，可重新选择或重置。`" type="warning" :closable="false" class="notice" />
@@ -61,7 +63,10 @@
             <el-table-column prop="level" label="会员等级" width="100" />
             <el-table-column label="状态" width="95"><template #default="{ row }"><el-tag :type="row.status === 1 ? 'success' : 'danger'">{{ row.status === 1 ? '正常' : '禁用' }}</el-tag></template></el-table-column>
             <el-table-column label="注册时间（上海）" min-width="165"><template #default="{ row }">{{ formatTime(row.add_time) }}</template></el-table-column>
-            <el-table-column label="操作" :width="owner.canManage.value ? 175 : 95" fixed="right"><template #default="{ row }"><el-button link type="primary" @click="showDetail(row)">详情</el-button><el-button v-if="owner.canManage.value" link type="primary" :disabled="moneyDialog.loading" @click="adjustMoney(row)">调整余额</el-button></template></el-table-column>
+            <el-table-column label="操作" :width="owner.canManage.value ? 255 : 95" fixed="right"><template #default="{ row }"><el-button link type="primary" @click="showDetail(row)">详情</el-button><el-button v-if="owner.canManage.value" link type="primary" :disabled="moneyDialog.loading" @click="adjustMoney(row)">调整余额</el-button>
+              <UserRemoval v-if="!loading && !moneyDialog.show && !detailDialog.show && owner.canManage.value && row.status === 1 && (owner.auth.userInfo?.level === 0 || ['user_registration.manage','user_removal.manage'].every(key => owner.auth.uniqueAuth.includes(key)))"
+                :row="row" :context-key="owner.identity.value" @saved="load(page)" />
+            </template></el-table-column>
           </el-table>
         </div>
         <el-pagination v-if="!loading && !error" :current-page="page" :page-size="pageSize" :page-sizes="[15, 30, 50, 100]" :total="total" :disabled="loading || moneyDialog.loading"
@@ -127,6 +132,8 @@ import { apiUserDirectory, apiUserFilterOptions, apiUserFilterRegions, type User
 import { useUserDirectoryOwner } from '@/composables/useUserDirectoryOwner';
 import { applyUserFilters, emptyUserFilters, USER_SOURCE_TABS, type DirectoryOption, type OptionKind, type UserDirectoryQuery, type UserSource } from '@/utils/userDirectoryFilters';
 import type { AdminUser } from '@/types/admin';
+import UserRemoval from '@/components/UserRemoval.vue';
+import WechatFollowerSync from '@/components/WechatFollowerSync.vue';
 import UserDirectoryOptionPicker from './UserDirectoryOptionPicker.vue';
 const owner = useUserDirectoryOwner();
 const list = ref<AdminUser[]>([]), total = ref(0), page = ref(1), pageSize = ref(15), loading = ref(false), error = ref('');

@@ -19,7 +19,7 @@ function integer(raw: string | null, max: number) {
 
 // Definitions are imported verbatim. Only project inert display metadata;
 // never forward executable widget options, defaults, raw JSON or group data.
-function describeFields(raw: string | null) {
+export function describeFields(raw: string | null) {
   if (raw === null || raw === '') return [];
   let parsed: unknown;
   try { parsed = parseLevelActivationJson(raw); }

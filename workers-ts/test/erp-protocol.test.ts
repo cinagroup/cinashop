@@ -61,3 +61,31 @@ describe('single fixed provider transport; all responses synthetic',()=>{
     const pending=provider.post('shops',{});const assertion=expect(pending).rejects.toThrow('供应商暂不可用');await vi.advanceTimersByTimeAsync(8000);await assertion;expect(calls).toBe(1);
   });
 });
+
+describe('ERP provider JSON transport', () => {
+  it.each([
+    ['application/jsonp','{"code":0,"data":{}}'],
+    ['text/plain; type=application/json','{"code":0,"data":{}}'],
+    ['application/json; charset=latin1','{"code":0,"data":{}}'],
+    ['application/json','{"code":1e-500,"data":{}}'],
+    ['application/json','{"code":0,"data":{"qty":0.99999999999999999999}}'],
+  ])('does not consume an ambiguous provider envelope with %s', async (type, body) => {
+    const provider = new ErpProviderClient(async () => new Response(body,{headers:{'content-type':type}}));
+    await expect(provider.post('inventory',{})).rejects.toThrow('供应商暂不可用');
+  });
+});
+
+it.each(['type','length','timeout'])('releases a rejected ERP provider body after a %s failure', async reason => {
+  vi.useFakeTimers();
+  const cancel = vi.fn();
+  const headers = new Headers({ 'content-type':reason === 'type' ? 'application/jsonp' : 'application/json' });
+  if (reason === 'length') headers.set('content-length','262145');
+  const provider = new ErpProviderClient(async () => {
+    if (reason === 'timeout') await new Promise(resolve => setTimeout(resolve,8100));
+    return new Response(new ReadableStream({cancel}), {headers});
+  });
+  const pending = expect(provider.post('shops',{})).rejects.toThrow('供应商暂不可用');
+  await vi.advanceTimersByTimeAsync(8200);
+  await pending;
+  expect(cancel).toHaveBeenCalledTimes(1);
+});

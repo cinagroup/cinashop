@@ -1,9 +1,9 @@
 import { createHmac } from 'node:crypto';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
 import { systemGroup as group, systemGroupData as data, systemLog } from '@/models/schema';
 import { normalizeOutRequestKey } from '@/services/out/OutIdempotency';
-import { ApiErrorCode, AuthException, HttpApiException, ValidateException } from '@/utils/errors';
+import { ApiErrorCode, AuthException, HttpApiException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
 import { loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor, withAdminAuthorityWriteTx,
   type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
 import { recordLegacyMutation } from './AdminLegacyMutationLog';
@@ -67,7 +67,21 @@ function label(value: unknown, max: number, optional = false) {
   return value;
 }
 
-export async function createGroupDefinition(container: Container, actor: AdminAuthorityActor, key: string, input: Record<string, unknown>) {
+const versioned = { ...getTableColumns(group), version: sql<string>`xmin::text` };
+const removal = 'group_removal.manage';
+function canUndo(live: AdminAuthorityLiveActor) {
+  return live.level === 0 || (live.keys.has(grant) && live.keys.has(removal));
+}
+
+function stamp(key: string, token: string, hash: string, row: typeof group.$inferSelect & { version: string }) {
+  return sign(key, ['group.created.v2', token, hash, row.id, row.cateId, row.name, row.info, row.configName, row.fields, row.version]);
+}
+function etag(key: string, token: string, request: string, action: string) {
+  return '"' + sign(key, ['group.undo.v2', token, request, action]) + '"';
+}
+
+export async function createGroupDefinition(container: Container, actor: AdminAuthorityActor, key: string,
+  input: Record<string, unknown>, token: string) {
   const { revision } = input;
   if (Object.keys(input).length !== 6 || input.cate_id !== 0 || typeof revision !== 'string' || !/^[a-f0-9]{64}$/u.test(revision))
     throw invalid();
@@ -84,32 +98,101 @@ export async function createGroupDefinition(container: Container, actor: AdminAu
     const prior = await tx.select().from(systemLog).where(and(eq(systemLog.adminId, actor.id),
       eq(systemLog.type, type), eq(systemLog.path, path))).limit(2);
     const verify = async (id: number) => {
-      const rows = await tx.select().from(group).where(eq(group.configName, configName)).limit(2).for('share', { noWait: true });
+      const rows = await tx.select(versioned).from(group).where(eq(group.configName, configName)).limit(2).for('share', { noWait: true });
       const row = rows[0];
       if (rows.length !== 1 || !row || id < 1 || row.id !== id || row.cateId !== definition.cateId || row.name !== definition.name
         || row.info !== definition.info || row.fields !== definition.fields) throw conflict();
       operationalFields(row.fields);
-      authorize(await loadAdminAuthorityLiveActor(tx, actor, grant));
+      const current = await loadAdminAuthorityLiveActor(tx, actor, grant);
+      authorize(current);
       await assertAdminLegacyProductReadDeadline(tx, actor);
+      return { row, allowed: canUndo(current) };
     };
     if (prior.length) {
-      const match = /^v1:([1-9]\d{0,9}):([a-f0-9]{64})$/u.exec(prior[0].action);
+      const secured = /^v2:([1-9]\d{0,9}):([a-f0-9]{64}):([a-f0-9]{64})$/u.exec(prior[0].action);
+      const match = secured ?? /^v1:([1-9]\d{0,9}):([a-f0-9]{64})$/u.exec(prior[0].action);
       if (prior.length !== 1 || prior[0].page !== page || prior[0].method !== 'POST' || prior[0].merchantId || prior[0].storeId
         || !match || match[2] !== hash) throw conflict();
       const id = Number(match[1]);
-      await verify(id);
-      return { id, config_name: configName, request_id: requestId, replayed: true };
+      const { row, allowed } = await verify(id);
+      const undo = secured && allowed && token && secured[3] === stamp(key, token, hash, row)
+        ? etag(key, token, requestId, prior[0].action) : undefined;
+      return { id, config_name: configName, request_id: requestId, replayed: true, ...(undo ? { undo } : {}) };
     }
     const current = await catalog(tx, actor, key);
     if (revision !== current.revision || !current.options.some(item => item.value === configName)) throw conflict();
     // Old imports can leave orphan gid references. Neither adopt nor delete them.
     await tx.execute(sql`LOCK TABLE ONLY public.system_group_data IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
-    const rows = await tx.insert(group).values(definition).onConflictDoNothing().returning({ id: group.id });
+    const rows = await tx.insert(group).values(definition).onConflictDoNothing().returning(versioned);
     if (rows.length !== 1 || rows[0].id < 1) throw conflict();
     const { id } = rows[0];
-    await recordLegacyMutation(tx, { adminId: actor.id, path, type, page, method: 'POST', action: `v1:${id}:${hash}` });
+    const seal = token && canUndo(live) ? stamp(key, token, hash, rows[0]) : undefined;
+    const action = seal ? `v2:${id}:${hash}:${seal}` : `v1:${id}:${hash}`;
+    await recordLegacyMutation(tx, { adminId: actor.id, path, type, page, method: 'POST', action });
     if ((await tx.select({ id: data.id }).from(data).where(eq(data.gid, id)).limit(1)).length) throw conflict();
-    await verify(id);
-    return { id, config_name: configName, request_id: requestId, replayed: false };
+    const { row, allowed } = await verify(id);
+    if (seal && (!allowed || stamp(key, token, hash, row) !== seal)) throw conflict();
+    const undo = seal ? etag(key, token, requestId, action) : undefined;
+    return { id, config_name: configName, request_id: requestId, replayed: false, ...(undo ? { undo } : {}) };
+  });
+}
+
+export function removeCreatedGroup(container: Container, actor: AdminAuthorityActor, key: string, id: number,
+  request: string | undefined, tag: string | undefined, token: string) {
+  const requestId = normalizeOutRequestKey(request);
+  if (!token || request !== requestId || !tag || !/^"[a-f0-9]{64}"$/u.test(tag)
+    || !Number.isSafeInteger(id) || id < 1 || id > 2147483647) throw invalid();
+  const source = '/setting/group/request/' + requestId, path = '/setting/group/remove/' + requestId;
+  const label = '撤销新建运营图片组';
+  const check = (live: AdminAuthorityLiveActor) => {
+    authorize(live);
+    if (!canUndo(live)) throw new AuthException('无权撤销运营图片组', ApiErrorCode.ERR_AUTH);
+  };
+  return withAdminAuthorityWriteTx(container, actor, removal, async (tx, live) => {
+    check(live);
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('admin.operational.group.creation.v1'))`);
+    const log = (route: string) => tx.select().from(systemLog).where(and(eq(systemLog.adminId, actor.id),
+      eq(systemLog.type, type), eq(systemLog.path, route))).limit(2);
+    const creation = await log(source), event = creation[0];
+    if (creation.length !== 1 || event.page !== page || event.method !== 'POST' || event.storeId || event.merchantId
+      || tag !== etag(key, token, requestId, event.action)) throw conflict();
+    const match = /^v2:([1-9]\d{0,9}):([a-f0-9]{64}):([a-f0-9]{64})$/u.exec(event.action);
+    if (!match || Number(match[1]) !== id) throw conflict();
+    const action = 'undo:' + id + ':' + sign(key, [path, actor.id, event.action]);
+    const prior = await log(path);
+    if (prior.length) {
+      const entry = prior[0];
+      if (prior.length !== 1 || entry.action !== action || entry.page !== label || entry.method !== 'DELETE'
+        || entry.merchantId || entry.storeId) throw conflict();
+    } else {
+      const [row] = await tx.select(versioned).from(group).where(eq(group.id, id)).for('update', { noWait: true });
+      if (!row || row.cateId !== 0 || !keys.some(key => key === row.configName)
+        || row.fields !== JSON.stringify(fields()) || stamp(key, token, match[2], row) !== match[3]) throw conflict();
+      await tx.execute(sql`LOCK TABLE ONLY public.system_group_data IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
+      // An emptied group with an earlier operational write still has consumers and receipts.
+      const unused = async () => {
+        if ((await tx.select({ id: data.id }).from(data).where(eq(data.gid, id)).limit(1)).length
+          || (await tx.select({ id: systemLog.id }).from(systemLog).where(and(eq(systemLog.type, 'operational_group_data'),
+            eq(systemLog.page, row.configName))).limit(1)).length) throw conflict();
+      };
+      await unused();
+      const deleted = await tx.delete(group).where(eq(group.id, id)).returning({ id: group.id });
+      if (deleted.length !== 1 || deleted[0].id !== id) throw conflict();
+      await recordLegacyMutation(tx, { adminId: actor.id, path, type, page: label, method: 'DELETE', action });
+      await unused();
+      if (JSON.stringify(await log(source)) !== JSON.stringify(creation) || (await log(path)).length !== 1
+        || (await tx.select({ id: group.id }).from(group).where(eq(group.configName,row.configName)).limit(1)).length) throw conflict();
+    }
+    if ((await tx.select({ id: group.id }).from(group).where(eq(group.id, id))).length) throw conflict();
+    check(await loadAdminAuthorityLiveActor(tx, actor, removal));
+    await assertAdminLegacyProductReadDeadline(tx, actor);
+    return { id, request_id: requestId, removed: true, replayed: prior.length !== 0 };
+  }).catch((error: unknown) => {
+    let cause = error;
+    for (let depth = 0; depth < 4 && cause && typeof cause === 'object'; depth++) {
+      if ('code' in cause && cause.code === '42501') throw new ServiceUnavailableException('数据组删除权限尚未就绪');
+      cause = 'cause' in cause ? cause.cause : undefined;
+    }
+    throw error;
   });
 }

@@ -1,0 +1,87 @@
+[
+  {
+    "index": 3374,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "dcaeebc96bbebd453a3dfb98abce47172d887c9b",
+    "predecessorTree": "7fca5d49f984962125104efe6d06c13d65519972",
+    "checkpoint": {
+      "bytes": 7281,
+      "sha256": "bcfd49753c9fa77a6a78226a1e3b624aee6dbc0334abb0a046bbf436b48c8d65",
+      "gitBlobSha1": "ae581da2c1db812cadd55e2198df176bbcb7a2d4"
+    },
+    "file": "workers-ts/src/services/erp/ErpInput.ts",
+    "current": {
+      "bytes": 7281,
+      "sha256": "bcfd49753c9fa77a6a78226a1e3b624aee6dbc0334abb0a046bbf436b48c8d65",
+      "gitBlobSha1": "ae581da2c1db812cadd55e2198df176bbcb7a2d4"
+    },
+    "predecessor": {
+      "bytes": 8379,
+      "sha256": "3dad4e647862c5107c6e9437cf1f28af992a3ab596bc5f154fcd54bc7295ce90",
+      "gitBlobSha1": "7e68edd04e974afc795f83488c354f3a358e9918"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 132,
+        "beforeUtf8": "import { BadRequestException } from '@/utils/errors';\n"
+      },
+      {
+        "offset": 1582,
+        "afterBytes": 338,
+        "beforeUtf8": "/** JSON.parse alone loses duplicate keys, including escaped equivalents.\n * This bounded grammar walk validates each complete nested object first. */\nexport function erpUniqueJson(text:string):unknown {\n  if(!text || text.length>262144) throw new BadRequestException('ERP 正文无效或超限');\n  let offset=0,nodes=0;\n  const fail=()=>{throw new BadRequestException('ERP JSON 无效或含重复字段');};\n  const whitespace=()=>{while(/[\\t\\n\\r ]/.test(text[offset]??'\\u0000')) offset++;};\n  function string():string {\n    const start=offset;if(text[offset++]!=='\"') return fail();\n    while(offset<text.length) {\n      const character=text[offset++];\n      if(character==='\"') {try{return JSON.parse(text.slice(start,offset)) as string;}catch{return fail();}}\n      if(character==='\\\\') offset++;\n    }\n    return fail();\n  }\n  function value(depth:number):void {\n    if(depth>20 || ++nodes>10000) fail();whitespace();\n    if(text[offset]==='{') {\n      offset++;whitespace();const keys=new Set<string>();if(text[offset]==='}') {offset++;return;}\n      while(true) {\n        whitespace();const key=string();if(keys.has(key) || ['__proto__','prototype','constructor'].includes(key)) fail();keys.add(key);\n        whitespace();if(text[offset++]!==':') fail();value(depth+1);whitespace();\n        const end=text[offset++];if(end==='}') return;if(end!==',') fail();\n      }\n    }\n    if(text[offset]==='[') {\n      offset++;whitespace();if(text[offset]===']'){offset++;return;}\n      while(true){value(depth+1);whitespace();const end=text[offset++];if(end===']')return;if(end!==',')fail();}\n    }\n    if(text[offset]==='\"'){string();return;}\n    const start=offset;while(offset<text.length && !/[\\s,\\]}]/.test(text[offset]))offset++;\n    if(start===offset)fail();try{const scalar:unknown=JSON.parse(text.slice(start,offset));if(scalar!==null && !['boolean','number'].includes(typeof scalar))fail();}catch{fail();}\n  }\n  value(0);whitespace();if(offset!==text.length)fail();\n  let result:unknown;try{result=JSON.parse(text);}catch{return fail();}erpPhpJson(result);return result;\n"
+      },
+      {
+        "offset": 1922,
+        "afterBytes": 188,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2184,
+        "afterBytes": 609,
+        "beforeUtf8": "  if(!(request.headers.get('content-type')??'').toLowerCase().startsWith('application/json')) throw new BadRequestException('ERP 正文必须为 JSON');\n  return erpObject(erpUniqueJson(await readBoundedUtf8Text(request,262144)));\n"
+      }
+    ]
+  },
+  {
+    "index": 3379,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "dcaeebc96bbebd453a3dfb98abce47172d887c9b",
+    "predecessorTree": "7fca5d49f984962125104efe6d06c13d65519972",
+    "checkpoint": {
+      "bytes": 4996,
+      "sha256": "cb3532c139f48591b51e662b90b35f7d3aae320e48f61aaf9fd6bb229dc24bd3",
+      "gitBlobSha1": "7671d2e93d69c6a3339f657e1d988b7b9b388fb8"
+    },
+    "file": "workers-ts/src/services/erp/ErpProviderPolicy.ts",
+    "current": {
+      "bytes": 4996,
+      "sha256": "cb3532c139f48591b51e662b90b35f7d3aae320e48f61aaf9fd6bb229dc24bd3",
+      "gitBlobSha1": "7671d2e93d69c6a3339f657e1d988b7b9b388fb8"
+    },
+    "predecessor": {
+      "bytes": 4906,
+      "sha256": "59d9d5e1c07e4785851a03a62e75253c6b128c8c938283247221d5677ea47057",
+      "gitBlobSha1": "8666e8bf6d8519acf8e43e6505c953068943aad0"
+    },
+    "inverseEdits": [
+      {
+        "offset": 62,
+        "afterBytes": 66,
+        "beforeUtf8": "import { erpObject, erpUniqueJson } from './ErpInput';\n"
+      },
+      {
+        "offset": 2447,
+        "afterBytes": 297,
+        "beforeUtf8": "        if(response.status!==200 || response.redirected || !response.body || !(response.headers.get('content-type')??'').toLowerCase().includes('application/json'))throw unavailable();\n"
+      },
+      {
+        "offset": 2947,
+        "afterBytes": 50,
+        "beforeUtf8": "        reader=response.body.getReader();const chunks:Uint8Array[]=[];let bytes=0;\n"
+      }
+    ]
+  }
+]

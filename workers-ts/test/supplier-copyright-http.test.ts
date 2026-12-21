@@ -8,6 +8,8 @@ import { errorHandler } from '@/middleware/error';
 import { systemAdmin, systemConfig, systemMenus, systemRole, systemSupplier } from '@/models/schema';
 import { supplierapiRoutes } from '@/routes/supplierapi';
 import { requiredSupplierPermissions, SupplierPermissionService } from '@/services/supplier/SupplierPermissionService';
+import * as support from '@/services/supplier/SupplierReadSupport';
+import { SystemConfigDao } from '@/dao/system/SystemConfigDao';
 import { SystemConfigService } from '@/services/system/SystemConfigService';
 import { ApiErrorCode } from '@/utils/errors';
 import { createToken, md5 } from '@/utils/jwt';
@@ -26,16 +28,21 @@ describe('Supplier copyright reads through the registered route', () => {
   const cache = new Map<string, string>();
   const kv = {
     get: vi.fn(async (key: string) => {
-      if (key === 'cfg_copyright_context') await duringRead?.();
       return cache.get(key) ?? null;
     }),
     put: vi.fn(async (key: string, value: string) => { cache.set(key, value); }),
   };
   const env = { APP_KEY: crypto.randomUUID(), UPSTASH_REDIS_URL: '', UPSTASH_REDIS_TOKEN: '', CONFIG_KV: kv } as unknown as Env;
-  const batch = vi.spyOn(SystemConfigService.prototype, 'getMany');
+  const batch = vi.spyOn(SystemConfigDao.prototype, 'getValues');
   const single = vi.spyOn(SystemConfigService.prototype, 'get');
 
   beforeAll(async () => {
+    const snapshot = support.supplierReadSnapshot;
+    vi.spyOn(support, 'supplierReadSnapshot').mockImplementation(async (container, read) => {
+      const result = await snapshot(container, read);
+      await duringRead?.();
+      return result;
+    });
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('Unexpected network access'));
     f = await financeMemoryPostgres([systemAdmin, systemSupplier, systemRole, systemMenus, systemConfig], { namespace: 'public' });
     expect(f.isMemory).toBe(true);
@@ -62,18 +69,23 @@ describe('Supplier copyright reads through the registered route', () => {
     app.use('*', async (c, next) => { c.set('container', container); await next(); });
     app.route('/supplierapi', supplierapiRoutes);
   }, 30000);
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
-    cache.clear();
-    for (const [key, value] of Object.entries(expected)) cache.set('cfg_' + key, JSON.stringify(value));
+    await f.db.delete(systemConfig).where(and(eq(systemConfig.isStore, 0), inArray(systemConfig.menuName, keys)));
+    await f.db.insert(systemConfig).values(Object.entries(expected).map(([menuName, value]) =>
+      ({ menuName, value: JSON.stringify(value), isStore: 0 })));
+    for (const key of keys) cache.set('cfg_' + key, 'stale');
   });
   afterEach(() => {
     duringRead = undefined;
     expect(fetch).not.toHaveBeenCalled();
     expect(single).not.toHaveBeenCalled();
-    for (const [names] of batch.mock.calls) expect([...names].sort()).toEqual(keys);
-    const cacheKeys = batch.mock.calls.flatMap(() => keys.map(key => 'cfg_' + key));
-    expect(kv.get.mock.calls.map(([key]) => key).sort()).toEqual(cacheKeys.sort());
+    for (const [names, store] of batch.mock.calls) {
+      expect([...names].sort()).toEqual(keys);
+      expect(store).toBe(0);
+    }
+    expect(kv.get).not.toHaveBeenCalled();
+    expect(kv.put).not.toHaveBeenCalled();
   });
   afterAll(async () => { vi.restoreAllMocks(); await f?.close(); });
 
@@ -103,24 +115,16 @@ describe('Supplier copyright reads through the registered route', () => {
   });
 
   it('uses empty strings for missing platform values without borrowing store or site settings', async () => {
-    cache.clear();
+    await f.db.delete(systemConfig).where(and(eq(systemConfig.isStore, 0), inArray(systemConfig.menuName, keys)));
     expect(await read()).toEqual({ status: 200, msg: 'ok', data: { copyright_context: '', copyright_image: '', image_site_url: '' } });
     expect(batch).toHaveBeenCalledOnce();
-    expect(kv.put.mock.calls.map(([key, value]) => [key, value]).sort()).toEqual(keys.map(key => ['cfg_' + key, '']));
   });
 
-  it('loads only platform rows on a cache miss and reuses the normalized three-key result', async () => {
-    cache.clear();
-    await f.db.insert(systemConfig).values(Object.entries(expected).map(([menuName, value]) =>
-      ({ menuName, value: JSON.stringify(value), isStore: 0 })));
-    try {
-      expect((await read()).data).toEqual(expected);
-      expect((await read()).data).toEqual(expected);
-      expect(kv.put.mock.calls.map(([key, value]) => [key, value]).sort())
-        .toEqual(Object.entries(expected).map(([key, value]) => ['cfg_' + key, value]).sort());
-    } finally {
-      await f.db.delete(systemConfig).where(and(eq(systemConfig.isStore, 0), inArray(systemConfig.menuName, keys)));
-    }
+  it('reads only platform rows and never serves a stale shared value', async () => {
+    expect((await read()).data).toEqual(expected);
+    await f.db.update(systemConfig).set({ value: '"更新"' }).where(and(eq(systemConfig.isStore, 0), eq(systemConfig.menuName, 'copyright_context')));
+    expect((await read()).data).toEqual({ ...expected, copyright_context: '更新' });
+    expect(batch).toHaveBeenCalledTimes(2);
   });
 
   it('requires a live supplier and in-tenant role without turning a numeric copyright menu into any grant', async () => {
@@ -146,7 +150,7 @@ describe('Supplier copyright reads through the registered route', () => {
     expect(batch).not.toHaveBeenCalled();
   });
 
-  it('withholds cached values if the role, tenant or password changes during the read', async () => {
+  it('withholds live values if the role, tenant or password changes during the read', async () => {
     duringRead = async () => { await f.db.update(systemRole).set({ rules: '31' }).where(eq(systemRole.id, 72)); };
     try { expect((await read()).status).toBe(ApiErrorCode.ERR_AUTH); }
     finally { await f.db.update(systemRole).set({ rules: view }).where(eq(systemRole.id, 72)); }

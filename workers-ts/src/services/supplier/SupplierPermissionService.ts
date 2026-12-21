@@ -29,6 +29,13 @@ export const SUPPLIER_PERMISSION_GROUPS: readonly SupplierPermissionGroup[] = [
   { key: "dashboard", label: "经营概览", path: "/dashboard", icon: "DataAnalysis", manage: false, matches: ["home/", "jnotice"] },
   { key: "product", label: "商品管理", path: "/products", icon: "Goods", manage: true, matches: ["product/", "form/"] },
   { key: "shipping", label: "运费模板", path: "/shipping-templates", icon: "Box", manage: true, matches: ["setting/shipping_templates/"] },
+  { key: "order_archive", label: "从本店订单列表删除已取消订单", manage: true, matches: [] },
+  { key: "integral_refund", label: "本店补退订单抵扣积分", manage: true, matches: [] },
+  { key: "manual_dispatch", label: "本店手动批量发货", manage: true, matches: [] },
+  { key: "invoice", label: "本店发票处理", manage: true, matches: [] },
+  { key: "customer_visit", label: "本店付款顾客商品足迹", manage: false, matches: [] },
+  { key: "referral", label: "本店直属推广顾客", manage: false, matches: [] },
+  { key: "customer", label: "本店付款顾客", manage: false, matches: [] },
   { key: "order", label: "订单管理", path: "/orders", icon: "List", manage: true, matches: ["order/"] },
   { key: "refund", label: "售后管理", path: "/refunds", icon: "RefreshLeft", manage: true, matches: ["refund/"] },
   { key: "finance", label: "财务结算", path: "/finance", icon: "Wallet", manage: true, matches: ["finance/"] },
@@ -50,6 +57,7 @@ const permissionKeys = new Set(
 const authenticatedSelfServiceRoutes = new Set([
   "logout",
   "logo",
+  "config",
   "city",
   "menuslist",
   "updatepwd",
@@ -101,9 +109,77 @@ export function normalizeSupplierRoute(routePath: string): string {
     .replace(/\/+$/, "");
 }
 
+export const supplierCustomerReadGrants = ['supplier.customer.view', 'supplier.order.view', 'supplier.finance.view'] as const;
+export const supplierWaybillReadGrants = ['supplier.order.view', 'supplier.config.view', 'supplier.waybill.manage'] as const;
+
+function waybillSettingsRead(method: string, route: string) {
+  return readMethod(method) && (route === 'order/sheet_info' || route === 'order/express/temp' || route === 'order/expr/temp');
+}
+
+export const supplierVisitReadGrants = [...supplierCustomerReadGrants, 'supplier.product.view', 'supplier.customer_visit.view'] as const;
+export const supplierReferralReadGrants = [...supplierCustomerReadGrants, 'supplier.referral.view'] as const;
+export const supplierInvoiceProcessGrants = ['supplier.invoice.manage', 'supplier.order.manage', 'supplier.finance.manage'] as const;
+const invoiceSetRoute = (path: string) => path === 'order/invoice/set' || path.startsWith('order/invoice/set/');
+
+export const supplierManualDispatchGrants = ['supplier.order.manage', 'supplier.manual_dispatch.manage'] as const;
+const manualDispatchRoute = 'order/hand/batch_delivery';
+
+export const supplierOrderArchiveGrants = ['supplier.order.manage', 'supplier.order_archive.manage'] as const;
+const archiveRoute = (path: string) => /^order\/(?:del|dels)(?:\/|$)/u.test(path);
+
+export const supplierIntegralRefundGrants = ['supplier.order.manage', 'supplier.refund.manage', 'supplier.integral_refund.manage'] as const;
+const integralRefundRoute = (path: string) => path === 'order/refund_integral' || path.startsWith('order/refund_integral/');
+
+export const supplierOrderRefusalGrants = ['supplier.order.manage', 'supplier.refund.manage'] as const;
+
+function orderRefusalRoute(path: string) {
+  return path === 'order/no_refund' || path.startsWith('order/no_refund/');
+}
+
 /** Empty means authenticated self-service; null means an unknown route. */
 export function requiredSupplierPermissions(method: string, routePath: string): string[] | null {
   const route = normalizeSupplierRoute(routePath);
+  if (route.startsWith('user/')) {
+    const match = /^user\/(?:user|one_info|spread_list|visit_list)\/([1-9]\d{0,9}|:id)$/u.exec(route);
+    if (!readMethod(method) || !match || (match[1] !== ':id' && Number(match[1]) > 2147483647)) return null;
+    if (route.startsWith('user/visit_list/')) return [...supplierVisitReadGrants];
+    return [...(route.startsWith('user/spread_list/') ? supplierReferralReadGrants : supplierCustomerReadGrants)];
+  }
+  if (route === manualDispatchRoute || route.startsWith(manualDispatchRoute + '/'))
+    return method.toUpperCase() === 'GET' && routePath === '/supplierapi/' + manualDispatchRoute
+      ? [...supplierManualDispatchGrants] : null;
+  if (invoiceSetRoute(route)) {
+    const id = route.split('/')[3];
+    const valid = id === ':id' || id === '<id>' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return method.toUpperCase() === 'POST' && route === 'order/invoice/set/' + id && valid ? [...supplierInvoiceProcessGrants] : null;
+  }
+  // Authenticated shell reads must never grant settings writes.
+  if (route === 'config') return readMethod(method) ? [] :
+    method.toUpperCase() === 'POST' ? ['supplier.config.manage'] : null;
+  if (route === 'copyright') return readMethod(method) ? ['supplier.config.view'] : null;
+  if (archiveRoute(route)) {
+    const id = /^order\/del\/([1-9]\d{0,9}|:id|<id>)$/u.exec(route)?.[1];
+    const single = method.toUpperCase() === 'DELETE' && id && (id === ':id' || id === '<id>' || Number(id) <= 2147483647);
+    return single || (route === 'order/dels' && method.toUpperCase() === 'POST') ? [...supplierOrderArchiveGrants] : null;
+  }
+  if (integralRefundRoute(route)) {
+    const id = route.split('/')[2];
+    const valid = id === ':id' || id === '<id>' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return (readMethod(method) || method.toUpperCase() === 'PUT') && valid && route === 'order/refund_integral/' + id
+      ? [...supplierIntegralRefundGrants] : null;
+  }
+  if (orderRefusalRoute(route)) {
+    return (readMethod(method) || method.toUpperCase() === 'PUT') && /^order\/no_refund\/(?:[1-9]\d{0,9}|:id|<id>)$/u.test(route)
+      ? [...supplierOrderRefusalGrants] : null;
+  }
+  if (route === 'order/delivery/list') return readMethod(method) ? ['supplier.order.view', 'supplier.order.manage'] : null;
+  if (route === 'order/order_dump' || route.startsWith('order/order_dump/')) {
+    const value = route.slice('order/order_dump/'.length);
+    const valid = value === ':order_id' || value === '<order_id>' || (/^[a-z0-9][a-z0-9_-]{0,31}$/u.test(value) && !/^0[0-9]*$/u.test(value));
+    return readMethod(method) && valid ? [...supplierWaybillReadGrants] : null;
+  }
+  if (route === 'order/expr/temp' && !readMethod(method)) return null;
+  if (waybillSettingsRead(method, route)) return [...supplierWaybillReadGrants];
   if (route === 'finance/supplier_extract/cash') {
     if (readMethod(method)) return ['supplier.finance.view'];
     // Replay authenticates the original identity before admitting any new write.
@@ -117,10 +193,6 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
     if (readMethod(method) && new RegExp(`^finance/supplier_extract/application_operations/${uuid}$`).test(route)
       || method.toUpperCase() === 'POST' && new RegExp(`^finance/supplier_extract/application_operations/${uuid}/resolve$`).test(route)) return [];
     return null;
-  }
-  if (route === 'order/no_refund' || route.startsWith('order/no_refund/')) {
-    if (!/^order\/no_refund\/(?:[1-9][0-9]{0,9}|:id|<id>)$/.test(route)) return null;
-    return readMethod(method) || method.toUpperCase() === 'PUT' ? ['supplier.order.view', 'supplier.refund.manage'] : null;
   }
   if (route === 'order/distribution' || route.startsWith('order/distribution/')) {
     if (!/^order\/distribution\/(?:[1-9][0-9]{0,9}|:id|<id>)$/.test(route)) return null;
@@ -182,6 +254,8 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
     if (method.toUpperCase() === 'DELETE' && /^product\/product\/thorough\/(?:[1-9][0-9]{0,9}|:id|<id>)$/.test(route)) return ['supplier.product.manage'];
     return null;
   }
+  if (route === 'product/product/get_temp_keys' || route.startsWith('product/product/get_temp_keys/'))
+    return route === 'product/product/get_temp_keys' && readMethod(method) ? ['supplier.attachment.manage'] : null;
   if (route === 'file/video_uploads' || route.startsWith('file/video_uploads/')) {
     const uuid = '(?:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|:uploadid|<uploadid>)';
     const base = `file/video_uploads/${uuid}`, verb = method.toUpperCase();
@@ -231,16 +305,11 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
       || /^product\/category\/(?:tree|cascader_list)\/(?:[012]|:type|<type>)$/.test(route)
       || new RegExp(`^product/category/${identifier}/detail$`).test(route))) return ['supplier.product.view'];
     if (verb === 'POST' && route === 'product/category') return ['supplier.product.manage'];
-    if (verb === 'PUT' && new RegExp(`^product/category/set_category/${identifier}$`).test(route)) return ['supplier.product.manage'];
     if (['PUT', 'DELETE'].includes(verb) && new RegExp(`^product/category/${identifier}$`).test(route)) return ['supplier.product.manage'];
+    if (verb === 'PUT' && new RegExp(`^product/category/set_category/${identifier}$`).test(route)) return ['supplier.product.manage'];
     if (verb === 'PUT' && new RegExp(`^product/category/set_show/${identifier}/(?:[01]|:is_show|<is_show>)$`).test(route)) return ['supplier.product.manage'];
     return null;
   }
-  // GET exposes the authenticated shell. POST persists tenant settings just
-  // like /system/config and must never inherit the shell's self-service rule.
-  if (route === 'config') return readMethod(method) ? [] :
-    method.toUpperCase() === 'POST' ? ['supplier.config.manage'] : null;
-  if (route === 'copyright') return readMethod(method) ? ['supplier.config.view'] : null;
   if (authenticatedSelfServiceRoutes.has(route)) return [];
   if (route.startsWith("order/print/")) return ["supplier.order.view", "supplier.print.manage"];
   if (route.startsWith("order/waybill/")) return ["supplier.order.view", "supplier.waybill.manage"];
@@ -308,15 +377,28 @@ function resolveRuleTokensWithMenus(
   const allowedMenuIds = new Set(numericTokens(tokens));
   for (const menu of menus) {
     if (!allowedMenuIds.has(menu.id)) continue;
-    // Do not promote historical numeric shortcuts to new capabilities.
-    const route = normalizeSupplierRoute(menu.apiUrl);
-    if (route === 'copyright' || route === 'config' || route.startsWith('product/category/set_category/')) continue;
+    const path = normalizeSupplierRoute(menu.apiUrl);
+    // Platform cashier menus have no supplier order scope, even if imported as type 4.
+    if (/^order\/+(?:scan_list|offline_scan)(?:$|[/?#])/u.test(path)) continue;
     const methods = menu.methods.split(/[,|]/).map((method) => method.trim()).filter(Boolean);
     for (const method of methods.length ? methods : ["GET"]) {
-      // The old order menu never granted after-sale decisions.
-      const required = route.startsWith('order/no_refund/')
-        ? [readMethod(method) ? 'supplier.order.view' : 'supplier.order.manage']
-        : requiredSupplierPermissions(method, menu.apiUrl);
+      // Preserve only the former generic order capability of a numeric menu.
+      if (archiveRoute(path) || integralRefundRoute(path) || path === manualDispatchRoute || orderRefusalRoute(path) || invoiceSetRoute(path)) {
+        direct.add(readMethod(method) ? 'supplier.order.view' : 'supplier.order.manage');
+        continue;
+      }
+      // Reading a product menu must not grant media upload rights.
+      if (path === 'product/product/get_temp_keys') {
+        if (readMethod(method)) direct.add('supplier.product.view');
+        continue;
+      }
+      // A formerly unknown mutation cannot turn numeric menu IDs into product managers.
+      if (path === 'config' || path === 'copyright' || path.startsWith('product/category/set_category/')) continue;
+      // Formerly unrecognized customer menus must not confer customer, visit or referral grants.
+      if (path.startsWith('user/')) continue;
+      // Former generic GET menus cannot grant config, dispatch or waybill management.
+      const required = waybillSettingsRead(method, path) || (readMethod(method) && (path === 'order/delivery/list' || path.startsWith('order/order_dump/')))
+        ? ['supplier.order.view'] : requiredSupplierPermissions(method, menu.apiUrl);
       for (const key of required ?? []) direct.add(key);
     }
   }

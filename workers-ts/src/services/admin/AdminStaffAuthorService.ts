@@ -129,6 +129,14 @@ export class AdminStaffAuthorService {
   const prior=await this.prior(tx,a);if(prior){if(prior.state!=='committed')throw conflict('原店员操作已封存，不能再提交');return prior;}
   const before=await this.source(tx,true);if(a.revision!==before.revision)throw conflict('店员、提货点或关联用户目录已变化，请先核对回执');
   const old=before.rows.find(r=>r.id===a.target_id&&r.isDel===0);if(a.target_id&&!old)throw new NotFoundException('店员不存在或已删除');
+  // A root store account may carry credentials independently of a customer UID.
+  // The staff picker must never transfer that identity or reactivate it.
+  if(old && old.level===0 && old.isAdmin===1 && old.isManager===1){
+   const v=a.payload as unknown as StaffPayload;
+   if((a.operation==='update' && (v.uid!==old.uid || v.store_id!==old.storeId || v.verify_status>old.verifyStatus))
+    || ((a.operation==='status'||a.operation==='update') && v.status>old.status))
+    throw new ValidateException('普通店员编辑不能转移或启用门店管理员身份');
+  }
   const expected=new Map(before.rows.map(r=>[r.id,plain(strip(r))])),protectedUsers=new Map(before.users.map(r=>[r.uid,r]));
   let id=a.target_id,created=0,updated=0;
   if(a.operation==='create'||a.operation==='update'){

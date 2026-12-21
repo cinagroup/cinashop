@@ -1,4 +1,5 @@
 import type { Env } from "@/env";
+import { parseLevelActivationJson as parseUniqueJson } from "@/services/admin/AdminLevelActivationInput";
 import {
   copyCorpTagCreateRequest,
   isCorpTagCreateResponse,
@@ -296,7 +297,11 @@ async function readBoundedJson(
   }
   let value: unknown;
   try {
-    value = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes));
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes);
+    value = operation === "external_group_tasks" || operation === "external_group_reminder"
+      || operation === "external_group_create" || operation === "external_group_chat_get"
+      || operation === "external_contact_way_create" || operation === "external_contact_way_get"
+      ? parseUniqueJson(text) : JSON.parse(text);
   } catch {
     throw responseFailure(operation, response, UNAVAILABLE_PROVIDER_CODE);
   }
@@ -442,6 +447,56 @@ export class EnterpriseWechatProviderClient {
     }, { query });
   }
 
+  /** Create a staff assignment, never an unrestricted group broadcast.
+   * A write is attempted exactly once after admission, including on token expiry. */
+  async assignGroupMessage(sender: string, chats: string[], content: string, admit: () => Promise<void>): Promise<string> {
+    const name = "external_group_create";
+    const valid = (s: unknown) => typeof s === "string" && s !== "0" && /^[A-Za-z0-9_-]{1,64}$/u.test(s);
+    const ids = [...chats];
+    if (!valid(sender) || !ids.length || ids.length > 10 || !ids.every(valid) || new Set(ids).size !== ids.length
+      || typeof content !== "string" || !content.trim() || utf8Bytes(content) > 4000 || /\p{Cs}/u.test(content))
+      throw new EnterpriseWechatProviderError("terminal", name, -1, 0);
+    const credential = await this.accessToken("external-contact", name);
+    const url = new URL("/cgi-bin/externalcontact/add_msg_template", PROVIDER_ORIGIN);
+    url.searchParams.set("access_token", credential.token);
+    await admit();
+    try {
+      const { response, data } = await this.fetchJson(url, name, {
+        method: "POST", maxResponseBytes: 4096,
+        body: { chat_type: "group", sender, chat_id_list: ids, text: { content } },
+      });
+      if (response.status === 200 && data.errcode === 0 && typeof data.msgid === "string" && valid(data.msgid)
+        && (!Object.hasOwn(data, "fail_list") || (Array.isArray(data.fail_list) && !data.fail_list.length)))
+        return data.msgid;
+    } catch { /* The remote assignment may already exist. */ }
+    throw new EnterpriseWechatProviderError("unknown", name, UNAVAILABLE_PROVIDER_CODE, 0);
+  }
+
+  async groupMessageTasks(messageId: string, next?: string): Promise<JsonRecord> {
+    const name = "external_group_tasks";
+    const msgid = requiredIdentifier(messageId, name, 64), cursor = optionalCursor(next, name);
+    return this.authorized({ name, path: "/cgi-bin/externalcontact/get_groupmsg_task",
+      method: "POST", scope: "external-contact" }, { body: { msgid, limit: 100, ...(cursor ? {cursor} : {}) } });
+  }
+
+  /** One network write per durable intent. Even an expired token response
+   * must not silently send another notification under the same receipt. */
+  async remindGroupMessage(messageId: string, admit: () => Promise<void>): Promise<void> {
+    const name = "external_group_reminder";
+    const msgid = requiredIdentifier(messageId, name, 64);
+    const credential = await this.accessToken("external-contact", name);
+    const url = new URL("/cgi-bin/externalcontact/remind_groupmsg_send", PROVIDER_ORIGIN);
+    url.searchParams.set("access_token", credential.token);
+    await admit();
+    try {
+      const { response, data } = await this.fetchJson(url, name, {
+        method: "POST", body: { msgid }, maxResponseBytes: 4096,
+      });
+      if (response.status === 200 && data.errcode === 0) return;
+    } catch { /* An ambiguous write must be reconciled, never retried. */ }
+    throw new EnterpriseWechatProviderError("unknown", name, UNAVAILABLE_PROVIDER_CODE, 0);
+  }
+
   async externalGroupChat(chatId: string): Promise<JsonRecord> {
     return this.authorized({
       name: "external_group_chat_get",
@@ -454,10 +509,10 @@ export class EnterpriseWechatProviderClient {
 
   /** Only a durable operation may dispatch this non-idempotent creation. An
    * ambiguous result must be reconciled with list/get, never sent again. */
-  async contactWayCreate(value: ContactWayCreateRequest): Promise<ContactWayCreated> {
+  async contactWayCreate(value: ContactWayCreateRequest, beforeSend?: () => Promise<void>): Promise<ContactWayCreated> {
     const operation = "external_contact_way_create";
     const request = this.contactWayInput(operation, normalizeContactWayCreate, value);
-    return this.contactWayWrite(operation, "/cgi-bin/externalcontact/add_contact_way", { ...request }, readContactWayCreated);
+    return this.contactWayWrite(operation, "/cgi-bin/externalcontact/add_contact_way", { ...request }, readContactWayCreated, beforeSend);
   }
 
   async contactWayGet(configId: string): Promise<ContactWayDetails> {
@@ -865,23 +920,27 @@ export class EnterpriseWechatProviderClient {
   /** Unlike authorized() reads, every failure after dispatch without a complete
    * acknowledgement is UNKNOWN. The only internal re-dispatch follows an
    * explicit invalid-token rejection. Provider text and request URLs never escape. */
-  private async contactWayWrite<T>(operation: string, path: string, payload: JsonRecord, parse: (value: unknown) => T): Promise<T> {
+  private async contactWayWrite<T>(operation: string, path: string, payload: JsonRecord, parse: (value: unknown) => T,
+    beforeSend?: () => Promise<void>): Promise<T> {
     let body: string;
     try { body = JSON.stringify(payload); } catch {
       throw new EnterpriseWechatProviderError("terminal", operation, -1, 0);
     }
     if (utf8Bytes(body) > MAX_REQUEST_BYTES) throw new EnterpriseWechatProviderError("terminal", operation, -1, 0);
-    return this.acknowledgedExternalContactWrite(operation, path, body, parse);
+    return this.acknowledgedExternalContactWrite(operation, path, body, parse, {}, beforeSend);
   }
 
   private async acknowledgedExternalContactWrite<T>(operation: string, path: string, body: string | Blob,
-    parse: (value: unknown) => T, query: Record<string, string> = {}): Promise<T> {
+    parse: (value: unknown) => T, query: Record<string, string> = {}, beforeSend?: () => Promise<void>): Promise<T> {
     let staleToken: string | undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
       const credential = await this.accessToken("external-contact", operation, attempt > 0, staleToken);
       const url = new URL(path, PROVIDER_ORIGIN);
       url.searchParams.set("access_token", credential.token);
       for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
+      // Token acquisition (including explicit invalid-token recovery) can take
+      // long enough for the actor or the selected members to lose authority.
+      if (beforeSend) await beforeSend();
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
       let response: Response;

@@ -107,14 +107,15 @@ export interface IssuedCardSecret {
   card_password: string;
 }
 
-export function buildIssuedCards(batchId: number, total: number): IssuedCardSecret[] {
+export function buildIssuedCards(batchId: number, total: number,
+  passwordForCard: (number: string) => string = () => randomToken(12)): IssuedCardSecret[] {
   positiveId(batchId, "批次 ID");
   integer(total, "卡片数量", { min: 1, max: MAX_BATCH_SIZE });
   const batchToken = base36(batchId, 8, "批次 ID");
-  return Array.from({ length: total }, (_, index) => ({
-    card_number: `MC${batchToken}${base36(index + 1, 6, "卡片序号")}${randomToken(4)}`,
-    card_password: randomToken(12),
-  }));
+  return Array.from({ length: total }, (_, index) => {
+    const card_number = `MC${batchToken}${base36(index + 1, 6, "卡片序号")}${randomToken(4)}`;
+    return { card_number, card_password: passwordForCard(card_number) };
+  });
 }
 
 export interface NormalizedMembershipBatch {
@@ -328,7 +329,7 @@ export class AdminPaidMembershipService {
     };
   }
 
-  async saveBatch(idValue: unknown, input: Record<string, unknown>) {
+  async saveBatch(idValue: unknown, input: Record<string, unknown>, deliveryPassword?: (number: string) => string) {
     const id = Number(idValue ?? 0);
     const editing = Number.isSafeInteger(id) && id > 0;
     const normalized = normalizeMembershipBatch(input, editing);
@@ -380,7 +381,8 @@ export class AdminPaidMembershipService {
         .returning({ id: memberCardBatch.id });
       const batch = inserted[0];
       if (!batch) throw new Error("会员卡批次创建失败");
-      const cards = buildIssuedCards(batch.id, normalized.totalNum);
+      // Optional server-only first delivery. No request field is used as a password.
+      const cards = buildIssuedCards(batch.id, normalized.totalNum, deliveryPassword);
       for (let offset = 0; offset < cards.length; offset += CARD_INSERT_CHUNK) {
         const chunk = cards.slice(offset, offset + CARD_INSERT_CHUNK);
         await tx.insert(memberCard).values(

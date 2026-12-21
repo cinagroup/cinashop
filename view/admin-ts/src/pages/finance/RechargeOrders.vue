@@ -22,6 +22,7 @@
         </div>
       </el-card>
       <el-card shadow="never" class="section">
+        <el-alert v-if="deleteNote" :type="deleteOK ? 'success' : 'warning'" :title="deleteNote" :closable="false" />
         <div class="stat-heading"><strong>充值订单</strong><span class="hint">匹配 {{ count }} 条；每页 20 条。异常记录保留在列表供核对。</span></div>
         <el-alert v-if="listError" :title="listError" type="error" :closable="false" show-icon><el-button link type="primary" @click="load(page)">重新读取</el-button></el-alert>
         <div v-else class="table-scroll"><el-table :data="list" v-loading="loading" border row-key="id" :empty-text="loading ? '读取中…' : '暂无充值订单'">
@@ -33,7 +34,7 @@
           <el-table-column label="支付状态" width="105"><template #default="{ row }"><el-tag :type="row.paid === 1 ? 'success' : row.paid === 0 ? 'warning' : 'danger'">{{ row.paid_type }}</el-tag></template></el-table-column>
           <el-table-column prop="recharge_type_label" label="充值类型" width="130" />
           <el-table-column label="支付时间" width="170"><template #default="{ row }">{{ rechargeOrderTime(row.pay_time) }}</template></el-table-column>
-          <el-table-column label="操作" width="205" fixed="right"><template #default="{ row }"><el-button link type="primary" @click="openDetail(row)">查看详情</el-button><el-button v-if="canRefund && row.paid === 1 && row.recharge_type !== 'balance'" link type="danger" @click="openRefund(row)">{{ row.refund_price === '0.00' ? '退款' : '退款记录' }}</el-button><el-tag v-if="row.issues.length" size="small" type="warning">需核对</el-tag></template></el-table-column>
+          <el-table-column label="操作" width="205" fixed="right"><template #default="{ row }"><el-button link type="primary" @click="openDetail(row)">查看详情</el-button><el-button v-if="mayDeleteRecharge(row)" link type="danger" :disabled="loading || deleting" @click="removeUnpaid(row)">删除未付单</el-button><el-button v-if="canRefund && row.paid === 1 && row.recharge_type !== 'balance'" link type="danger" @click="openRefund(row)">{{ row.refund_price === '0.00' ? '退款' : '退款记录' }}</el-button><el-tag v-if="row.issues.length" size="small" type="warning">需核对</el-tag></template></el-table-column>
         </el-table></div>
         <el-pagination v-if="!loading && !listError" class="pager" :current-page="page" :page-size="20" :total="count" layout="total, prev, pager, next" @current-change="load" />
       </el-card>
@@ -66,7 +67,7 @@
         </div>
         <template #footer><el-button @click="detailVisible = false">关闭</el-button></template>
       </el-dialog>
-      <RechargeRefundDialog v-if="refundRow && canRefund" :key="`${auth.userInfo?.id}:${refundRow.id}`" :actor-id="auth.userInfo?.id ?? 0"
+      <RechargeRefundDialog legacy v-if="refundRow && canRefund" :key="`${auth.userInfo?.id}:${refundRow.id}`" :actor-id="auth.userInfo?.id ?? 0"
         :recharge-id="refundRow.id" :order-no="refundRow.order_id" @close="closeRefund" @changed="refundChanged = true" />
     </template>
   </div>
@@ -77,6 +78,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { getAdminSession, getToken } from '@/utils/auth';
 import RechargeRefundDialog from './RechargeRefundDialog.vue';
+import { mayDeleteRecharge,deleteUnpaidRecharge } from '@/api/rechargeDeletion';
 import { apiRechargeOrderDetail, apiRechargeOrderList, apiRechargeOrderStats, normalizeRechargeOrderQuery, rechargeOrderTime,
   type RechargeOrderDetail, type RechargeOrderQuery, type RechargeOrderRow, type RechargeOrderStats, type RechargePaidFilter } from '@/api/rechargeOrders';
 
@@ -102,24 +104,49 @@ function errorMessage(error: unknown) { return error instanceof Error ? error.me
 function resetDetail() { detailVersion++; detailAbort?.abort(); detailAbort = null; detail.value = null; detailId.value = 0;
   detailVisible.value = false; detailLoading.value = false; detailError.value = ''; }
 function closeDetail() { if (!detailVisible.value) resetDetail(); }
-function clear() { generation++; listAbort?.abort(); statsAbort?.abort(); listAbort = statsAbort = null; list.value = []; count.value = 0;
+const deleting=ref(false),deleteNote=ref(''),deleteOK=ref(false);
+let deleteAbort:AbortController|undefined;
+async function removeUnpaid(row:RechargeOrderRow) {
+  const stamp=scope();
+  const active=()=>current(stamp) && mayDeleteRecharge(row) && !loading.value && list.value.includes(row);
+  if (deleting.value || !active()) return;
+  const key=window.prompt('仅允许删除已核对且从未发起付款的充值单。请输入财务审批号。');
+  if (!key || !active()) return;
+  const prompt='将删除 UID '+row.uid+' 的未付充值单，金额 ¥'+row.price+'，赠额 ¥'+row.give_price+'。原记录将留档，请输入完整订单号 '+row.order_id+' 确认。';
+  if (window.prompt(prompt)!==row.order_id || !active()) return;
+  const controller=deleteAbort=new AbortController();
+  deleting.value=true;
+  deleteNote.value='';
+  deleteOK.value=false;
+  try {
+    const receipt=await deleteUnpaidRecharge(row,key,controller.signal);
+    if (deleteAbort!==controller || !current(stamp)) return;
+    await load(page.value,receipt.replayed?'已核对原删除回执。':'未付充值单已删除并留档。');
+  } catch {
+    if (deleteAbort===controller && current(stamp)) deleteNote.value='无法确认删除结果，请核对原审批及订单状态。重试请使用原审批号。';
+  } finally {
+    if (deleteAbort===controller) {deleteAbort=undefined;deleting.value=false;}
+  }
+}
+function clear() { deleteAbort?.abort();deleteAbort=undefined;deleting.value=false;deleteNote.value='';deleteOK.value=false;generation++; listAbort?.abort(); statsAbort?.abort(); listAbort = statsAbort = null; list.value = []; count.value = 0;
   stats.value = null; listError.value = statsError.value = ''; loading.value = statsLoading.value = false; resetDetail(); refundRow.value = null; refundChanged = false; }
 function openRefund(row: RechargeOrderRow) {
   if (!current(scope()) || !canRefund.value || !list.value.includes(row) || row.paid !== 1 || row.recharge_type === 'balance') return;
   refundChanged = false; refundRow.value = row;
 }
 function closeRefund() { const refresh = refundChanged; refundRow.value = null; refundChanged = false; if (refresh) void load(page.value); }
-async function load(target = page.value) {
+async function load(target = page.value, deletionReceipt = '') {
   if (!alive || !canView.value || auth.token !== getToken() || stored !== localStorage.getItem('admin_session') ||
     !Number.isSafeInteger(target) || target < 1 || target > 501) return;
   clear(); page.value = target;
+  if (deletionReceipt) { deleteNote.value=deletionReceipt; deleteOK.value=true; }
   const stamp = scope(), listController = new AbortController(), statsController = new AbortController();
   listAbort = listController; statsAbort = statsController; loading.value = statsLoading.value = true;
   const query: RechargeOrderQuery = { page: target, limit: 20, ...applied.value };
   await Promise.all([
     (async () => { try { const result = await apiRechargeOrderList(query, listController.signal);
       if (!current(stamp) || listAbort !== listController) return;
-      if (!result.list.length && target > 1 && result.count > 0) { await load(Math.min(target - 1, Math.ceil(result.count / 20))); return; }
+      if (!result.list.length && target > 1 && result.count > 0) { await load(Math.min(target - 1, Math.ceil(result.count / 20)), deletionReceipt); return; }
       list.value = result.list; count.value = result.count;
     } catch (error) { if (current(stamp) && listAbort === listController) listError.value = errorMessage(error); }
     finally { if (listAbort === listController) { listAbort = null; loading.value = false; } } })(),

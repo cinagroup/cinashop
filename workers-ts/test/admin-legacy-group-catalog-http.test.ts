@@ -58,6 +58,14 @@ it('only delegates metadata via an explicit permission and preserves the origina
         expect(required).toBe('group_creation.manage');
         const denied = await f.request(root, permission, 'POST', '{}');
         expect((await denied.json<{ status: number }>()).status).toBe(ApiErrorCode.ERR_AUTH);
+      } else if (path === '/3' && verb === 'PUT') {
+        expect(required).toBe('group_metadata.manage');
+        const denied = await f.request(root + path, permission, verb, '{}');
+        expect((await denied.json<{ status: number }>()).status).toBe(ApiErrorCode.ERR_AUTH);
+      } else if (path === '/3' && verb === 'DELETE') {
+        expect(required).toBe('group_removal.manage');
+        const denied = await f.request(root + path, permission, verb);
+        expect((await denied.json<{ status: number }>()).status).toBe(ApiErrorCode.ERR_AUTH);
       } else expect(required).toBeNull();
     }
     for (const role of [null, 'customer', neighbors, numeric]) {

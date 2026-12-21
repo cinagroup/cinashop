@@ -16,6 +16,7 @@
             <el-table-column label="注册时间" width="160">
               <template #default="{ row }">{{ formatTime(row.addTime) }}</template>
             </el-table-column>
+            <PromotionModeColumn />
           </el-table>
           <el-pagination class="pager" layout="total, prev, pager, next" :total="total" :page-size="20" :current-page="page" @current-change="loadSpread" />
         </el-card>
@@ -52,11 +53,10 @@
     </el-tabs>
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref, watch, onMounted } from "vue";
 import request, { getData } from "@/utils/request";
-
+import PromotionModeColumn from '@/components/PromotionModeColumn.vue';
 const activeTab = ref("spread");
 const list = ref<any[]>([]);
 const total = ref(0);

@@ -93,7 +93,8 @@ describe('Supplier waybill template lookup through the registered order route', 
     await f.db.delete(expressCompany);
     await f.db.insert(expressCompany).values(carrier);
     await f.db.delete(storeConfig);
-    await f.db.insert(storeConfig).values([{ ...printer, id: 51 }, ...[0, 1].map(type =>
+    await f.db.insert(storeConfig).values([{ ...printer, id: 51 },
+      ...[7, 8].map(relationId => ({ type: 2, relationId, keyName: 'store_config_export_open', value: '1' })), ...[0, 1].map(type =>
       ({ ...printer, type, relationId: 8, value: 'OTHERSTORE8' }))]);
   });
   afterEach(() => {
@@ -147,7 +148,8 @@ describe('Supplier waybill template lookup through the registered order route', 
 
   it('blocks unauthorized or ambiguous expr/temp requests before provider access', async () => {
     for (const id of [0, 1, 2, 73, 74, 75, 76, 77]) expect((await expr(id)).data).toBeNull();
-    for (const suffix of ['', '?com=UNKNOWN', query + '&com=SF_01', query + '&supplier_id=8', query + '&siid=PRINTER007'])
+    expect((await expr(72, '?com=UNKNOWN')).status).toBe(404);
+    for (const suffix of ['', query + '&com=SF_01', query + '&supplier_id=8', query + '&siid=PRINTER007'])
       expect((await expr(72, suffix)).status).toBe(400);
     expect((await expr(72, query, { 'Content-Length': '1' })).status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
@@ -162,15 +164,17 @@ describe('Supplier waybill template lookup through the registered order route', 
   it('matches temp ahead of :id and selects the protocol by the current supplier printer only', async () => {
     const before = await f.db.select().from(storeConfig).orderBy(storeConfig.id);
     for (const id of [71, 72, 78, 81]) expect(await read(id)).toEqual(expected);
-    expect(await (await request(72, query, 'HEAD')).text()).toBe('');
+    const head = await request(72, query, 'HEAD');
+    expect(head.status).toBe(405);
+    expect(await head.text()).toBe('');
     expect(await f.db.select().from(storeConfig).orderBy(storeConfig.id)).toEqual(before);
     await setPrinter('""');
     expect(await read()).toEqual(expected);
     await setPrinter('A'.repeat(50));
     expect(await read()).toEqual(expected);
-    expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url))).toEqual([login, ...Array(7).fill(catalog)]);
+    expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url))).toEqual([login, ...Array(6).fill(catalog)]);
     expect(queries().map(([, init]) => new Headers(init?.headers).get('version')))
-      .toEqual([null, null, null, 'v1.1', null, 'v1.1', null]);
+      .toEqual([null, null, null, 'v1.1', 'v1.1', null]);
   });
 
   it('requires all three live grants and never promotes a numeric order menu to configuration or issuance', async () => {
@@ -223,22 +227,22 @@ describe('Supplier waybill template lookup through the registered order route', 
   });
 
   it('requires a unique visible, active carrier and a valid, unambiguous printer setting before login', async () => {
-    expect((await read(72, '?com=UNKNOWN')).status).toBe(400);
+    expect((await read(72, '?com=UNKNOWN')).status).toBe(404);
     for (const patch of [{ isShow: 0 }, { isShow: 1, status: 0 }]) {
       await f.db.update(expressCompany).set(patch).where(eq(expressCompany.id, 45));
-      expect((await read()).status).toBe(400);
+      expect((await read()).status).toBe(404);
     }
     await f.db.update(expressCompany).set({ status: 1 }).where(eq(expressCompany.id, 45));
     await f.db.insert(expressCompany).values({ ...carrier, id: 46 });
-    expect((await read()).status).toBe(400);
+    expect((await read()).status).toBe(503);
     await f.db.delete(expressCompany).where(eq(expressCompany.id, 46));
     for (const value of ['123456789', 'A'.repeat(51), 'BAD-PRINTER', '{"privateFixture":1}']) {
       await setPrinter(value);
-      expect((await read()).status).toBe(400);
+      expect((await read()).status).toBe(503);
     }
     await setPrinter(printer.value);
     await f.db.insert(storeConfig).values(printer);
-    expect((await read()).status).toBe(400);
+    expect((await read()).status).toBe(503);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -276,9 +280,9 @@ describe('Supplier waybill template lookup through the registered order route', 
     try { expect((await read()).status).toBe(ApiErrorCode.ERR_EXPIRED); }
     finally { await f.db.update(systemAdmin).set({ pwd: '' }).where(eq(systemAdmin.id, 72)); }
     duringQuery = () => setPrinter(JSON.stringify('PRINTER099'));
-    expect([400, 409, 412]).toContain((await read()).status);
+    expect((await read()).status).toBe(409);
     duringQuery = () => f.db.update(expressCompany).set({ status: 0 }).where(eq(expressCompany.id, 45));
-    expect([400, 409, 412]).toContain((await read()).status);
+    expect((await read()).status).toBe(404);
     expect(queries()).toHaveLength(5);
   });
 });

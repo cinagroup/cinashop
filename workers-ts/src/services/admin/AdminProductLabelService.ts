@@ -8,7 +8,8 @@ import { md5 } from '@/utils/jwt';
 import { AdminPermissionService, hasAdminPermission, PRODUCT_LABEL_SELECTION_PERMISSION } from './AdminPermissionService';
 import { publicProductPictures } from '@/services/activity/ProductAssetPolicy';
 import {resolveProductLabelIcons} from '@/services/product/ProductLabelAssetPolicy';
-import {acquireAdminAuthorityWriteBarrier} from './AdminAuthorityWriteService';
+import { acquireAdminAuthorityWriteBarrier, loadAdminAuthorityReadActor } from './AdminAuthorityWriteService';
+import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService';
 import { labelId, labelFlag, parseLabelBatch, parseLabelCategoryInput, parseProductLabelInput, parseProductLabelQuery,
   type ProductLabelInput } from './AdminProductLabelInput';
@@ -101,6 +102,26 @@ export class AdminProductLabelService {
       .returning({id:systemLog.id,adminId:systemLog.adminId,type:systemLog.type,action:systemLog.action,method:systemLog.method});
     if(rows.length!==1||rows[0].id<=0||rows[0].adminId!==actor.id||rows[0].type!=='product_label_catalog'||rows[0].action!==action||rows[0].method!==method) throw new Error('标签审计回执不完整');
   }
+  private async groupedLabels(tx: DbClient, groups: CategoryRow[]) {
+    const labels = groups.length ? bound(await tx.select().from(storeProductLabel)
+      .where(and(scope, inArray(storeProductLabel.labelCate, groups.map(row => row.id))))
+      .orderBy(sql`sort DESC,id DESC`).limit(MAX_CATALOG_ROWS + 1)) : [];
+    const formatted = await this.dto(tx, labels);
+    return groups.map(row => ({ ...categoryDto(row), product_label: formatted.filter(label => label.label_cate === row.id) }));
+  }
+
+  async categoryDetail(id: number, query: URLSearchParams, actor: AdminProductLabelActor) {
+    noQuery(query);
+    return this.transaction(actor, false, false, async tx => {
+      const live = await loadAdminAuthorityReadActor(tx, actor, 'product_label_detail.view');
+      if (live.divisionId !== 0) throw new AuthException('仅限平台标签管理员', ApiErrorCode.ERR_AUTH);
+      const category = await this.category(tx, labelId(id));
+      const [detail] = await this.groupedLabels(tx, [category]);
+      await assertAdminLegacyProductReadDeadline(tx, actor);
+      return detail;
+    });
+  }
+
   async categoryList(query: URLSearchParams,actor: AdminProductLabelActor) {
     const filter = parseProductLabelQuery(query,true);
     return this.transaction(actor,false,false,async tx => {
@@ -109,10 +130,7 @@ export class AdminProductLabelService {
           AND (l.label_name LIKE ${filter.pattern} OR l.id::text LIKE ${filter.pattern})))` : categoryScope;
       const [total] = await tx.execute(sql`SELECT count(*)::integer AS count FROM ${legacyCategory} WHERE ${where}`) as unknown as Array<{count:number}>;
       const rows = await tx.select().from(legacyCategory).where(where).orderBy(sql`sort DESC,id DESC`).limit(filter.limit).offset(filter.offset);
-      const labels = rows.length ? bound(await tx.select().from(storeProductLabel).where(and(scope,inArray(storeProductLabel.labelCate,rows.map(row=>row.id))))
-        .orderBy(sql`sort DESC,id DESC`).limit(MAX_CATALOG_ROWS+1)) : [];
-      const formatted = await this.dto(tx,labels);
-      return { count: total.count,list: rows.map(row=>({ ...categoryDto(row),product_label: formatted.filter(label=>label.label_cate===row.id) })) };
+      return { count: total.count, list: await this.groupedLabels(tx, rows) };
     });
   }
   async list(query: URLSearchParams,actor: AdminProductLabelActor) {

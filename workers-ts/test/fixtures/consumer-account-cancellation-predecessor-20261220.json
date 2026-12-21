@@ -1,0 +1,82 @@
+{
+  "schema": "consumer-account-cancellation-predecessor/v1",
+  "predecessorCommit": "e96ddc1303cecf67dd5a6684287754784a36b783",
+  "predecessorTree": "143907cf0ec6c5b726002069a4d580c942a28567",
+  "sources": [
+    {
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "current": {
+        "bytes": 202224,
+        "sha256": "64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd",
+        "gitBlobSha1": "31a90420af03cd11b91ad89937f8da77d9b4f6ab"
+      },
+      "predecessor": {
+        "bytes": 201883,
+        "sha256": "01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad",
+        "gitBlobSha1": "a1b9fb5e82dbe951d7766b142de57ddc0a2b36b0"
+      },
+      "inverseEdits": [
+        {
+          "offset": 201883,
+          "afterBase64": "aW1wb3J0ICogYXMgQWNjb3VudENhbmNlbGxhdGlvbiBmcm9tICdAL2NvbnRyb2xsZXJzL2FwaS92MS9BY2NvdW50Q2FuY2VsbGF0aW9uQ29udHJvbGxlcic7CnYxUm91dGVzLnBvc3QoJy9jYW5jZWwvdXNlci9wcmVwYXJlJywgQWNjb3VudENhbmNlbGxhdGlvbi5wcml2YXRlUmVzcG9uc2UsIGF1dGhNaWRkbGV3YXJlKHsgZm9yY2U6IHRydWUsIHJlYWRPbmx5OiB0cnVlIH0pLCBBY2NvdW50Q2FuY2VsbGF0aW9uLnByZXBhcmUpOwp2MVJvdXRlcy5nZXQoJy9jYW5jZWwvdXNlcicsIEFjY291bnRDYW5jZWxsYXRpb24ucHJpdmF0ZVJlc3BvbnNlLCBBY2NvdW50Q2FuY2VsbGF0aW9uLmNvbmZpcm0pOwo=",
+          "beforeBase64": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/user/settings.vue",
+      "current": {
+        "bytes": 5012,
+        "sha256": "d8b03eac8276c03de8d44af355363965a32ec2db9c2520625cca5cf105b5ccdd",
+        "gitBlobSha1": "e8805f9fb25a8d5ae9ffbc465e477917bd4dc5e8"
+      },
+      "predecessor": {
+        "bytes": 4842,
+        "sha256": "d4acc3561e0b08610b7b352ec6ab53fbf94e19b468a744ce9c33389c0cf5862e",
+        "gitBlobSha1": "684bd06481d59f3f81377e9e4cc130bbdff9d642"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2521,
+          "afterBase64": "ICAgICAgICA8QWNjb3VudENhbmNlbGxhdGlvbiB2LWlmPSJtb2RlID09PSAnc2lnbmVkJyAmJiAhbmF2aWdhdGluZyAmJiBsb2dvdXRQaGFzZSA9PT0gJ2lkbGUnIiAvPgo=",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 2924,
+          "afterBase64": "aW1wb3J0IEFjY291bnRDYW5jZWxsYXRpb24gZnJvbSAnQC9jb21wb25lbnRzL0FjY291bnRDYW5jZWxsYXRpb24udnVlJzsK",
+          "beforeBase64": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/account-settings-runtime.test.cjs",
+      "current": {
+        "bytes": 51610,
+        "sha256": "7eb45bba7a4a4a0e17dbb572f1cffe60d7d00afdea134c33e70021a8cbb7368c",
+        "gitBlobSha1": "96948c11094270818c31b3ca0d8da275a6bac89a"
+      },
+      "predecessor": {
+        "bytes": 50745,
+        "sha256": "7043c002aaa1361de2dfb9df583f115921e3bf03a6733583ee0bd31fcec2b01c",
+        "gitBlobSha1": "751d9883310ebc4399ce0bde3ba9bf2815fa56f3"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2667,
+          "afterBase64": "IGlzQ3VzdG9tRWxlbWVudDp0YWc9PlsndmlldycsJ3RleHQnLCdpbWFnZScsJ3BpY2tlcicsJ2lucHV0JywnY2hlY2tib3gnLCdjaGVja2JveC1ncm91cCcsJ3Njcm9sbC12aWV3Jywnc3dpcGVyJywnc3dpcGVyLWl0ZW0nLCduYXZpZ2F0b3InLCd2aWRlbyddLmluY2x1ZGVzKHRhZyl9KS5jb2RlKSh2dWUpOwo=",
+          "beforeBase64": "IGlzQ3VzdG9tRWxlbWVudDp0YWc9PlsndmlldycsJ3RleHQnLCdpbWFnZScsJ3BpY2tlcicsJ2lucHV0Jywnc2Nyb2xsLXZpZXcnLCdzd2lwZXInLCdzd2lwZXItaXRlbScsJ25hdmlnYXRvcicsJ3ZpZGVvJ10uaW5jbHVkZXModGFnKX0pLmNvZGUpKHZ1ZSk7Cg=="
+        },
+        {
+          "offset": 8162,
+          "afterBase64": "IGlmKCFjZW50ZXIpewogICBjb25zdCBwcml2YWN5PXBhdGguam9pbihyb290LCdzcmMvY29tcG9uZW50cy9BY2NvdW50Q2FuY2VsbGF0aW9uLnZ1ZScpOwogICByLmxvYWQocHJpdmFjeSkuZGVmYXVsdC5yZW5kZXI9Y29tcGlsZShwcml2YWN5KTsKIH0K",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 25102,
+          "afterBase64": "fSk7CnRlc3QoJ3ByaXZhY3kgcmVxdWlyZXMgYSBkZWxpYmVyYXRlIGFjdGlvbiwgbmV2ZXIgdmVyaWZpZXMgb24gb3BlbiwgYW5kIGRpc2NhcmRzIHRoZSBmb3JtIG9uIHNlc3Npb24gcmVwbGFjZW1lbnQnLGFzeW5jKCk9PnsKIGNvbnN0IHI9bW91bnQoKTsKIHRyeXsKICAgYXdhaXQgci5zdGFydCgpOwogICBjb25zdCBlbnRyeT1jc3MociwnY2FuY2VsbGF0aW9uJylbMF07CiAgIGFzc2VydC5lcXVhbCh0ZXh0KGVudHJ5KSwn6LSm5Y+35LiO6ZqQ56eBJyk7CiAgIHRhcChub2RlcyhlbnRyeSxuPT5uLnRhZz09PSdidXR0b24nKVswXSk7YXdhaXQgdGljaygpOwogICBhc3NlcnQubWF0Y2godGV4dChyLnRyZWUpLC/msLjkuYXms6jplIDlvZPliY3otKblj7cvdSk7CiAgIGFzc2VydC5lcXVhbChub2RlcyhlbnRyeSxuPT5uLnRhZz09PSdpbnB1dCcpLmxlbmd0aCwxKTsKICAgYXNzZXJ0LmRlZXBFcXVhbChyLmxvZ291dElPLFtdKTthc3NlcnQuZGVlcEVxdWFsKHIud3JpdGVzLFtdKTsKICAgci5hdXRoLnNldExvZ2luKCdyZXBsYWNlbWVudCcsMTIpO2F3YWl0IHRpY2soKTsKICAgYXNzZXJ0LmVxdWFsKHRleHQoY3NzKHIsJ2NhbmNlbGxhdGlvbicpWzBdKSwn6LSm5Y+35LiO6ZqQ56eBJyk7CiAgIGFzc2VydC5kb2VzTm90TWF0Y2godGV4dChyLnRyZWUpLC/ms6jplIAvdSk7CiB9ZmluYWxseXtyLmZpbmlzaCgpO30K",
+          "beforeBase64": ""
+        }
+      ]
+    }
+  ]
+}

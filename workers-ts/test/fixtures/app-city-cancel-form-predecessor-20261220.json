@@ -1,0 +1,32 @@
+[
+  {
+    "index": 3328,
+    "chunkStart": 3328,
+    "chunkEntriesSha256": "310d7e13e7fd2606592ac418e213c1f8864fa0eaea149bd7d28971c3798ea041",
+    "predecessorCommit": "c600fb7d1f7cd0e4a54937f274cfa9dfd36d9067",
+    "predecessorTree": "2441c9d3246b95a0c4dae41670d1bc9f2305316b",
+    "checkpoint": {
+      "bytes": 37341,
+      "sha256": "4891b20025b0c593d58ad4beacee67134b007669d12990925979f01eee0c15fb",
+      "gitBlobSha1": "b1d32276a73116d2ed457a878251fd18902b82f6"
+    },
+    "file": "workers-ts/src/services/customer-work/CustomerCityDeliveryService.ts",
+    "current": {
+      "bytes": 37341,
+      "sha256": "4891b20025b0c593d58ad4beacee67134b007669d12990925979f01eee0c15fb",
+      "gitBlobSha1": "b1d32276a73116d2ed457a878251fd18902b82f6"
+    },
+    "predecessor": {
+      "bytes": 35546,
+      "sha256": "bbc9d4891633c4fe5675b8bbd16786183312ce39b00fa9220761a41816e08ceb",
+      "gitBlobSha1": "358c892c42145d07672e128fb3a35a70b1c6ee4d"
+    },
+    "inverseEdits": [
+      {
+        "offset": 20837,
+        "afterBytes": 1795,
+        "beforeUtf8": ""
+      }
+    ]
+  }
+]

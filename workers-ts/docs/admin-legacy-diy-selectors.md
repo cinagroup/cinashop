@@ -43,3 +43,9 @@
 - 组件限[编辑器创建的完整结构](../../view/admin-ts/src/utils/diyPresentationEditor.ts#L33)中的 titles、blankPage、guide。按[实际属性控件](../../view/admin-ts/src/components/content/DiyPresentationEditor.vue#L107)检查标题、更多文字、线条、对齐、颜色、边距及圆角。链接限空串。按原样保留经验证的非负尺寸数字或十进制字符串，以及组件 JSON 排版。
 - 本入口对 value 设 2,000,000 字节和 256 块上限。损坏的颜色、未知组件和字段、重复键或时间标识、富文本、视频和未核实的链接整页拒绝，返回 409。不能通过忽略未知组件提供可覆盖原内容的残缺详情。
 - [隔离联测](../test/admin-legacy-diy-draft-http.test.ts)编译现有管理端组件和页面设置代码，生成草稿，核对旧入口、现代背景色补丁和既有改名回执。测试还覆盖身份撤回、复制数字菜单、保留字段、跨域拒绝和读前读后库表一致。现行页面仍走原编辑器。没有接通旧整页保存、发布、删除或恢复。
+
+## 第八十批推荐商品选品
+
+[签入的后台路由](../audit/bargain-records-source-binding-20261027.json#L5)第 554 行将 `GET /adminapi/diy/groom_list/:type` 标为“获取推荐不同类型商品”。[前台入口](../src/controllers/api/v1/ProductController.ts#L251)、[推荐映射](../src/services/product/PublicCatalogService.ts#L539)和[实际筛选](../src/services/product/StoreProductService.ts)确定 1 至 5 依次为精品、热卖、新品、优惠、会员。旧客户端只有注释，未取得历史响应。该路径供装修选品，复用上文的选品权限和分页、筛选、选择结果及图片检查，保持现有编辑器和前台入口不变。
+
+[后台选品](../src/services/admin/AdminLegacyDiySelector.ts)先把推荐标志与已上架、审核通过、未删、无其他主体的平台商品根记录及可选分类取交集，再按名称或编号过滤，统计后按排序值和 ID 倒序分页。只按 `is_vip` 选会员推荐，`is_vip_product` 单独提示资格限制。价格仅为商品目录价，不代入具体用户计算权益，不读取横幅或公布内部素材。类型必须为 1 至 5 的单个数字，不能退回全部商品。[合成回归](../test/admin-legacy-diy-selector-http.test.ts)覆盖五种标志、跨分类筛选、分页、非平台商品、失效图片、角色与额外参数。

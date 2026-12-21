@@ -12,13 +12,14 @@ import { financeMemoryPostgres } from './financePostgres';
 
 /** Callers mock only createAdminDatabaseSession. Keep both real mounts, JWT, roles and SQL. */
 export async function adminLegacyHttp(tables: PgTable[], roles: string[], appKey: string = crypto.randomUUID(),
-  options: { syntheticCityCipher?: boolean; syntheticWaybill?: boolean; configDelete?: (key: string) => Promise<void> } = {}) {
+  options: { syntheticShareOrigin?: boolean; syntheticCityCipher?: boolean; syntheticWaybill?: boolean; configDelete?: (key: string) => Promise<void> } = {}) {
   const fixture = await financeMemoryPostgres([...new Set([systemAdmin, systemMenus, systemRole, ...tables])], { namespace: 'public' });
   expect(fixture.isMemory).toBe(true);
   const { db } = fixture;
   const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
   const env = { APP_KEY: appKey, UPSTASH_REDIS_URL: '', UPSTASH_REDIS_TOKEN: '' } as Env;
   if (options.configDelete) env.CONFIG_KV = { delete: options.configDelete } as Env['CONFIG_KV'];
+  if (options.syntheticShareOrigin) env.PUBLIC_H5_ORIGIN = 'https://shop.example.test';
   if (options.syntheticCityCipher) env.CITY_DELIVERY_CONFIG_KEY = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
   if (options.syntheticWaybill) {
     env.CRMEB_ONEPASS_ACCESS_KEY = 'synthetic-' + crypto.randomUUID();
@@ -39,7 +40,7 @@ export async function adminLegacyHttp(tables: PgTable[], roles: string[], appKey
   app.route('/api', apiRoutes);
   app.route('/adminapi', adminapiRoutes);
   app.onError(errorHandler);
-  function request(path: string, role: string | null, method = 'GET', body?: string, extra?: Record<string, string>) {
+  function request(path: string, role: string | null, method = 'GET', body?: string | Uint8Array<ArrayBuffer>, extra?: Record<string, string>) {
     const headers = new Headers(extra);
     if (role !== null) {
       if (!tokens.has(role)) throw Error('No fixture for ' + role);
@@ -48,5 +49,5 @@ export async function adminLegacyHttp(tables: PgTable[], roles: string[], appKey
     if (body !== undefined && !headers.has('content-type')) headers.set('content-type', 'application/json');
     return app.request(path, { headers, method, body }, env);
   }
-  return { ...fixture, request, session: { container, close } };
+  return { ...fixture, request, env, session: { container, close } };
 }

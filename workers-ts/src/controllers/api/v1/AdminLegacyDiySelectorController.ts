@@ -17,6 +17,14 @@ export const categories = selector('categories');
 export const products = selector('products');
 export const byCategory = selector('byCategory');
 
+export async function recommendations(c: C) {
+  const type = c.req.param('type');
+  if (!type || !/^[1-5]$/u.test(type) || ['x-store-id', 'x-supplier-id', 'x-merchant-id', 'x-tenant-id']
+    .some(key => c.req.raw.headers.has(key))) throw new ValidateException('推荐类型或主体无效');
+  return jsonOk(c, await diyTargets(c.get('container'), actor(c), c.env.APP_KEY,
+    'products', new URL(c.req.url).searchParams, type));
+}
+
 export async function pages(c: C) {
   const rows = await diyPages(c.get('container'), actor(c), new URL(c.req.url).searchParams);
   return jsonOk(c, rows.map(row => {

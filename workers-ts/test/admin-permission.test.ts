@@ -358,7 +358,12 @@ describe("admin permission catalog", () => {
       }
       expect(requiredAdminPermission("POST", "/adminapi/supplier/apply/verify/4")).toBe("supplier_application.manage");
       expect(requiredAdminPermission("POST", "/adminapi/agent/set_agent_agreement/2")).toBe("agent_agreement.manage");
-      expect(requiredAdminPermission("GET", "/adminapi/supplier/supplier/login/4")).toBeNull();
+      expect(requiredAdminPermission("GET", "/adminapi/supplier/supplier/login/4")).toBe("supplier_login.manage");
+      expect(requiredAdminPermission("GET", "/api/admin/supplier/supplier/login/4")).toBeNull();
+      for (const prefix of ["/adminapi", "/api/admin"]) {
+        expect(requiredAdminPermission("POST", `${prefix}/supplier/supplier/login/4`)).toBeNull();
+        expect(requiredAdminPermission("GET", `${prefix}/supplier/supplier/login/04`)).toBeNull();
+      }
     } finally { await fixture.close(); }
   });
 

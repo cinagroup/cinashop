@@ -147,3 +147,21 @@ it('rolls back persisted rows when the audit receipt cannot be stored', async ()
   } finally { await f.exec('ALTER TABLE system_log DROP CONSTRAINT block_order_images'); }
   expect((await call('', 'POST', input)).status).toBe(200);
 });
+
+it('rejects an edit form if its original status is no longer selectable', async () => {
+  const narrowed = [{ ...fields[0], param: '0=>待付款' }, fields[1]];
+  await f.db.update(systemGroup).set({ fields: JSON.stringify(narrowed) }).where(eq(systemGroup.id, 11));
+  try { expect((await call('/101/edit?gid=11')).status).toBe(409); }
+  finally { await f.db.update(systemGroup).set({ fields: JSON.stringify(fields) }).where(eq(systemGroup.id, 11)); }
+});
+
+it('rolls back a journal trigger changing the creation time of the picture being enabled', async () => {
+  const input = intent(await form(101)), before = await state();
+  await f.exec(`CREATE FUNCTION alter_picture_date() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN UPDATE system_group_data SET add_time=add_time+1 WHERE id=101; RETURN NEW; END $$;
+    CREATE TRIGGER alter_picture_date AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION alter_picture_date()`);
+  try {
+    expect((await call('/set_status/101/1', 'PUT', input)).status).toBe(409);
+    expect(await state()).toEqual(before);
+  } finally { await f.exec('DROP TRIGGER alter_picture_date ON system_log; DROP FUNCTION alter_picture_date()'); }
+});

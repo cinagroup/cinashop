@@ -17,7 +17,7 @@ function display(column: typeof card.title | typeof card.brandName) {
 
 // wechatCardListApi has no paging or ID argument. Return the complete bounded
 // configuration set. Only a singleton can also be identified as the detail.
-export function readLegacyMemberCards(container: Container, actor: AdminAuthorityActor) {
+export function readLegacyMemberCards(container: Container, actor: AdminAuthorityActor, hasLegacyChannel: boolean) {
   assertAdminAuthoritySession(actor);
   return adminReadSnapshot(container, async ({ db }) => {
     const live = await loadAdminAuthorityReadActor(db, actor, 'wechat_member_card.view');
@@ -39,7 +39,8 @@ export function readLegacyMemberCards(container: Container, actor: AdminAuthorit
       throw new ValidateException('会员卡历史数据异常，请先核对');
     await assertAdminLegacyProductReadDeadline(db, actor);
     return { list, count: list.length, info: list.length === 1 ? list[0] : null,
-      catalog_authority: 'postgresql_imported_history', remote_write_authority: 'not_migrated_requires_idempotent_outbox',
+      catalog_authority: hasLegacyChannel ? 'postgresql' : 'postgresql_imported_history',
+      remote_write_authority: hasLegacyChannel ? 'legacy_channel_requires_verification' : 'not_migrated_requires_idempotent_outbox',
       callback_authority: 'disabled', pii_display: 'masked' };
   }).catch(adminAuthorityWriteError);
 }

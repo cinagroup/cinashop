@@ -72,7 +72,7 @@ async function snapshot(db: DbClient, gid: number) {
   const statusType = fields.find(item => item.title === 'order_status')?.type;
   if (!statusType || !['select', 'radio'].includes(statusType) || !fields.some(item => item.title === 'pic' && item.type === 'upload')
     || !labels.size || labels.size > 100 || [...labels.keys()].some(code => String(Number(code)) !== code)) throw conflict();
-  const rows = await db.select({ id: systemGroupData.id, sort: systemGroupData.sort, status: systemGroupData.status,
+  const rows = await db.select({ id: systemGroupData.id, sort: systemGroupData.sort, addTime: systemGroupData.addTime, status: systemGroupData.status,
     version: sql<string>`xmin::text`, value: sql<string | null>`case when octet_length(${systemGroupData.value}) <= 16384 then ${systemGroupData.value} end`,
   }).from(systemGroupData).where(eq(systemGroupData.gid, gid)).orderBy(systemGroupData.id).limit(101);
   if (rows.length > 100 || rows.some(row => row.id < 1 || !row.value || ![0, 1].includes(row.status))) throw conflict();
@@ -100,7 +100,7 @@ export class AdminOrderImages {
       const item = row && unpack(row.value);
       const used = new Set(state.rows.filter(entry => entry.id !== id).map(entry => unpack(entry.value).code));
       const options = [...state.labels].filter(([code]) => !used.has(code)).map(([value, label]) => ({ value, label }));
-      if (!id && !options.length) throw conflict();
+      if (!options.length || (item && !options.some(option => option.value === item.code))) throw conflict();
       if (item) await verifyPicture(db, item.pic, false);
       const revision = this.revision(id, state), request_id = crypto.randomUUID();
       await assertAdminLegacyProductReadDeadline(db, this.actor);
@@ -149,6 +149,7 @@ export class AdminOrderImages {
       if (this.revision(id, before) !== body.revision) throw conflict();
       const where = and(eq(systemGroupData.id, id), eq(systemGroupData.gid, gid));
       const returning = { id: systemGroupData.id };
+      const addTime = row?.addTime ?? Math.floor(Date.now() / 1000);
       let changed: { id: number }[], value = row?.value;
       if (draft) {
         if (!before.labels.has(draft.code)) throw invalid();
@@ -163,7 +164,7 @@ export class AdminOrderImages {
         value = JSON.stringify(record);
         const values = { value, status: status!, sort: draft.sort };
         changed = row ? await db.update(systemGroupData).set(values).where(where).returning(returning)
-          : await db.insert(systemGroupData).values({ ...values, gid, addTime: Math.floor(Date.now() / 1000) }).returning(returning);
+          : await db.insert(systemGroupData).values({ ...values, gid, addTime }).returning(returning);
       } else if (operation === 'status') {
         if (status === 1) {
           const current = unpack(row!.value);
@@ -180,7 +181,8 @@ export class AdminOrderImages {
       const after = await snapshot(db, gid), result = after.rows.find(entry => entry.id === saved);
       if (JSON.stringify(after.group) !== JSON.stringify(before.group)
         || JSON.stringify(after.rows.filter(entry => entry.id !== saved)) !== JSON.stringify(before.rows.filter(entry => entry.id !== id))
-        || (operation === 'delete' ? !!result : !result || result.value !== value || result.status !== status || result.sort !== (draft?.sort ?? row?.sort))) throw conflict();
+        || (operation === 'delete' ? !!result : !result || result.addTime !== addTime || result.value !== value || result.status !== status || result.sort !== (draft?.sort ?? row?.sort))) throw conflict();
+      if (result?.status === 1) await verifyPicture(db, unpack(result.value).pic, false);
       authorize(await loadAdminAuthorityLiveActor(db, this.actor, grant));
       await assertAdminLegacyProductReadDeadline(db, this.actor);
       return { id: saved, request_id: requestId, replayed: false };

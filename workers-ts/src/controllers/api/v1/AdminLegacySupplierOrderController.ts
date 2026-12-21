@@ -1,6 +1,8 @@
 import type { Context } from 'hono';
 import type { AppVariables, Env } from '@/env';
 import { AdminLegacySupplierOrderService } from '@/services/admin/AdminLegacySupplierOrderService';
+import { receiptPreview } from './AdminLegacyOrderReceiptController';
+import { deletionPreview } from './AdminLegacyOrderDeletionController';
 import { jsonOk } from '@/utils/json';
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
@@ -17,6 +19,8 @@ export async function list(c: C) {
   return jsonOk(c, await service(c).list(new URL(c.req.url).searchParams));
 }
 export async function info(c: C) {
+  if (c.req.query('action') === 'take') return receiptPreview(c, 'supplier');
+  if (c.req.query('action') === 'delete') return deletionPreview(c, 'supplier');
   return jsonOk(c, await service(c).info(c.req.param('id'), new URL(c.req.url).searchParams));
 }
 export async function status(c: C) {

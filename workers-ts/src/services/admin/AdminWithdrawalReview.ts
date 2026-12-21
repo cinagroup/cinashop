@@ -1,3 +1,4 @@
+import { withdrawalReviewCheck } from './WithdrawalReviewVersion';
 import { eq } from 'drizzle-orm';
 import { createContainerFromDb, type Container } from '@/lib/di';
 import { systemLog, userExtract } from '@/models/schema';
@@ -8,9 +9,9 @@ import { withAdminAuthorityWriteTx, type AdminAuthorityActor } from './AdminAuth
 /** The route selects the outcome. An optional status from the Admin form
  * can only confirm it. No payee, amount, actor or payout channel is writable. */
 export async function reviewAdminWithdrawal(container: Container, actor: AdminAuthorityActor, id: number,
-  status: 1 | -1, body: Record<string, unknown>) {
+  status: 1 | -1, body: Record<string, unknown>, key: string) {
   const refused = status === -1;
-  if (Object.keys(body).some(key => key !== 'status' && !(refused && key === 'fail_msg'))
+  if (Object.keys(body).some(key => key !== 'status' && key !== 'reviewVersion' && !(refused && key === 'fail_msg'))
     || ('status' in body && (refused ? body.status !== 2 && body.status !== -1 : body.status !== 1))) {
     throw new ValidateException('提现审核参数与操作不一致');
   }
@@ -21,7 +22,8 @@ export async function reviewAdminWithdrawal(container: Container, actor: AdminAu
   return withAdminAuthorityWriteTx(container, actor, 'extract.manage', async (tx, live) => {
     // The existing review's locks, ledger entries and outbox run in a savepoint
     // on this same Admin transaction. A failed audit rolls everything back.
-    const decision = await new UserWithdrawalService(createContainerFromDb(tx)).review(id, status, message);
+    const decision = await new UserWithdrawalService(createContainerFromDb(tx)).review(id, status, message,
+      withdrawalReviewCheck(key, actor, body.reviewVersion));
     if (decision.replayed) {
       if (refused) {
         const [prior] = await tx.select({ reason: userExtract.failMsg }).from(userExtract).where(eq(userExtract.id, id));

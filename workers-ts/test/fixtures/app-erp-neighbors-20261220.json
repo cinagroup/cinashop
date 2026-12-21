@@ -1,0 +1,357 @@
+[
+  {
+    "index": 3369,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 890,
+      "sha256": "b19f1f1e866af513078c7aad8eac5b373286813780bce04a80ff13a9df9649c5",
+      "gitBlobSha1": "79a1067da801621841e51b82a1b46f97d0238d88"
+    },
+    "file": "workers-ts/src/services/division/DivisionStaffInvitePolicy.ts",
+    "current": {
+      "bytes": 890,
+      "sha256": "b19f1f1e866af513078c7aad8eac5b373286813780bce04a80ff13a9df9649c5",
+      "gitBlobSha1": "79a1067da801621841e51b82a1b46f97d0238d88"
+    },
+    "predecessor": {
+      "bytes": 1374,
+      "sha256": "cdfe756ae02d5ee138ea089a79b3f903d7d684b1a30138475916ea24b9e8a462",
+      "gitBlobSha1": "ce13322651b22b0d0685454c99159c07895b32e0"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 0,
+        "beforeUtf8": "import { and, eq, inArray } from 'drizzle-orm';\n"
+      },
+      {
+        "offset": 42,
+        "afterBytes": 144,
+        "beforeUtf8": "import { systemConfig } from '@/models/schema';\nimport { normalizeConfigScalar } from '@/utils/config';\n"
+      },
+      {
+        "offset": 448,
+        "afterBytes": 235,
+        "beforeUtf8": "export async function readDivisionStaffWechatCredentials(db: DbClient): Promise<{ appId: string; secret: string }> {\n  const rows = await db.select({ name: systemConfig.menuName, value: systemConfig.value }).from(systemConfig)\n    .where(and(eq(systemConfig.isStore, 0), inArray(systemConfig.menuName, ['routine_appId', 'routine_appsecret'])));\n  if (rows.length !== 2 || new Set(rows.map(row => row.name)).size !== 2) throw new ServiceUnavailableException('员工邀请小程序配置未完成');\n  const appId = normalizeConfigScalar(rows.find(row => row.name === 'routine_appId')?.value).trim();\n  const secret = normalizeConfigScalar(rows.find(row => row.name === 'routine_appsecret')?.value).trim();\n"
+      },
+      {
+        "offset": 866,
+        "afterBytes": 22,
+        "beforeUtf8": "  return { appId, secret };\n"
+      }
+    ]
+  },
+  {
+    "index": 3370,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 11442,
+      "sha256": "88bf20512e06e75c13827e5c1dcb2aba74d586973a9490bfabe2add43ca1ef3b",
+      "gitBlobSha1": "c940ed1b07380722431e2a90b698bd0497e63382"
+    },
+    "file": "workers-ts/src/services/division/DivisionStaffInviteService.ts",
+    "current": {
+      "bytes": 11442,
+      "sha256": "88bf20512e06e75c13827e5c1dcb2aba74d586973a9490bfabe2add43ca1ef3b",
+      "gitBlobSha1": "c940ed1b07380722431e2a90b698bd0497e63382"
+    },
+    "predecessor": {
+      "bytes": 11435,
+      "sha256": "d3cf57ea9a7ee82891ce110970ab0012aa94260b861ffc9bfb2afbf1d1d93db1",
+      "gitBlobSha1": "38c8fa1699070e156090fb79512569205f4c8962"
+    },
+    "inverseEdits": [
+      {
+        "offset": 3950,
+        "afterBytes": 200,
+        "beforeUtf8": "      const credentials = await readDivisionStaffWechatCredentials(tx);\n      const revision = await hash([uid, rows[0].id, DIVISION_STAFF_INVITE_PAGE, credentials.appId, await hash(credentials.secret),\n"
+      },
+      {
+        "offset": 5220,
+        "afterBytes": 62,
+        "beforeUtf8": "      await readDivisionStaffWechatCredentials(tx);\n"
+      }
+    ]
+  },
+  {
+    "index": 3378,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 9422,
+      "sha256": "06e022b6d28c8335ffefc8cef9c53583e81b3b6b0358997bfbd1c5fa307b0872",
+      "gitBlobSha1": "66d5ef51647ca43cfd3fb2b50c0d4e57099e284b"
+    },
+    "file": "workers-ts/src/services/erp/ErpProviderFacts.ts",
+    "current": {
+      "bytes": 9422,
+      "sha256": "06e022b6d28c8335ffefc8cef9c53583e81b3b6b0358997bfbd1c5fa307b0872",
+      "gitBlobSha1": "66d5ef51647ca43cfd3fb2b50c0d4e57099e284b"
+    },
+    "predecessor": {
+      "bytes": 6853,
+      "sha256": "b8f525f6f1bd9895dda0f1d5f985a70a955d8e87dfa10b2c4abccae99b125843",
+      "gitBlobSha1": "bdddc4addb7399e252543f470348e86e5d8fd08a"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 65,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5572,
+        "afterBytes": 978,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 6955,
+        "afterBytes": 170,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7547,
+        "afterBytes": 306,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8008,
+        "afterBytes": 555,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8602,
+        "afterBytes": 57,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8898,
+        "afterBytes": 271,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9217,
+        "afterBytes": 167,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3381,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 4090,
+      "sha256": "004ddadb4928b2e28706fb0d2911a5c7d0a484f33092d9d14c53d308fc525f46",
+      "gitBlobSha1": "bf2792c5ffc8614be8113db8480db41339908f79"
+    },
+    "file": "workers-ts/src/services/erp/ErpService.ts",
+    "current": {
+      "bytes": 4090,
+      "sha256": "004ddadb4928b2e28706fb0d2911a5c7d0a484f33092d9d14c53d308fc525f46",
+      "gitBlobSha1": "bf2792c5ffc8614be8113db8480db41339908f79"
+    },
+    "predecessor": {
+      "bytes": 3212,
+      "sha256": "7a94ec2f7753729fccee606085ad9cf049c4169a62408c5278c4389a0469d174",
+      "gitBlobSha1": "103afd73e15fa85f9cc62fe46776aa2d05d9e5f8"
+    },
+    "inverseEdits": [
+      {
+        "offset": 77,
+        "afterBytes": 205,
+        "beforeUtf8": "import { BadRequestException } from '@/utils/errors';\n"
+      },
+      {
+        "offset": 637,
+        "afterBytes": 56,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 1160,
+        "afterBytes": 665,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3544,
+        "afterBytes": 0,
+        "beforeUtf8": "    // Development boundary: no finance/delivery mutation until an exact current\n    // local order/refund mapping is admitted by its mature transactional writer.\n"
+      },
+      {
+        "offset": 3634,
+        "afterBytes": 169,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3386,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 17968,
+      "sha256": "e837576ba10b6331b771c3a8d1e814a402d5f8be20a7de0e8d0721866675a0ad",
+      "gitBlobSha1": "7b70211cd83c7ae13bed170ce953366a0fae657d"
+    },
+    "file": "workers-ts/src/services/kefu/KefuFulfillmentService.ts",
+    "current": {
+      "bytes": 17968,
+      "sha256": "e837576ba10b6331b771c3a8d1e814a402d5f8be20a7de0e8d0721866675a0ad",
+      "gitBlobSha1": "7b70211cd83c7ae13bed170ce953366a0fae657d"
+    },
+    "predecessor": {
+      "bytes": 16328,
+      "sha256": "d6d76448335f0a1e1e396f059276b5ceb77f34e62d81a95cdea1442404169005",
+      "gitBlobSha1": "ab1655beffc5be3316d6a576db2c1f8d716cdbb9"
+    },
+    "inverseEdits": [
+      {
+        "offset": 55,
+        "afterBytes": 53,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 420,
+        "afterBytes": 178,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2414,
+        "afterBytes": 20,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 12785,
+        "afterBytes": 43,
+        "beforeUtf8": "    return withTx(this.container, async (tx) => {\n"
+      },
+      {
+        "offset": 13564,
+        "afterBytes": 64,
+        "beforeUtf8": "          if (!pending.length) return [];\n"
+      },
+      {
+        "offset": 14305,
+        "afterBytes": 1433,
+        "beforeUtf8": "        .orderBy(asc(storeOrderCartInfo.id));\n      return rows.map((row) => cartProjection(row.cart));\n    });\n"
+      },
+      {
+        "offset": 17038,
+        "afterBytes": 110,
+        "beforeUtf8": "    const actor = this.actor(kefuIdValue, kefuUidValue);\n"
+      }
+    ]
+  },
+  {
+    "index": 3389,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 35232,
+      "sha256": "b02b5bc66d8f53643418fbd5d84bc344cb9185f48b52f6e8e799d19359a8e5a7",
+      "gitBlobSha1": "38cd804012d554607563104cb66679ed109d4d36"
+    },
+    "file": "workers-ts/src/services/kefu/KefuOrderService.ts",
+    "current": {
+      "bytes": 35232,
+      "sha256": "b02b5bc66d8f53643418fbd5d84bc344cb9185f48b52f6e8e799d19359a8e5a7",
+      "gitBlobSha1": "38cd804012d554607563104cb66679ed109d4d36"
+    },
+    "predecessor": {
+      "bytes": 31973,
+      "sha256": "c2619dad2d952fb2c438487c2eebed5f8739f4ce093991eb14396d501c280a25",
+      "gitBlobSha1": "73b62da317901a40b6c9407ce534ece73b285ff1"
+    },
+    "inverseEdits": [
+      {
+        "offset": 130,
+        "afterBytes": 138,
+        "beforeUtf8": "import type { Container } from \"@/lib/di\";\n"
+      },
+      {
+        "offset": 544,
+        "afterBytes": 158,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 18134,
+        "afterBytes": 1835,
+        "beforeUtf8": "  constructor(private readonly container: Container) {}\n"
+      },
+      {
+        "offset": 24825,
+        "afterBytes": 285,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 26199,
+        "afterBytes": 209,
+        "beforeUtf8": "    return rows.map((row) => orderProjection(row, carts.get(row.id) ?? [], refunds.get(row.id) ?? []));\n"
+      },
+      {
+        "offset": 27352,
+        "afterBytes": 199,
+        "beforeUtf8": "    return rows.map((row) => refundProjection(row, carts.get(row.storeOrderId) ?? [], true));\n"
+      },
+      {
+        "offset": 27664,
+        "afterBytes": 144,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 30271,
+        "afterBytes": 20,
+        "beforeUtf8": "    return {\n"
+      },
+      {
+        "offset": 30668,
+        "afterBytes": 73,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 30857,
+        "afterBytes": 150,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 32354,
+        "afterBytes": 20,
+        "beforeUtf8": "    return {\n"
+      },
+      {
+        "offset": 32782,
+        "afterBytes": 73,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 32929,
+        "afterBytes": 168,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 34811,
+        "afterBytes": 20,
+        "beforeUtf8": "    return {\n"
+      },
+      {
+        "offset": 35123,
+        "afterBytes": 103,
+        "beforeUtf8": ""
+      }
+    ]
+  }
+]

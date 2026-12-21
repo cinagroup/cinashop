@@ -40,7 +40,7 @@ beforeAll(async () => {
 });
 function login(permissions = ['recharge_order.view'], token = 'recharge-token-a', id = 20) {
   localStorage.setItem('admin_token', token);
-  localStorage.setItem('admin_session', JSON.stringify({ userInfo: { id, account: 'operator', level: 1, roles: '' },
+  localStorage.setItem('admin_session', JSON.stringify({ userInfo: { id, account: 'operator', level: 1, division_id: 0, roles: '' },
     menus: [], uniqueAuth: permissions }));
 }
 beforeEach(() => {
@@ -128,4 +128,44 @@ it('drops a late detail after account switch', async () => {
     expect(f.view.detail.value).toBeNull(); expect(f.view.list.value).toEqual([]);
     expect(f.calls.every(call => call.method === 'get')).toBe(true);
   } finally { f.close(); }
+});
+
+it('binds deletion to the selected unpaid order and only refreshes on its own receipt', async()=>{
+  const key='6fd46767-cfad-442b-a309-b718e371f10a';
+  const prompt=vi.fn().mockReturnValueOnce(key).mockReturnValueOnce('wrong');
+  Object.assign(browser,{prompt});
+  const unpaid=row({paid:0,pay_time:0,paid_type:'待付款',order_id:'czSingle41'});
+  const respond=(config:any)=>config.url===endpoint?envelope({list:[unpaid],count:1,page:1,limit:20}):undefined;
+  const viewer=await mount(['recharge_order.view','recharge_order.refund'],respond);
+  try {
+    await viewer.view.removeUnpaid(viewer.view.list.value[0]);
+    expect(prompt).not.toHaveBeenCalled();
+  } finally {viewer.close();}
+  let wrong=true;
+  const f=await mount(['recharge_order.view','recharge_order.delete'],config=>{
+    if(config.method==='delete') return envelope({id:wrong?40:41,deleted:true,replayed:true});
+    return respond(config);
+  });
+  try {
+    const selected=f.view.list.value[0];
+    await f.view.removeUnpaid(selected);
+    expect(f.calls).toHaveLength(2);
+    for (const invalid of [true,false]) {
+      wrong=invalid;
+      prompt.mockReturnValueOnce(key).mockReturnValueOnce('czSingle41');
+      await f.view.removeUnpaid(selected);
+      expect(f.view.deleteOK.value).toBe(!wrong);
+      expect(f.view.deleteNote.value).toContain(wrong?'无法确认':'原删除回执');
+    }
+    const requests=f.calls.filter(c=>c.method==='delete');
+    expect(requests).toHaveLength(2);
+    for (const request of requests) {
+      expect(request.url).toBe('/finance/recharge/41');
+      expect(request.headers['X-Admin-Confirmed']).toBe('recharge-delete:41:czSingle41:7:100.00:10.00:1790535600:weixin:'+key);
+      expect(request.headers['X-Recharge-Delete-Scope']).toBe('v1:admin:20');
+      expect(request.headers['Idempotency-Key']).toBe(key);
+      expect(request.data).toBeUndefined();
+    }
+    expect(f.calls).toHaveLength(6);
+  } finally {f.close();}
 });

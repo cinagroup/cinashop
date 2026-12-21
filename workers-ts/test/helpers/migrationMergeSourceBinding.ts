@@ -5,10 +5,13 @@
  * two later checkpoint changes to their original immutable author proofs.
  * No substring or hash fallback. */
 import {createHash} from 'node:crypto';
+import {adminStoreLocalFrozenEvidence,readCheckedLocalFrozenLog} from './adminStoreLocalFrozenEvidence';
 import {execFileSync as diskExecFileSync} from 'node:child_process';
 import {readUniCiHistoricalWorkflow as diskReadFileSync} from './uniCiWorkflowSourceBinding';
 import {isAdminAuthorInput,projectAdminAuthorInput,projectMigrationMergeInput} from './providerHistoricalInputs';
 import {projectAdminDecorativeOrderNoticeHistoricalInput} from './adminDecorativeOrderNoticeHistoricalInput';
+import {projectReviewedRouteTailReportSource} from './reviewedRouteTailReportSources';
+import {projectAdminLegacyOperationsPredecessor} from './adminProductShippingTemplateAdminAudit';
 import {relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(import.meta.dirname,'../../..');
@@ -40,9 +43,74 @@ export function projectAcceptedCheckpointSource(file:string,source:string):strin
 }
 function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
  return ((file:Parameters<typeof diskReadFileSync>[0],options?:Parameters<typeof diskReadFileSync>[1])=>{
+  // Only accepted byte reads of the exact 150 signed historical log paths.
+  // A present logical file always wins and must verify, including its real path.
+  if (accepted && options === undefined && typeof file === 'string' && file.endsWith('.log')) {
+    const member = adminStoreLocalFrozenEvidence.members.find(row => resolve(root,row.file) === file);
+    if (member) return readCheckedLocalFrozenLog(member.file,member.sha256);
+  }
   const value=diskReadFileSync(file,options);if(typeof file==='number')return value;
   const path=resolve(typeof file==='string'?file:'href'in file?fileURLToPath(file.href):new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(file));
   const name=relative(root,path).replace(/\\/g,'/');
+  // The accepted App and Admin profile reports pin the same October
+  // application mount. The merge did not itself edit this file.
+  if (((accepted || parent === 'main') && name === 'workers-ts/src/app.ts') ||
+      (parent === 'main' && name === 'view/admin-ts/src/api/order.ts')) {
+    if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])
+      throw Error('Application mount unexpectedly has a checkpoint inverse');
+    const previous = projectReviewedRouteTailReportSource(name, Buffer.from(value));
+    return typeof value === 'string' ? new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(previous) : previous;
+  }
+  // The main parent retained the user-filter page. The checkpoint parent
+  // already has its own merge inverse for that file.
+  // The original root predates the independent SMS provider callback.
+  if (parent === 'main' && (name === 'view/admin-ts/src/pages/user/UserList.vue' || name === 'workers-ts/src/routes/index.ts')) {
+    if (binding.parents.main.sources[name]) throw Error('User list or provider callback unexpectedly has a main merge inverse');
+    const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
+    const previous = projectAdminLegacyOperationsPredecessor(name, physical);
+    return typeof value === 'string' ? previous : Buffer.from(previous, 'utf8');
+  }
+  // First restore the exact pre-delivery sources. Only the membership page
+  // had an additional, independent change in the October checkpoint.
+  if (name === 'view/admin-ts/src/pages/user/PaidMembership.vue' ||
+      name === 'workers-ts/src/services/user/AdminPaidMembershipService.ts') {
+    const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
+    const previous = projectAdminLegacyOperationsPredecessor(name, physical);
+    const original = projectMigrationMergeSource(name, previous, parent);
+    const projected = accepted ? projectAcceptedCheckpointSource(name, original) : original;
+    return typeof value === 'string' ? projected : Buffer.from(projected, 'utf8');
+  }
+  // Both parents retained the same video and login clients. Validate the
+  // complete new files before restoring grant and login proof handling.
+  if (name === 'view/admin-ts/src/stores/auth.ts' ||
+      name === 'view/admin-ts/src/components/ProductVideoUploader.vue' ||
+      name === 'view/admin-ts/src/api/productVideoUpload.ts') {
+    if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])
+      throw Error('Login or video client unexpectedly has a merge inverse');
+    const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
+    const previous = projectAdminLegacyOperationsPredecessor(name, physical);
+    return typeof value === 'string' ? previous : Buffer.from(previous, 'utf8');
+  }
+  // Level quick edits and store-account protection extend October additions. Verify their
+  // physical images and reverse only the reviewed edits for author proofs.
+  if (accepted && (name === 'workers-ts/src/services/admin/AdminLevelAuthorService.ts'
+    || name === 'workers-ts/test/admin-level-author.test.ts'
+    || name === 'workers-ts/src/services/admin/AdminStaffAuthorService.ts'
+    // Verify the full usage/account UI, test transport and order dispatch
+    // separately before reading the original express-author snapshot.
+    || name === 'view/admin-ts/src/pages/express/ExpressList.vue'
+    || name === 'view/admin-ts/scripts/helpers/express-page-runtime.cjs'
+    || name === 'workers-ts/src/services/waybill/OrderWaybillJobService.ts'
+    || name === 'view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue'
+    || name === 'view/admin-ts/scripts/helpers/store-author-runtime.cjs'
+    // The supplier test now resolves only authenticated missing log origins.
+    || name === 'workers-ts/test/supplier-product-label-runtime-source-binding.test.ts')) {
+    if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])
+      throw Error('Author addition unexpectedly has a checkpoint inverse');
+    const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
+    const previous = projectAdminLegacyOperationsPredecessor(name, physical);
+    return typeof value === 'string' ? previous : Buffer.from(previous, 'utf8');
+  }
   // This unchanged checkpoint path must stop at the physical D293 inverse.
   // The separate main-parent provider history goes further to the App author
   // image; the accepted checkpoint's older App reader owns that later inverse.
@@ -59,6 +127,9 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   // successor inverse even when no October merge edit exists for that parent.
   const unchangedCheckpointSuccessor=parent==='checkpoint'&&(
     name==='workers-ts/src/dao/activity/ActivityDaos.ts'||
+    // PC base author owns the next inverse after the catalogue and merge
+    // changes. Its checkpoint parent had no edit of its own for this service.
+    (accepted && name==='workers-ts/src/services/product/StoreProductService.ts')||
     // The earlier catalogue metadata successor has its own pinned inverse; its
     // test was an accepted checkpoint addition, not an October merge edit.
     name==='workers-ts/test/diy-seckill-author-catalog.test.ts'||

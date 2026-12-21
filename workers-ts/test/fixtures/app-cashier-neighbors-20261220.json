@@ -1,0 +1,107 @@
+[
+  {
+    "index": 3176,
+    "chunkStart": 3168,
+    "chunkEntriesSha256": "7e3181682abbe25c31be831af23b5d876be4ce5820684eb2672b0dd6c8f0fb91",
+    "predecessorCommit": "80bf76982769315c81cc97c4ec7159fb6cbf0054",
+    "predecessorTree": "b1248f5f448360d2d4a6b435f82ef3c764d28604",
+    "checkpoint": {
+      "bytes": 6685,
+      "sha256": "46024b6b6eac321ef416afb6eb6c5abf60a4ebd7ff375b7ff90adafdcbb6d92c",
+      "gitBlobSha1": "73922f71468cec082faa3d6f7b43909334e433d0"
+    },
+    "file": "workers-ts/src/services/admin/AdminMobileOrderOperationService.ts",
+    "current": {
+      "bytes": 6685,
+      "sha256": "46024b6b6eac321ef416afb6eb6c5abf60a4ebd7ff375b7ff90adafdcbb6d92c",
+      "gitBlobSha1": "73922f71468cec082faa3d6f7b43909334e433d0"
+    },
+    "predecessor": {
+      "bytes": 14210,
+      "sha256": "841b945a09783405599d320c5005dd857772fb014323bd2bde0af5640fd8aa63",
+      "gitBlobSha1": "ca6b632f09626d7e460c5c62f4dd691510c26158"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 519,
+        "beforeUtf8": "import { and, asc, desc, eq, sql } from \"drizzle-orm\";\nimport { withTx, type Container } from \"@/lib/di\";\n"
+      },
+      {
+        "offset": 564,
+        "afterBytes": 0,
+        "beforeUtf8": "  storeOrderStatus,\n"
+      },
+      {
+        "offset": 612,
+        "afterBytes": 0,
+        "beforeUtf8": "import { lockOrderSettlement } from \"@/services/order/OrderBrokerageService\";\nimport { hasInitiatedAssistedProviderPayment } from \"@/services/payment/AssistedProviderPaymentClaim\";\n"
+      },
+      {
+        "offset": 621,
+        "afterBytes": 0,
+        "beforeUtf8": "  parseAdminOrderNumber,\n"
+      },
+      {
+        "offset": 776,
+        "afterBytes": 0,
+        "beforeUtf8": "const MAX_MONEY_CENTS = 999_999_999_999;\nconst MAX_CHANGE_PRICE_CENTS = 99_999_999;\nconst MAX_REMARK_LENGTH = 512;\n"
+      },
+      {
+        "offset": 1218,
+        "afterBytes": 0,
+        "beforeUtf8": "}\n\nfunction parseMoneyCents(value: unknown): number {\n  let normalized = \"\";\n  if (typeof value === \"number\") {\n    if (!Number.isFinite(value) || value < 0) throw new ValidateException(\"实际支付金额格式错误\");\n    const cents = Math.round(value * 100);\n    if (!Number.isSafeInteger(cents) || Math.abs(value * 100 - cents) > 1e-7) {\n      throw new ValidateException(\"实际支付金额最多保留两位小数\");\n    }\n    normalized = value.toFixed(2);\n  } else if (typeof value === \"string\") {\n    normalized = value.trim();\n  }\n  if (!/^\\d+(?:\\.\\d{1,2})?$/.test(normalized)) {\n    throw new ValidateException(\"实际支付金额格式错误\");\n  }\n  const [whole, fraction = \"\"] = normalized.split(\".\");\n  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, \"0\"));\n  if (!Number.isSafeInteger(cents) || cents > MAX_MONEY_CENTS) {\n    throw new ValidateException(\"实际支付金额超出允许范围\");\n  }\n  return cents;\n}\n\nfunction parseSignedMoneyCents(value: string): number {\n  const match = /^(-?)(\\d+)(?:\\.(\\d{1,2}))?$/.exec(value.trim());\n  if (!match) throw new ValidateException(\"历史改价数据异常，请先人工核对\");\n  const cents = Number(match[2]) * 100 + Number((match[3] ?? \"\").padEnd(2, \"0\"));\n  const signed = match[1] ? -cents : cents;\n  if (!Number.isSafeInteger(signed) || Math.abs(signed) > MAX_CHANGE_PRICE_CENTS) {\n    throw new ValidateException(\"历史改价数据异常，请先人工核对\");\n  }\n  return signed;\n}\n\nfunction centsToDecimal(cents: number): string {\n  if (!Number.isSafeInteger(cents) || cents < 0) throw new ValidateException(\"金额分值错误\");\n  return `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, \"0\")}`;\n}\n\nfunction signedCentsToDecimal(cents: number): string {\n  if (!Number.isSafeInteger(cents) || Math.abs(cents) > MAX_CHANGE_PRICE_CENTS) {\n    throw new ValidateException(\"改价差额超出允许范围\");\n  }\n  return cents < 0 ? `-${centsToDecimal(-cents)}` : centsToDecimal(cents);\n}\n\nexport interface AdminOrderPriceInput {\n  orderId: string;\n  priceCents: number;\n}\n\nexport function parseAdminOrderPriceInput(input: Record<string, unknown>): AdminOrderPriceInput {\n  if (input.price === undefined) throw new ValidateException(\"请填写实际支付金额\");\n  return {\n    orderId: parseAdminOrderNumber(input.order_id),\n    priceCents: parseMoneyCents(input.price),\n  };\n}\n\nexport function computeAdminOrderPrice(\n  currentPayPrice: string,\n  currentChangePrice: string,\n  nextPriceCents: number,\n) {\n  const currentPayCents = parseMoneyCents(currentPayPrice);\n  const originalPriceCents = currentPayCents + parseSignedMoneyCents(currentChangePrice);\n  if (!Number.isSafeInteger(originalPriceCents) || originalPriceCents < 0) {\n    throw new ValidateException(\"历史改价数据异常，请先人工核对\");\n  }\n  const payPrice = centsToDecimal(nextPriceCents);\n  const changePrice = signedCentsToDecimal(originalPriceCents - nextPriceCents);\n  return {\n    payPrice,\n    changePrice,\n    changed: payPrice !== currentPayPrice || changePrice !== currentChangePrice,\n  };\n}\n\nexport interface AdminOrderRemarkInput {\n  orderId: string;\n  remark: string;\n}\n\nexport function parseAdminOrderRemarkInput(input: Record<string, unknown>): AdminOrderRemarkInput {\n  const remark = typeof input.remark === \"string\" ? input.remark.trim() : \"\";\n  if (!remark) throw new ValidateException(\"请填写备注内容\");\n  if (remark.length > MAX_REMARK_LENGTH) {\n    throw new ValidateException(`备注不能超过${MAX_REMARK_LENGTH}个字符`);\n  }\n  return { orderId: parseAdminOrderNumber(input.order_id), remark };\n"
+      },
+      {
+        "offset": 3839,
+        "afterBytes": 155,
+        "beforeUtf8": "  async changePrice(adminId: number, body: Record<string, unknown>) {\n    if (!Number.isSafeInteger(adminId) || adminId <= 0) throw new ValidateException(\"管理员身份不存在\");\n    const input = parseAdminOrderPriceInput(body);\n    return withTx(this.container, async (tx) => {\n      await tx.execute(sql.raw(\"SET LOCAL lock_timeout = '2s'\"));\n      await tx.execute(sql.raw(\"SET LOCAL statement_timeout = '5s'\"));\n      const preliminary = await tx\n        .select({ id: storeOrder.id, pid: storeOrder.pid })\n        .from(storeOrder)\n        .where(and(\n          eq(storeOrder.orderId, input.orderId),\n          eq(storeOrder.isDel, 0),\n          eq(storeOrder.isSystemDel, 0),\n        ))\n        .orderBy(asc(storeOrder.id))\n        .limit(2);\n      if (preliminary.length !== 1) throw new NotFoundException(\"订单不存在或编号不唯一\");\n      const rootId = preliminary[0].pid > 0 ? preliminary[0].pid : preliminary[0].id;\n      await lockOrderSettlement(tx, rootId);\n      const rows = await tx\n        .select({\n          id: storeOrder.id,\n          orderId: storeOrder.orderId,\n          paid: storeOrder.paid,\n          payPrice: storeOrder.payPrice,\n          changePrice: storeOrder.changePrice,\n        })\n        .from(storeOrder)\n        .where(and(\n          eq(storeOrder.id, preliminary[0].id),\n          eq(storeOrder.isDel, 0),\n          eq(storeOrder.isSystemDel, 0),\n        ))\n        .limit(1)\n        .for(\"update\");\n      const order = rows[0];\n      if (!order) throw new NotFoundException(\"订单不存在\");\n      if (order.paid !== 0) throw new ValidateException(\"订单已支付\");\n      if (await hasInitiatedAssistedProviderPayment(tx, order.orderId)) {\n        throw new ValidateException(\"扫码支付已发起，改价前请先人工对账\");\n      }\n      const next = computeAdminOrderPrice(order.payPrice, order.changePrice, input.priceCents);\n      if (!next.changed) return { changed: false };\n      const updated = await tx\n        .update(storeOrder)\n        .set({ payPrice: next.payPrice, changePrice: next.changePrice })\n        .where(and(\n          eq(storeOrder.id, order.id),\n          eq(storeOrder.paid, 0),\n          eq(storeOrder.isDel, 0),\n          eq(storeOrder.isSystemDel, 0),\n        ))\n        .returning({ id: storeOrder.id });\n      if (!updated[0]) throw new ValidateException(\"订单已被处理，请刷新后重试\");\n      await tx.insert(storeOrderStatus).values({\n        oid: order.id,\n        changeType: \"admin_order_price\",\n        changeMessage: `管理员 ${adminId} 修改订单价格`,\n        changeTime: Math.floor(Date.now() / 1_000),\n      });\n      return { changed: true };\n    });\n"
+      },
+      {
+        "offset": 3999,
+        "afterBytes": 160,
+        "beforeUtf8": "  async updateRemark(adminId: number, body: Record<string, unknown>) {\n    if (!Number.isSafeInteger(adminId) || adminId <= 0) throw new ValidateException(\"管理员身份不存在\");\n    const input = parseAdminOrderRemarkInput(body);\n    return withTx(this.container, async (tx) => {\n      await tx.execute(sql.raw(\"SET LOCAL lock_timeout = '2s'\"));\n      await tx.execute(sql.raw(\"SET LOCAL statement_timeout = '5s'\"));\n      const rows = await tx\n        .select({ id: storeOrder.id, remark: storeOrder.remark })\n        .from(storeOrder)\n        .where(and(\n          eq(storeOrder.orderId, input.orderId),\n          eq(storeOrder.isDel, 0),\n          eq(storeOrder.isSystemDel, 0),\n        ))\n        .orderBy(asc(storeOrder.id))\n        .limit(2)\n        .for(\"update\");\n      if (rows.length !== 1) throw new NotFoundException(\"订单不存在或编号不唯一\");\n      if (rows[0].remark === input.remark) return { changed: false };\n      const updated = await tx\n        .update(storeOrder)\n        .set({ remark: input.remark })\n        .where(and(\n          eq(storeOrder.id, rows[0].id),\n          eq(storeOrder.isDel, 0),\n          eq(storeOrder.isSystemDel, 0),\n        ))\n        .returning({ id: storeOrder.id });\n      if (!updated[0]) throw new ValidateException(\"订单已被处理，请刷新后重试\");\n      await tx.insert(storeOrderStatus).values({\n        oid: rows[0].id,\n        changeType: \"admin_order_remark\",\n        changeMessage: `管理员 ${adminId} 更新订单备注`,\n        changeTime: Math.floor(Date.now() / 1_000),\n      });\n      return { changed: true };\n    });\n"
+      }
+    ]
+  },
+  {
+    "index": 3199,
+    "chunkStart": 3168,
+    "chunkEntriesSha256": "7e3181682abbe25c31be831af23b5d876be4ce5820684eb2672b0dd6c8f0fb91",
+    "predecessorCommit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+    "predecessorTree": "1d5591a680c513774299498902a6cf4422f84157",
+    "checkpoint": {
+      "bytes": 23178,
+      "sha256": "125bfe7d5c728ac343e42127d442dd781674f2209cc1ca2ae7141379e14f01d4",
+      "gitBlobSha1": "05ed031090865cae0b36a7307c3c4f4b1c0cbae7"
+    },
+    "file": "workers-ts/src/services/admin/AdminPcBaseService.ts",
+    "current": {
+      "bytes": 23178,
+      "sha256": "125bfe7d5c728ac343e42127d442dd781674f2209cc1ca2ae7141379e14f01d4",
+      "gitBlobSha1": "05ed031090865cae0b36a7307c3c4f4b1c0cbae7"
+    },
+    "predecessor": {
+      "bytes": 22927,
+      "sha256": "1c5c4c2163091a095eb93d61b5de54e259284c02da085e4dc6a965b59401e06c",
+      "gitBlobSha1": "355581c2a79de7c132f63184844f072f8fb1c5c0"
+    },
+    "inverseEdits": [
+      {
+        "offset": 437,
+        "afterBytes": 111,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 13237,
+        "afterBytes": 80,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 13777,
+        "afterBytes": 167,
+        "beforeUtf8": "      AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_trigger WHERE tgrelid=c.oid AND NOT tgisinternal) AS safe\n"
+      }
+    ]
+  }
+]

@@ -126,6 +126,16 @@ export class WechatMiniProgramCodeService {
     private readonly fetcher: typeof fetch = fetch,
   ) {}
 
+  async createDiyPreviewDataUrl(id: number, expectedStamp: string): Promise<string> {
+    if (!Number.isInteger(id) || id <= 0 || id > 2147483647) throw new ValidateException('装修页面编号无效');
+    const credentials = await readRoutineCredentials(this.container, this.env);
+    if (credentials.stamp !== expectedStamp) throw new ServiceUnavailableException('小程序配置已变化');
+    // The release detail page consumes options.id, not an unlimited-code scene.
+    return this.codeDataUrl(credentials, `diy_detail_v1:${id}`,
+      token => this.fetchPathCode(token, `pages/diy/detail?id=${id}`, '装修预览'),
+      image => { offlineMiniScanImage(image, 0); });
+  }
+
   async createDivisionStaffInviteDataUrl(qrcodeId: number, expectedAppId: string): Promise<string> {
     if (!Number.isSafeInteger(qrcodeId) || qrcodeId <= 0 || qrcodeId > 2147483647) throw new ValidateException('员工二维码ID错误');
     const credentials = await readRoutineCredentials(this.container, this.env);

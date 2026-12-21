@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  isCityAreaManifestCheckpointTest, projectCityAreaManifestCheckpointTestPredecessor,
+  beforeShelfScheduleTest, isCityAreaManifestCheckpointTest, projectCityAreaManifestCheckpointTestPredecessor,
 } from './helpers/cityAreaManifestCheckpointTestPredecessor';
 import { projectCityAreaMergeTestHistoricalInput } from './helpers/cityAreaMergeTestHistoricalInput';
 import {
@@ -36,7 +36,13 @@ describe('city manifest versions in historical checkpoint readers', () => {
     expect(isCityAreaManifestCheckpointTest(file + '.other')).toBe(false);
     const input = projectCityAreaManifestCheckpointTestPredecessor(file, physical);
     expect(input).not.toBe(physical);
-    expect(input).toBe(physical.replace('2026-08-11.58', '2026-08-11.57'));
+    const current=beforeShelfScheduleTest(file,physical);
+    if(index===5256){
+      expect(sha(current)).toBe('00925c08f54d207b0dff27d5f767a9afd189d0cc50cf75034f0c8bc95695f749');
+      expect(current).not.toBe(physical);
+      expect(()=>beforeShelfScheduleTest(file,current)).toThrow('complete current source differs');
+    }else expect(current).toBe(physical);
+    expect(input).toBe(current.replace('2026-08-11.58', '2026-08-11.57'));
     for (const reader of [readMembershipContinuityHistoricalFile, readUniCiHistoricalWorkflow, readMainMergePredecessor]) {
       expect(reader(path, 'utf8')).toBe(input);
       expect(reader(path)).toEqual(Buffer.from(input));

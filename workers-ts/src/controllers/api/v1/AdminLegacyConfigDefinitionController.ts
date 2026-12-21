@@ -2,7 +2,7 @@ import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { configClassInteger } from '@/services/admin/AdminConfigClassInput';
-import { configCreationForm, createConfigDefinition, readConfigDefinitions, updateConfigDefinition } from '@/services/admin/AdminLegacyConfigDefinition';
+import { configCreationForm, createConfigDefinition, removeConfigDefinition, readConfigDefinitions, updateConfigDefinition } from '@/services/admin/AdminLegacyConfigDefinition';
 import { siteTextForm } from '@/services/admin/AdminLegacySiteSettings';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -48,4 +48,14 @@ export async function create(c: C) {
 
 export async function basics(c: C) {
   return jsonOk(c, await siteTextForm(...session(c), new URL(c.req.url).searchParams));
+}
+
+export async function remove(c: C) {
+  const request = c.req.raw;
+  const match = /^"([a-f0-9]{64})"$/u.exec(request.headers.get('if-match') ?? '');
+  if (!match || request.body !== null || request.headers.has('transfer-encoding') || request.headers.has('content-encoding')
+    || (request.headers.get('content-length') ?? '0') !== '0') throw new ValidateException('删除要求单一字段版本和空正文');
+  const [container, actor] = session(c);
+  return jsonOk(c, await removeConfigDefinition(container, actor, c.env, Number(c.req.param('id')), match[1],
+    request.headers.get('x-config-creation-id'), request.headers.get('x-config-creation-revision') ?? ''));
 }

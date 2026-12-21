@@ -5,6 +5,7 @@
  *   - 分销: user/spread, spread/people, spread/order, commission, spread/commission/:type
  *   - 发票: invoice, invoice/save, invoice/del/:id, invoice/detail/:id, invoice/set_default/:id, invoice/get_default/:type
  */
+import { assertRechargeIdentity } from '@/services/payment/RechargeIdentity';
 import { asc, desc, eq, and, inArray, sql } from "drizzle-orm";
 import {
   systemGroupData,
@@ -198,6 +199,7 @@ export async function applyBrokerageToBalance(
       .returning({ id: userRecharge.id });
     const recharge = rechargeRows[0];
     if (!recharge) throw new Error("佣金转余额记录创建失败");
+    await assertRechargeIdentity(tx,recharge.id,params.orderId);
     const linkId = String(recharge.id);
 
     await tx.insert(userMoney).values({
@@ -460,6 +462,11 @@ export class UserFinanceService {
       paid: 0,
       addTime: Math.floor(Date.now() / 1000),
     });
+    const insertRecharge = async (tx: DbClient, gift: number) => {
+      const [created] = await tx.insert(userRecharge).values(values(gift)).returning({ id: userRecharge.id });
+      if (!created) throw new Error("充值订单创建失败");
+      await assertRechargeIdentity(tx,created.id,orderId);
+    };
     if (rechargeId) {
       // Provider/sequence/config I/O has completed before taking the quota
       // fence. Concurrent edits/hides/deletes serialize with this snapshot.
@@ -474,9 +481,9 @@ export class UserFinanceService {
         priceCents = decimalToCents(quota.price);
         const givePriceCents = decimalToCents(quota.give_money);
         validateAmount();
-        await tx.insert(userRecharge).values(values(givePriceCents));
+        await insertRecharge(tx,givePriceCents);
       });
-    } else await c.userRechargeDao.save(values(0));
+    } else await withTx(c, tx => insertRecharge(tx,0));
     return {
       orderId,
       order_id: orderId,

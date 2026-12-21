@@ -24,6 +24,7 @@ import {
   type OrderPrintTrigger,
   type PrintDocument,
 } from "@/models/schema";
+import { confirmedReceipt, managedPrintPrefix, platformPrintPrefix, supplierPrintPrefix } from "./PlatformReceipt";
 import { printDocumentReadiness } from "@/services/system/PrintDocumentManagementService";
 import {
   ReceiptPrinterConfigurationError,
@@ -80,6 +81,8 @@ export interface PrintJobOperationInput {
 }
 
 interface ClaimedPrintJob {
+  actorType: typeof orderPrintJob.$inferSelect.actorType;
+  requestKey: string;
   id: number;
   eventKey: string;
   printerId: number;
@@ -232,6 +235,35 @@ export async function enqueueAutomaticReceiptPrintJobs(
   return inserted.length;
 }
 
+/** Serialize legacy and current manual requests in the same idempotency namespace. */
+export async function lockManualPrintRequest(tx: DbClient, key: string) {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`print-request:${key}`}))`);
+  return await tx.select().from(orderPrintJob)
+    .where(eq(orderPrintJob.requestKey, key)).orderBy(asc(orderPrintJob.id));
+}
+
+export function manualPrintIntent(
+  order: Pick<AutomaticPrintOrder, "id" | "orderId">, printer: PrintDocument,
+  actor: PrintJobActor, key: string, now: number,
+) {
+  return {
+    eventKey: `order.print.manual:${key}:${printer.id}`,
+    requestKey: key,
+    orderId: order.id,
+    orderNo: order.orderId,
+    printerId: printer.id,
+    supplierId: actor.supplierId,
+    trigger: "manual" as const,
+    provider: providerFor(printer),
+    actorType: actor.actorType,
+    actorId: actor.actorId,
+    status: "PENDING" as const,
+    availableTime: now,
+    addTime: now,
+    updateTime: now,
+  };
+}
+
 export class ReceiptPrintJobService {
   constructor(
     private readonly container: Container,
@@ -246,9 +278,7 @@ export class ReceiptPrintJobService {
     const now = Math.floor(Date.now() / 1_000);
 
     const result = await withTx(this.container, async (tx) => {
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`print-request:${key}`}))`);
-      const prior = await tx.select().from(orderPrintJob)
-        .where(eq(orderPrintJob.requestKey, key)).orderBy(asc(orderPrintJob.id));
+      const prior = await lockManualPrintRequest(tx, key);
       if (prior.length) {
         if (prior.some((job) =>
           job.trigger !== "manual" || job.orderId !== orderId || job.supplierId !== actor.supplierId ||
@@ -282,22 +312,8 @@ export class ReceiptPrintJobService {
           : "没有已启用且配置完整的打印机");
       }
 
-      const inserted = await tx.insert(orderPrintJob).values(printers.map((printer) => ({
-        eventKey: `order.print.manual:${key}:${printer.id}`,
-        requestKey: key,
-        orderId: order.id,
-        orderNo: order.orderId,
-        printerId: printer.id,
-        supplierId: actor.supplierId,
-        trigger: "manual" as const,
-        provider: providerFor(printer),
-        actorType: actor.actorType,
-        actorId: actor.actorId,
-        status: "PENDING" as const,
-        availableTime: now,
-        addTime: now,
-        updateTime: now,
-      }))).returning();
+      const inserted = await tx.insert(orderPrintJob).values(printers.map((printer) =>
+        manualPrintIntent(order, printer, actor, key, now))).returning();
       return { duplicate: false, jobs: inserted.map(printJobProjection) };
     });
 
@@ -546,6 +562,8 @@ export class ReceiptPrintJobService {
       return {
         id: row.id,
         eventKey: row.eventKey,
+        actorType: row.actorType,
+        requestKey: row.requestKey,
         printerId: row.printerId,
         supplierId: row.supplierId,
         provider: row.provider,
@@ -559,6 +577,27 @@ export class ReceiptPrintJobService {
 
   private async loadReceipt(claim: ClaimedPrintJob) {
     return withTx(this.container, async (tx) => {
+      const supplierReceipt = claim.eventKey.startsWith(supplierPrintPrefix);
+      const managed = claim.eventKey.startsWith(managedPrintPrefix);
+      if (managed || supplierReceipt || claim.eventKey.startsWith(platformPrintPrefix)) {
+        const owner = supplierReceipt || managed ? '供应商' : '自营';
+        if ((supplierReceipt ? claim.supplierId <= 0 : claim.supplierId !== 0) || claim.trigger !== "manual"
+          || claim.actorType !== (supplierReceipt ? "supplier" : "admin"))
+          throw new ReceiptPrinterConfigurationError("打印任务主体不符");
+        await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+        let orderSupplier = claim.supplierId;
+        if (managed) {
+          const [row] = await tx.select({ id: storeOrder.supplierId }).from(storeOrder).where(eq(storeOrder.id, claim.orderId));
+          if (!row || row.id <= 0) throw new ReceiptPrinterConfigurationError("代管订单归属已变化");
+          orderSupplier = row.id;
+        }
+        const target = await confirmedReceipt(tx, claim.orderId, claim.printerId,
+          this.env.ADMIN_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined || this.env.MANAGER_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined, 'dispatch', orderSupplier, claim.supplierId)
+          .catch(() => { throw new ReceiptPrinterConfigurationError(owner + "订单或打印机已无法核验"); });
+        const prefix = managed ? managedPrintPrefix : supplierReceipt ? supplierPrintPrefix : platformPrintPrefix;
+        if (claim.eventKey !== prefix + claim.requestKey + ':' + target.version)
+          throw new ReceiptPrinterConfigurationError(owner + "订单或打印机版本已变化");
+      }
       const [printers, orders, carts, config] = await Promise.all([
         tx.select().from(printDocument).where(and(
           eq(printDocument.id, claim.printerId),

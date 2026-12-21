@@ -17,6 +17,10 @@ async function body(c:C) {
   try{return JSON.parse(text) as unknown;}catch{throw new ValidateException('标签提交JSON格式错误');}
 }
 function noQuery(c:C){if(new URL(c.req.url).searchParams.size)throw new ValidateException('标签操作不接受查询参数');}
+export async function categoryDetail(c: C) {
+  const { service, query, actor } = context(c);
+  return jsonOk(c, await service.categoryDetail(labelId(c.req.param('id')), query, actor));
+}
 export async function categoryList(c:C){const x=context(c);return jsonOk(c,await x.service.categoryList(x.query,x.actor));}
 export async function categoryCreateForm(c:C){const x=context(c);return jsonOk(c,await x.service.categoryForm(0,x.query,x.actor));}
 export async function categoryEditForm(c:C){const x=context(c);return jsonOk(c,await x.service.categoryForm(labelId(c.req.param('id')),x.query,x.actor));}

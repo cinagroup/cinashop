@@ -1,0 +1,45 @@
+{
+  "schema": "supplier-fulfillment-route-predecessor/v1",
+  "predecessorCommit": "54e8fd8b113071216e091402670c86b30d093473",
+  "predecessorTree": "d63754684b4408917e8a50e46f21ff3f11a61b23",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 29530,
+      "sha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
+      "gitBlobSha1": "7a72dcc94c51d85f8434562f46581afbe370f33e"
+    },
+    "predecessor": {
+      "bytes": 28931,
+      "sha256": "edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073",
+      "gitBlobSha1": "03b728c2b037d2ac24c4e559594fc6548d244b2c"
+    },
+    "inverseEdits": [
+      {
+        "start": 9,
+        "before": [],
+        "after": [
+          "import * as SupplierDelivery from '@/controllers/supplier/SupplierDeliveryController';\n",
+          "import * as SupplierCategoryQuickEdit from '@/controllers/supplier/SupplierCategoryQuickEditController';\n"
+        ]
+      },
+      {
+        "start": 80,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.use('/order/delivery/list', SupplierWaybillRead.privateResponse);\n",
+          "supplierapiRoutes.use('/order/expr/temp', SupplierWaybillRead.privateResponse);\n"
+        ]
+      },
+      {
+        "start": 344,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.put('/product/category/set_category/:id', SupplierCategoryQuickEdit.update);\n",
+          "supplierapiRoutes.get('/order/delivery/list', SupplierDelivery.list);\n",
+          "supplierapiRoutes.get('/order/expr/temp', SupplierWaybillRead.exprTemplates);\n"
+        ]
+      }
+    ]
+  }
+}

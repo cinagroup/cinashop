@@ -6,9 +6,9 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {TextDecoder} from 'node:util';
 import {describe,expect,it} from 'vitest';
+import {projectAdminLegacyOperationsPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
 import {projectLegacyBrowserEntryHistoricalInput as project} from './helpers/legacyBrowserEntryHistoricalInput';
 import {isMembershipInput,projectMembershipInput,projectIntegralCouponWorkHistoricalInput} from './helpers/providerHistoricalInputs';
-import {projectAdminLegacyOperationsPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
 import {readUniCiHistoricalWorkflow} from './helpers/uniCiWorkflowSourceBinding';
 import {readMainMergePredecessor,readCheckpointMergePredecessor,readCheckpointAcceptedAuthorView} from './helpers/migrationMergeSourceBinding';
 import {readWechatAppAuthorPredecessor,readPcBaseAuthorPredecessor} from './helpers/wechatAppAuthorSourceBinding';
@@ -23,9 +23,10 @@ interface Image{bytes:number;sha256:string;gitBlobSha1:string}
 interface Row{file:string;current:Image;predecessor:Image;inverseEdits:{start:number;removeBytes:number;restoreUtf8:string}[]}
 const raw=native('workers-ts/test/fixtures/legacy-browser-entry-predecessors-20261210.json');
 const proof=JSON.parse(decode(raw)) as {schema:string;predecessorCommit:string;predecessorTree:string;sources:Row[]};
-const {projectD313LegacyBrowserEntryHistoricalInput:leaf,projectCouponWindowReaderPredecessor:couponReader}=
+const {projectLegacyProviderReader:providerReader,projectD313LegacyBrowserEntryHistoricalInput:leaf,projectCouponWindowReaderPredecessor:couponReader}=
  createRequire(import.meta.url)('./helpers/legacyBrowserEntryHistoricalInput.cjs') as {
   projectD313LegacyBrowserEntryHistoricalInput(file:string,source:string):string;
+  projectLegacyProviderReader(file:string,source:string):string;
   projectCouponWindowReaderPredecessor(file:string,source:string):string;
  };
 const frontend=[
@@ -100,6 +101,65 @@ describe('D313 exact production and historical-workflow successor input binding'
   for(const drift of [before,text+'\n',text.slice(1),text+text,text.replace(/^[\s\S]/u,text[0]==='a'?'b':'a')]){
    expect(drift).not.toBe(text);
    expect(()=>leaf(row.file,drift)).toThrow('complete current source differs');
+  }
+ });
+ it.each(['view/uniapp-ts/src/pages/user/settings.vue','view/uniapp-ts/scripts/account-settings-runtime.test.cjs',
+  'workers-ts/test/helpers/workHistoryAdminAudit.ts'])('rejects stale or altered settings audit inputs for %s',file=>{
+  const live=decode(native(file)),prior=project(file,live);
+  expect(prior).not.toBe(live);
+  for(const invalid of [prior,live+'\n',live.slice(1),live+'\ud800'])
+   expect(()=>project(file,invalid)).toThrow('complete current source differs');
+ });
+ it('reconstructs the D331 reader from the verified live image only',()=>{
+  const file='workers-ts/test/helpers/providerHistoricalInputs.ts',live=decode(native(file));
+  const dated=providerReader(file,live);
+  expect(image(Buffer.from(dated))).toEqual({
+   bytes:31446,sha256:'56376beb40d51154af8312f5e78a75fb2c0b6753d03e823f461a6175696fa654',
+   gitBlobSha1:'1e1181f25ae0a0bbd12d6ca27793b66a66db3a13',
+  });
+  expect(providerReader('./'+file,live)).toBe(live);
+  for(const start of [19923,22221,23119,27628,28140,28488,34528,34820,34877,35169]){
+   const changed=Buffer.from(live);
+   changed[start]^=1;
+   expect(()=>providerReader(file,changed.toString())).toThrow('complete current source differs');
+  }
+  const checkout=Buffer.from(live);
+  expect(image(checkout)).toEqual({"bytes":40379,"sha256":"e99aa287b77421a56ad8539ea238c9df93a53ab3e1324ac0396f923008d0aede","gitBlobSha1":"88fe752126a5a9296448fd300e54cfc7e98026b1"});
+  const permission=Buffer.concat([checkout.subarray(0,28235),checkout.subarray(29147,29389),checkout.subarray(29445)]);
+  expect(()=>providerReader(file,decode(permission))).toThrow('complete current source differs');
+  expect(image(permission)).toEqual({"bytes": 39411, "sha256": "afe309ac87063db92f4b05462ab4652446a6fe5e5bb7da5ff8fc1444daee4051", "gitBlobSha1": "059d0eb921404e4a9469988bbf5741d0e94b48c9"});
+  const review=Buffer.concat([permission.subarray(0,22174),permission.subarray(22229)]);
+  expect(()=>providerReader(file,decode(review))).toThrow('complete current source differs');
+  expect(image(review)).toEqual({"bytes": 39356, "sha256": "ec2480430b960bd1ca657384ad7fdf77edea00d7a3273d8445047ac289b91b84", "gitBlobSha1": "7bfa94c46f5c2e6f9d0807a2b48a2f808b801606"});
+  const consent=Buffer.concat([review.subarray(0,25107),review.subarray(26477)]);
+  expect(()=>providerReader(file,decode(consent))).toThrow('complete current source differs');
+  expect(image(consent)).toEqual({"bytes": 37986, "sha256": "a7add17d4c4b3915141037bf8a1804e03f2dbd3c246ae073cbfb101b86b0be8f", "gitBlobSha1": "c6274bbf9caf6c0ae3a205c41035b4bc35dbe4c5"});
+  const attachment=Buffer.concat([consent.subarray(0,27052),consent.subarray(27692)]);
+  expect(image(attachment)).toEqual({"bytes": 37346, "sha256": "97a72331748d23e0c739d7a6862701c79a8de87192fd109ed3d5426cbc76756a", "gitBlobSha1": "cc90f7f0047dae34be166e798746f24a5a8e2f4b"});
+  expect(()=>providerReader(file,decode(attachment))).toThrow('complete current source differs');
+  const newest=Buffer.from(decode(attachment).replace('60a50e519e4486c3d4edebbf797abd942d3b250346551ff51245904b099caae3','f7238fc0c751caa4419416d50a1f198c2ca4da189145496ffdfd7d8fe462931c'));
+  expect(image(newest)).toEqual({"bytes": 37346, "sha256": "cf65ad0af509bacb140636d5ca1d65d2f5fef297abbf14949c0673c44366efbd", "gitBlobSha1": "96a3382ca85907d068f2087199327fbf14c0685a"});
+  expect(()=>providerReader(file,decode(newest))).toThrow('complete current source differs');
+  const physical=Buffer.concat([newest.subarray(0,27851),
+   Buffer.from("  const predecessor = file === 'workers-ts/test/supplier-order-generations.test.ts'\n"),newest.subarray(28825)]);
+  expect(image(physical)).toEqual({bytes:36456,sha256:'97ef57fc557861945cf687b49149572dabd8f279d60e60bdcca5e7b61d115d9b',
+   gitBlobSha1:'c5e3215c9bb4cb38dec7870c9c8f279f280d3cac'});
+  expect(()=>providerReader(file,decode(physical))).toThrow('complete current source differs');
+  expect(physical.subarray(21899,21970).toString()).toBe("  'workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts',\n");
+  const previous=Buffer.concat([physical.subarray(0,21899),physical.subarray(21970)]);
+  expect(image(previous)).toEqual({bytes:36385,sha256:'a1896db2b2adc1d357aa96e128b7c53786055519af5f60681685cc34b13e0612',
+   gitBlobSha1:'22b099a1d128869b872353602fca4f41415f43dd'});
+  expect(()=>providerReader(file,decode(previous))).toThrow('complete current source differs');
+  for(const offset of [21899,21969,22221+71,23119+71,27628+71,28140+71,28488+71,34528+71,34820+71,34877+71,35169+71]){
+   const changed=Buffer.from(physical);
+   changed[offset]^=1;
+   expect(()=>providerReader(file,decode(changed))).toThrow('complete current source differs');
+  }
+  const earlier=Buffer.concat([previous.subarray(0,28140),previous.subarray(28489)]);
+  expect(image(earlier)).toEqual({bytes:36036,sha256:'545698d793fc1122fe22dd408f959ef8fc0d1c555519cdc505d08e8f034d4a1d',
+   gitBlobSha1:'e5aa601acd2beb040c6ab4d4a3842ae0c18941e5'});
+  for(const invalid of [decode(earlier),dated,live+'\ud800',live.slice(1)]){
+   expect(()=>couponReader(file,invalid)).toThrow('Coupon window reader complete current source differs');
   }
  });
  it('restores only the complete D331 coupon reader before the strict D313 leaf',()=>{
@@ -182,12 +242,11 @@ describe('D313 exact production and historical-workflow successor input binding'
    expect(()=>read(absolute,'ascii')).toThrow();
   }
   expect(native(file)).toEqual(actual);
-  // The Admin category controller acquired a later, separately pinned read adapter.
-  // Verify its entire physical file before checking the original D313 identity.
+  // D313 predates the category adapter in the independently bound D336 operations proof.
   const d313=projectAdminLegacyOperationsPredecessor(file,text);
   expect(image(Buffer.from(d313,'utf8'))).toEqual(row.current);
   if(file===production[0]){
-   expect(d313).not.toBe(text);
+   expect(image(actual).sha256).toBe('77142df2734a8d37fa0f1bbc9bb5f41e2a0357bf68241d7fc9ed52d2771be71b');
    expect(()=>projectAdminLegacyOperationsPredecessor(file,d313)).toThrow('complete current source differs');
   }else expect(d313).toBe(text);
  });

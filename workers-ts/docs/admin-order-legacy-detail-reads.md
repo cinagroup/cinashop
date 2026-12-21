@@ -20,4 +20,4 @@
 
 ## 快递公司选择器
 
-`GET /adminapi/order/express_list` 的旧目标为 `v1.order.StoreOrder/express`。与[平台供应商订单](admin-supplier-orders-legacy.md)的同名方法共用全局承运商目录和订单权限快照。平台履约写入使用配送名称，旧选择器返回 `id, code, name` 数组，只包含启用并展示的公司，不按用户或订单分页。拒绝筛选参数和超过 2048 行的结果。与 `/adminapi/order/kuaidi_coms` 的合同尚未证实一致，后者仍待核实。没有调用运单、打印或物流提供方。两个入口的真实路由及 SQL 验证在 `test/admin-supplier-fulfillment-legacy-http.test.ts`。
+`GET /adminapi/order/express_list` 的旧目标为 `v1.order.StoreOrder/express`。与[平台供应商订单](admin-supplier-orders-legacy.md)的同名方法共用全局承运商目录和订单权限快照。平台履约写入使用配送名称，旧选择器返回 `id, code, name` 数组，只包含启用并展示的公司，不按用户或订单分页。拒绝筛选参数和超过 2048 行的结果。`/adminapi/order/kuaidi_coms` 已另按[商家寄件业务类型](admin-legacy-merchant-shipment.md)接入。没有调用运单、打印或物流提供方。两个入口的真实路由及 SQL 验证在 `test/admin-supplier-fulfillment-legacy-http.test.ts`。

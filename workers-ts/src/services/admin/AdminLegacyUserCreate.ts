@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { and, eq, getTableColumns, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import type { Container, DbClient } from '@/lib/di';
 import { communityUser as community, systemConfig as config, systemLog, user } from '@/models/schema';
@@ -29,7 +29,9 @@ function authorize(live: AdminAuthorityLiveActor) {
     throw new AuthException('无权创建平台用户', ApiErrorCode.ERR_AUTH);
 }
 
-async function registration(db: DbClient, actor: AdminAuthorityActor, key: string, requestId: string) {
+type CreateTarget = 'resource' | 'save_info';
+
+export async function registration(db: DbClient, actor: AdminAuthorityActor, key: string, requestId: string, target: CreateTarget) {
   const rows = await db.select({ id: config.id, name: config.menuName, value: config.value, version: sql<string>`xmin::text` })
     .from(config).where(and(eq(config.isStore, 0), inArray(config.menuName, fields))).orderBy(config.id).limit(fields.length + 1);
   if (new Set(rows.map(r => r.name)).size !== rows.length) throw conflict();
@@ -41,19 +43,21 @@ async function registration(db: DbClient, actor: AdminAuthorityActor, key: strin
   if (enabled && ['register_integral_status', 'register_money_status', 'register_coupon_status'].some(name => configFlag(values[name])))
     throw new HttpApiException('已开启注册赠礼，请由用户本人注册', 409, 409);
   const levelStatus = await readRegistrationLevelStatus(db);
-  const revision = sign(key, ['admin.registration.v1', actor.id, actor.authVersion, actor.expiresAt, requestId, rows, levelStatus]);
+  // Preserve the resource form and its existing receipts byte for byte.
+  const purpose = target === 'save_info' ? 'admin.registration.save_info.v1' : 'admin.registration.v1';
+  const revision = sign(key, [purpose, actor.id, actor.authVersion, actor.expiresAt, requestId, rows, levelStatus]);
   // Same two admission flags as loadRegistrationState, using the SQL snapshot rather than cached settings.
   return { isFirstOrder: enabled && configFlag(values.first_order_status) ? 0 : -1,
     isNewcomer: enabled && configFlag(values.register_price_status) ? 0 : -1, levelStatus, revision };
 }
 
-export function userCreateForm(container: Container, actor: AdminAuthorityActor, key: string) {
+export function userCreateForm(container: Container, actor: AdminAuthorityActor, key: string, target: CreateTarget = 'resource') {
   return adminReadSnapshot(container, async ({ db }) => {
     authorize(await loadAdminAuthorityReadActor(db, actor, permission));
     const requestId = crypto.randomUUID();
-    const policy = await registration(db, actor, key, requestId);
+    const policy = await registration(db, actor, key, requestId, target);
     await assertAdminLegacyProductReadDeadline(db, actor);
-    return { title: '添加用户', method: 'POST', action: 'user/user', level_status: policy.levelStatus,
+    return { title: '添加用户', method: 'POST', action: target === 'save_info' ? 'user/user/save' : 'user/user', level_status: policy.levelStatus,
       is_first_order: policy.isFirstOrder, is_newcomer: policy.isNewcomer, rules: [
         { field: 'request_id', type: 'hidden', value: requestId },
         { field: 'revision', type: 'hidden', value: policy.revision },
@@ -65,22 +69,26 @@ export function userCreateForm(container: Container, actor: AdminAuthorityActor,
 
 // Derive the complete expected row independently of INSERT RETURNING and database triggers.
 // Only compare a newly inserted identity. Do not read existing account credentials.
-function verifyRow(table: PgTable, actual: object, intended: Record<string, unknown>) {
+export function verifyRow(table: PgTable, actual: object, intended: Record<string, unknown>) {
   for (const [name, column] of Object.entries(getTableColumns(table))) {
     const expected = Object.hasOwn(intended, name) ? intended[name] : column.default ?? null;
     if (expected !== (actual as Record<string, unknown>)[name]) throw conflict();
   }
 }
 
-export async function createUser(container: Container, actor: AdminAuthorityActor, key: string, body: Record<string, unknown>) {
+export async function createUser(container: Container, actor: AdminAuthorityActor, key: string, body: Record<string, unknown>,
+  target: CreateTarget = 'resource') {
   const { phone, revision, request_id: requestId } = body;
   if (Object.keys(body).length !== 4 || typeof phone !== 'string' || !/^1[3-9]\d{9}$/u.test(phone)
     || typeof revision !== 'string' || !/^[a-f0-9]{64}$/u.test(revision) || typeof requestId !== 'string'
     || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(requestId)) throw invalid();
   const nickname = profileText(body.nickname, 16, '昵称', false);
   if (nickname.trim() !== nickname || /[<>\p{Cf}\p{Cs}]/u.test(nickname) || nickname.includes(phone)) throw invalid();
-  const path = '/user/user/request/' + requestId;
-  const digest = sign(key, ['admin.registration.receipt.v1', actor.id, requestId, revision, phone, nickname]);
+  const info = target === 'save_info';
+  const path = (info ? '/user/user/save/request/' : '/user/user/request/') + requestId;
+  const digest = info
+    ? sign(key, ['admin.registration.save_info.receipt.v1', actor.id, actor.authVersion, actor.expiresAt, requestId, revision, phone, nickname])
+    : sign(key, ['admin.registration.receipt.v1', actor.id, requestId, revision, phone, nickname]);
   async function receipt(tx: DbClient) {
     const rows = await tx.select({ action: systemLog.action, method: systemLog.method }).from(systemLog)
       .where(and(eq(systemLog.adminId, actor.id), eq(systemLog.type, type), eq(systemLog.path, path))).limit(2);
@@ -93,6 +101,11 @@ export async function createUser(container: Container, actor: AdminAuthorityActo
     authorize(live);
     const prior = await receipt(tx);
     if (prior) {
+      // A removed registration may have released its phone to a new UID.
+      // Never present the historical receipt as a current account.
+      const [active] = await tx.select({uid:user.uid}).from(user).where(and(eq(user.uid,prior),
+        eq(user.isDel,0),isNull(user.deleteTime),eq(user.phone,phone),eq(user.account,phone))).for('share',{noWait:true});
+      if (!active) throw conflict();
       await assertAdminLegacyProductReadDeadline(tx, actor);
       return { uid: prior, replayed: true };
     }
@@ -101,7 +114,7 @@ export async function createUser(container: Container, actor: AdminAuthorityActo
     const identity = or(eq(user.phone, phone), eq(user.account, phone));
     if ((await tx.select({ uid: user.uid }).from(user).where(identity).limit(1)).length) throw conflict();
     await tx.execute(sql`LOCK TABLE ${config} IN SHARE MODE NOWAIT`);
-    const policy = await registration(tx, actor, key, requestId);
+    const policy = await registration(tx, actor, key, requestId, target);
     if (revision !== policy.revision) throw conflict();
     const now = Math.floor(Date.now() / 1000);
     const values = { account: phone, phone, nickname, userType: 'h5', status: 1, addTime: now,
@@ -118,7 +131,7 @@ export async function createUser(container: Container, actor: AdminAuthorityActo
     const [saved] = await tx.select().from(user).where(eq(user.uid, uid));
     const profiles = await tx.select().from(community).where(and(eq(community.type, 2), eq(community.relationId, uid))).limit(2);
     if (matched.length !== 1 || matched[0].uid !== uid || !saved || profiles.length !== 1 || await receipt(tx) !== uid
-      || (await registration(tx, actor, key, requestId)).revision !== revision) throw conflict();
+      || (await registration(tx, actor, key, requestId, target)).revision !== revision) throw conflict();
     verifyRow(user, saved, { uid, ...values });
     verifyRow(community, profiles[0], { id: linked.id, ...profile });
     authorize(await loadAdminAuthorityLiveActor(tx, actor, permission));

@@ -25,6 +25,7 @@ import type { AppVariables, Env } from "@/env";
 import { AdminPermissionService } from "@/services/admin/AdminPermissionService";
 import { AdminAuthorityWriteService, type AdminAuthorityActor } from "@/services/admin/AdminAuthorityWriteService";
 import { ValidateException } from "@/utils/errors";
+import { withdrawalReviewCheck, withdrawalReviewVersion } from "@/services/admin/WithdrawalReviewVersion";
 import { UserWithdrawalService } from "@/services/user/UserWithdrawalService";
 import { withTx } from "@/lib/di";
 import { lockDiseCatalogForMutation, normalizeDiseTemplateName, themeDeadlines,DISE_TEMPLATE_TRIM_CHARACTERS } from "@/services/content/ThemeReadService";
@@ -1628,8 +1629,10 @@ export async function adminExtractList(c: C) {
     .select({ c: sql<number>`COUNT(*)::int` })
     .from(userExtract)
     .where(where as never);
+  const actor = systemAuthorityActor(c);
   const list = rows.map((row) => ({
     ...row,
+    reviewVersion: withdrawalReviewVersion(c.env.APP_KEY, actor, row),
     extractNumber:
       row.extractNumber ||
       (row.extractType === "alipay"
@@ -1648,7 +1651,8 @@ export async function adminExtractStatus(c: C) {
   const body = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
   const status = Number(body.status);
   const rejected = status === 2 || status === -1;
-  await new UserWithdrawalService(c.get("container")).review(id, status, body.fail_msg);
+  await new UserWithdrawalService(c.get("container")).review(id, status, body.fail_msg,
+    withdrawalReviewCheck(c.env.APP_KEY, systemAuthorityActor(c), body.reviewVersion));
   return jsonOk(c, null, rejected ? "已拒绝" : "已通过");
 }
 

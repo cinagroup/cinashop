@@ -14,12 +14,16 @@ export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) =>
   await next();
 };
 
-async function service(c: C) {
+export async function invoiceActor(c: C) {
   const supplierId = c.get('supplierId'), actor = await categoryActor(c);
   if (!supplierId || supplierId !== c.get('supplierInfo')?.id || actor.id !== c.get('supplierAdminId')) {
     throw new AuthException('供应商登录状态有误', ApiErrorCode.ERR_BANNED);
   }
-  return new SupplierInvoiceReadService(c.get('container'), { ...actor, supplierId });
+  return { ...actor, supplierId };
+}
+
+async function service(c: C) {
+  return new SupplierInvoiceReadService(c.get('container'), await invoiceActor(c));
 }
 
 export async function chart(c: C) {
@@ -32,5 +36,6 @@ export async function list(c: C) {
 }
 export async function orderInfo(c: C) {
   const id = supplierInvoiceId(c.req.raw, c.req.param('id'));
-  return jsonOk(c, await (await service(c)).orderInfo(id));
+  const process = new URL(c.req.url).search === '?action=process';
+  return jsonOk(c, await (await service(c)).orderInfo(id, process ? c.env.APP_KEY || '' : undefined));
 }

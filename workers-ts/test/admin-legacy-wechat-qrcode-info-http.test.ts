@@ -1,7 +1,7 @@
 import { eq, inArray, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { articleContent, legacyCategory, qrcode, systemArticle, systemLog, systemMenus, systemRole, user, userLabel,
-  wechatMedia, wechatNewsCategory, wechatQrcode, wechatQrcodeCate } from '@/models/schema';
+  wechatMedia, wechatNewsCategory, wechatQrcode, wechatQrcodeCate, wechatReply } from '@/models/schema';
 import * as contentService from '@/services/admin/AdminLegacyWechatContentService';
 import * as infoService from '@/services/admin/AdminLegacyWechatQrcodeInfoService';
 import { AdminPermissionService, requiredAdminPermission } from '@/services/admin/AdminPermissionService';
@@ -28,7 +28,7 @@ function stored(type: string, data: unknown) {
 const channel = { uid: 11, name: '线下渠道', cateId: 21, labelId: '53,51', image: 'https://provider.invalid/show?ticket=private-code',
   status: 1, continueTime: 30, ...stored('text', text) };
 const tables = [articleContent, legacyCategory, qrcode, systemArticle, systemLog, user, userLabel, wechatMedia,
-  wechatNewsCategory, wechatQrcode, wechatQrcodeCate];
+  wechatNewsCategory, wechatQrcode, wechatQrcodeCate, wechatReply];
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
 const forbidden = [
   vi.spyOn(OfficialAccountQrcodeService.prototype, 'status'), vi.spyOn(OfficialAccountQrcodeService.prototype, 'requestPermanent'),
@@ -60,6 +60,7 @@ beforeAll(async () => {
     { id: 56, labelCate: 12 }, { id: 57, labelCate: 13 }, { id: 58, labelCate: 10, type: 1 },
   ]);
   await f.db.insert(wechatQrcodeCate).values([{ id: 21 }, { id: 22, isDel: 1 }]);
+  await f.db.insert(wechatReply).values({id:101, type:'text', status:1, hide:0});
   await f.db.insert(qrcode).values({ thirdType: 'wechatqrcode', thirdId: 101, ticket: 'private-ticket',
     url: channel.image, qrcodeUrl: 'private-url' });
   await f.db.insert(wechatMedia).values([
@@ -158,7 +159,12 @@ it('rejects malformed IDs, any query and request framing, keeping generation and
   expect(await framed.json()).toMatchObject({ status: 400, data: null });
   const inactive = await f.request('/adminapi/app/wechat_qrcode/save/101', editor, 'POST');
   expect(await inactive.json()).toMatchObject({ status: 400011, data: null });
-  for (const [path, verb] of [['wechat/code_reply/101', 'GET'], ['wechat_qrcode/provision/101', 'POST'], ['wechat_qrcode/save/101', 'PUT']]) {
+  // A live channel with the same numeric id is not a reply ticket.
+  const reply = await f.request('/adminapi/app/wechat/code_reply/101', editor, 'GET');
+  expect(await reply.json()).toMatchObject({status:200, data:{id:101,status:'pending',url:''}});
+  const channelOnly = await f.request('/adminapi/app/wechat/code_reply/101', manage, 'GET');
+  expect(await channelOnly.json()).toMatchObject({status:400011, data:null});
+  for (const [path, verb] of [['wechat/code_reply/101', 'POST'], ['wechat_qrcode/provision/101', 'POST'], ['wechat_qrcode/save/101', 'PUT']]) {
     const response = await f.request('/adminapi/app/' + path, editor, verb);
     expect(await response.json()).toMatchObject({ status: 501 });
   }

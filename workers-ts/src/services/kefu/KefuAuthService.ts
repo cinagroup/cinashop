@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
+import { verifyKefuLoginTarget } from "./KefuLoginTarget";
 import type { Env } from "@/env";
 import type { Container } from "@/lib/di";
 import { storeService } from "@/models/schema";
@@ -19,7 +20,7 @@ export interface KefuIdentity {
 
 export type KefuAuthEnv = Pick<
   Env,
-  "APP_KEY" | "UPSTASH_REDIS_URL" | "UPSTASH_REDIS_TOKEN"
+  "APP_KEY" | "UPSTASH_REDIS_URL" | "UPSTASH_REDIS_TOKEN" | "PUBLIC_KEFU_ORIGIN" | "KEFU_AUTH_ALLOWED_ORIGINS" | "ALLOWED_ORIGINS"
 > & { NODE_ENV?: Env["NODE_ENV"] };
 
 function text(value: unknown, label: string, maximum: number): string {
@@ -109,6 +110,9 @@ export class KefuAuthService {
     const valid = await bcrypt.compare(password, hash).catch(() => false);
     if (!valid) {
       throw new ValidateException("账号或密码错误");
+    }
+    if (Object.hasOwn(input, 'service_target')) {
+      await verifyKefuLoginTarget(this.container.db, this.env, input, kefu);
     }
     return this.issue(kefu);
   }

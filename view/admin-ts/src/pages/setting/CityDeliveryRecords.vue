@@ -1,6 +1,6 @@
 <template>
   <div class="city-delivery-records">
-    <header class="heading"><div><h2>同城配送记录</h2><p class="hint">查看本地保存的配送记录，每次发单尝试分别保留。</p></div><el-tag type="info">仅查询</el-tag></header>
+    <header class="heading"><div><h2>同城配送记录</h2><p class="hint">查看本地保存的配送记录，每次发单尝试分别保留。</p></div><el-tag type="info">{{ canArchive ? '可核对归档' : '仅查询' }}</el-tag></header>
     <el-alert v-if="!canView" title="当前账号没有同城配送记录查看权限" type="warning" :closable="false" show-icon />
     <template v-else>
       <el-alert title="取消发单、取消费用确认与订单回退尚未贯通" type="info" :closable="false" show-icon>
@@ -89,6 +89,10 @@
               <el-descriptions-item label="备注" :span="descriptionColumns">{{ detail.metadata.mark || '未记录' }}</el-descriptions-item>
               <el-descriptions-item label="原因" :span="descriptionColumns">{{ detail.metadata.reason || '未记录' }}</el-descriptions-item>
             </el-descriptions>
+            <CityCancelForm v-if="detailVisible && !detailLoading && !detailError && canReadReasons && [0,2,100].includes(detail.record.status)"
+              :key="[detail.record.id,detail.record.delivery_no,detail.record.status,sessionVersion].join(':')" :record="detail.record" />
+            <CityDeliveryRemoval v-if="detailVisible && canArchive && [-1,4,6,10,1000].includes(detail.record.status)"
+              :key="detail.record.id" :record="detail.record" @removed="afterArchive" />
             <el-alert v-if="detail.record.issues.length" title="历史记录需要核对" type="warning" :closable="false" show-icon class="detail-issues"><template #default><ul><li v-for="(issue, index) in detail.record.issues" :key="index">{{ cityDeliveryIssueLabel(issue) }}</li></ul></template></el-alert>
             <div v-if="Object.keys(detail.record.invalid_values).length" class="invalid-values"><strong>无效历史值（原样保留）</strong><dl><template v-for="(value, key) in detail.record.invalid_values" :key="key"><dt>{{ key }}</dt><dd>{{ value }}</dd></template></dl></div>
           </template>
@@ -100,6 +104,10 @@
 </template>
 
 <script setup lang="ts">
+import CityCancelForm from '@/components/CityCancelForm.vue';
+import { mayReadCityReasons } from '@/api/cityCancelForm';
+import CityDeliveryRemoval from '@/components/CityDeliveryRemoval.vue';
+import { mayArchiveCityRecord } from '@/api/cityDeliveryRemoval';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { getAdminSession, getToken } from '@/utils/auth';
@@ -118,6 +126,15 @@ const canView = computed(() => {
     && session.userInfo.id === auth.userInfo.id && session.userInfo.level === auth.userInfo.level
     && (auth.userInfo.level === 0 || auth.uniqueAuth.includes('city_delivery_record.view') && session.uniqueAuth.includes('city_delivery_record.view'));
 });
+const canReadReasons = computed(() => canView.value && mayReadCityReasons() && (auth.userInfo?.level === 0 ||
+  ['order.manage','city_delivery_cancel_form.view'].every(k => auth.uniqueAuth.includes(k))));
+const canArchive = computed(() => canView.value && mayArchiveCityRecord() && (auth.userInfo?.level === 0 ||
+  ['order.manage','city_delivery_archive.manage'].every(k => auth.uniqueAuth.includes(k))));
+function afterArchive() {
+  detailVisible.value = false;
+  result.value = null; resultQuery.value = null;
+  void load({ ...applied.value, page: 1 });
+}
 const guard = createCityDeliveryReadGuard(() => alive && canView.value ? `${identity.value}:${localStorage.getItem('admin_session')}` : null);
 const draftDates = ref<[string, string] | null>(null), draftStoreId = ref<number | ''>(''), draftStation = ref(''), draftStatus = ref(''), draftKeyword = ref('');
 const mobileDatePopper = { modifiers: [

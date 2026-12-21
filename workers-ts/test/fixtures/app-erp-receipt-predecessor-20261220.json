@@ -1,0 +1,47 @@
+[
+  {
+    "index": 3378,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "341c84f6a3cee5bdcc080bdf8e6224cafd0d4ce0",
+    "predecessorTree": "34f58521a189f04975b8867d5c2f62568580ea5d",
+    "checkpoint": {
+      "bytes": 9990,
+      "sha256": "c9f6289a4e22c36d6e089c96488c12ce181189c7cdafdfafddf3fa9a52c768ef",
+      "gitBlobSha1": "c71926125c46a22765e37484c8247561cfdf299e"
+    },
+    "file": "workers-ts/src/services/erp/ErpProviderFacts.ts",
+    "current": {
+      "bytes": 9990,
+      "sha256": "c9f6289a4e22c36d6e089c96488c12ce181189c7cdafdfafddf3fa9a52c768ef",
+      "gitBlobSha1": "c71926125c46a22765e37484c8247561cfdf299e"
+    },
+    "predecessor": {
+      "bytes": 9629,
+      "sha256": "df158a1735e35e5f15865adb548713b9625d7f88df0c54f925c54fd75370f7ea",
+      "gitBlobSha1": "1f2ce0a3bcfe1b10218395dd1c51eff548cc9de8"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1463,
+        "afterBytes": 401,
+        "beforeUtf8": "function projectedItem(value:unknown):ErpItem{\n  const row=erpObject(value);return {code:erpText(row.sku_id,'ERP SKU',50),quantity:erpInteger(row.qty,'ERP 商品数量',1,32767),\n"
+      },
+      {
+        "offset": 2504,
+        "afterBytes": 140,
+        "beforeUtf8": "    const items=boundedRows(row.items,200).map(item=>{const raw=erpObject(item),projected=projectedItem(item);return {...projected,\n"
+      },
+      {
+        "offset": 4766,
+        "afterBytes": 182,
+        "beforeUtf8": "export function projectErpReturns(data:Record<string,unknown>,expected:{orderId:string;providerOrderId:number;shopId:number;afterSaleId:number}):ErpObservedReturn[]{\n"
+      },
+      {
+        "offset": 5243,
+        "afterBytes": 342,
+        "beforeUtf8": "      shopId:erpInteger(row.shop_id,'ERP 店铺'),afterSaleId:erpInteger(row.as_id,'ERP 售后标识'),status:erpText(row.status,'ERP 退仓状态',32),version:version(row),items:boundedRows(row.items,200).map(projectedItem)};\n"
+      }
+    ]
+  }
+]

@@ -58,8 +58,37 @@ function whole(bytes: Buffer, image: Image): boolean {
 
 export const isCityAreaManifestCheckpointTest = (file: string): boolean => files.includes(file);
 
+// The timer definition endpoints replaced an absence check with exact
+// middleware and permission checks. Verify both full test files before the
+// older manifest and grouped navigation inverses run.
+export function beforeShelfScheduleTest(file:string,source:string):string {
+  if(file!=="workers-ts/test/legacy-runtime-migration.test.ts")return source;
+  const prior=proof.sources.find(item=>item.file===file)!;
+  const invalid=()=>new Error("Shelf schedule test complete current source differs");
+  const live=Buffer.from(source);
+  if(!whole(live,{"bytes": 8017, "sha256": "261460a82b5e3533ac717fe5822f4c154586739ea805c2e8101398eff579ca87", "gitBlobSha1": "293bbcb6013de007047fb8f4a5596b88950c5cea"}) || decoder.decode(live)!==source)throw invalid();
+  const bytes=Buffer.concat([
+    live.subarray(0,4541),
+    Buffer.from("    expect(adminRoutes).not.toContain(\"/queue/again/do_queue\");\n    expect(adminRoutes).not.toContain(\"/queue/stop/wrong_queue\");\n"),
+    live.subarray(5672,5781),
+    live.subarray(5905,7316),
+    Buffer.from("    expect(page).toContain(\"不提供伪重试按钮\");\n"),
+    live.subarray(7641,7830),
+    live.subarray(7959),
+  ]);
+  if(!whole(bytes,{"bytes": 6494, "sha256": "dcfc83cec4a689edae9633df6c296727708df86f3f4f2f596df5722e13b315cf", "gitBlobSha1": "e5330720627f0c44bdd1be0624d80569fe8d0862"}))throw invalid();
+  const original=Buffer.concat([
+    bytes.subarray(150,4671),
+    Buffer.from("    expect(adminRoutes).not.toContain(\"/system/timer/save\");\n"),
+    bytes.subarray(5467),
+  ]);
+  if(!whole(original,prior.current))throw invalid();
+  return decoder.decode(original);
+}
+
 /** Reconstruct only the older checkpoint proof view. Runtime tests use the current manifest. */
 export function projectCityAreaManifestCheckpointTestPredecessor(file: string, source: string): string {
+  source=beforeShelfScheduleTest(file,source);
   const row = proof.sources.find((item) => item.file === file);
   if (!row) return source;
   const bytes = Buffer.from(source);

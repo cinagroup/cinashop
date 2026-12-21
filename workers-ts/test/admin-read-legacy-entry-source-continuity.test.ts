@@ -92,7 +92,11 @@ describe('exact physical D309 read-only report entry and design-read successors 
  });
  it('admits only the exact controller at the early no-row author readports and retains both October complete manifest pins',()=>{
   const row=proof.sources.find(x=>x.file===controller)!;
-  const actual=native(controller),text=decode(actual),prior=project(controller,text),priorBytes=Buffer.from(prior,'utf8');
+  const actual=native(controller),text=decode(actual),dated=projectD313(controller,text);
+  expect(sha(actual)).toBe('6770517024b864d41045e3d06c4c98bf028d5e401743521469ebd3d53e5f7754');
+  expect(()=>projectD313(controller,dated)).toThrow('complete current source differs');
+  expect(()=>project(controller,text)).toThrow('complete current source differs');
+  const prior=project(controller,dated),priorBytes=Buffer.from(prior,'utf8');
   expect(row.predecessor).toMatchObject({bytes:1893,sha256:'2b3de391079d8f06af1d57f59e3a49549d15e62329ec6d0c43eaa0552ababfbc'});
   for(const author of ['wechat-app-author-source-binding-20261028.json','pc-base-author-source-binding-20261028.json']){
    const manifest=JSON.parse(decode(native('workers-ts/audit/'+author))) as {
@@ -115,6 +119,6 @@ describe('exact physical D309 read-only report entry and design-read successors 
    expect(()=>read(absolute,'ascii')).toThrow();
   }
   expect(native(controller)).toEqual(actual);
-  expect(image(actual)).toEqual(row.current);
+  expect(image(Buffer.from(dated))).toEqual(row.current);
  });
 });

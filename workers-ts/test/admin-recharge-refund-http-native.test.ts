@@ -9,6 +9,7 @@ import { beforeAll,afterAll,afterEach,describe,expect,it,vi } from 'vitest';
 import type { AppVariables,Env } from '@/env';
 import type { DbClient } from '@/lib/di';
 import * as Di from '@/lib/di';
+import { adminapiRoutes } from '@/routes/adminapi';
 import { adminRechargeRefundRoutes } from '@/routes/admin-recharge-refunds';
 import { errorHandler } from '@/middleware/error';
 import { runRechargeRefundNoticeUpgrade } from '@/migrations/rechargeRefundNotice';
@@ -48,7 +49,9 @@ describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('real Admin recha
   if(!index)throw Error('Owned flow catalog missing');if(!index.present)await f.maintenanceDb.execute(sql`CREATE UNIQUE INDEX cf_event_key_uq ON public.capital_flow USING btree(event_key)`);
   await runRechargeRefundNoticeUpgrade(f.maintenanceDb);
   h=new Hono<{Bindings:Env;Variables:AppVariables}>();h.use('*',async(c,next)=>{c.set('container',f.appContainer);await next();});
-  for(const alias of aliases)h.route(alias,adminRechargeRefundRoutes);h.onError(errorHandler);
+  for(const alias of aliases)h.route(alias,adminRechargeRefundRoutes);
+  h.route('/adminapi',adminapiRoutes);
+  h.onError(errorHandler);
   const actual=Di.createAdminDatabaseSession;
   vi.spyOn(Di,'createAdminDatabaseSession').mockImplementation(env=>{
    const session=actual(env),root=session.container.db;opens++;active++;
@@ -78,6 +81,18 @@ describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('real Admin recha
   expect(response.headers.get('Cache-Control')).toContain('private');expect(response.headers.get('Cache-Control')).toContain('no-store');expect(response.headers.get('Pragma')).toBe('no-cache');
   const text=await response.text();for(const secret of[f.env.APP_KEY,'recharge_refund_actual_payer','BEGIN PRIVATE KEY','BEGIN PUBLIC KEY'])expect(text).not.toContain(secret);
   return{response,body:JSON.parse(text) as Envelope,text};
+ }
+ async function legacy(s:Specimen,method:'GET'|'PUT'){
+  const read=method==='GET';
+  const response=await h.request('/adminapi/finance/recharge/'+s.order.id+(read?'/refund_edit':''),{
+   method,headers:{Authorization:'Bearer '+token,'X-Recharge-Refund-Scope':'v1:admin:'+f.actor().id,
+    ...(!read?{'Content-Type':'application/json','Idempotency-Key':s.key,
+     'X-Admin-Confirmed':`recharge-refund:${s.order.id}:${s.key}:${s.body.recoverGift?'recover':'retain'}:${s.body.quoteFingerprint}`}:{})},
+   body:read?undefined:JSON.stringify(s.body),
+  },{...f.env,UPSTASH_REDIS_URL:'https://redis.example',UPSTASH_REDIS_TOKEN:'synthetic-local-redis'});
+  expect(response.headers.get('Cache-Control')).toContain('no-store');
+  const result=await response.json<Envelope>();expect(result.status,result.msg).toBe(200);
+  return result.data;
  }
  async function view(s:Specimen,alias=0){const r=await call('execution',s.key,version,{alias});expect(r.body.status,r.body.msg).toBe(200);return r.body.data as AdminRechargeRefundView;}
  it('creates a real Admin JWT and enforces its live Redis bucket without opening Admin for failures',()=>start(async()=>{
@@ -126,6 +141,18 @@ describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('real Admin recha
   expect(quote.options.map(o=>o.recoverGift)).toEqual([false,true]);expect(quote.options.every(o=>o.sufficient)).toBe(name!=='insufficient');
   specimens.set(name,{order:paid.order,key,body:f.body(paid.order,quote,name!=='closed')});
  }),5000);
+ it('reads the actual form before admission without altering the paid order or calling the provider',()=>start(async()=>{
+  const s=specimen('success'),before=await f.snapshot(s.order),posts=f.posts.length,gets=f.gets.length;
+  await f.rules('recharge_order.view,recharge_order.refund');
+  try{
+   const descriptor=await legacy(s,'GET');
+   expect(descriptor).toMatchObject({version:RECHARGE_REFUND_VERSION,rechargeId:s.order.id,principal:'10.00',gift:'1.50',
+    method:'PUT',quoteRequired:true,choices:[{recoverGift:false,walletDebitCents:1000},{recoverGift:true,walletDebitCents:1150}]});
+   expect(JSON.stringify(descriptor)).not.toMatch(/quoteFingerprint|availableBalance|requestHash|transaction_id/u);
+   expect(await f.snapshot(s.order)).toBe(before);
+   expect(f.posts).toHaveLength(posts);expect(f.gets).toHaveLength(gets);
+  }finally{await f.rules('recharge_order.refund');}
+ }),5000);
  it('durably rejects insufficient balance before hold/attempt/POST and preserves its original refusal',()=>start(async()=>{
   const s=specimen('insufficient'),before=await f.wallet(s.order.uid),posts=f.posts.length;
   const r=await call('execute/'+s.order.id,s.key,s.body);expect(r.body.status,r.body.msg).toBe(200);
@@ -147,6 +174,16 @@ describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('real Admin recha
   expect((r.body.data as AdminRechargeRefundView).receipt).toEqual(a.receipt);
   expect(a.receipt.requestHash).toBe((await rechargeRefundIdentity(f.actor().id,s.key,s.body)).requestHash);expect(a.receipt.recoverGift).toBe(s.body.recoverGift);
   expect(await f.snapshot(s.order)).toBe(before);expect(f.posts).toHaveLength(posts);expect(f.gets).toHaveLength(gets);
+ }),5000);
+ it('replays the successful operation through legacy PUT without a fresh hold or provider POST',()=>start(async()=>{
+  const s=specimen('success'),before=await f.snapshot(s.order),posts=f.posts.length,gets=f.gets.length;
+  const previous=await view(s);
+  await f.rules('recharge_order.view,recharge_order.refund');
+  try{
+   expect(await legacy(s,'PUT')).toEqual({...previous,replayed:true});
+   expect(await f.snapshot(s.order)).toBe(before);
+   expect(f.posts).toHaveLength(posts);expect(f.gets).toHaveLength(gets);
+  }finally{await f.rules('recharge_order.refund');}
  }),5000);
  it('returns full held principal on verified CLOSED while retaining the selected original gift',()=>start(async()=>{
   const s=specimen('closed'),r=await f.observeFirst('CLOSED',()=>call('execute/'+s.order.id,s.key,s.body));

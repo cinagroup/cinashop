@@ -51,13 +51,13 @@ beforeAll(async () => {
   const item = { isVerify: 1, price: '10.20', cost: '9.22', settlePrice: '10.12', storeInfo: 'PRIVATE-info',
     barCode: 'PRIVATE-bar', keyword: 'PRIVATE-search', customForm: 'PRIVATE-form', labelId: 'PRIVATE-label' };
   await f.db.insert(product).values([
-    { ...item, id: 21, storeName: '白瓷杯', image: '/api/assets/71', sort: 4 },
-    { ...item, id: 22, storeName: '茶盘%_', image: '/api/assets/72', sort: 3, price: '1234567890.99' },
-    { ...item, id: 23, storeName: '笔盒', image: 'https://private.invalid/PRIVATE', sort: 3, cateId: '1', isVipProduct: 1 },
+    { ...item, id: 21, isBest: 1, isHot: 1, storeName: '白瓷杯', image: '/api/assets/71', sort: 4 },
+    { ...item, id: 22, isBest: 1, isBenefit: 1, isVip: 1, storeName: '茶盘%_', image: '/api/assets/72', sort: 3, price: '1234567890.99' },
+    { ...item, id: 23, isNew: 1, storeName: '笔盒', image: 'https://private.invalid/PRIVATE', sort: 3, cateId: '1', isVipProduct: 1 },
     { ...item, id: 24, storeName: '壶', image: '/api/assets/71?token=PRIVATE', price: '-1' },
     ...[{ pid: 21 }, { type: 1, relationId: 8 }, { type: 2, relationId: 7 }, { relationId: 7 }, { merId: 77 },
       { isShow: 0 }, { isVerify: 0 }, { isVerify: -2 }, { isDel: 1 }, { productType: 9 }]
-      .map((patch, i) => ({ ...item, id: 31 + i, storeName: 'PRIVATE-excluded', sort: 400, ...patch })),
+      .map((patch, i) => ({ ...item, id: 31 + i, isBest: 1, isVip: 1, storeName: 'PRIVATE-excluded', sort: 400, ...patch })),
   ]);
   await f.db.insert(relation).values([
     { productId: 21, relationId: 3 }, { productId: 21, relationId: 2 }, { productId: 21, relationId: 3 },
@@ -128,7 +128,7 @@ it('retains only the previous author grant for the registered read and rejects a
   const permissions = new AdminPermissionService(f.session.container);
   expect(await permissions.resolveRulePermissionKeys(copied)).toEqual([view]);
   expect(await permissions.resolveRulePermissionKeys(author)).toEqual([chooser]);
-  for (const path of [...paths, newcomers]) {
+  for (const path of [...paths, newcomers, 'groom_list/1']) {
     const suffix = path === scoped ? path + '?parent_id=1' : path;
     for (const method of ['GET', 'HEAD']) expect(requiredAdminPermission(method, base + path)).toBe(chooser);
     for (const method of ['POST', 'PUT', 'DELETE']) expect(requiredAdminPermission(method, base + path)).toBeNull();
@@ -303,4 +303,27 @@ it('projects configured active guest coupons and platform newcomer offers withou
     await set('register_price_status', '1');
     await set('register_give_coupon', '[1,"2",2,3,4,5,6,7]');
   }
+});
+
+it('filters the platform picker by all five storefront flags before counting and paging', async () => {
+  const prefix = 'groom_list/';
+  const expected = [[21, 22], [21], [23], [22], [22]];
+  for (const [i, ids] of expected.entries()) {
+    const path = prefix + (i + 1);
+    const result = await catalog(path);
+    expect(result.count, path).toBe(ids.length);
+    expect(result.list.map(r => r.id), path).toEqual(ids);
+    expect(result.list.map(r => r.selection?.id), path).toEqual(ids);
+    expect(JSON.stringify(result)).not.toMatch(/vip_price|user_price|banner|uid|member_price/u);
+  }
+  const second = await catalog(prefix + '1?page=2&limit=1');
+  expect(second).toMatchObject({ count: 2, list: [{ id: 22, price: '1234567890.99', image_preview: '' }] });
+  expect((await catalog(prefix + '1?parent_id=3')).list.map(r => r.id)).toEqual([21]);
+  expect((await catalog(prefix + '1?search=盘')).list.map(r => r.id)).toEqual([22]);
+  expect((await catalog(prefix + '1?search=PRIVATE')).count).toBe(0);
+  expect((await catalog(prefix + '5?search=笔盒')).count).toBe(0);
+  for (const bad of ['0', '01', '6', 'vip', '1?type=2', '1?uid=4', '1?limit=101', '1?parent_id=5', '1?page=1&page=2'])
+    expect((await get(prefix + bad)).status, bad).not.toBe(200);
+  for (const key of ['x-store-id', 'x-supplier-id', 'x-tenant-id', 'content-length'])
+    expect((await get(prefix + '1', manage, { [key]: '1' })).status).toBe(400);
 });

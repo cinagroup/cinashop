@@ -116,7 +116,7 @@ async function upload(repair: boolean) {
     if (!current(run)) return;
     manifest.pid = known.manifest?.pid ?? 0;
     if (known.manifest && !sameManifest(manifest, known.manifest)) throw Error('文件与原上传不同，请选择同一文件，或先取消本次上传');
-    const initialized = await apiVideoInitialize(operation, manifest, run.signal);
+    const initialized = await apiVideoInitialize(operation, manifest, run.signal, known.state === 'unknown');
     if (!current(run)) return; receipt.value = initialized;
     if (initialized.state === 'committed') { await loadPreview(run); return; }
     if (initialized.state !== 'active') throw Error('原上传不再接受分片，请查询原结果');

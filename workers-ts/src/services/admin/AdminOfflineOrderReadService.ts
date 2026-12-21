@@ -125,3 +125,5 @@ export async function readAdminOfflineOrder(container: Container, actor: AdminOf
     return { version: ADMIN_OFFLINE_READ_VERSION, record: await project(tx, row.order, row.account) };
   });
 }
+
+export { project as projectAdminOfflineOrder };

@@ -68,13 +68,16 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createAdminSessionScope } from '@/utils/adminSessionScope';
 import { getAdminSession } from '@/utils/auth';
 import { rechargeOrderTime } from '@/api/rechargeOrders';
-import { apiRechargeRefundAction, apiRechargeRefundQuote, type RechargeRefundAction } from '@/api/rechargeRefund';
+import { apiLegacyRechargeRefundQuote, apiRechargeRefundAction, apiRechargeRefundQuote as modernQuote, type RechargeRefundAction } from '@/api/rechargeRefund';
 import { makeRechargeRefundIntent, readRechargeRefundIntent, rechargeRefundRetryable, rechargeRefundStatus, rechargeRefundStorageKey,
   recoverRechargeRefundIntent, withRechargeRefundLock, writeRechargeRefundIntent, type RechargeRefundIntent, type RechargeRefundQuote } from '@/utils/rechargeRefund';
 
-const props = defineProps<{ actorId: number; rechargeId: number; orderNo: string }>();
+const props = defineProps<{ actorId: number; rechargeId: number; orderNo: string; legacy?: boolean }>();
 const emit = defineEmits<{ close: []; changed: [] }>();
 const actorId = props.actorId, rechargeId = props.rechargeId;
+const legacy = props.legacy === true;
+const apiRechargeRefundQuote = (actor: number, id: number, signal: AbortSignal) =>
+  legacy ? apiLegacyRechargeRefundQuote(actor, id, props.orderNo, signal) : modernQuote(actor, id, signal);
 const intent = ref<RechargeRefundIntent | null>(null), quote = ref<RechargeRefundQuote | null>(null), recoverGift = ref(true), error = ref('');
 const busy = ref(false), invalidated = ref(false), externalChange = ref(false), localBroken = ref(false), restarting = ref(false), lookedUp = ref(false), recoveryKey = ref('');
 const confirmed = ref(false);
@@ -112,7 +115,7 @@ function persist(value: RechargeRefundIntent, version: number) {
 }
 async function refreshIntent(value: RechargeRefundIntent, mode: RechargeRefundAction, version: number) {
   confirmed.value = false; lookedUp.value = false;
-  const result = await apiRechargeRefundAction(value, mode, session.signal);
+  const result = await apiRechargeRefundAction(value, mode, session.signal, legacy);
   if (!current(version)) return; persist(result, version); confirmed.value = !!result.view; lookedUp.value = mode === 'lookup';
   if (result.view && result.view.execution.phase !== 'not_requested') { changed = true; emit('changed'); }
   if (!result.view) error.value = mode === 'abandon' ? '服务端可能已有受理记录，请继续读取原申请状态' : '暂未查到完整回执，请保留原申请；不会自动重发';

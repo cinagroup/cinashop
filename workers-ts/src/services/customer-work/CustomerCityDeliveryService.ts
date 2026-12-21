@@ -148,6 +148,29 @@ export class CustomerCityDeliveryService {
     const settings=await readCityDeliverySettingsInTx(tx,this.env),authority={values:settings.values,dada_client_id:this.env.DADA_CLIENT_ID??'',dada_callback_token:this.env.DADA_CALLBACK_TOKEN??'',uu_callback_token:this.env.UU_CALLBACK_TOKEN??'',timestamp_unit:this.env.UU_API_TIMESTAMP_UNIT??'',callback_origin:this.env.CUSTOMER_CITY_CALLBACK_ORIGIN??'',uu_binding_contract:this.env.CUSTOMER_CITY_UU_ORIGIN_BINDING_CONTRACT??''};
     return createHmac('sha256',this.env.APP_KEY).update('customer-city-provider-authority-v1\0'+JSON.stringify(canonical(authority))).digest('hex');
   }
+  /** Validate the original admission without locking or dispatching a job.
+   * A cancellation reason form cannot grant authority to cancel a delivery. */
+  async cancellationFormSource(tx:DbClient, job:CityJob, attempt:typeof attempts.$inferSelect,
+    delivery:typeof storeDeliveryOrder.$inferSelect) {
+    const intent=intentFor(job), accepted=issuedFor(attempt.result as unknown as CustomerCityIssued);
+    const settings=await readCityDeliverySettingsInTx(tx,this.env);
+    const dada=job.provider==='dada';
+    if(job.status!=='ADMITTED' || attempt.phase!=='ACCEPTED' || attempt.jobId!==job.id ||
+      attempt.requestKey!==job.requestKey || intent.cart_ids.length || job.orderId!==delivery.oid ||
+      intent.issue.station.type!==delivery.type || intent.issue.station.relation_id!==delivery.relationId ||
+      intent.payload.station_type!==delivery.stationType || delivery.stationType!==(dada?1:2) ||
+      delivery.orderId!==job.providerOrderId || accepted.provider_order_id!==delivery.orderId ||
+      accepted.delivery_no!==delivery.deliveryNo || accepted.fee!==delivery.fee ||
+      settings.snapshot.flags.city_delivery_status!==1 ||
+      settings.snapshot.flags[dada?'dada_delivery_status':'uu_delivery_status']!==1 ||
+      intent.settings_revision!==settings.snapshot.revision ||
+      intent.provider_authority_revision!==await this.privateProviderAuthority(tx))
+      throw new HttpApiException('配送尝试或渠道配置已变化',409,409);
+    const {dada_app_key:appKey,dada_app_sercret:appSecret,dada_source_id:sourceId}=settings.values;
+    if(dada && (!appKey || !appSecret || !sourceId || !settings.snapshot.readiness.dada_client_id))
+      throw new ServiceUnavailableException('配送渠道不可用');
+    return dada ? { appKey,appSecret,sourceId } : null;
+  }
   async postCommitDispatch(jobId:number){await this.process(jobId);}
   async dispatchPending(limit=20){
     if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw Error('city_dispatch_limit');

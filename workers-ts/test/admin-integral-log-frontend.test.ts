@@ -79,7 +79,7 @@ const flush = async () => {
 function login(permissions: string[], token = "integral-token-a", id = 20) {
   localStorage.setItem("admin_token", token);
   localStorage.setItem("admin_session", JSON.stringify({
-    userInfo: { id, account: "operator", level: 1, roles: "" }, menus: [], uniqueAuth: permissions,
+    userInfo: { id, account: "operator", level: 1, roles: "", division_id: 0 }, menus: [], uniqueAuth: permissions,
   }));
 }
 
@@ -339,5 +339,50 @@ it("cancels a running export on account replacement and never applies its late r
     expect(fixture.view.exporting.value).toBe(false);
     expect(fixture.view.canExport.value).toBe(false);
     expect(fixture.view.exportError.value).toBe("");
+  } finally { fixture.close(); }
+});
+
+it("keeps internal notes opt-in and sends only the selected version with trimmed text", async () => {
+  const revision = 'a'.repeat(64);
+  for (const write of [false, true]) {
+    const fixture = await mount(["integral_log.view", "point_record.view", ...(write ? ["point_record_remark.manage"] : [])], config => {
+      if (config.url === '/marketing/point_record') return envelope({ count: 1, list: [{ ...row(3), remark: '内部', revision }] });
+      if (config.url.endsWith('/remark/3')) return envelope({ id: 3, replayed: false });
+    });
+    try {
+      const { view, calls } = fixture;
+      expect(calls).toHaveLength(2);
+      await view.openNote(row(3));
+      expect(calls[2].params).toEqual({ id: 3 });
+      expect(view.note.value.remark).toBe('内部');
+      view.note.value.remark = '中'.repeat(41);
+      await view.saveNote();
+      expect(calls).toHaveLength(3);
+      view.note.value.remark = ' 核对完成 ';
+      await view.saveNote();
+      expect(calls).toHaveLength(write ? 4 : 3);
+      if (write) {
+        expect(calls[3].url).toBe('/marketing/point_record/remark/3');
+        expect(JSON.parse(calls[3].data)).toEqual({ revision, remark: '核对完成' });
+        expect(view.note.value).toBeNull();
+      }
+      login(["integral_log.view"], "changed", 30);
+      browser.dispatchEvent(new Event("admin-session-changed"));
+      await flush();
+      expect(view.note.value).toBeNull();
+      expect(view.canReadNote.value).toBe(false);
+    } finally { fixture.close(); }
+  }
+});
+
+it("discards a mismatched point record and never submits a replacement member's note", async () => {
+  const fixture = await mount(["integral_log.view", "point_record.view", "point_record_remark.manage"], config =>
+    config.url === '/marketing/point_record' ? envelope({ count: 1, list: [{ ...row(3), uid: 77, remark: '机密', revision: 'a'.repeat(64) }] }) : undefined);
+  try {
+    await fixture.view.openNote(row(3));
+    expect(fixture.view.note.value).toBeNull();
+    expect(fixture.view.noteError.value).toBeTruthy();
+    await fixture.view.saveNote();
+    expect(fixture.calls).toHaveLength(3);
   } finally { fixture.close(); }
 });

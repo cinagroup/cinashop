@@ -33,7 +33,8 @@ describe("route parity PHP source handling", () => {
     expect(integration.report.insertions).toHaveLength(64);
     for (const { route } of integration.report.insertions) {
       const name = `${route.method} /adminapi${route.path}`;
-      expect(ledger.surfaces.admin.actionableRemaining).toContain(name);
+      expect(ledger.surfaces.admin.actionableRemaining).not.toContain(name);
+      expect(ledger.surfaces.admin.addedExecutable[name]).toBe(route.handler);
       expect(remaining.has(name), name).toBe(false);
     }
   });

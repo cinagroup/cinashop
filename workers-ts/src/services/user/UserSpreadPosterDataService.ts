@@ -75,7 +75,7 @@ function media(value: unknown, siteUrl: string, empty = false): string {
   return value;
 }
 
-function configuredTemplates(raw: string): string[] {
+export function configuredTemplates(raw: string): string[] {
   const normalized = normalizeConfigScalar(raw);
   if (!normalized) return [];
   let parsed: unknown;
@@ -136,6 +136,14 @@ async function checkedAttachments(db: DbClient, references: string[], uid: numbe
     }
   });
   return rows.sort((a, b) => a.id - b.id);
+}
+
+/** Use the same fallback media rules before an admin publishes. The first
+ * position is reserved for the avatar, never a poster or customer attachment. */
+export async function verifySpreadPosterTemplates(db: DbClient, templates: string[], siteUrl: string) {
+  if (templates.length > SPREAD_POSTER_TEMPLATE_LIMIT) throw new ValidateException('显示的推广海报最多30张');
+  const references = templates.map(value => media(value, siteUrl));
+  await checkedAttachments(db, ['', ...references], 0);
 }
 
 /** No KV, remote HTTP, R2 object read or SQL DML. Current actor and persisted

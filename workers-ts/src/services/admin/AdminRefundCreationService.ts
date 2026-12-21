@@ -1,9 +1,10 @@
-import { createContainerFromDb, withTx, type Container } from '@/lib/di';
+import { createContainerFromDb, withTx, type Container, type DbClient } from '@/lib/di';
 import type { Env } from '@/env';
 import { ValidateException } from '@/utils/errors';
 import { normalizeOutRequestKey, outRequestHash } from '@/services/out/OutIdempotency';
 import { amountToCents } from '@/services/payment/RefundGateway';
 import { applyOrderRefundFromPublicEntry } from '@/services/order/StoreOrderRefundService';
+import { acquireAdminAuthorityWriteBarrier } from './AdminAuthorityWriteService';
 import { authorizeAdminRefundActor, type AdminRefundDecisionActor } from './AdminRefundDecisionService';
 import { parseAdminRefundCreation, adminRefundCreationNumber } from './AdminRefundCreationProtocol';
 import { appendRefundCreation, checkRefundCreation, readRefundCreation } from './AdminRefundCreationLedger';
@@ -19,12 +20,22 @@ function root(container:Container) {
   if(!Object.hasOwn(container.db,'$client'))throw Error('Admin proactive refund requires a root database client');
 }
 
+// Optional route restrictions must apply both to the creation commit and to
+// each separately authorized decision. They never replace the core checks.
+interface ReviewedCreationGuard {
+  authorize(tx: DbClient): Promise<void>;
+  review(tx: DbClient): Promise<void>;
+}
+
 /** SQL-only creation. The application and its creation receipt share ONE outer
  * commit. No funds/provider work may be run in this transaction. */
-export async function createAdminRefundApplication(container:Container,actorInput:AdminRefundDecisionActor,key:unknown,value:unknown) {
+export async function createAdminRefundApplication(container:Container,actorInput:AdminRefundDecisionActor,key:unknown,value:unknown,
+  guard?: ReviewedCreationGuard) {
   root(container);const {actor,body,operation}=await prepare(actorInput,key,value);
   return withTx(container,async tx=>{
+    if(guard)await acquireAdminAuthorityWriteBarrier(tx);
     await authorizeAdminRefundActor(tx,actor);
+    await guard?.authorize(tx);
     const prior=await checkRefundCreation(tx,operation);
     if(prior)return {receipt:prior,replayed:true};
     const result=await applyOrderRefundFromPublicEntry(createContainerFromDb(tx),{
@@ -43,13 +54,16 @@ export async function createAdminRefundApplication(container:Container,actorInpu
           || order.payPrice!==r.payPrice || order.totalNum!==r.totalNum || order.status!==r.status || order.refundPrice!==r.refundPrice || order.payType!==r.payType)
           throw new ValidateException('订单身份、金额或状态已变化，请重新核对主动退款');
         await lockAdminRefundQuoteCarts(lockedTx,order.id,body.items);
+        await guard?.review(lockedTx);
       },
       authorizePreparedApplication:async(_tx,quote)=>{
         if(await adminRefundQuoteFingerprint(quote)!==body.quoteFingerprint)throw new ValidateException('主动退款报价依据已变化，请重新读取并确认');
       },
       audit:{changeType:'admin_refund_create',changeMessage:`管理员 ${actor.id} 确认主动退款申请`},
     });
-    return {receipt:await appendRefundCreation(tx,operation,result.refundId),replayed:false};
+    const receipt=await appendRefundCreation(tx,operation,result.refundId);
+    await guard?.authorize(tx);
+    return {receipt,replayed:false};
   });
 }
 
@@ -72,17 +86,18 @@ export async function abandonAdminRefundCreation(container:Container,actorInput:
  * original key/body is reused on explicit recovery; never wrap this in withTx.
  * Creation accepted but execution rejected/unknown is a resumable state, not a
  * rollback of the creation or evidence that no refund can occur. */
-export async function executeAdminProactiveRefund(container:Container,env:Env,actorInput:AdminRefundDecisionActor,keyInput:unknown,value:unknown) {
+export async function executeAdminProactiveRefund(container:Container,env:Env,actorInput:AdminRefundDecisionActor,keyInput:unknown,value:unknown,
+  guard?: ReviewedCreationGuard) {
   root(container);
   // Capture again here before any await: later execution must use the original
   // actor/body even if the caller mutates its objects while creation is pending.
   const actor=Object.freeze({...actorInput}),body=parseAdminRefundCreation(value),key=normalizeOutRequestKey(keyInput);
-  const creation=await createAdminRefundApplication(container,actor,key,body);
+  const creation=await createAdminRefundApplication(container,actor,key,body,guard);
   if(creation.receipt.outcome==='abandoned')return {creation,operation:null};
   const operation=await executeAdminRefundOperation(container,env,actor,creation.receipt.refundId,key,'refund',{
     review:{uid:body.review.uid,storeId:body.review.storeId,supplierId:body.review.supplierId,storeOrderId:body.review.id,
       orderId:adminRefundCreationNumber(actor.id,key),refundPrice:body.refundPrice},
     decision:{applyType:4,refundType:0,received:false},
-  });
+  },guard);
   return {creation,operation};
 }

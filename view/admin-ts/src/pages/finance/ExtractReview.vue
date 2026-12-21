@@ -43,9 +43,11 @@
         <el-table-column label="申请时间" width="160">
           <template #default="{ row }">{{ formatTime(row.addTime) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="305" fixed="right">
           <template #default="{ row }">
             <template v-if="row.status === 0 && canReview">
+              <WithdrawalCorrection v-if="!previewMode && !submitting && !loading && row.extractType !== 'balance'"
+                :key="row.id" :id="row.id" @saved="load(page)" />
               <el-button type="success" size="small" :disabled="submitting" @click="audit(row, 1)">通过</el-button>
               <el-button type="danger" size="small" :disabled="submitting" @click="openReject(row)">拒绝</el-button>
             </template>
@@ -86,6 +88,7 @@
 </template>
 
 <script setup lang="ts">
+import WithdrawalCorrection from "@/components/WithdrawalCorrection.vue";
 import { computed, ref, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
@@ -111,7 +114,8 @@ function queryStatus(): number | "all" {
 const statusFilter = ref<number | "all">(queryStatus());
 const rejectVisible = ref(false);
 const rejectReason = ref("");
-const currentRow = ref<ExtractItem | null>(null);
+type ReviewItem = ExtractItem & { reviewVersion?: string };
+const currentRow = ref<ReviewItem | null>(null);
 
 function typeText(t: string) {
   return { bank: "银行卡", alipay: "支付宝", weixin: "微信" }[t] || t || "银行";
@@ -150,12 +154,17 @@ async function load(p = 1) {
   }
 }
 
-async function audit(row: ExtractItem, status: number) {
+async function audit(row: ReviewItem, status: number) {
   if (submitting.value || !canReview.value) return;
+  const decision = { status, reviewVersion: row.reviewVersion };
+  if (!previewMode && !/^[a-f0-9]{64}$/.test(decision.reviewVersion ?? "")) {
+    ElMessage.error("提现记录版本缺失，请刷新列表");
+    return;
+  }
   submitting.value = true;
   try {
     await ElMessageBox.confirm(
-      `确认通过用户「${row.nickname || row.account || row.uid}」的 ¥${row.extractPrice} 提现申请？`,
+      `确认通过用户「${row.nickname || row.account || row.uid}」的 ¥${row.extractPrice} 提现申请？收款人 ${row.realName}，账号 ${row.extractNumber}。`,
       "提现审核",
       { type: "warning" },
     );
@@ -164,7 +173,7 @@ async function audit(row: ExtractItem, status: number) {
     return;
   }
   try {
-    await apiAdminExtractStatus(row.id, { status });
+    await apiAdminExtractStatus(row.id, decision);
     ElMessage.success("已通过");
     await load(page.value);
   } catch (e) {
@@ -174,8 +183,12 @@ async function audit(row: ExtractItem, status: number) {
   }
 }
 
-function openReject(row: ExtractItem) {
-  currentRow.value = row;
+function openReject(row: ReviewItem) {
+  if (!previewMode && !/^[a-f0-9]{64}$/.test(row.reviewVersion ?? "")) {
+    ElMessage.error("提现记录版本缺失，请刷新列表");
+    return;
+  }
+  currentRow.value = { ...row };
   rejectReason.value = "";
   rejectVisible.value = true;
 }
@@ -184,10 +197,12 @@ async function confirmReject() {
   if (!currentRow.value || submitting.value || !canReview.value) return;
   submitting.value = true;
   try {
-    await apiAdminExtractStatus(currentRow.value.id, {
+    const decision = {
+      reviewVersion: currentRow.value.reviewVersion,
       status: 2,
       fail_msg: rejectReason.value || "审核拒绝",
-    });
+    };
+    await apiAdminExtractStatus(currentRow.value.id, decision);
     ElMessage.success("已拒绝");
     rejectVisible.value = false;
     await load(page.value);

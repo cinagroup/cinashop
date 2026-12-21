@@ -156,6 +156,19 @@ export function configCreationForm(container: Container, actor: AdminAuthorityAc
   });
 }
 
+function textDefinition(name: string, value: string, sort: number) {
+  const label = captions.get(name)!;
+  return { isStore: 0, menuName: name, configTabId: tabId, type: 'text', inputType: 'input', parameter: '',
+    uploadType: 1, required: '', width: 0, high: 0, info: label, desc: label, sort, status: 1, value };
+}
+function creationDigest(key: string, actorId: number, requestId: string, revision: string, definition: ReturnType<typeof textDefinition>) {
+  return createHmac('sha256', key).update(JSON.stringify([createType, actorId, requestId, revision, definition])).digest('hex');
+}
+async function invalidate(env: Env, name: string) {
+  try { await env.CONFIG_KV.delete('cfg_' + name); return 'cleared'; }
+  catch { return 'pending'; }
+}
+
 export async function createConfigDefinition(container: Container, actor: AdminAuthorityActor, env: Env, body: Record<string, unknown>) {
   const { menu_name: name, value, sort, revision } = body;
   // The Commerce author writes plain text. Don't create an empty, escaped or
@@ -166,10 +179,8 @@ export async function createConfigDefinition(container: Container, actor: AdminA
     || sort < 0 || sort > 2147483647 || typeof revision !== 'string' || !/^[a-f0-9]{64}$/u.test(revision)) throw invalidCreation();
   const requestId = normalizeOutRequestKey(body.request_id);
   const path = '/setting/config/request/' + requestId;
-  const label = captions.get(name)!;
-  const definition = { isStore: 0, menuName: name, configTabId: tabId, type: 'text', inputType: 'input', parameter: '',
-    uploadType: 1, required: '', width: 0, high: 0, info: label, desc: label, sort, status: 1, value };
-  const hash = createHmac('sha256', env.APP_KEY).update(JSON.stringify([createType, actor.id, requestId, revision, definition])).digest('hex');
+  const definition = textDefinition(name, value, sort);
+  const hash = creationDigest(env.APP_KEY, actor.id, requestId, revision, definition);
   const result = await withAdminAuthorityWriteTx(container, actor, createGrant, async (tx, live) => {
     authorizeCreation(live);
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('admin-commerce-settings'))`);
@@ -203,7 +214,72 @@ export async function createConfigDefinition(container: Container, actor: AdminA
     return { id: saved.id, replayed: false };
   });
   // A replay after an invalidation failure must not overwrite a subsequent edit.
-  let cleared = false;
-  try { await env.CONFIG_KV.delete('cfg_' + name); cleared = true; } catch { /* report the pending invalidation */ }
-  return { ...result, menu_name: name, request_id: requestId, committed: true, cache_status: cleared ? 'cleared' : 'pending' };
+  return { ...result, menu_name: name, request_id: requestId, committed: true, cache_status: await invalidate(env, name) };
+}
+
+const removalGrant = 'config_removal.manage', removalType = 'config_removal', removalPage = '撤销补建备案号';
+function authorizeRemoval(live: AdminAuthorityLiveActor) {
+  authorizeCreation(live);
+  if (live.level !== 0 && !hasAdminPermission(live.keys, createGrant))
+    throw new AuthException('无权撤销补建字段', ApiErrorCode.ERR_AUTH);
+}
+
+// The legacy delete event maps to targeted invalidation after commit. Only undo
+// the caller's own creation, with its signed original contents and current ETag.
+export async function removeConfigDefinition(container: Container, actor: AdminAuthorityActor, env: Env, id: number,
+  revision: string, originalId: string | null, originalRevision: string) {
+  const requestId = normalizeOutRequestKey(originalId);
+  if (container.db instanceof PgTransaction || requestId !== originalId || !/^[a-f0-9]{64}$/u.test(originalRevision)
+    || !/^[a-f0-9]{64}$/u.test(revision)) throw invalidCreation();
+  const name = 'record_No', path = '/setting/config/request/' + requestId;
+  const action = 'v1:' + id + ':' + createHmac('sha256', env.APP_KEY).update(JSON.stringify(
+    [removalType, actor.id, requestId, id, revision, originalRevision])).digest('hex');
+  const replayed = await withAdminAuthorityWriteTx(container, actor, removalGrant, async (tx, live) => {
+    authorizeRemoval(live);
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('admin-commerce-settings'))`);
+    const receipts = (type: string) => tx.select().from(systemLog).where(and(eq(systemLog.adminId, actor.id),
+      eq(systemLog.path, path), eq(systemLog.type, type))).limit(2).for('share', { noWait: true });
+    const prior = await receipts(removalType);
+    if (prior.length) {
+      const [receipt] = prior;
+      if (prior.length !== 1 || receipt.action !== action || receipt.method !== 'DELETE' || receipt.page !== removalPage
+        || receipt.storeId || receipt.merchantId) throw conflict();
+      await assertAdminLegacyProductReadDeadline(tx, actor);
+      return true;
+    }
+    await tx.execute(sql`LOCK TABLE ONLY public.system_config IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
+    const before = await catalog(tx, true);
+    const target = before.local.find(row => row.id === id && row.menu_name === name);
+    if (!target) throw missing();
+    if (target.status !== 0 || projection(actor, env.APP_KEY, before, target).revision !== revision) throw conflict();
+    const [current] = await tx.select().from(config).where(eq(config.id, id)).for('update', { noWait: true });
+    if (!current || !validSiteText(current.value, false)) throw conflict();
+    const original = textDefinition(name, current.value, current.sort);
+    const expected = { ...original, status: 0 };
+    if ((Object.keys(expected) as (keyof typeof expected)[]).some(field => expected[field] !== current[field])) throw conflict();
+    const proof = await receipts(createType);
+    const hash = creationDigest(env.APP_KEY, actor.id, requestId, originalRevision, original);
+    if (proof.length !== 1 || proof[0].action !== `v1:${id}:${hash}` || proof[0].page !== createPage
+      || proof[0].method !== 'POST' || proof[0].storeId || proof[0].merchantId) throw conflict();
+    // Runtime has UPDATE only. Erase the key, value, tab and presentation
+    // metadata together. Status alone does not remove a runtime setting.
+    const erased = { isStore: 0, menuName: '~removed~' + id, type: '', inputType: '', configTabId: 0,
+      parameter: '', uploadType: 0, required: '', width: 0, high: 0, value: '', info: '', desc: '', sort: 0, status: 0 };
+    if ((await tx.select({ id: config.id }).from(config).where(eq(config.menuName, erased.menuName)).limit(1)).length)
+      throw conflict();
+    const deleted = await tx.update(config).set(erased).where(and(eq(config.id, id), eq(config.menuName, name), eq(config.status, 0),
+      eq(config.configTabId, tabId), eq(config.isStore, 0))).returning({ id: config.id });
+    if (deleted.length !== 1 || deleted[0].id !== id) throw conflict();
+    await recordLegacyMutation(tx, { adminId: actor.id, path, type: removalType, method: 'DELETE', page: removalPage, action });
+    const after = await catalog(tx, true);
+    const [marker] = await tx.select().from(config).where(eq(config.id, id));
+    if (!marker || (Object.keys(erased) as (keyof typeof erased)[]).some(field => erased[field] !== marker[field])
+      || after.scope.version !== before.scope.version || JSON.stringify(after.rows) !== JSON.stringify(before.rows.filter(r => r.id !== id))
+      || JSON.stringify(await receipts(createType)) !== JSON.stringify(proof) || (await receipts(removalType)).length !== 1)
+      throw conflict();
+    authorizeRemoval(await loadAdminAuthorityLiveActor(tx, actor, removalGrant));
+    await assertAdminLegacyProductReadDeadline(tx, actor);
+    return false;
+  });
+  return { id, menu_name: name, committed: true, replayed, cache_status: await invalidate(env, name) };
 }

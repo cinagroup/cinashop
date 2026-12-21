@@ -1,3 +1,12 @@
+import { ADMIN_WORK_CHAT_DELETE, inspectAdminWorkChatDelete } from './adminWorkChatDelete';
+import { ADMIN_LIVE_GOODS_INSERT, inspectAdminLiveGoodsInsert } from './adminLiveGoodsInsert';
+import { ADMIN_LIVE_ROOM_GOODS, inspectAdminLiveRoomGoods } from './adminLiveRoomGoods';
+import { ADMIN_TEMPLATE_DELETE, inspectAdminTemplateDelete } from './adminTemplateDelete';
+import { ADMIN_GROUP_AND_OUT_CATALOG_WRITERS, ADMIN_OUT_CATALOG_WRITER, OUT_CATALOG_UPDATE_COLUMNS,
+  inspectOutCatalogWriter, ADMIN_CATALOG_WRITERS, ADMIN_GROUP_METADATA_WRITER, ADMIN_OUT_NAME_WRITER,
+  inspectGroupMetadataWriter, inspectOutNameWriter, type AdminCatalogWriter } from './adminCatalogWriters';
+import { ADMIN_WORK_DELIVERY_READER, ADMIN_WORK_DELIVERY_TABLES, inspectAdminWorkDeliveryReader } from './adminWorkDailyReader';
+import { ADMIN_WORK_DAILY_READER, ADMIN_WORK_DAILY_TABLE, inspectAdminWorkDailyReader } from './adminWorkDailyReader';
 import { applyPurchasedLabelRuntimePlan, inspectPurchasedLabelRuntime } from './purchasedProductLabelRuntime';
 import { inspectRoutineRefundCatalog, ROUTINE_REFUND_RUNTIME_PRIVILEGES } from './routineRefund';
 import { applyRechargeRefundRuntimePlan, inspectRechargeRefundRuntimeProfile } from './rechargeRefundRuntimeProfile';
@@ -78,7 +87,27 @@ import { ADMIN_PLATFORM_MENU_OPERATION_RUNTIME_PRIVILEGES, inspectAdminPlatformM
  * service coverage, HTTP authorization or production commissioning. */
 export type RuntimeAuditStage = 'root'|'setup'|'identity'|'tables'|'columns'|'sequences'|'pricing'|'routines'|'defaults'|'staff'|'locks'|'schedule_locks'|'coupon_templates'|'purchase_evidence'|'sign_day_config'|'agent_levels';
 export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'admin', names:RoutinePaymentRuntimeNames, onStage?:(stage:RuntimeAuditStage)=>void,
-  declaredPeers?:RuntimeGiftPeerDeclarations, appReader?:RuntimeAppCashierOriginReaderAddon) {
+  declaredPeers?:RuntimeGiftPeerDeclarations, appReader?:RuntimeAppCashierOriginReaderAddon,
+  dailyReader?:typeof ADMIN_WORK_DAILY_READER, deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER,
+  catalogWriter?:AdminCatalogWriter, templateDelete?:typeof ADMIN_TEMPLATE_DELETE,
+  roomGoods?:typeof ADMIN_LIVE_ROOM_GOODS, liveInsert?:typeof ADMIN_LIVE_GOODS_INSERT,
+  chatDelete?:typeof ADMIN_WORK_CHAT_DELETE) {
+  if(chatDelete!==undefined && (kind!=='admin'||chatDelete!==ADMIN_WORK_CHAT_DELETE||deliveryReader!==ADMIN_WORK_DELIVERY_READER))
+    throw Error('Explicit Admin chat template delete and delivery reader required');
+  if(liveInsert!==undefined && (kind!=='admin'||liveInsert!==ADMIN_LIVE_GOODS_INSERT))
+    throw Error('Explicit Admin live goods insert capability required');
+  if(roomGoods!==undefined && (kind!=='admin'||roomGoods!==ADMIN_LIVE_ROOM_GOODS))
+    throw Error('Explicit Admin live room goods insert capability required');
+  if(templateDelete!==undefined && (kind!=='admin'||templateDelete!==ADMIN_TEMPLATE_DELETE))
+    throw Error('Explicit Admin local template delete capability required');
+  if(catalogWriter!==undefined && (kind!=='admin'
+    || ![ADMIN_GROUP_METADATA_WRITER,ADMIN_OUT_NAME_WRITER,ADMIN_CATALOG_WRITERS,
+      ADMIN_OUT_CATALOG_WRITER,ADMIN_GROUP_AND_OUT_CATALOG_WRITERS].includes(catalogWriter)))
+    throw Error('Explicit Admin group metadata writer or interface name writer required');
+  if(deliveryReader!==undefined && (deliveryReader!==ADMIN_WORK_DELIVERY_READER || kind!=='admin'))
+    throw Error('Explicit Admin delivery history reader required');
+  if(dailyReader!==undefined && (dailyReader!==ADMIN_WORK_DAILY_READER || kind!=='admin'))
+    throw Error('Explicit Admin daily history reader required');
   const peers=declaredPeers?captureRuntimeGiftPeerDeclarations(declaredPeers):undefined;
   const reader=appReader===undefined?undefined:captureRuntimeAppCashierOriginReader(appReader);
   if(reader&&kind!=='app')throw Error('Cashier-origin reader addon is App-only');
@@ -93,7 +122,7 @@ export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'a
     onStage?.('setup');
     await tx.execute(sql`SELECT set_config('statement_timeout','5000',true),set_config('lock_timeout','1000',true),
       set_config('idle_in_transaction_session_timeout','5000',true),set_config('search_path','public,pg_temp',true)`);
-    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader);
+    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader,dailyReader,deliveryReader,catalogWriter,templateDelete,roomGoods,liveInsert,chatDelete);
   },{isolationLevel:'repeatable read',accessMode:'read only'});
 }
 
@@ -112,7 +141,10 @@ export async function inspectRuntimeBusinessProfileInTransaction(tx:Pick<DbClien
 
 async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'app'|'admin',names:SeckillScheduleRuntimeNames,
   version:RuntimeBusinessProfileVersion,verifyConnection:boolean,onStage?:(stage:RuntimeAuditStage)=>void,peers?:RuntimeGiftPeerDeclarations,
-  appReader?:RuntimeAppCashierOriginReaderAddon) {
+  appReader?:RuntimeAppCashierOriginReaderAddon, dailyReader?:typeof ADMIN_WORK_DAILY_READER,
+  deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER, catalogWriter?:AdminCatalogWriter,
+  templateDelete?:typeof ADMIN_TEMPLATE_DELETE, roomGoods?:typeof ADMIN_LIVE_ROOM_GOODS, liveInsert?:typeof ADMIN_LIVE_GOODS_INSERT,
+  chatDelete?:typeof ADMIN_WORK_CHAT_DELETE) {
     const identities=[names.app,names.admin,names.maintenance];identities.forEach(pricingIdentifier);
     if(new Set(identities).size!==3)throw Error('Distinct identities required');
     const plan=runtimeBusinessPrivilegePlanAtStage(kind,version),expectedRole=names[kind];
@@ -144,6 +176,73 @@ async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'a
     if(verifyConnection && (identity?.role!==expectedRole || identity?.session!==expectedRole || identity?.backend!==expectedRole))failures.push('connection_identity');
     for(const key of ['version','restricted','login','no_memberships','no_ownership','no_ddl','no_replication_bypass','no_other_schema_data'])
       if(identity?.[key]!==true)failures.push(key);
+    // Explicit, connection-only profile. Neither historical stages nor the
+    // ordinary Admin audit accept extra privileges merely because they exist.
+    if(dailyReader===ADMIN_WORK_DAILY_READER) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || !await inspectAdminWorkDailyReader(tx,expectedRole,names.maintenance))
+        failures.push('admin_work_daily_reader');
+      else plan.tables[ADMIN_WORK_DAILY_TABLE]=['SELECT'];
+    }
+    if(deliveryReader===ADMIN_WORK_DELIVERY_READER) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || !await inspectAdminWorkDeliveryReader(tx,expectedRole,names.maintenance))
+        failures.push('admin_work_delivery_reader');
+      else for(const table of ADMIN_WORK_DELIVERY_TABLES) plan.tables[table]=['SELECT'];
+    }
+    if(chatDelete===ADMIN_WORK_CHAT_DELETE) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || deliveryReader!==ADMIN_WORK_DELIVERY_READER || plan.tables.work_group_msg_relation?.join(',')!=='SELECT'
+        || plan.tables.work_group_template?.join(',')!=='SELECT'
+        || !await inspectAdminWorkChatDelete(tx,expectedRole,names.maintenance))
+        failures.push('admin_work_chat_delete');
+      else plan.tables.work_group_template=['SELECT','DELETE'];
+    }
+    if(liveInsert===ADMIN_LIVE_GOODS_INSERT) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || plan.tables.live_goods?.join(',')!=='SELECT,UPDATE'
+        || !await inspectAdminLiveGoodsInsert(tx,expectedRole,names.maintenance))
+        failures.push('admin_live_goods_insert');
+      else plan.tables.live_goods=['SELECT','INSERT','UPDATE'];
+    }
+    if(roomGoods===ADMIN_LIVE_ROOM_GOODS) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || plan.tables.live_room_goods?.join(',')!=='SELECT,DELETE'
+        || !await inspectAdminLiveRoomGoods(tx,expectedRole,names.maintenance))
+        failures.push('admin_live_room_goods');
+      else plan.tables.live_room_goods=['SELECT','INSERT','DELETE'];
+    }
+    if(templateDelete===ADMIN_TEMPLATE_DELETE) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || plan.tables.notification_template?.join(',')!=='SELECT,INSERT,UPDATE'
+        || !await inspectAdminTemplateDelete(tx,expectedRole,names.maintenance))
+        failures.push('admin_template_delete');
+      else plan.tables.notification_template=['SELECT','INSERT','UPDATE','DELETE'];
+    }
+    if(catalogWriter===ADMIN_GROUP_METADATA_WRITER || catalogWriter===ADMIN_CATALOG_WRITERS
+      || catalogWriter===ADMIN_GROUP_AND_OUT_CATALOG_WRITERS) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || plan.updateColumns.system_group?.join(',')!=='id'
+        || !await inspectGroupMetadataWriter(tx,expectedRole,names.maintenance))
+        failures.push('admin_group_metadata_writer');
+      else plan.updateColumns.system_group=['id','name','info'];
+    }
+    if(catalogWriter===ADMIN_OUT_NAME_WRITER || catalogWriter===ADMIN_CATALOG_WRITERS) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || plan.updateColumns.out_interface!==undefined
+        || !await inspectOutNameWriter(tx,expectedRole,names.maintenance))
+        failures.push('admin_out_interface_name_writer');
+      else plan.updateColumns.out_interface=['name'];
+    }
+    if(catalogWriter===ADMIN_OUT_CATALOG_WRITER || catalogWriter===ADMIN_GROUP_AND_OUT_CATALOG_WRITERS) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection || plan.tables.out_interface?.join(',')!=='SELECT'
+        || plan.updateColumns.out_interface!==undefined || !await inspectOutCatalogWriter(tx,expectedRole,names.maintenance))
+        failures.push('admin_out_interface_catalog_writer');
+      else {
+        plan.tables.out_interface=['SELECT','INSERT'];
+        plan.updateColumns.out_interface=[...OUT_CATALOG_UPDATE_COLUMNS];
+      }
+    }
     // A caller explicitly selects this one immutable source read. Installed
     // objects and bare grants never extend the historical base profile.
     if(appReader) {

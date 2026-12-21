@@ -24,10 +24,13 @@ export async function productDetail(c: C) {
   try {
     const data = await new StoreNewcomerService(c.get("container"), c.env)
       .detail(c.get("uid") ?? 0, id);
-    const productId = Number((data.storeInfo as { product_id?: number } | undefined)?.product_id ?? 0);
+    const info = data.storeInfo as { product_id?: number; type?: number; relation_id?: number } | undefined;
+    const productId = Number(info?.product_id ?? 0);
     if (productId > 0) {
       c.executionCtx.waitUntil(
-        new ProductExperienceService(c.get("container"))
+        new ProductExperienceService(c.get("container"), {
+          id: info?.product_id, type: info?.type, relationId: info?.relation_id,
+        })
           .recordVisit(c.get("uid") ?? 0, productId, id)
           .catch((error) => emitOperationalEvent("error", {
             event: "newcomer_visit_record_failed",

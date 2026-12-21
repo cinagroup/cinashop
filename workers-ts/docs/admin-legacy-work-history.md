@@ -30,10 +30,40 @@
 
 按 PHP `WorkGroupChatServices::getChatStatistics` 及 `WorkGroupChatMemberDao`，两条序列均按 **join_time** 分组，status=1 和 0 分别计数。因此 `toDayReturn` 是今天加入且当前为退群状态的记录数，不能解读为今天实际发生的退群事件。群总数取导入群记录，今日卡片独立于趋势筛选。使用上海时区，today/yesterday 按小时、year/last year 按月、week/last week/month/last month 和自定义日期按日。日期区间含末日，最多 366 天。未传 time 或空串时读取历史，超过 366 个日期拒绝而非截断。两条序列按时间并集对齐，单侧缺失补零。见[隔离测试](../test/admin-legacy-work-chat-statistics-http.test.ts)。
 
-## 尚未具备依据的相邻读取
+## 相邻读取的证据和进度
 
-[页面对照记录](admin-work-route-parity.md#L22)指出，旧渠道和客户群按钮的查询参数 `id` 与服务端合同仍需核实。以下操作仍留在待补清单。
+[页面对照记录](admin-work-route-parity.md#L22)指出，旧渠道和客户群按钮的查询参数 `id` 与服务端合同仍需核实。以下操作按各自来源复核。
 
-- [渠道关联客户](../audit/legacy-route-authority.json#L4957) `GET /adminapi/work/channel/code/client` 的目标是具体渠道的客户清单。运行角色可读渠道、[跟进历史](../src/models/schema/work.ts#L105)和本地客户。渠道行缺企业标识，跟进记录中的 `state` 不能单独证明同一企业。[回调状态解析](../src/services/work/EnterpriseWechatContactActionService.ts#L184)识别 `channelCode-N`，但[来源验证](../src/services/work/EnterpriseWechatCallbackAppliedSource.ts#L66)还要求同企业生效绑定。没有可供该读取使用的已授权绑定证据，也缺客户去重、已删除跟进及筛选口径。[成员累计跟进数](../src/services/work/EnterpriseWechatChannelCodeContract.ts#L54)包含其他渠道和已删除跟进，不能据此还原渠道客户。
-- `GET /adminapi/work/group_chat/statisticsList` 对应 `WorkGroupChatStatisticServices::getChatStatisticsList`，依赖独立日统计表。表已在[导入清单](../scripts/data-migration/manifest.ts#L792)登记，但[运行角色](../src/migrations/runtimeBusinessPrivilegePlan.ts#L175)未获 `work_group_chat_statistic` 的 SELECT。不得用概览代替每日事件快照。
-- `GET /adminapi/work/welcome/:id` 仍待核。[欢迎语详情](../src/services/work/EnterpriseWechatWelcomeCrudGateway.ts#L55)依赖企业归属、配置锁与数据库 RPC 的所有权摘要，并强制校验 `authorization=HOLD`。[现行读取](../src/controllers/api/v1/WelcomeCrudHttp.ts#L85)返回版本 ETag。旧调用的版本消费、正文及附件的读取权限尚未得到证明。不能用列表预览替代企业级详情校验。
+- [渠道关联客户](#渠道关联客户)按导入记录核对。当前回调的[来源验证](../src/services/work/EnterpriseWechatCallbackAppliedSource.ts#L66)还要求同企业生效绑定，历史清单不作为当前生效或发送依据。
+- `GET /adminapi/work/group_chat/statisticsList` 对应 `WorkGroupChatStatisticServices::getChatStatisticsList`，依赖独立日统计表。表已在[导入清单](../scripts/data-migration/manifest.ts#L792)登记，但[运行角色](../src/migrations/runtimeBusinessPrivilegePlan.ts#L175)未获 `work_group_chat_statistic` 的 SELECT。第九十七批按[每日统计快照](#每日统计快照)接入。原始运行角色仍拒绝这张表，未执行任何真实授权。
+- [欢迎语详情](#欢迎语详情)在第一百零九批接入。企业身份、正文及附件权限和版本按已提交的编辑器协议验证。
+
+## 每日统计快照
+
+[旧路由第 151 行](../audit/legacy-route-authority.json#L4714)将 `GET /adminapi/work/group_chat/statisticsList` 映射到 `GroupChat/chatStatisticsList`。[统计页面记录](admin-work-route-parity.md#L18)要求单群每日新增和退群明细。[控制器](../src/controllers/api/v1/AdminLegacyWorkHistoryController.ts)和[查询](../src/services/admin/AdminLegacyWorkChatStatistics.ts)与趋势概览共用企业配置、历史来源与本地群唯一性检查。平台账号需历史详情和企微目录查看权限，数字菜单不授予历史详情。当前投影已存在、来源切换、跨企业、同企业标识重复或群不存在时拒绝。GET 与 HEAD 禁缓存。
+
+* `id` 必填，为本地群主键。`time` 沿用上方概览的上海时区、日期对及预设范围。查询独立统计表的 `create_time`，按时间及记录主键倒序，保留同日多条原始记录。`page`、`limit` 默认 1、20，每页最多 100，最大偏移 10000。查询总量和分页共用只读快照。字段名采用[导入模型](../src/models/schema/work.ts#L233)，未取得逐字段 PHP 响应。
+* 返回 `list,count,page,limit,time_basis,catalog_authority`。每条保留记录 ID、日期、四个计数和创建、更新时间。不输出外部群号、成员或企业编号。群成员加入时间不能反推当日退群数。仅有效群无匹配记录返回空列表。来源缺表、无 SELECT 或所选范围有负数计数等异常时返回 503。
+* [可选权限检查](../src/migrations/adminWorkDailyReader.ts)只在独立后台连接审计显式传入 `ADMIN_WORK_DAILY_READER` 时启用。检查维护者、表结构、角色和唯一的 SELECT 授权，再接受该项参与整体权限对账。普通审计、历史版本、App 和默认建库均未扩权。该选项不授予数据库权限。正式启用仍需独立授权并在目标 PG16 连接验收。
+* [HTTP 合成测试](../test/admin-legacy-work-chat-statistics-http.test.ts)检查跨企业、时间边界、授权撤销、来源变更和异常快照。[权限测试](../test/admin-work-daily-reader.test.ts)在隔离内存库检查越权、结构变化与默认权限。
+
+## 欢迎语详情
+
+冻结的 admin.php 第 179、182 行确认 `GET /adminapi/work/welcome/:id` 和“获取创建欢迎语”。[处理器](../src/controllers/api/v1/AdminWelcomeReadController.ts)采用[仓库中的编辑器读取协议](../../view/admin-ts/src/utils/welcomeCrudProtocol.ts)。没有旧 PHP 正文和旧页面消费版本的证据，不能据此宣称逐字段等价。
+
+- 仅平台管理员可读。除平台超级管理员，需直接授予 `work_welcome_detail.view` 和 `enterprise_wechat.view`（后者可由管理权限继承）。数字菜单不授予详情权。事务内在权限屏障及菜单锁下重验会话、实时角色及归属。
+- 编辑器先取 `GET /adminapi/work/welcome/context` 返回的本人、企业与配置摘要，再以 `GET /adminapi/work/welcome/reservation` 查询本人未完成的操作。第二步沿用恢复流程的 `enterprise_wechat.manage` 要求，有未完成操作时客户端暂停读取。这两条 TS 辅助路径单列，不计入旧接口。只读调用方可以直接用上下文请求详情。
+- 详情只接受规范正整数 ID 和带双引号的 `If-Welcome-Context`。锁内核对配置，调用 `wcb_welcome_read_v220` 校验企业所有权及摘要。响应包含版本 ETag、所有权摘要、正文、附件、成员和排序。所有成功响应均保留 `authorization=HOLD`，禁缓存。拒绝查询参数和外部指定企业。配置摘要变化返回 409，归属校验失败或记录不可用返回 404，缺失数据库前置条件或回执不合法返回 503。不按裸 ID 回退。
+- [合成测试](../test/admin-welcome-detail-http.test.ts)使用真 JWT、权限、配置表、菜单锁、客户端协议和隔离 SQL 函数替身。未安装 PG16 专用所有权及预留函数，未验证托管身份或真实授权。缺少对应配置或授权时拒绝服务。未接通页面写入、预留写入、外部媒体或发送。
+
+## 渠道关联客户
+
+[旧路由第 208 行](../audit/legacy-route-authority.json#L4957)指定 `ChannelCode/getClientList`。[旧页面复核](admin-work-route-parity.md#L22)记录渠道码按钮传 `id`，尚无完整旧响应或运行样本。管理员先从 [渠道目录](admin-legacy-work-directory.md)取得本地编号，再请求 `GET /adminapi/work/channel/code/client?id=31&page=1&limit=20`。也接受 `channel_id`，只能选一个编号。默认每页 20，最多 100，偏移上限 10000。禁止重复参数、正文、租户或方法覆盖。HEAD 走同一授权，不返回正文。
+
+[查询服务](../src/services/admin/AdminLegacyWorkChannelClients.ts)只读导入历史。普通平台管理员须同时具有 `work_channel_clients.view`、`work_history.view` 和 `enterprise_wechat.view`，管理权限沿用目录查看继承。数字菜单无独立授权。查询在同一只读快照中复核会话和权限，不触发同步、回调或外发。
+
+1. 复用[客户去重计数](admin-legacy-work-client-count.md)的唯一企业和来源检查。新投影已启用或已落地时停止读取。渠道须未删除、属于平台渠道分类、配置编号非空且唯一。固定渠道核对指定成员，轮值渠道核对备用成员。所有表头列出的成员账号均须唯一且属于该企业。不会根据今天的轮值推算过去的接待人员。
+2. 参照[回调的渠道编号解析](../src/services/work/EnterpriseWechatContactActionService.ts#L184)精确匹配 [跟进记录](../src/models/schema/work.ts#L105)的 `state=channelCode-31`。逐条验证所有相关成员及客户的企业归属，异常时整次返回 404。已删除客户与已删除跟进都不计入结果。按本地客户 ID 去重，保留有效跟进数和最近一次跟进关系建立时间。相同商城 UID 的不同客户各占一行。
+3. 按 `createtime`、客户 ID 倒序返回 `list/count/page/limit/channel_id/catalog_authority`。字段和排序采用历史目录约定。仅投影本地编号、经过滤的名称、类型、跟进数和时间。无客户返回空列表。渠道表头的累计数、[员工总跟进数](../src/services/work/EnterpriseWechatChannelCodeContract.ts#L54)均不作为分页计数。
+
+[合成 HTTP 测试](../test/admin-legacy-work-channel-clients-http.test.ts)从目录进入列表，覆盖路由顺序、双重删除、跨企业与孤立关系、分页、权限撤销、来源切换和隐私字段。

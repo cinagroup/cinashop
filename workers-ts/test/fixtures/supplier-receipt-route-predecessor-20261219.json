@@ -1,0 +1,41 @@
+{
+  "schema": "supplier-receipt-route-predecessor/v1",
+  "predecessorCommit": "56be69480d0758cf0618f1f9a7d5ec6340e43e28",
+  "predecessorTree": "64aa02a9c40d3aa8505fccb44f91be651b3e229d",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 29758,
+      "sha256": "96bff512331c6c276a74c8c8ce2c74aa0cb7ec45a00bd83caedbde0a83a0ea68",
+      "gitBlobSha1": "0c99d27b00ca0909df1e17ddd66b3e1ffbd65c49"
+    },
+    "predecessor": {
+      "bytes": 29530,
+      "sha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
+      "gitBlobSha1": "7a72dcc94c51d85f8434562f46581afbe370f33e"
+    },
+    "inverseEdits": [
+      {
+        "start": 8,
+        "before": [],
+        "after": [
+          "import * as SupplierReceipt from '@/controllers/supplier/SupplierReceiptController';\n"
+        ]
+      },
+      {
+        "start": 107,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.use('/order/print/:id', SupplierReceipt.privateResponse);\n"
+        ]
+      },
+      {
+        "start": 342,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.get('/order/print/:id', SupplierReceipt.submit);\n"
+        ]
+      }
+    ]
+  }
+}

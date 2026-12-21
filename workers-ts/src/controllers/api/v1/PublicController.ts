@@ -6,6 +6,7 @@
 import type { Context } from "hono";
 import { jsonOk } from "@/utils/json";
 import { SystemConfigService } from "@/services/system/SystemConfigService";
+import { readCopyrightDisplay } from "@/services/system/CopyrightDisplay";
 import { LegacyContentService } from "@/services/system/LegacyContentService";
 import { PublicCatalogService } from "@/services/product/PublicCatalogService";
 import { V2PublicCompatibilityService } from "@/services/content/V2PublicCompatibilityService";
@@ -16,6 +17,7 @@ import { PublicHotwordService } from "@/services/product/PublicHotwordService";
 import { SearchDiscoveryReadService } from "@/services/product/SearchDiscoveryReadService";
 import { PublicBrandingService } from "@/services/system/PublicBrandingService";
 import { PublicBootstrapCompatibilityService } from "@/services/system/PublicBootstrapCompatibilityService";
+import { cityAreaTag } from "@/services/system/CityAreaCache";
 import { PublicLocationStoreService } from "@/services/system/PublicLocationStoreService";
 import { readAgreementByType } from "@/services/user/PublicAgreementService";
 
@@ -62,13 +64,8 @@ export async function share(c: C) {
  * 对应 PHP Common::getCopyright
  */
 export async function getCopyright(c: C) {
-  const svc = new SystemConfigService(c.get("container"), c.env);
-  const values = await svc.getMany([
-    "copyright_context",
-    "copyright_image",
-    "image_site_url",
-  ]);
-  return jsonOk(c, values);
+  c.header("Cache-Control", "private, no-store");
+  return jsonOk(c, await readCopyrightDisplay(c.get("container").db));
 }
 
 /** GET /api/search/hot_keyword — 热门搜索词 */
@@ -163,9 +160,19 @@ function publicLocationStoreService(c: C) {
 /** GET /api/city — lazy city-area children used by the legacy address picker. */
 export async function city(c: C) {
   try {
-    c.header("Cache-Control", "public, max-age=300, s-maxage=1800");
-    return jsonOk(c, await publicLocationStoreService(c).city(c.req.query("pid") ?? "0"));
+    const children = await publicLocationStoreService(c).city(c.req.query("pid") ?? "0");
+    // Keep the legacy root fallback for invalid pid values, but never cache
+    // aliases, ambiguous queries or protected routes sharing this handler.
+    if (c.req.path === "/api/city" && /^(?:|\?pid=(?:0|[1-9]\d{0,9}))$/.test(new URL(c.req.url).search)) {
+      c.header("Cache-Control", "public, max-age=300, s-maxage=1800");
+      const tag = cityAreaTag(c.env);
+      if (tag) c.header("Cache-Tag", tag);
+    } else {
+      c.header("Cache-Control", "private, no-store");
+    }
+    return jsonOk(c, children);
   } catch (error) {
+    c.header("Cache-Control", "private, no-store");
     if (error instanceof ValidateException) return jsonFail(c, error.message);
     throw error;
   }

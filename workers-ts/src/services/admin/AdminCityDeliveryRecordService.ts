@@ -1,6 +1,8 @@
 import { and, asc, desc, eq, gte, lte, or, sql, type SQL } from 'drizzle-orm';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { storeDeliveryOrder as delivery, storeOrder as order, systemStore as store, systemSupplier as supplier } from '@/models/schema';
+import { cancellationFees } from './AdminCityCancellationFees';
+import { visibleCityAttempts } from './AdminCityDeliveryRemoval';
 import { NotFoundException } from '@/utils/errors';
 import { cityDeliveryDistance, cityDeliveryLike, cityDeliveryMoney, cityDeliveryRecordFilters, cityDeliveryRecordId, cityDeliveryStoreFilters } from './AdminCityDeliveryRecordInput';
 
@@ -39,7 +41,7 @@ const columns = {
 type RecordRow = { [K in keyof typeof columns]: K extends 'originExists' | 'originUidMatches' | 'originOwnerUnverified' ? boolean :
   K extends 'orderId' | 'deliveryNo' | 'fromAddress' | 'toAddress' | 'mark' | 'cargoPrice' | 'fee' | 'deductFee' ? string :
   K extends 'storeName' | 'storeImage' | 'supplierName' | 'supplierImage' | 'originNumber' ? string | null : number | null };
-function project(row: RecordRow): CityDeliveryRecord {
+function project(row: RecordRow,fees:Map<number,string|null>): CityDeliveryRecord {
   const issues: string[] = [], invalid: Record<string, string> = {};
   let owner: CityDeliveryRecord['owner'];
   if (row.type === 0) {
@@ -75,7 +77,7 @@ function project(row: RecordRow): CityDeliveryRecord {
     provider_label: row.stationType === 1 ? '达达' : row.stationType === 2 ? 'UU' : `未知平台 (${row.stationType})`,
     status: row.status!, status_label: statusLabels[row.status!] ?? `未知状态 (${row.status})`, order_id: row.orderId, delivery_no: row.deliveryNo, add_time: row.addTime!,
     from_address: row.fromAddress, to_address: row.toAddress, mark: row.mark, owner, origin_order: origin,
-    distance_meters: distance.meters, distance_km: distance.km, cargo_price: money('cargo_price', row.cargoPrice), fee: money('fee', row.fee), deduct_fee: money('deduct_fee', row.deductFee), invalid_values: invalid, issues };
+    distance_meters: distance.meters, distance_km: distance.km, cargo_price: money('cargo_price', row.cargoPrice), fee: money('fee', row.fee), deduct_fee: fees.has(row.id!) ? fees.get(row.id!) ?? null : money('deduct_fee', row.deductFee), invalid_values: invalid, issues };
 }
 const contains = (column: SQL | typeof delivery.orderId | typeof delivery.deliveryNo | typeof order.orderId | typeof store.name, keyword: string) =>
   sql`${column} ILIKE ${cityDeliveryLike(keyword)} ESCAPE ${'\\'}`;
@@ -101,11 +103,12 @@ export class AdminCityDeliveryRecordService {
     if (filters.store_id !== null) predicates.push(and(eq(delivery.type, 1), eq(delivery.relationId, filters.store_id))!);
     if (filters.date_from !== null && filters.date_to !== null) predicates.push(gte(delivery.addTime, filters.date_from), lte(delivery.addTime, filters.date_to));
     if (filters.keyword) predicates.push(or(contains(delivery.orderId, filters.keyword), contains(delivery.deliveryNo, filters.keyword), contains(order.orderId, filters.keyword))!);
-    const where = and(...predicates);
     return this.read(async tx => {
+      const where = and(...predicates, await visibleCityAttempts(tx));
       const [count] = await tx.select({ total: sql<number>`count(*)::integer` }).from(delivery).leftJoin(order, originMatches).where(where);
       const rows = await joined(tx).where(where).orderBy(desc(delivery.addTime), desc(delivery.id)).offset(filters.offset).limit(filters.limit);
-      return { items: rows.map(project), total: count.total, page: filters.page, limit: filters.limit };
+      const fees=await cancellationFees(tx,rows.map(row=>row.id));
+      return { items: rows.map(row=>project(row,fees)), total: count.total, page: filters.page, limit: filters.limit };
     });
   }
   async detail(idValue: string) {
@@ -115,9 +118,9 @@ export class AdminCityDeliveryRecordService {
         receiverName: delivery.userName, receiverPhone: delivery.receiverPhone }).from(delivery)
         .leftJoin(store, and(eq(delivery.type, 1), eq(store.id, delivery.relationId)))
         .leftJoin(supplier, and(eq(delivery.type, 2), eq(supplier.id, delivery.relationId)))
-        .leftJoin(order, originMatches).where(eq(delivery.id, id)).limit(1);
+        .leftJoin(order, originMatches).where(and(eq(delivery.id, id), await visibleCityAttempts(tx))).limit(1);
       if (!row) throw new NotFoundException('配送记录不存在');
-      return { record: project(row), metadata: { city_code: row.cityCode, mer_id: row.merId, mark: row.mark, reason: row.reason,
+      return { record: project(row,await cancellationFees(tx,[id])), metadata: { city_code: row.cityCode, mer_id: row.merId, mark: row.mark, reason: row.reason,
         receiver_name: row.receiverName, receiver_phone: row.receiverPhone, from_address: row.fromAddress, to_address: row.toAddress } };
     });
   }

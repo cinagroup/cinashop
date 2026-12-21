@@ -359,9 +359,14 @@ export class SupplierProductCategoryService {
         throw new ValidateException('同一父级下分类名称已存在');
       }
       const patch = name ? { cateName: name } : { sort: Number(sort) };
-      await db.update(storeProductCategory).set(patch).where(and(owner(supplierId), eq(storeProductCategory.id, id)));
+      const updated = await db.update(storeProductCategory).set(patch)
+        .where(and(owner(supplierId), eq(storeProductCategory.id, id))).returning({ id: storeProductCategory.id });
+      if (updated.length !== 1 || updated[0].id !== id) throw new HttpApiException('分类更新冲突', 409, 409);
       await audit(db, supplierId, admin, `quick_${field[0]}`, id);
+      await assertActor(db, supplierId, actor);
       const stamp = await revision(await readRows(db, supplierId));
+      if (stamp !== await revision(rows.map(row => row.id === id ? { ...row, ...patch } : row)))
+        throw new HttpApiException('分类已变更，请刷新后重试', 409, 409);
       assertSession(actor);
       return { id, revision: stamp };
     });

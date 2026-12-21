@@ -9,6 +9,9 @@
 import type { Context } from "hono";
 import { jsonOk, jsonFail, jsonRaw } from "@/utils/json";
 import { ValidateException } from "@/utils/errors";
+import { legacyWriteBody } from "@/middleware/private-exact-admin-write";
+import { AdminLoginSms, adminLoginSmsRequired } from "@/services/admin/AdminLoginSms";
+import { validateLoginRequest } from "./AdminLoginCaptchaController";
 import { AdminAuthService } from "@/services/admin/AdminAuthService";
 import { AdminNewPushService } from "@/services/admin/AdminNewPushService";
 import {
@@ -45,17 +48,52 @@ import { clientIp } from "@/controllers/api/v1/UserBehaviorController";
 import { boundedMultipartImage } from '@/controllers/system/AttachmentController';
 import {
   ADMIN_LOGIN_POLICY,
+  enforceAdminAccountBudget,
   enforceAdminLoginAccountLimit,
   enforceAdminLoginSourceLimit,
 } from "@/middleware/admin-login-security";
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
 
+async function smsLoginBody(c: C, fields: string[]) {
+  validateLoginRequest(c);
+  const url = new URL(c.req.url);
+  if (url.search || !adminLoginSmsRequired(c.env)) throw new ValidateException("登录验证请求无效");
+  const body = await legacyWriteBody(c.req.raw, ADMIN_LOGIN_POLICY.bodyLimitBytes);
+  if (Object.keys(body).length !== fields.length || fields.some(k => typeof body[k] !== "string" || !body[k]))
+    throw new ValidateException("登录验证字段无效");
+  const account = (body.account as string).trim();
+  if (!account || account.length > 64) throw new ValidateException("请输入有效账号");
+  body.account = account;
+  return body as Record<string, string>;
+}
+
+export async function loginSecure(c: C) {
+  await enforceAdminLoginSourceLimit(c);
+  const { account, pwd } = await smsLoginBody(c, ["account", "pwd"]);
+  if (pwd.length > 256) throw new ValidateException("请输入有效密码");
+  await enforceAdminLoginAccountLimit(c, account);
+  return jsonOk(c, await new AdminAuthService(c.get("container"), c.env).secure(account, pwd, c.req.raw));
+}
+
+export async function loginVerify(c: C) {
+  await enforceAdminLoginSourceLimit(c);
+  const { account, secure_key } = await smsLoginBody(c, ["account", "secure_key"]);
+  await enforceAdminAccountBudget(c, account);
+  return jsonOk(c, await new AdminLoginSms(c.get("container"), c.env, c.req.raw).send(account, secure_key));
+}
+
 /** POST /api/admin/login — 管理员登录 */
 export async function adminLogin(c: C) {
   c.header("Cache-Control", "private, no-store, max-age=0");
   c.header("Pragma", "no-cache");
   await enforceAdminLoginSourceLimit(c);
+  if (adminLoginSmsRequired(c.env)) {
+    const { account, secure_key, code } = await smsLoginBody(c, ["account", "secure_key", "code"]);
+    await enforceAdminAccountBudget(c, account);
+    const svc = new AdminAuthService(c.get("container"), c.env);
+    return jsonOk(c, await svc.complete(account, secure_key, code, c.req.raw), "登录成功");
+  }
   const body = await readBoundedJsonObject(c.req.raw, ADMIN_LOGIN_POLICY.bodyLimitBytes);
   const account = typeof body.account === "string" ? body.account.trim() : "";
   const password = typeof body.pwd === "string" ? body.pwd : "";

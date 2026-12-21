@@ -1,44 +1,39 @@
 {
   "schema": "supplier-refusal-route-predecessor/v1",
-  "predecessorFixture": "supplier-category-quick-route-predecessor-20261214.json",
+  "predecessorCommit": "b8eb3ff3dbb78d36027b7aa1fb32b6a20c3a391d",
+  "predecessorTree": "71081ffffd5e81c34b54dcff05338584a19b7322",
   "source": {
     "file": "workers-ts/src/routes/supplierapi.ts",
     "current": {
-      "bytes": 29483,
-      "sha256": "2b419b8ec0d2c5c8dc2d9564a6b2e7c54680a8cd8fc1d478bc3aa25c6c0a9022",
-      "gitBlobSha1": "cc4cc42c8bb129112930a82e66d6e60e66f78e52"
+      "bytes": 28709,
+      "sha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
+      "gitBlobSha1": "d21cd20922274d5733597657b812a027c0d1e542"
     },
     "predecessor": {
-      "bytes": 29180,
-      "sha256": "361aae076abba5b5b01b9c2f315d368710728b29b16449fff2efd7a7b0677e7a",
-      "gitBlobSha1": "e184903178a6160a092587b83f790a1c580e7603"
+      "bytes": 28383,
+      "sha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
+      "gitBlobSha1": "50799f16160f2b54f34143a90f9a6b269e265d33"
     },
     "inverseEdits": [
       {
-        "start": 33,
+        "start": 7,
         "after": [
-          "import * as SupplierRefusal from '@/controllers/supplier/SupplierRefusalController';\n"
+          "import * as SupplierOrderRefusal from '@/controllers/supplier/SupplierOrderRefusalController';\n"
         ],
         "before": []
       },
       {
-        "start": 88,
+        "start": 82,
         "after": [
-          "supplierapiRoutes.use('/order/no_refund/*', SupplierRefusal.privateResponse);\n"
+          "supplierapiRoutes.use('/order/no_refund/*', SupplierOrderRefusal.privateResponse);\n"
         ],
         "before": []
       },
       {
-        "start": 321,
+        "start": 313,
         "after": [
-          "supplierapiRoutes.get('/order/no_refund/:id', SupplierRefusal.form);\n"
-        ],
-        "before": []
-      },
-      {
-        "start": 322,
-        "after": [
-          "supplierapiRoutes.put('/order/no_refund/:id', SupplierRefusal.submit);\n"
+          "supplierapiRoutes.get('/order/no_refund/:id', SupplierOrderRefusal.form);\n",
+          "supplierapiRoutes.put('/order/no_refund/:id', SupplierOrderRefusal.save);\n"
         ],
         "before": []
       }

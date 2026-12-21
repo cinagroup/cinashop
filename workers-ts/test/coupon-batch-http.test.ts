@@ -35,6 +35,7 @@ async function post(body: string, query = '', auth = token, type = 'application/
   const response = await app.request('/api/coupon/receive/batch' + query, {
     method: 'POST', body, headers: { Authorization: auth, 'Content-Type': type },
   }, env);
+  if (auth) expect(response.headers.get('cache-control')).toContain('no-store');
   return await response.json() as { status: number; msg: string; data: { issueId: number; couponUserId: number }[] };
 }
 const input = JSON.stringify({ couponIds: [46002, 46001] });
@@ -58,7 +59,7 @@ it('rejects anonymous, ambiguous and out-of-range requests before issuing coupon
   expect((await post(input, '?uid=9')).status).toBe(400);
   expect((await post(input, '', token, 'text/plain')).status).toBe(400);
   for (const raw of ['{}', '{', '{"couponIds":[46001],"couponIds":[46002]}', '{"uid":9,"couponIds":[46001]}',
-    '{"couponIds":[46001.0000000000001]}', ...[[], [46001, 46001], [0], [2147483648], ['46001'],
+    '{"couponIds":[46001.0000000000001]}', '{"couponIds":[46001,99999]}', '{"couponIds":[46001.0]}', ...[[], [46001, 46001], [0], [2147483648], ['46001'],
       Array.from({ length: 11 }, (_, i) => i + 1)].map(couponIds => JSON.stringify({ couponIds }))]) {
     expect((await post(raw)).status, raw).toBe(400);
   }
@@ -72,3 +73,21 @@ it.each([{ category: 2 }, { receiveType: 3 }, { remainCount: 0 }, { day: -1 }])(
     expect((await post(input)).status).toBe(400);
     expect(await couponTemplateSnapshot(f.db)).toEqual(before);
   });
+
+it.each([
+  'RETURN NULL',
+  'UPDATE store_coupon_user SET uid=4109 WHERE issue_coupon_id=46001; RETURN NEW',
+  'UPDATE store_coupon_issue SET remain_count=0 WHERE id=46001; RETURN NEW',
+])('rejects a false receipt after late writes and rolls back the entire batch (%s)', async change => {
+  const before = await couponTemplateSnapshot(f.db);
+  await f.exec(`CREATE FUNCTION test_batch_claim_integrity() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN IF NEW.issue_coupon_id=46002 THEN ${change}; END IF; RETURN NEW; END $$;
+    CREATE TRIGGER test_batch_claim_integrity BEFORE INSERT ON store_coupon_issue_user
+    FOR EACH ROW EXECUTE FUNCTION test_batch_claim_integrity()`);
+  try {
+    expect(await post(input)).toMatchObject({ status: 400, msg: '批量领取校验失败' });
+    expect(await couponTemplateSnapshot(f.db)).toEqual(before);
+  } finally {
+    await f.exec('DROP TRIGGER test_batch_claim_integrity ON store_coupon_issue_user; DROP FUNCTION test_batch_claim_integrity()');
+  }
+});

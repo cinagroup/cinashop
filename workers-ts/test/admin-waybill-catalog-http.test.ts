@@ -83,3 +83,11 @@ it('rejects printer drift and duplicate template identifiers', async () => {
   change = undefined; invalid = true;
   expect(await read(paths[2])).toMatchObject({ status: 502, data: null });
 });
+
+it.each(paths)('keeps the exact success envelope and never follows a provider preview for %s', async path => {
+  const result = await read(path);
+  expect(result).toStrictEqual({ status: 200, msg: 'ok', data: path.includes('/expr/') ? { data: [item] } : [item] });
+  const response = await f.request(path + selector(path), grant, 'GET', undefined, { 'X-Store-Id': '70' });
+  expect(await response.json()).toMatchObject({ status: 400, data: null });
+  expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes('/expr_dump/temp'))).toHaveLength(1);
+});

@@ -7,6 +7,16 @@
 
     <el-alert title="短信和微信凭据只允许通过 Cloudflare Worker secrets / 受控环境变量配置；后台不会保存、展示或回显密钥。" type="info" :closable="false" show-icon />
 
+    <SmsRegistrationPanel />
+    <SmsConnectionPanel @changed="smsRevision++" />
+    <div :key="smsRevision">
+      <OnePassSmsLogin />
+      <LegacySmsCatalog />
+      <OnePassVerification />
+      <OnePassSmsSettings />
+      <SmsReminders :locked="loading || saving || configDialog" @saved="loadAll" />
+      <OnePassSmsApplication />
+    </div>
     <section v-if="readiness" class="readiness-grid">
       <article v-for="card in readinessCards" :key="card.title" class="readiness-card">
         <div class="readiness-title"><span>{{ card.title }}</span><el-tag :type="card.ready ? 'success' : 'warning'" size="small">{{ card.ready ? "已就绪" : "待配置" }}</el-tag></div>
@@ -44,6 +54,7 @@
       </el-tab-pane>
 
       <el-tab-pane label="提供商模板" name="templates">
+        <WechatTemplateSync :busy="loading || saving || templateDialog" @synced="loadAll" />
         <div class="section-toolbar"><div><strong>微信模板目录</strong><p>同一通知标识和渠道只能启用一个模板。</p></div><el-button type="primary" @click="openTemplate()">新增模板</el-button></div>
         <el-table :data="templates" v-loading="loading" border class="desktop-table">
           <el-table-column prop="title" label="标题" min-width="180" />
@@ -123,11 +134,21 @@
 </template>
 
 <script setup lang="ts">
+import WechatTemplateSync from "@/components/WechatTemplateSync.vue";
+import OnePassSmsApplication from "@/components/OnePassSmsApplication.vue";
+import SmsReminders from "@/components/SmsReminders.vue";
+import OnePassSmsSettings from "@/components/OnePassSmsSettings.vue";
+import SmsRegistrationPanel from "@/components/SmsRegistrationPanel.vue";
+import SmsConnectionPanel from "@/components/SmsConnectionPanel.vue";
+import LegacySmsCatalog from "@/components/LegacySmsCatalog.vue";
+import OnePassVerification from "@/components/OnePassVerification.vue";
+import OnePassSmsLogin from "@/components/OnePassSmsLogin.vue";
 import { computed, defineComponent, h, onMounted, reactive, ref } from "vue";
 import { ElButton, ElMessage, ElMessageBox } from "element-plus";
 import { apiNotificationDeliveries, apiNotificationDeliveryActions, apiNotificationReadiness, apiNotificationTemplates, apiOperateNotificationDelivery, apiOrderNotificationConfigs, apiSaveNotificationShipping, apiSaveNotificationTemplate, apiSaveOrderNotificationConfig, type NotificationDeliveryActionItem, type NotificationDeliveryActionType, type NotificationDeliveryChannel, type NotificationDeliveryItem, type NotificationDeliveryListResult, type NotificationDeliveryStatus, type NotificationMark, type NotificationReadiness, type NotificationTemplateItem, type OrderNotificationConfigItem, type ProviderTemplateType } from "@/api/notifications";
 
 type Operation = "confirm-sent" | "confirm-retry" | "close";
+const smsRevision = ref(0);
 const deliveryStatuses: NotificationDeliveryStatus[] = ["PENDING", "ENQUEUING", "ENQUEUED", "PROCESSING", "RETRYABLE", "SENT", "SKIPPED", "UNKNOWN", "DEAD"];
 const deliveryChannels: NotificationDeliveryChannel[] = ["sms", "wechat_official", "wechat_routine", "wechat_shipping"];
 const loading = ref(false), saving = ref(false), shippingSaving = ref(false), deliveriesLoading = ref(false);
