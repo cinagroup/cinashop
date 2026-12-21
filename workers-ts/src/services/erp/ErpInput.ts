@@ -23,10 +23,10 @@ export function erpInteger(value:unknown,name:string,min=1,max=2147483647):numbe
 }
 export function erpId(value:unknown):string { const id=erpText(value,'ERP 连接标识',36);if(!ERP_UUID.test(id)) throw new BadRequestException('ERP 连接标识无效');return id; }
 
-export function erpUniqueJson(text: string): unknown {
+export function erpUniqueJson(text: string, centFields?: ReadonlySet<string>): unknown {
   if (!text || text.length > 262144) throw new BadRequestException('ERP 正文无效或超限');
   let result: unknown;
-  try { result = parseBusinessJson(text); }
+  try { result = parseBusinessJson(text, centFields); }
   catch { throw new BadRequestException('ERP JSON 无效或含重复字段'); }
   erpPhpJson(result);
   return result;

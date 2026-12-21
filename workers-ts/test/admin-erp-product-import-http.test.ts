@@ -381,3 +381,40 @@ it.each(['foreign-shop','wrong-app','row-shop','row-app','name','barcode','sku',
     expect((await post(input,preview.data.revision)).status).toBe(503);
     await empty();
   });
+
+it('compares exact provider cents before preview and confirmation on both import surfaces', async () => {
+  const app=createApp(), input=body();
+  const [admin]=await f.db.select().from(systemAdmin).where(eq(systemAdmin.id,8100));
+  const jwt=await createToken(admin.id,'admin',md5(admin.pwd),f.env.APP_KEY);
+  const url='/erpapi/product/syncProduct?'+new URLSearchParams({connection:id,request_id:input.request_id,spu_str:'A1,B2',cate_id:'1',cover_id:'1'});
+  const get=async(version?:string)=>decode(await app.request(url,
+    {headers:{Authorization:'Bearer '+jwt.token,...headers(input,version)}},f.env));
+  const raw=(await respond().text()).replace('"sale_price":28','"sale_price":28.01')
+    .replace('"cost_price":5','"cost_price":5.21').replace('"market_price":25','"market_price":25.99');
+  function reply(text:string) {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(text,{headers:{'Content-Type':'application/json'}}));
+  }
+  for(const send of [(version?:string)=>post(input,version),get]){
+    reply(raw.replace('28.01','280100e-4').replace('5.21','5.21000'));
+    const preview=await send();
+    expect(preview).toMatchObject({status:200,data:{preview:true,list:[{variants:[{},
+      {price:'28.01',cost:'5.21',market:'25.99'}]},{}]}});
+    for (const changed of [raw.replace('28.01','28.010000000000000001'),
+      raw.replace('5.21','52099999999999999999e-19'),
+      raw.replace('"market_price":25.99','"market_\\u0070rice":25.98999999999999999999')]) {
+      expect(JSON.parse(changed)).toEqual(JSON.parse(raw));
+      reply(changed);
+      expect((await send()).status).toBe(503);
+      reply(changed);
+      expect((await send(preview.data.revision)).status).toBe(503);
+      await empty();
+    }
+    if (send === get) {
+      reply(raw);
+      expect(await get(preview.data.revision)).toMatchObject({status:200,data:{preview:false,replayed:false}});
+      const [saved] = await f.db.select().from(storeProductAttrValue).where(eq(storeProductAttrValue.code,'S2'));
+      expect(saved).toMatchObject({price:'28.01',cost:'5.21',otPrice:'25.99'});
+      expect(await f.db.select().from(erpOperation)).toHaveLength(1);
+    }
+  }
+});

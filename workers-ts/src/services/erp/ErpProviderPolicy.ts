@@ -9,6 +9,7 @@ export const ERP_PROVIDER_PATHS = {
 export type ErpProviderOperation=keyof typeof ERP_PROVIDER_PATHS;
 export interface ErpProviderCredentials {appKey:string;appSecret:string;accessToken?:string}
 export type ErpProviderFetch=(url:string,init:RequestInit)=>Promise<Response>;
+const skuCentFields = new Set(['sale_price', 'cost_price', 'market_price']);
 const MAX_BYTES=262144;
 const TIMEOUT_MS=8000;
 const unavailable=()=>new ServiceUnavailableException('ERP 供应商暂不可用，请稍后重试');
@@ -41,7 +42,8 @@ export class ErpProviderClient {
         const chunks:Uint8Array[]=[];let bytes=0;
         while(true){const item=await reader.read();if(item.done)break;bytes+=item.value.byteLength;if(bytes>MAX_BYTES){await reader.cancel();throw unavailable();}chunks.push(item.value);}
         const merged=new Uint8Array(bytes);let offset=0;for(const chunk of chunks){merged.set(chunk,offset);offset+=chunk.byteLength;}
-        const body=erpObject(erpUniqueJson(new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(merged)));
+        const text = new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(merged);
+        const body = erpObject(erpUniqueJson(text, operation === 'skuCatalog' ? skuCentFields : undefined));
         if(body.code!==0 && body.code!=='0')throw unavailable();
         return erpObject(body.data);
       })()]);

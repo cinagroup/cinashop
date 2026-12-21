@@ -34,3 +34,13 @@ describe('ERP exact numeric fields', () => {
       expect(await erpReadJson(request)).toEqual({id:2});
     });
 });
+
+it('enforces cent precision on selected JSON keys without rounding or changing unrelated numbers', () => {
+  const amounts = new Set(['price']);
+  expect(erpUniqueJson('{"price":12300e-4,"weight":0.125,"rows":[{"price":0.01000}]}', amounts))
+    .toEqual({price:1.23, weight:0.125, rows:[{price:0.01}]});
+  expect(erpUniqueJson('{"price":0.125}')).toEqual({price:0.125});
+  for (const value of ['0.001','1.23000000000000000001','1231e-3','1e-400','0.0099999999999999999']) {
+    expect(() => erpUniqueJson('{"rows":[{"pr\\u0069ce":' + value + '}]}', amounts)).toThrow();
+  }
+});

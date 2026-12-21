@@ -1,7 +1,7 @@
 /** Bound nesting, reject repeated keys (including escaped equivalents) and
  * check numbers before using integer fields as quantities or receipt codes.
  * Callers also cap bytes while reading the stream. */
-export function parseBusinessJson(text: string): unknown {
+export function parseBusinessJson(text: string, centFields?: ReadonlySet<string>): unknown {
   const invalid = (): never => { throw new SyntaxError('Invalid or ambiguous JSON'); };
   if (!text || text.length > 262144) invalid();
   let offset = 0, nodes = 0;
@@ -20,7 +20,7 @@ export function parseBusinessJson(text: string): unknown {
     }
     return invalid();
   }
-  function value(depth: number): void {
+  function value(depth: number, field?: string): void {
     if (depth > 20 || ++nodes > 10000) invalid();
     whitespace();
     if (text[offset] === '{') {
@@ -35,7 +35,7 @@ export function parseBusinessJson(text: string): unknown {
         keys.add(key);
         whitespace();
         if (text[offset++] !== ':') invalid();
-        value(depth + 1);
+        value(depth + 1, key);
         whitespace();
         const end = text[offset++];
         if (end === '}') return;
@@ -62,7 +62,9 @@ export function parseBusinessJson(text: string): unknown {
     const scalar: unknown = JSON.parse(token);
     if (scalar === null || typeof scalar === 'boolean') return;
     if (typeof scalar !== 'number' || !Number.isFinite(scalar) || Object.is(scalar, -0)) invalid();
-    if (Number.isInteger(scalar) && (!Number.isSafeInteger(scalar) || hasFraction(token))) invalid();
+    if (Number.isInteger(scalar) && (!Number.isSafeInteger(scalar) || hasExcessPrecision(token, 0))) invalid();
+    // A rounded decimal can match a previous price even when the provider sent a different amount.
+    if (field !== undefined && centFields?.has(field) && hasExcessPrecision(token, 2)) invalid();
   }
   value(0);
   whitespace();
@@ -72,9 +74,9 @@ export function parseBusinessJson(text: string): unknown {
 
 // Work only on the original digits. A large negative exponent can make
 // JSON.parse return zero for a nonzero error code. No exponent expansion.
-function hasFraction(token: string): boolean {
+function hasExcessPrecision(token: string, places: number): boolean {
   const [coefficient, exponent = '0'] = token.split(/[eE]/u);
   const [whole, fraction = ''] = coefficient.split('.');
-  const scale = fraction.length - Number(exponent);
+  const scale = fraction.length - Number(exponent) - places;
   return scale > 0 && /[1-9]/u.test((whole + fraction).slice(-scale));
 }

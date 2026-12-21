@@ -670,6 +670,18 @@ if(cashierMenuRows.length!==1 || cashierMenuRows.some(row=>
  ||row.predecessorTree!=='9ee78090bb93a6233cfdeff39f2c464312230b04' || JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)
  ||JSON.stringify(row.predecessor)!==JSON.stringify(cashierMenuPrior.current)
 ))throw Error('App supplier cashier menu scope differs');
+const erpPricesRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-prices-predecessors-20261220.json'));
+if(sha(erpPricesRaw)!=='0f2083881168a9bb174b64eabfe2c95ed093760c609dc32c1da437676f122402')throw Error('App ERP prices proof differs');
+const erpPrices=immutable(JSON.parse(decodeMembershipAuditBytes(erpPricesRaw)) as typeof orderMembers);
+const erpPricesPrior=erpJson;
+if(erpPrices.length!==2 || erpPrices.some((row,i)=>{
+ const prior=erpPricesPrior[i];
+ return !prior || row.file!=='workers-ts/src/services/erp/'+['ErpInput','ErpProviderPolicy'][i]+'.ts'
+   ||row.file!==prior.file || row.index!==prior.index || row.chunkStart!==3360 || row.chunkStart!==prior.chunkStart
+   ||row.chunkEntriesSha256!==prior.chunkEntriesSha256 || row.predecessorCommit!=='075f0472c07afb56192e4ae450614641d63da592'
+   ||row.predecessorTree!=='38dd42fae091594318dbd74235b61185d9049c7a' || JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)
+   ||JSON.stringify(row.predecessor)!==JSON.stringify(prior.current);
+}))throw Error('App ERP prices scope differs');
 // Supplier routes share chunk 3008 with the migration runner. Only the five
 // insertions for review sync 0185 (52de0780) separate it from d715da71.
 const reviewMigration:ObservedByteEdits=immutable({
@@ -692,6 +704,7 @@ const editedMember = (file:string,chunkStart:number) =>
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? erpCancellation.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? cashierMenuRows.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? erpPrices.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? erpJson.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? erpHttp.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockCommitRows.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -719,6 +732,8 @@ const editedMember = (file:string,chunkStart:number) =>
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
  if(row===cashierMenuRows[0])return projectObservedByteEdits(predecessor,cashierMenuPrior,'Supplier cashier menus');
+ const priceIndex=erpPrices.findIndex(item=>item===row);
+ if(priceIndex!==-1)return projectObservedByteEdits(predecessor,erpPricesPrior[priceIndex],'ERP prices');
  const jsonIndex=erpJson.findIndex(item=>item===row);
  if(jsonIndex!==-1)return projectObservedByteEdits(predecessor,erpJsonPrior[jsonIndex],'ERP JSON');
  if(row===erpHttp[1])return projectObservedByteEdits(predecessor,receiptLease,'ERP stock receipt evidence');
@@ -960,6 +975,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
     edited===reviewMigration?'review migration':
     edited && cashierMenuRows.some(row=>row===edited)?'Supplier cashier menus':
+    edited && erpPrices.some(row=>row===edited)?'ERP prices':
     edited && erpJson.some(row=>row===edited)?'ERP JSON':
     edited && erpInputs.some(row=>row===edited)?'ERP product input':
     edited && cashierMembers.some(row=>row===edited)?'cashier neighbor':
@@ -1025,7 +1041,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
   // The checkpoint reader independently restores later recharge and queue
   // revisions. Pin that exact blob as well as the live and original images.
-  const order=cashierMenuRows.find(row=>row===edited)??erpJson.find(row=>row===edited)??cashierMembers.find(row=>row===edited)??erpInputs.find(row=>row===edited)??timerTestMembers.find(row=>row===edited)??shelfMembers.find(row=>row===edited)??storeLoginNeighbors.find(row=>row===edited)??supplierLoginNeighbors.find(row=>row===edited)??serviceLoginNeighbors.find(row=>row===edited)??orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited)??cancelRows.find(row=>row===edited);
+  const order=erpPrices.find(row=>row===edited)??cashierMenuRows.find(row=>row===edited)??erpJson.find(row=>row===edited)??cashierMembers.find(row=>row===edited)??erpInputs.find(row=>row===edited)??timerTestMembers.find(row=>row===edited)??shelfMembers.find(row=>row===edited)??storeLoginNeighbors.find(row=>row===edited)??supplierLoginNeighbors.find(row=>row===edited)??serviceLoginNeighbors.find(row=>row===edited)??orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited)??cancelRows.find(row=>row===edited);
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})

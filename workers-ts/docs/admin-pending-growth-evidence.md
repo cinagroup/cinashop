@@ -172,6 +172,8 @@
 
 [导入服务](../src/services/erp/ErpProductImport.ts)在事务外查询，预览及提交均前后重验授权、绑定、凭据、分类和素材。确认版本覆盖会话、输入、上下文和目录投影，资料变化要求重新预览。仅新建下架、零库存自营实物，已占用的款式或 SKU 使整批失败。复用商品保存事务与持久化事件，写入完整回执后重读每件商品、规格、审计、事件及权限。同会话同请求确认重试返回原编号，不再次查询提供方。跨入口、篡改回执或改变参数均拒绝。见[隔离合成测试](../test/admin-erp-product-import-http.test.ts)和[商品列表入口](../../view/admin-ts/src/components/ProductErpImport.vue)。
 
+两条导入入口共用[聚水潭目录读取](../src/services/erp/ErpProviderPolicy.ts)。仅商品目录的 sale_price、cost_price 和 market_price 要求原始 JSON 数值能精确到分。按十进制有效位和指数判定，允许等价的尾零和指数写法。小于一分的差异即使在转为 JavaScript 数字后消失，也会导致预览或确认失败，不能使用旧预览入库。[双入口回归](../test/admin-erp-product-import-http.test.ts)同时核对商品、规格、审计、通知和操作回执。
+
 ## 商品卡密文件读取
 
 [控制器](../src/controllers/api/v1/AdminVirtualCardFileController.ts)将文件传输和旧的 GET 读表分开。平台非超级管理员须同时具有 `product.manage` 和独立授权的 `product_card_import.manage`。不接受数字菜单代授、事业部、商户或门店覆盖参数。空白表下载、库存导出另有权限。
