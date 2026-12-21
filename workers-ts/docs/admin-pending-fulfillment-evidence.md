@@ -144,7 +144,17 @@
 | 1229 | `GET /adminapi/store/store/login/:id` | [供应商目录合同](admin-supplier-directory-application-agreement-contract.md)明确旧空密码捷径可能绕过停用状态。第 2407 行的供应商入口已接入[主账号独立登录](admin-supplier-directory-application-agreement-contract.md#供应商主账号独立登录)。第 216 批接入[门店主管理员登录](#门店主管理员登录)，使用一次性登录码、独立商城会话和门店密码。 |
 | 1231、1233 | `GET /adminapi/store/store/reset_admin/:id`<br>`POST /adminapi/store/store/reset_admin/:id` | 第 145 批已接入[门店管理员凭据](#门店管理员凭据)。独立授权和二次确认，仅写指定门店的管理员账号，不代登录。 |
 | 2467 | `GET /adminapi/supplier/order/delivery/list` | [平台配送员目录](../src/services/store/StoreOperationsService.ts#L731)不能证明平台代某供应商查询时可列的配送员。缺供应商和门店、人员及启用状态的联查规则，不能返回全平台姓名和电话。 |
-| 2534、2536 | `GET /adminapi/supplier/order/offline_scan`<br>`GET /adminapi/supplier/order/scan_list` | 两项均指向平台 `v1.order.OtherOrder`。[平台收银合同](admin-offline-order-read.md)的 `type=0/1` 区分原始码与海报，列表的 [`other_order.type=3`](../src/services/admin/AdminOfflineOrderReadService.ts#L88) 是独立线下消费。[表结构](../src/models/schema/paid_membership.ts#L87)含门店和店员，缺供应商外键。未证实供应商可见平台全量收款或共用收款入口，也没有供应商收款主体、码归属和结算凭据映射。不能直接复制平台码、拉取小程序码或将商品线下支付代入。 |
+| 2534、2536 | `GET /adminapi/supplier/order/offline_scan`<br>`GET /adminapi/supplier/order/scan_list` | 第 278 批按[供应商统计页的平台收银](#供应商统计页的平台收银)接入。两项均指向平台 `v1.order.OtherOrder`。[平台收银合同](admin-offline-order-read.md)的 `type=0/1` 区分原始码与海报，列表的 [`other_order.type=3`](../src/services/admin/AdminOfflineOrderReadService.ts#L88) 是独立线下消费。[表结构](../src/models/schema/paid_membership.ts#L87)含门店和店员，缺供应商外键。未证实供应商可见平台全量收款或共用收款入口，也没有供应商收款主体、码归属和结算凭据映射。不能向供应商发放平台码、拉取平台小程序码或将商品线下支付代入。 |
+
+## 供应商统计页的平台收银
+
+[签入的多店版路由正文](../audit/product-rule-author-source-binding-20261026.json)中，`route/admin.php` 第 2534、2536 行与第 1402、1404 行去除缩进后逐字相同。两组均调用管理员的 `v1.order.OtherOrder`。前两条位于第 2395、2463 行的分组内，第 2569 至 2574 行要求平台管理员身份和角色检查。相邻的供应商商品订单使用 `v1.supplier.StoreOrder`。本批据此保留平台收银语义，未推断供应商有权查看平台账本。[供应商端同名入口](supplier-api-remaining-evidence.md#线下收银2-项未接入)仍缺归属依据。
+
+[管理端](../../view/admin-ts/src/components/PlatformCashier.vue)仅在供应商统计页未选择具体供应商时展示独立收银区，标明收款方是平台。由用户明确触发，发送 `X-Admin-Cashier-Scope: platform`。这是新增限制，未带范围确认的旧请求会被拒绝。[控制器](../src/controllers/api/v1/AdminOfflineOrderController.ts)禁止跨站、预取、租户或人员覆盖。普通管理员须有 `order.view`、`supplier_order_statistics.view`，另按操作分别要求 `platform_cashier_records.view` 或 `platform_cashier_code.view`。禁止事业部身份和普通管理员旧数字规则。结果携带 `scope=platform`，页面切换账号或选择供应商时收起。
+
+- `GET /adminapi/supplier/order/scan_list` 遵循[旧列表的筛选与凭据区分](admin-offline-order-read.md#旧合同与本次范围)。按[标准版文档](https://doc.crmeb.com/uploads/single/crmeb_v4/doc/houduan.html)中同目标的 `order/scan_list` 接收完整订单号 `order_id`、昵称子串 `name`、创建日期 `add_time`、`page` 和 `limit`。日期为北京时间单日或起止日，含首尾。单页上限 20，页号上限 10000。[只读快照](../src/services/admin/AdminPlatformCashier.ts)内按同一条件查询数量与明细，限定 `type=3, paid=1, store_id=staff_id=0`。按 ID 倒序，姓名无匹配返回空列表。逐条复用平台凭据核验，未核实的记录保留原支付标记并显示原因，不返回手机号、商户流水、支付凭证或交易原文。数量是原标记行数。
+- `GET /adminapi/supplier/order/offline_scan` 只接受 `type=0` 原始码或 `type=1` 海报，默认海报。沿用[平台收银服务](../src/services/admin/AdminOfflineScanService.ts)的固定 H5 路径、小程序配置和异常状态。平台 H5 未就绪则拒绝，第三方调用期间不持有数据库事务，返回前重查专用授权。二维码只用于打开收银台。
+- [HTTP 测试](../test/admin-platform-cashier-http.test.ts)使用合成数据库、JWT 和本地生成的收银码，隔离门店、店员、未付款及其他业务记录，验证延迟撤权。[调用端测试](../test/admin-platform-cashier-frontend.test.ts)覆盖页面按需查询、收起、拒绝错误范围和会话替换。
 
 ## 平台确认订单线下收款
 

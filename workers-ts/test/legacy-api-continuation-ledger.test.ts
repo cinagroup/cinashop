@@ -1212,3 +1212,27 @@ it('distinguishes pre-login Test routes from the actual image challenges in both
     }
   }
 });
+
+it('binds both platform cashier actions to the original admin controller, never the supplier login surface', () => {
+  const archived = JSON.parse(decoder.decode(read('audit/product-rule-author-source-binding-20261026.json')))
+    .PHP_sources.find((row:{file:string})=>row.file === 'route/admin.php');
+  expect(sha(Buffer.from(archived.raw_utf8))).toBe('8350eca9e328ed615cea117089589274d7e262324b979af588a714415f522652');
+  const source = (archived.raw_utf8 as string).split('\n').map(line=>line.trim());
+  expect(source[2394]).toContain("Route::group('supplier'");
+  expect(source[2462]).toContain("Route::group('order'");
+  expect(source.slice(2568,2574)).toEqual(['})->middleware([',
+    '\\app\\http\\middleware\\AllowOriginMiddleware::class,',
+    '\\app\\http\\middleware\\admin\\AdminAuthTokenMiddleware::class,',
+    '\\app\\http\\middleware\\admin\\AdminCkeckRoleMiddleware::class,',
+    '\\app\\http\\middleware\\admin\\AdminLogMiddleware::class',']);']);
+  for (const [suffix,original,line,handler] of [['offline_scan',1402,2534,'platformScan'],['scan_list',1404,2536,'platformList']] as const) {
+    expect(source[line-1]).toBe(source[original-1]);
+    const target = 'v1.order.OtherOrder/'+suffix;
+    for (const [prefix,n] of [['',original],['supplier/',line]] as const) {
+      const path = '/adminapi/'+prefix+'order/'+suffix;
+      expect(routes.admin.find(row=>row.path===path && row.method==='GET')).toMatchObject({line:n,target});
+    }
+    expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/supplier/order/'+suffix]).toBe('AdminOfflineOrder.'+handler);
+    expect(snapshot.surfaces.supplier.actionableRemaining).toContain('GET /supplierapi/order/'+suffix);
+  }
+});

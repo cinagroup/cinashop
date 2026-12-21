@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('b08fbef367c8a43dd437aa719e0faa6c1dfed20a04dd6bc87e8876ff940224dd');
+  expect(sha(prior)).toBe('fe435e5772273f7ce34265ff5ad0ed31abc79c37f7f17b463f01fbe6c0010bd1');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,19 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const platformCashierClient='view/admin-ts/src/api/platformCashier.ts';
+  const platformCashierCalls=[
+    {"method":"GET","path":"/supplier/order/scan_list","source":platformCashierClient,"line":32,"registered":true,"matchedRoute":"/supplier/order/scan_list","matchedHandler":"AdminOfflineOrder.platformList","availability":"executable"},
+    {"method":"GET","path":"/supplier/order/offline_scan","source":platformCashierClient,"line":44,"registered":true,"matchedRoute":"/supplier/order/offline_scan","matchedHandler":"AdminOfflineOrder.platformScan","availability":"executable"},
+  ];
+  expect(current.counts).toStrictEqual({callSites:983,pathVariants:1021,registered:1021,executable:1021,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===platformCashierClient)).toStrictEqual([
+    {file:platformCashierClient,sha256:sha(readFileSync(resolve(root,platformCashierClient)))}]);
+  expect(current.calls.filter(row=>row.source===platformCashierClient)).toStrictEqual(platformCashierCalls);
+  current.calls=current.calls.filter(row=>row.source!==platformCashierClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==platformCashierClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=2;
   const onePassMealCodeClient='view/admin-ts/src/api/onePassMealCode.ts';
   const onePassMealCodeCalls=[
     {"method":"POST","path":"/serve/pay_meal","source":onePassMealCodeClient,"line":25,"registered":true,"matchedRoute":"/serve/pay_meal","matchedHandler":"AdminOnePassMealCode.issue","availability":"executable"},

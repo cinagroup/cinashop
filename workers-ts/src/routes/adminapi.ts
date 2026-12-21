@@ -860,6 +860,8 @@ adminapiRoutes.delete("/product/words/:id", adminAuth, AdminProductWords.remove)
 
 // ─── 订单管理 ───────────────────────────────────────────────
 // Modern readonly type=3 contract; never a merchandise order or staff payment.
+adminapiRoutes.get('/supplier/order/scan_list', privateExactAdminRead, adminAuth, AdminOfflineOrder.platformList);
+adminapiRoutes.get('/supplier/order/offline_scan', privateExactAdminRead, adminAuth, AdminOfflineOrder.platformScan);
 adminapiRoutes.get('/order/scan_list', AdminOfflineOrder.privateResponse, adminAuth, AdminOfflineOrder.list);
 adminapiRoutes.get('/order/offline_scan', AdminOfflineOrder.privateResponse, adminAuth, AdminOfflineOrder.scan);
 adminapiRoutes.get('/order/scan_detail/:id', AdminOfflineOrder.privateResponse, adminAuth, AdminOfflineOrder.detail);

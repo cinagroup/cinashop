@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 983253, sha256: '70fb20d79e2e09784d43e2f0d544499dc162077f4119066c14a3220d6ef3a7d6',
-    gitBlobSha1: '5f10b4a2f462fb0c85ce64e1e7100e75d0a8868e',
+    bytes: 984468, sha256: '020adfa3f17ef8ad95e2a4ae95dd3f8fc48a4be10181f7f84505ab52a9e78394',
+    gitBlobSha1: '671ab77b76866dbb14dcce515902e9cbbd16b63f',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 983253, sha256: 'cb9827281ad52d0b8e555fbf376448ff7d863fa2fbe5cc78bc3d31f1d027796a',
-    gitBlobSha1: '3b54e3c526608ff97e489bb5a89ed96e08bdc3e3',
+    bytes: 984468, sha256: 'f31ef7f95a1f7ff0aac457fa15bb94998850bfcbbb4fc2fcc2c44fb627565dd2',
+    gitBlobSha1: 'fb4d12bd1cc9f6c1c1ce4f916d7ca684de722247',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 983253, sha256: '3c3929e60d378d523a0661435629a012b933a94ea1f69f01c56dc80091ac6332',
-    gitBlobSha1: '40d0c3f81887b1af8cf41ec7fc91b4990b36e8d2',
+    bytes: 984468, sha256: '4c832d23062e880347c16105a85410933361bef446cf74ec649ca74023645a50',
+    gitBlobSha1: '19dc03c4a6d405435cc54498e9739bc0fef6db30',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,22 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 983253, sha256: 'd159d457de22747c4cf054f191af291bc62bfab3571b3b3c177aa02bb3777632',
-    gitBlobSha1: '2b42a4bf2e3fc8c282a3d6d73b04e0b1766f7f57',
+    bytes: 984468, sha256: '725d4d5e36a674556624ea5cfc1690d20ee0dc933320b17d761170af1654c1e3',
+    gitBlobSha1: '9a21bfcae3035f3b8ad4659bb24a2edde3bf331a',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const platformCashierClient='view/admin-ts/src/api/platformCashier.ts';
+  const platformCashierCalls=[
+    {"method":"GET","path":"/supplier/order/scan_list","source":platformCashierClient,"line":32,"registered":true,"matchedRoute":"/supplier/order/scan_list","matchedHandler":"AdminOfflineOrder.platformList","availability":"executable"},
+    {"method":"GET","path":"/supplier/order/offline_scan","source":platformCashierClient,"line":44,"registered":true,"matchedRoute":"/supplier/order/offline_scan","matchedHandler":"AdminOfflineOrder.platformScan","availability":"executable"},
+  ];
+  const platformCashierSources=report.frontendSources.filter(row=>row.file===platformCashierClient);
+  if(platformCashierSources.length!==1 || platformCashierSources[0].sha256!=='6843f519059db1e9344ba6086c330c9c0519162ab891dd027ee2f0b54e16f260'
+    || JSON.stringify(report.calls.filter(row=>row.source===platformCashierClient))!==JSON.stringify(platformCashierCalls))
+    throw Error('platform cashier calls differ');
+  report.calls=report.calls.filter(row=>row.source!==platformCashierClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==platformCashierClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=2;
   const onePassMealCodeClient='view/admin-ts/src/api/onePassMealCode.ts';
   const onePassMealCodeCalls=[
     {"method":"POST","path":"/serve/pay_meal","source":onePassMealCodeClient,"line":25,"registered":true,"matchedRoute":"/serve/pay_meal","matchedHandler":"AdminOnePassMealCode.issue","availability":"executable"},

@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/supplier/order/scan_list', group: 'order', key: 'platform_cashier_records.view', label: '在供应商统计页核对平台线下收银记录' },
+  { path: '/adminapi/supplier/order/offline_scan', group: 'order', key: 'platform_cashier_code.view', label: '在供应商统计页获取平台线下收银码' },
   { path: '/adminapi/serve/sms_config/edit_basics', group: 'notification', key: 'sms_reminders.manage', label: '维护平台短信提醒开关' },
   { path: '/adminapi/user/user_level/task/:level_id', group: 'level', key: 'level_task.view', label: '查看普通会员等级任务' },
   { path: '/adminapi/user/user_level/save_task', group: 'level', key: 'level_task.manage', label: '维护普通会员等级任务', method: 'POST' },

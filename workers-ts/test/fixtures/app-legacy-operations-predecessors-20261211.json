@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 8637,
-        "sha256": "f4b14e7af57c67d76d28ba06d23f77b07b95cac00c107365e6a41616c9dda0bf",
-        "gitBlobSha1": "2d8e7bb704e9830d077abd6e83e8bf94d14c9667"
+        "bytes": 8708,
+        "sha256": "cc83815554a9c1cf2dfb2097996fc9d74db0d2dbb3a1af29cbf596138020c00c",
+        "gitBlobSha1": "c1006dc292a552b7d254175fd4fec336e0ada4b9"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 6402,
+          "afterBytes": 6473,
           "beforeUtf8": ""
         },
         {
-          "offset": 6836,
+          "offset": 6907,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 7057,
+          "offset": 7128,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 7139,
+          "offset": 7210,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -849,6 +849,34 @@
         {
           "offset": 8177,
           "afterBytes": 60,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 536,
+      "chunkStart": 512,
+      "chunkEntriesSha256": "d7555095f9b82f74d115a8e3ff36dd3e91bc949fa9093842f97ced59c35b722e",
+      "file": "view/admin-ts/src/pages/supplier/SupplierOrderStatistics.vue",
+      "current": {
+        "bytes": 20628,
+        "sha256": "a72bbc1e14232e4b77651d9ee6b0132ebd33e8805c1eca6228276cac11917b6a",
+        "gitBlobSha1": "557d88cb7b9149495960e39fed23bee82e3f85b0"
+      },
+      "predecessor": {
+        "bytes": 20464,
+        "sha256": "8c54f21e2116bc71dbe275165476e512fb3dbb855830af22175bf08ef5176c9c",
+        "gitBlobSha1": "4df8071ef954230779bac9a89f895e8c7b1412d1"
+      },
+      "inverseEdits": [
+        {
+          "offset": 6253,
+          "afterBytes": 100,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 6400,
+          "afterBytes": 64,
           "beforeUtf8": ""
         }
       ]
@@ -1894,6 +1922,34 @@
           "offset": 3189,
           "afterBytes": 118,
           "beforeUtf8": "export async function queueDeliveryLog(c: C) {\n  return jsonOk(\n    c,\n    await service(c).queueDeliveryLog(\n      c.req.param(\"id\") ?? \"\",\n      c.req.param(\"type\") ?? \"\",\n      c.req.query(),\n    ),\n  );\n}\n"
+        }
+      ]
+    },
+    {
+      "index": 2363,
+      "chunkStart": 2336,
+      "chunkEntriesSha256": "175246492e88ca584063ae15a9ba1b2e51f2f6f1dc19dcbcb8ab743bb1dfc6bf",
+      "file": "workers-ts/src/controllers/api/v1/AdminOfflineOrderController.ts",
+      "current": {
+        "bytes": 4511,
+        "sha256": "f64647d327627d3a022e0f908a9125d1b5165ac9176188bcb9a2f1433de190a4",
+        "gitBlobSha1": "45dce024e9fcf547149f1a391527702e422803d7"
+      },
+      "predecessor": {
+        "bytes": 2804,
+        "sha256": "fe939d9db05c466cdd281c8c3cf0add7f1e137776388a481353289b7a6b61d96",
+        "gitBlobSha1": "321784df6632f7c69cab357ad16bd060d180051d"
+      },
+      "inverseEdits": [
+        {
+          "offset": 461,
+          "afterBytes": 113,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2917,
+          "afterBytes": 1594,
+          "beforeUtf8": ""
         }
       ]
     },
@@ -3447,6 +3503,29 @@
         {
           "offset": 1284,
           "afterBytes": 2435,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3184,
+      "chunkStart": 3168,
+      "chunkEntriesSha256": "7e3181682abbe25c31be831af23b5d876be4ce5820684eb2672b0dd6c8f0fb91",
+      "file": "workers-ts/src/services/admin/AdminOfflineOrderReadService.ts",
+      "current": {
+        "bytes": 9665,
+        "sha256": "4a727a17b8a8fb7c6dc38f0a220c403002fa3a4d549a7870513b8c1044202f0d",
+        "gitBlobSha1": "3ae0846a9a06cba8203a6c94e7ba7da336ec0395"
+      },
+      "predecessor": {
+        "bytes": 9616,
+        "sha256": "186d9f4a6c8250f80e874b171fafe5b8d2906b5587ab35207c3f76430012cec1",
+        "gitBlobSha1": "547dfdd2204d68a60086301ff265d967c7108f85"
+      },
+      "inverseEdits": [
+        {
+          "offset": 9616,
+          "afterBytes": 49,
           "beforeUtf8": ""
         }
       ]

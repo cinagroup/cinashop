@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "a12320b2f68634e7f741324c9c4c1edcf957fcecea58ccf107b1da3fb2eaebc8",
+  "adminRoutesSha256": "0bf3260880b2b87d3f0fc5b13be551344ec459f80da1dee7dfce87de103a77b7",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3813,
-    "matched": 1854,
-    "executableMatched": 1833,
+    "ts": 3815,
+    "matched": 1856,
+    "executableMatched": 1835,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 34
+    "actionableMissing": 32
   },
   "adminClient": {
-    "callSites": 981,
-    "pathVariants": 1019,
-    "registered": 1019,
-    "executable": 1019,
+    "callSites": 983,
+    "pathVariants": 1021,
+    "registered": 1021,
+    "executable": 1021,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1868,
-        "matched": 1131,
-        "executableMatched": 1116,
+        "ts": 1870,
+        "matched": 1133,
+        "executableMatched": 1118,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 22
+        "actionableMissing": 20
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -457,10 +457,12 @@
         "GET /adminapi/supplier/order/invoice_order_info/:id": "AdminLegacySupplierFinanceRead.invoiceOrder",
         "GET /adminapi/supplier/order/list": "AdminLegacySupplierOrder.list",
         "GET /adminapi/supplier/order/no_refund/:id": "AdminLegacyOrderRefusal.supplierForm",
+        "GET /adminapi/supplier/order/offline_scan": "AdminOfflineOrder.platformScan",
         "GET /adminapi/supplier/order/order_dump/:order_id": "AdminIssuedWaybill.managed",
         "GET /adminapi/supplier/order/print/:id": "AdminLegacyOrderPrint.submitSupplier",
         "GET /adminapi/supplier/order/refund/:id": "AdminLegacyRefundForm.supplier",
         "GET /adminapi/supplier/order/refund_integral/:id": "AdminOrderIntegral.supplierForm",
+        "GET /adminapi/supplier/order/scan_list": "AdminOfflineOrder.platformList",
         "GET /adminapi/supplier/order/sheet_info": "AdminLegacyWaybill.supplierDefaults",
         "GET /adminapi/supplier/order/split_cart_info/:id": "AdminLegacySupplierOrder.splitCart",
         "GET /adminapi/supplier/order/split_order/:id": "AdminLegacySupplierOrder.split",
@@ -798,8 +800,6 @@
         "GET /adminapi/setting/seckill_data/:id",
         "GET /adminapi/setting/sign_data/:id",
         "GET /adminapi/setting/usermenu_data/:id",
-        "GET /adminapi/supplier/order/offline_scan",
-        "GET /adminapi/supplier/order/scan_list",
         "POST /adminapi/app/wechat/card",
         "POST /adminapi/auth_apply",
         "POST /adminapi/copyright",
@@ -840,10 +840,7 @@
         "admin-pending-integration-evidence.md": [
           "POST /adminapi/notify/sms/pay_code"
         ],
-        "admin-pending-fulfillment-evidence.md": [
-          "GET /adminapi/supplier/order/offline_scan",
-          "GET /adminapi/supplier/order/scan_list"
-        ],
+        "admin-pending-fulfillment-evidence.md": [],
         "admin-finance-and-point-form-evidence.md": [],
         "admin-ordinary-level-task-evidence.md": []
       }
