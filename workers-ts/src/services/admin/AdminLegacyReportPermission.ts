@@ -475,6 +475,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/app/routine', ['POST', 'notification.manage']],
   ['/adminapi/app/wechat/template', ['POST', 'notification.manage']],
   ['/adminapi/app/wechat_qrcode/del/:id', ['DELETE', 'wechat_qrcode.manage']],
+  ['/adminapi/app/wechat/card', ['POST', 'wechat_member_card.manage']],
   ['/adminapi/app/wechat/news', ['POST', 'wechat_content.manage']],
   ['/adminapi/app/wechat/news/:id', ['DELETE', 'wechat_content.manage']],
   ['/adminapi/user/member_agreement/save/:id', ['POST', 'paid_membership.manage']],

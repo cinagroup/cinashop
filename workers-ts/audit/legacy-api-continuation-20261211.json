@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "c4913b9caf08d210e3d9d15720ba33e59f038de38025d2cc5bb97581d97d98c8",
+  "adminRoutesSha256": "d13738c17e30bca42bde680f3418a30c0cb56da89096922a8bc632ae07ba8f3a",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3816,
-    "matched": 1857,
-    "executableMatched": 1836,
+    "ts": 3817,
+    "matched": 1858,
+    "executableMatched": 1837,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 31
+    "actionableMissing": 30
   },
   "adminClient": {
-    "callSites": 984,
-    "pathVariants": 1022,
-    "registered": 1022,
-    "executable": 1022,
+    "callSites": 985,
+    "pathVariants": 1023,
+    "registered": 1023,
+    "executable": 1023,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1871,
-        "matched": 1134,
-        "executableMatched": 1119,
+        "ts": 1872,
+        "matched": 1135,
+        "executableMatched": 1120,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 19
+        "actionableMissing": 18
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -535,6 +535,7 @@
         "POST /adminapi/ajcheck": "AdminLoginCaptcha.verify",
         "POST /adminapi/app/routine": "AdminLegacyWechatTemplateWrite.createRoutine",
         "POST /adminapi/app/routine/download": "AdminRoutinePackage.download",
+        "POST /adminapi/app/wechat/card": "AdminWechatCardSave.save",
         "POST /adminapi/app/wechat/kefu": "AdminServiceDirectory.create",
         "POST /adminapi/app/wechat/keyword/:id": "AdminLegacyWechatContent.saveReply",
         "POST /adminapi/app/wechat/news": "AdminLegacyWechatContent.saveNews",
@@ -801,7 +802,6 @@
         "GET /adminapi/setting/seckill_data/:id",
         "GET /adminapi/setting/sign_data/:id",
         "GET /adminapi/setting/usermenu_data/:id",
-        "POST /adminapi/app/wechat/card",
         "POST /adminapi/auth_apply",
         "POST /adminapi/copyright",
         "POST /adminapi/crmeb_login",
@@ -817,9 +817,7 @@
           "GET /adminapi/setting/sign_data/:id",
           "GET /adminapi/setting/usermenu_data/:id"
         ],
-        "admin-wechat-content-legacy-contract.md": [
-          "POST /adminapi/app/wechat/card"
-        ],
+        "admin-wechat-content-legacy-contract.md": [],
         "admin-legacy-storage.md": [],
         "legacy-api-continuation-20261211.md": [],
         "admin-pending-growth-evidence.md": [],

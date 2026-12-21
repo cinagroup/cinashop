@@ -44,7 +44,10 @@ async function read(role: string | null = view, query = '', extra?: Record<strin
 
 it('keeps the card permission independent, honors management and denies stale, numeric or unrelated grants', async () => {
   for (const method of ['GET', 'HEAD']) expect(requiredAdminPermission(method, path)).toBe(view);
-  for (const method of ['PUT', 'POST', 'DELETE']) expect(requiredAdminPermission(method, path)).toBeNull();
+  for (const method of ['PUT', 'PATCH', 'DELETE']) expect(requiredAdminPermission(method, path)).toBeNull();
+  expect(requiredAdminPermission('POST', path)).toBe(manage);
+  for (const role of [view, '7842', 'wechat_content.manage'])
+    expect(await (await f.request(path, role, 'POST', '{}')).json()).toMatchObject({ status: ApiErrorCode.ERR_AUTH });
   expect(await new AdminPermissionService(f.session.container).resolveRulePermissionKeys('7842')).toEqual([]);
   for (const role of denied) expect((await read(role)).status, role).toBe(ApiErrorCode.ERR_AUTH);
   expect((await read(null)).status).toBe(ApiErrorCode.ERR_LOGIN);

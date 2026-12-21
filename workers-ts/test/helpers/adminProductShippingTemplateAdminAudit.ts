@@ -76,7 +76,7 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The switch POST changes only the consumer root. Verify the entire previous
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
-  verifyMembershipImage(input, {"bytes": 985116, "sha256": "22ab4c201b2c3974752015b3a0e003992c86ed161445871b7ca3f12395b2010f", "gitBlobSha1": "1ec104beba4f8e95f5f1d2776c641b9884659916"});
+  verifyMembershipImage(input, {"bytes": 985770, "sha256": "9202579cf05cc755f2e7007b486a07935cd634cc5ad1dfe2fb991e6f04e8a3cf", "gitBlobSha1": "5324bc0a1adcae145483025bb9885e823b7a108f"});
   const smsReport = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const mount = smsReport.backend.rootRouteSources[1];
   if (mount?.file !== 'workers-ts/src/routes/index.ts' || mount.sha256 !== '4b66708619e3276bcf9bdd3f26792ce7f35873515ca4b96378aeed1dfafff212')
@@ -84,8 +84,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   mount.sha256 = '4fb655f94e4a4ab20156987d06844bae55e45ff4e71bb063372834325a1f1c93';
   input = Buffer.from(JSON.stringify(smsReport, null, 2) + '\n');
   verifyMembershipImage(input, {
-    bytes: 985116, sha256: '209391bdc7e566309d74d29017c1edfe9aee07ace3128f6cfe8ac58a7135c3b5',
-    gitBlobSha1: '90595fc6502492a6e0ccc3ff8387e5844d6098db',
+    bytes: 985770, sha256: 'f460487ea13e33f6a4e8127e48b05c66b77676091a2f5cfe529b97ab1235fa3f',
+    gitBlobSha1: '8f726a2e16d72effcd78c32eaf943a0c0883c6f9',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -94,8 +94,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 985116, sha256: '760ec322cb6c54b89888571498de7beb21cd5d824f11f9b06cba5b9e38d129c6',
-    gitBlobSha1: '5f1f219a0b31625c7b5234b4dacf629ae4090f5b',
+    bytes: 985770, sha256: '4378edd86b52173acdf016cca136bc342ff9561e4be35ef3e89386a3db8866d2',
+    gitBlobSha1: '258181d492fe2bc39e2172a130ce0340cf71202f',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -104,8 +104,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 985116, sha256: '8e363879d890356f0f479858df7736c508df2470863e8839ab296f025a2c3215',
-    gitBlobSha1: '68dad86bab4f1e3ddbf19d0e0ecc4c322f2c33dc',
+    bytes: 985770, sha256: 'c24ad443b5b670c86d6fcc5af5f5e49108dc60f3cd0dd88d7a44995f14a365a2',
+    gitBlobSha1: '4ccb72ea49af2804be18ed0cbe463c641571167a',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -115,10 +115,21 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 985116, sha256: '3c01bb86a961794fef2b3fc14d7b9eeb62cd6c70065d5424e2bc8a2a50bdb4ee',
-    gitBlobSha1: '4a4d94a549b0d1a3c23088a0a95390f7bcdb77b0',
+    bytes: 985770, sha256: 'e7dd90cc1d28c08701165fb6ada766bcca5eb49afb98e75ac0cc2d6e4b9040e5',
+    gitBlobSha1: 'ec8f43595fd15a84f9f0f779f6866f9adb9035da',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const wechatMemberCardSaveClient='view/admin-ts/src/api/wechatMemberCardSave.ts';
+  const wechatMemberCardSaveCalls=[
+    {"method":"POST","path":"/app/wechat/card","source":wechatMemberCardSaveClient,"line":23,"registered":true,"matchedRoute":"/app/wechat/card","matchedHandler":"AdminWechatCardSave.save","availability":"executable"},
+  ];
+  const wechatMemberCardSaveSources=report.frontendSources.filter(row=>row.file===wechatMemberCardSaveClient);
+  if(wechatMemberCardSaveSources.length!==1 || wechatMemberCardSaveSources[0].sha256!=='75dda0c36f57d8a3f71b5d2d378e10fc6f17c1b0b8753393f6649bcc706c3afb'
+    || JSON.stringify(report.calls.filter(row=>row.source===wechatMemberCardSaveClient))!==JSON.stringify(wechatMemberCardSaveCalls))
+    throw Error('WeChat member card save calls differ');
+  report.calls=report.calls.filter(row=>row.source!==wechatMemberCardSaveClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==wechatMemberCardSaveClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=1;
   const legacySmsPayClient='view/admin-ts/src/api/legacySmsPay.ts';
   const legacySmsPayCalls=[
     {"method":"POST","path":"/notify/sms/pay_code","source":legacySmsPayClient,"line":22,"registered":true,"matchedRoute":"/notify/sms/pay_code","matchedHandler":"AdminLegacySmsPay.issue","availability":"executable"},

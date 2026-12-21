@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(664);
+  expect(additions).toHaveLength(665);
+  const cardSave = 'POST /adminapi/app/wechat/card';
+  expect(ledger.surfaces.admin.addedExecutable[cardSave]).toBe('AdminWechatCardSave.save');
+  const beforeCardSave = additions.filter(([key])=>key!==cardSave);
+  expect(beforeCardSave).toHaveLength(664);
   const smsPay = 'POST /adminapi/notify/sms/pay_code';
   expect(ledger.surfaces.admin.addedExecutable[smsPay]).toBe('AdminLegacySmsPay.issue');
-  const beforeSmsPay = additions.filter(([key])=>key!==smsPay);
+  const beforeSmsPay = beforeCardSave.filter(([key])=>key!==smsPay);
   expect(beforeSmsPay).toHaveLength(663);
   const platformCashier = ['GET /adminapi/supplier/order/scan_list','GET /adminapi/supplier/order/offline_scan'];
   expect(platformCashier.map(key => ledger.surfaces.admin.addedExecutable[key]))

@@ -1258,5 +1258,9 @@ it('separates missing supplier files, unresolved method lookup and reviewed Admi
     actions.map(action => file.slice('app/controller/supplier/'.length,-4).replaceAll('/','.') + '/' + action));
   expect(missing.sort()).toEqual(targets('supplier'));
   const admin = [...Object.keys(adminMethodSha256), ...undeclaredOnCommon.map(name => 'Common/' + name)];
-  expect(admin.sort()).toEqual(targets('admin').filter(target => target !== 'v1.system.config.SystemGroupData'));
+  const save = 'POST /adminapi/app/wechat/card';
+  expect(snapshot.surfaces.admin.addedExecutable[save]).toBe('AdminWechatCardSave.save');
+  const card = routes.admin.find(row => row.method + ' ' + row.path === save);
+  expect(card).toMatchObject({ line: 477, target: 'v1.wechat.WechatCard/save' });
+  expect(admin.sort()).toEqual([...targets('admin').filter(target => target !== 'v1.system.config.SystemGroupData'), card?.target].sort());
 });

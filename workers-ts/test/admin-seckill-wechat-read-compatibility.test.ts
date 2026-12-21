@@ -206,6 +206,7 @@ describe("exact historic seckill and stored WeChat reply definition reads",()=>{
       ["delete","/app/wechat/keyword/:id"],["put","/app/wechat/keyword/set_status/:id/:status"],["post","/app/wechat/keyword/:id"],
       ["get","/marketing/seckill/time"],["get","/marketing/seckill/time/create/:id"],["get","/marketing/seckill"],
       ...seckillReads.map(([path])=>["get",path.slice("/adminapi".length)]),["get","/marketing/seckill/:id"],...writes,
+      ["post","/app/wechat/card"],
     ]);
     for(const target of ["Slot.list(c)","Slot.detail(c)","Activity.list(c)","Activity.detail(c)","Reply.reservedReply(c)","Reply.replyList(c)","Reply.replyDetail(c)"])
       expect(controller).toContain("return "+target);

@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('6719b39fb37cb28e05435c6d00e068b22cb9b140585b92160b5f2bc844baf1ca');
+  expect(sha(prior)).toBe('c74aa8c793bcac13e466ae9ba89e25547e187a3893c86ffd5b181b88174187e3');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const wechatMemberCardSaveClient='view/admin-ts/src/api/wechatMemberCardSave.ts';
+  const wechatMemberCardSaveCalls=[
+    {"method":"POST","path":"/app/wechat/card","source":wechatMemberCardSaveClient,"line":23,"registered":true,"matchedRoute":"/app/wechat/card","matchedHandler":"AdminWechatCardSave.save","availability":"executable"},
+  ];
+  expect(current.counts).toStrictEqual({callSites:985,pathVariants:1023,registered:1023,executable:1023,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===wechatMemberCardSaveClient)).toStrictEqual([
+    {file:wechatMemberCardSaveClient,sha256:sha(readFileSync(resolve(root,wechatMemberCardSaveClient)))}]);
+  expect(current.calls.filter(row=>row.source===wechatMemberCardSaveClient)).toStrictEqual(wechatMemberCardSaveCalls);
+  current.calls=current.calls.filter(row=>row.source!==wechatMemberCardSaveClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==wechatMemberCardSaveClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
   const legacySmsPayClient='view/admin-ts/src/api/legacySmsPay.ts';
   const legacySmsPayCalls=[
     {"method":"POST","path":"/notify/sms/pay_code","source":legacySmsPayClient,"line":22,"registered":true,"matchedRoute":"/notify/sms/pay_code","matchedHandler":"AdminLegacySmsPay.issue","availability":"executable"},
