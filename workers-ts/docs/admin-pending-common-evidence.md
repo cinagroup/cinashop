@@ -31,7 +31,7 @@
 - 三条授权路径为 GET `/erpapi/auth`、`/erpapi/auth/call_back` 和 `/erpapi/auth/access_token`。授权与回调使用[连接服务](../src/services/erp/ErpConnectionService.ts)。令牌读取另需 `erp.connection.secret.read`。仅有连接管理权限的账号不能读取令牌。
 - POST `/erpapi/stock/callback` 在[回调服务](../src/services/erp/ErpService.ts)复核查询签名、连接与库存事实。仅在范围、SKU 和可用数量均符合时调用[库存写入](../src/services/erp/ErpStockService.ts)，不满足策略或数量不一致则记录 `pending_inventory_policy`。重放仍按原操作状态处理。
 - POST `/erpapi/order/deliver_callback` 已支持[默认店自营整单发货](#默认店自营整单发货)。尚无映射的发货和取消保留 `pending_order_mapping`。`/erpapi/order/cancel_callback` 对[可定位的外部取消记录](#erp-取消记录与整单归属)写入 `pending_cancellation_review`。`/erpapi/refund/receive_callback` 对[确认退仓的自营售后单](#erp-退仓确认与售后预占)记录 `pending_refund_review`，其余缺少映射的事件仍待核。HTTP 503 不能计为完成。
-- GET `/erpapi/product/syncProduct` 的[控制器](../src/controllers/erp/ErpController.ts)明确返回 503。旧队列调度被注释，当前没有导入结果。
+- GET `/erpapi/product/syncProduct` 的[控制器](../src/controllers/erp/ErpController.ts)保留空请求 503。第 266 批开始，指定款式与平台分类、素材的已授权请求可[预览并确认真实写入](admin-pending-growth-evidence.md#从聚水潭导入平台商品)。历史运行时清单和静态计数仍按原始取样口径保留。
 
 [合成运行时测试](../test/legacy-erp-runtime-inventory.test.ts)逐个比较实际应用的处理函数，并验证未登录、未签名、回调缺参、管理权与秘密读取隔离，以及导入不可用。没有向供应商请求令牌、同步生产库存或变更订单。
 

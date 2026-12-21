@@ -420,6 +420,7 @@ adminapiRoutes.get("/r", privateExactAdminRead, adminAuth, AdminRouteDirectory.l
 adminapiRoutes.get("/system/file", privateExactAdminRead, adminAuth, AdminFileSnapshot.list);
 adminapiRoutes.post("/system/hot_product_stock", privateExactAdminWrite, adminAuth, AdminMarketingStock.warm);
 adminapiRoutes.post("/system/replace_site_url", privateExactAdminWrite, adminAuth, AdminUploadOrigin.replace);
+import * as AdminErpProductImport from '@/controllers/api/v1/AdminErpProductImportController';
 import * as AdminRecycleClear from '@/controllers/api/v1/AdminRecycleClearController';
 adminapiRoutes.get("/system/clear/:type", AdminRecycleClear.confirm, adminAuth, AdminRecycleClear.clear);
 adminapiRoutes.get("/system/refresh_cache/log", AdminSystemLogArchive.confirm, adminAuth, AdminSystemLogArchive.clear);
@@ -616,6 +617,7 @@ adminapiRoutes.post('/product/crawl/save', privateExactAdminWrite, adminAuth, Ad
 adminapiRoutes.post('/product/copy', privateExactAdminWrite, adminAuth, AdminLegacyProductCopyConfig.collect);
 adminapiRoutes.get('/product/copy_config', privateExactAdminRead, adminAuth, AdminLegacyProductCopyConfig.read);
 adminapiRoutes.get('/product/product/get_temp_keys', privateExactAdminRead, adminAuth, AdminProductVideo.tempKeys);
+adminapiRoutes.post("/product/import_erp_product", privateExactAdminWrite, adminAuth, AdminErpProductImport.importSheet);
 adminapiRoutes.post("/product/product/import_card/file", privateExactAdminWrite, adminAuth, AdminCardFile.upload);
 adminapiRoutes.get("/product/product/import_card", privateExactAdminRead, adminAuth, AdminCardFile.read);
 adminapiRoutes.get('/product/product/check_activity/:id', privateExactAdminRead, adminAuth, AdminLegacyProductActivity.check);

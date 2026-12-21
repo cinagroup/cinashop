@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "daaea774456eca5a6066d8563ea8f9d6e41116b63852322b66174c151b0ed20e",
+  "adminRoutesSha256": "4e414da1f868224facc930d5c43883c0c9c8b352aaf8aedce1241f0be8b336b1",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3811,
-    "matched": 1852,
-    "executableMatched": 1831,
+    "ts": 3812,
+    "matched": 1853,
+    "executableMatched": 1832,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 36
+    "actionableMissing": 35
   },
   "adminClient": {
-    "callSites": 979,
-    "pathVariants": 1017,
-    "registered": 1017,
-    "executable": 1017,
+    "callSites": 980,
+    "pathVariants": 1018,
+    "registered": 1018,
+    "executable": 1018,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1866,
-        "matched": 1129,
-        "executableMatched": 1114,
+        "ts": 1867,
+        "matched": 1130,
+        "executableMatched": 1115,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 24
+        "actionableMissing": 23
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -599,6 +599,7 @@
         "POST /adminapi/product/copy": "AdminLegacyProductCopyConfig.collect",
         "POST /adminapi/product/crawl": "AdminLegacyProductCopyConfig.crawl",
         "POST /adminapi/product/crawl/save": "AdminLegacyProductCopyConfig.save",
+        "POST /adminapi/product/import_erp_product": "AdminErpProductImport.importSheet",
         "POST /adminapi/reset_pwd": "AdminPhoneAccess.reset",
         "POST /adminapi/serve/captcha": "AdminOnePassCode.send",
         "POST /adminapi/serve/checkCode": "AdminOnePassCode.check",
@@ -805,7 +806,6 @@
         "POST /adminapi/crmeb_order",
         "POST /adminapi/crmeb_pay",
         "POST /adminapi/notify/sms/pay_code",
-        "POST /adminapi/product/import_erp_product",
         "POST /adminapi/serve/pay_meal"
       ],
       "openContractSubsetByDocument": {
@@ -822,9 +822,7 @@
         ],
         "admin-legacy-storage.md": [],
         "legacy-api-continuation-20261211.md": [],
-        "admin-pending-growth-evidence.md": [
-          "POST /adminapi/product/import_erp_product"
-        ],
+        "admin-pending-growth-evidence.md": [],
         "admin-pending-common-evidence.md": [
           "GET /adminapi/auth",
           "GET /adminapi/check_auth",

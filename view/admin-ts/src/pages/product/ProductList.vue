@@ -63,6 +63,8 @@
         </el-button>
         <ProductRecycleClear v-if="query.type === 6 && canAdjustStock && permission('product_purge.manage') && permission('product_recycle_clear.manage')"
           :context-key="stockContext" @saved="stockSaved" />
+        <ProductErpImport v-if="canManage && erpEnabled === true && permission('erp.connection.manage') && permission('attachment.view') && permission('product_erp_import.manage')"
+          :options="filterOptions.categories" :context-key="stockContext" @saved="stockSaved" />
         <ProductCrawl v-if="canCrawl" :options="filterOptions.categories" :erp-enabled="erpEnabled"
           :can-save="permission('product_collect_save.manage')" :can-browse="permission('attachment.view')" @saved="stockSaved" />
       </div>
@@ -266,6 +268,7 @@ import { getToken, getAdminSession } from "@/utils/auth";
 import ProductCrawl from '@/components/ProductCrawl.vue';
 import ProductStockDialog from './ProductStockDialog.vue';
 import ProductRecycleDialog from './ProductRecycleDialog.vue';
+import ProductErpImport from '@/components/ProductErpImport.vue';
 import ProductRecycleClear from '@/components/ProductRecycleClear.vue';
 import ProductPurge from '@/components/ProductPurge.vue';
 import ProductModerationDialog from './ProductModerationDialog.vue';

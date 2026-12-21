@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 981911, sha256: '00e0af61fe4648d5e51bc2a6dcd43c0cec0e34582f51754137e7cae4a64a2646',
-    gitBlobSha1: 'fa1d6ba7ea951356ade3e66598a3efe35a700466',
+    bytes: 982608, sha256: 'd44e151796f57e5c384d60e8f0f4743a4c734180e59c0f3674d5174a94c287fc',
+    gitBlobSha1: '614928e68f2fef47f0e7d164462b04a6b9053572',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 981911, sha256: 'ca682482c688a56f2e360ec1b26d275968b7de44b1b169617c79520b3de9086c',
-    gitBlobSha1: '73ce30d75696aa7cfbf1dba4d62a3831c5419227',
+    bytes: 982608, sha256: '4b20c9a152d3ea2d1fee13ff071d26ec34b2d40e3235b2d2c359ac6bcb49e445',
+    gitBlobSha1: '9bc570160ddd8226bd7f3e5cabe21bff98a130f0',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 981911, sha256: '30b22cd719d435e6cedd102a2eba4d1ca511e6755044b553ef0a9348ea8d1452',
-    gitBlobSha1: '7febc3ad3c864385869ffd90dd9c141e70c77947',
+    bytes: 982608, sha256: 'a6d12cbfcbdf4634b77b391cc93a72cc76d11465cd7ead1a9365886f0928868e',
+    gitBlobSha1: '7a7c1a9cef7b5f95fc51d769d7e02bb2a9f55c09',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,21 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 981911, sha256: 'aec2d6c4e5524492c49bf7e78dd6e1c42a22516d8c4255d01edf2d35172659be',
-    gitBlobSha1: '47bb1d6a3f2ed0777a91dbddc34b570e22d62643',
+    bytes: 982608, sha256: '148acc1aa282e558e9fbc4bb7ad8496a9ac5dd37040c79a71748465e68e418f1',
+    gitBlobSha1: '1b21608f1a828110090f985ff9e4ccd488e8fb45',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const productErpImportClient='view/admin-ts/src/api/productErpImport.ts';
+  const productErpImportCalls=[
+    {"method":"POST","path":"/product/import_erp_product","source":productErpImportClient,"line":20,"registered":true,"matchedRoute":"/product/import_erp_product","matchedHandler":"AdminErpProductImport.importSheet","availability":"executable"},
+  ];
+  const productErpImportSources=report.frontendSources.filter(row=>row.file===productErpImportClient);
+  if(productErpImportSources.length!==1 || productErpImportSources[0].sha256!=='4f7ee90605c4d4e4fe5850f86f24d4e9bee855c276722897341b7b1276286815'
+    || JSON.stringify(report.calls.filter(row=>row.source===productErpImportClient))!==JSON.stringify(productErpImportCalls))
+    throw Error('ERP import calls differ');
+  report.calls=report.calls.filter(row=>row.source!==productErpImportClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==productErpImportClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=1;
   const productRecycleClearClient='view/admin-ts/src/api/productRecycleClear.ts';
   const productRecycleClearCalls=[
     {"method":"GET","path":"/system/clear/recycle","source":productRecycleClearClient,"line":20,"registered":true,"matchedRoute":"/system/clear/:type","matchedHandler":"AdminRecycleClear.clear","availability":"executable"},

@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('c07568ba50b34faa0fd92c9db14b67907394ca00eb37379f40f8a0c558d8666e');
+  expect(sha(prior)).toBe('2fcd7e07d0f263c97a8fc66cf13d0103c5b680ae4a371f46d38b8e8d28eaf538');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const productErpImportClient='view/admin-ts/src/api/productErpImport.ts';
+  const productErpImportCalls=[
+    {"method":"POST","path":"/product/import_erp_product","source":productErpImportClient,"line":20,"registered":true,"matchedRoute":"/product/import_erp_product","matchedHandler":"AdminErpProductImport.importSheet","availability":"executable"},
+  ];
+  expect(current.counts).toStrictEqual({callSites:980,pathVariants:1018,registered:1018,executable:1018,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===productErpImportClient)).toStrictEqual([
+    {file:productErpImportClient,sha256:sha(readFileSync(resolve(root,productErpImportClient)))}]);
+  expect(current.calls.filter(row=>row.source===productErpImportClient)).toStrictEqual(productErpImportCalls);
+  current.calls=current.calls.filter(row=>row.source!==productErpImportClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==productErpImportClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
   const productRecycleClearClient='view/admin-ts/src/api/productRecycleClear.ts';
   const productRecycleClearCalls=[
     {"method":"GET","path":"/system/clear/recycle","source":productRecycleClearClient,"line":20,"registered":true,"matchedRoute":"/system/clear/:type","matchedHandler":"AdminRecycleClear.clear","availability":"executable"},

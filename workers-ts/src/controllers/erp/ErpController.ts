@@ -1,3 +1,4 @@
+import { syncStyles } from '@/controllers/api/v1/AdminErpProductImportController';
 import type { Context } from 'hono';
 import type { AppVariables,Env } from '@/env';
 import { ErpConnectionService } from '@/services/erp/ErpConnectionService';
@@ -33,8 +34,8 @@ export async function erpAccessToken(c:C){const rejection=method(c,'GET');if(rej
   // PHP success(string) places the actual token in msg and omits data. This
   // separately privileged route must be excluded from response/body logging.
   return c.json({status:200,msg:await connections(c).accessToken(actor(c),erpId(params.get('connection')))});}
-export async function erpProductSync(c:C){const rejection=method(c,'GET');if(rejection)return rejection;query(c,['connection','spu_str','request_id']);
-  // The old queue dispatch was commented out. No synthetic queue success.
+export async function erpProductSync(c:C){const rejection=method(c,'GET');if(rejection)return rejection;const params=query(c,['connection','spu_str','request_id','cate_id','cover_id']);
+  if(params.size)return syncStyles(c,params);
   return c.json({status:503,msg:'ERP 商品导入尚未执行'},503);}
 async function callback(c:C,kind:ErpCallbackKind){const rejection=method(c,'POST');if(rejection)return rejection;
   const result=await new ErpService(c.get('container'),c.env).callback(kind,c.req.raw);

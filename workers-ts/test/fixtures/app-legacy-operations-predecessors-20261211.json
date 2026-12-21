@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 8577,
-        "sha256": "ad05f4fc28166b65501b693452704c35787e962d3f1f7ae8d2e9eb6203c5623a",
-        "gitBlobSha1": "40acfdaa4c09835964db900958cf3f9d4630fb4d"
+        "bytes": 8613,
+        "sha256": "00db20f25f1fa1d3139584138c61e6fd02e3a5811e02efd1f000869dcc9a15de",
+        "gitBlobSha1": "d96e4645d4784d04b4c5a66224e1f490eaec803f"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 6342,
+          "afterBytes": 6378,
           "beforeUtf8": ""
         },
         {
-          "offset": 6776,
+          "offset": 6812,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 6997,
+          "offset": 7033,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 7079,
+          "offset": 7115,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -692,9 +692,9 @@
       "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
       "file": "view/admin-ts/src/pages/product/ProductList.vue",
       "current": {
-        "bytes": 39439,
-        "sha256": "67c35a82b026592e047bd3510206de8e816c951b31351309a98e14ac82338eea",
-        "gitBlobSha1": "34ef1a70004b0eff6b1f8c6553647efa324530b2"
+        "bytes": 39783,
+        "sha256": "5d719558eea6611f80bb60f871ae48de9872cb8d6704b1dd4cddfdf496979290",
+        "gitBlobSha1": "b3e0c21c75e1040a78965ac23e7bca365ff2bac2"
       },
       "predecessor": {
         "bytes": 38322,
@@ -704,26 +704,26 @@
       "inverseEdits": [
         {
           "offset": 3508,
-          "afterBytes": 447,
+          "afterBytes": 725,
           "beforeUtf8": ""
         },
         {
-          "offset": 7224,
+          "offset": 7502,
           "afterBytes": 286,
           "beforeUtf8": ""
         },
         {
-          "offset": 15371,
+          "offset": 15649,
           "afterBytes": 58,
           "beforeUtf8": ""
         },
         {
-          "offset": 15551,
-          "afterBytes": 130,
+          "offset": 15829,
+          "afterBytes": 196,
           "beforeUtf8": ""
         },
         {
-          "offset": 18028,
+          "offset": 18372,
           "afterBytes": 196,
           "beforeUtf8": ""
         }
@@ -2480,6 +2480,34 @@
       ]
     },
     {
+      "index": 2492,
+      "chunkStart": 2464,
+      "chunkEntriesSha256": "e418273fe38c60e058aa183bfea50001f9e69d665cdb6c7c0d39d9964a9583ba",
+      "file": "workers-ts/src/controllers/erp/ErpController.ts",
+      "current": {
+        "bytes": 4956,
+        "sha256": "6fe95ae7040635541c9766eb997ba096f9d5b4ff405bded5f95c9dcd52438027",
+        "gitBlobSha1": "f7256f14986ec457b45e550b4e73f4f0420681a4"
+      },
+      "predecessor": {
+        "bytes": 4868,
+        "sha256": "2ad5d58d92fc337b27198a0ebb22c804a099897f6984d33b76530b18f5c14244",
+        "gitBlobSha1": "052b48e1d3dbb4c6c07a3d1cd2392586f173d6ea"
+      },
+      "inverseEdits": [
+        {
+          "offset": 0,
+          "afterBytes": 83,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3824,
+          "afterBytes": 232,
+          "beforeUtf8": "export async function erpProductSync(c:C){const rejection=method(c,'GET');if(rejection)return rejection;query(c,['connection','spu_str','request_id']);\n  // The old queue dispatch was commented out. No synthetic queue success.\n"
+        }
+      ]
+    },
+    {
       "index": 2497,
       "chunkStart": 2496,
       "chunkEntriesSha256": "382821d75a2f767ce91c188922d537dcafc7bc803abe3a25954a6a773da42d63",
@@ -3169,6 +3197,59 @@
         {
           "offset": 42940,
           "afterBytes": 160,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3163,
+      "chunkStart": 3136,
+      "chunkEntriesSha256": "87e384e56d7924ba94660eef597e5d4c1275a81e078ba7bb7389e8b7176951d4",
+      "file": "workers-ts/src/services/admin/AdminLegacyProductSaveService.ts",
+      "current": {
+        "bytes": 32927,
+        "sha256": "41cd7b88e9d23dd39b7a3907ec30b6d70f6d169be372ed7b5db42411991bcced",
+        "gitBlobSha1": "3f322d82c40231e44f491f413c4ca13cb2032fe3"
+      },
+      "predecessor": {
+        "bytes": 29638,
+        "sha256": "b6f61a28d6f9f7c8f780f57536f3295e573310bd2bb881d31ccc54cf6f667806",
+        "gitBlobSha1": "cdcb5944208c9c570d265e914c2751435ce088f9"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3244,
+          "afterBytes": 327,
+          "beforeUtf8": "export interface AdminLegacyProductSaveContext { localCopy?: boolean; editorOperation?: ProductEditorIntent }\n"
+        },
+        {
+          "offset": 6955,
+          "afterBytes": 1281,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 9319,
+          "afterBytes": 729,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 10937,
+          "afterBytes": 411,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 12821,
+          "afterBytes": 143,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 19652,
+          "afterBytes": 99,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 31748,
+          "afterBytes": 409,
           "beforeUtf8": ""
         }
       ]
@@ -4767,6 +4848,29 @@
           "offset": 46947,
           "afterBytes": 169,
           "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3379,
+      "chunkStart": 3360,
+      "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+      "file": "workers-ts/src/services/erp/ErpProviderPolicy.ts",
+      "current": {
+        "bytes": 4906,
+        "sha256": "59d9d5e1c07e4785851a03a62e75253c6b128c8c938283247221d5677ea47057",
+        "gitBlobSha1": "8666e8bf6d8519acf8e43e6505c953068943aad0"
+      },
+      "predecessor": {
+        "bytes": 4877,
+        "sha256": "3f2a05593e8d1bc4408b31f5469b03e66143731bc1f9b79ba4b654bd67757b98",
+        "gitBlobSha1": "aec98e232cd9bdfcb4753940c89805faf70272a7"
+      },
+      "inverseEdits": [
+        {
+          "offset": 313,
+          "afterBytes": 174,
+          "beforeUtf8": "  order:'/open/orders/single/query',inventory:'/open/inventory/query',product:'/open/mall/item/query',received:'/open/aftersale/received/query',\n"
         }
       ]
     },

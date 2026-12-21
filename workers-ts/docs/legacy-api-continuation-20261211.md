@@ -9,12 +9,12 @@
 | 接口域 | 旧路由 | 原待补 | 本轮新增 | 现可执行 | 已注册但不可用 | 退役 | 现待补 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | api | 457 | 4 | 4 | 450 | 6 | 1 | 0 |
-| admin | 1153 | 689 | 665 | 1114 | 15 | 0 | 24 |
+| admin | 1153 | 689 | 666 | 1115 | 15 | 0 | 23 |
 | supplier | 182 | 31 | 27 | 166 | 0 | 12 | 4 |
 | kefu | 63 | 0 | 0 | 60 | 0 | 3 | 0 |
 | out | 41 | 0 | 0 | 41 | 0 | 0 | 0 |
 | erp | 8 | 8 | 0 | 0 | 0 | 0 | 8 |
-| 合计 | 1904 | 732 | 696 | 1831 | 21 | 16 | 36 |
+| 合计 | 1904 | 732 | 697 | 1832 | 21 | 16 | 35 |
 
 [逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 将每个剩余项指向一份主要的合同或证据文档，互斥且覆盖全部 37 项。文档可能讨论相邻操作或历史分母，不能重复加总。confirmedEmptyActions 和 erpRuntimeReview 分别标记六个已证实的空方法和八条 ERP 漏扫记录，都属于余项的子集。前十三个检查点累计补入 120、155、166、179、198、201、217、227、238、261、265、270、274 条，剩余 612、577、566、553、534、531、515、505、494、471、467、462、458 条。带 supplier 前缀的平台后台接口仍要求管理员身份。供应商独立接口域包括第六批三条、第三十四批和第四十七批各两条、第六十批一条、第七十一批三条、第九十二批和第九十五批各一条、第一百一十四批两条、第一百二十一批、第一百二十三批和第一百三十四批各一条、第一百四十二批和第一百四十三批各两条、第一百四十七批一条。后续各批相对上一个检查点的增量和剩余量列在下文。
 
@@ -28,7 +28,7 @@
 
 第六十批的[版权展示](supplier-api-remaining-evidence.md#登录后的平台版权展示)只对已登录的供应商主子账号提供平台公开展示字段。见[与商城响应对照的合成测试](../test/supplier-legacy-copyright-http.test.ts)。
 
-## 平台后台的 665 条入口
+## 平台后台的 666 条入口
 
 | Admin 路径首段 | 数量 | 业务边界和记录 |
 | --- | ---: | --- |
@@ -49,7 +49,7 @@
 | backup | 1 | [下载已批准的加密分卷](admin-database-catalog.md#下载已批准的加密分卷) |
 | queue | 3 | [停止未签发的面单](admin-pending-integration-evidence.md#电子面单重试和停止)、[手动发货任务重试](admin-pending-integration-evidence.md#手动发货任务重试)、[清除旧异常任务队列](admin-pending-integration-evidence.md#清除旧异常任务队列) |
 | system | 23 | [清空平台自营商品回收站](admin-pending-integration-evidence.md#清空平台自营商品回收站)、[新增和编辑商品上下架任务](admin-pending-integration-evidence.md#新增和编辑商品上下架任务)、[商品自动上下架开关](admin-pending-integration-evidence.md#商品自动上下架开关)、[营销商品库存预热](admin-pending-integration-evidence.md#营销商品库存预热)、[关闭的旧定时任务删除](admin-pending-integration-evidence.md#关闭的旧定时任务删除)、[替换平台旧上传资源域名](admin-pending-integration-evidence.md#替换平台旧上传资源域名)、[旧平台操作日志清理](admin-pending-integration-evidence.md#旧平台操作日志清理)、[单表备份与恢复](admin-database-catalog.md#单表备份与恢复)、[单表优化和索引修复](admin-database-catalog.md#单表优化和索引修复)、[擦除备份分卷](admin-database-catalog.md#擦除已批准的加密分卷)、[系统缓存清理](admin-pending-integration-evidence.md#系统缓存清理)、[备份文件目录](admin-database-catalog.md#备份文件目录)、[文件校验历史列表](admin-pending-integration-evidence.md#历史文件校验快照)、[商城数据表与字段](admin-database-catalog.md)、[系统表单、受限答卷和状态操作](admin-system-form-legacy-operations.md) |
-| product | 17 | [彻底删除回收站自营商品](admin-pending-growth-evidence.md#彻底删除回收站自营商品)、[采集预览与商品列表](admin-legacy-product-copy-config.md#采集预览与商品列表)、[采集商品保存](admin-legacy-product-copy-config.md#采集商品保存)、[一号通商品采集](admin-legacy-product-copy-config.md#一号通商品采集)、[视频上传凭证](product-video-temporary-keys.md)、[卡密文件读取](admin-pending-growth-evidence.md#商品卡密文件读取)、[商品采集接口选择](admin-legacy-product-copy-config.md)、[商品标签分组详情](admin-product-label-catalog-20261013.md#商品标签分组详情)、[单商品排序](admin-legacy-product-selection-20261211.md#商品快速编辑排序)、[平台分类快捷编辑](admin-product-category-catalog-20261013.md#platform-category-quick-edit)、[商品范围、上下架、配送和标签选择](admin-legacy-product-selection-20261211.md)、[商品活动关联检查](admin-legacy-product-activity-check.md)、[普通和活动商品规格](admin-legacy-product-attributes.md) |
+| product | 18 | [ERP 普通商品导入](admin-pending-growth-evidence.md#从聚水潭导入平台商品)、[彻底删除回收站自营商品](admin-pending-growth-evidence.md#彻底删除回收站自营商品)、[采集预览与商品列表](admin-legacy-product-copy-config.md#采集预览与商品列表)、[采集商品保存](admin-legacy-product-copy-config.md#采集商品保存)、[一号通商品采集](admin-legacy-product-copy-config.md#一号通商品采集)、[视频上传凭证](product-video-temporary-keys.md)、[卡密文件读取](admin-pending-growth-evidence.md#商品卡密文件读取)、[商品采集接口选择](admin-legacy-product-copy-config.md)、[商品标签分组详情](admin-product-label-catalog-20261013.md#商品标签分组详情)、[单商品排序](admin-legacy-product-selection-20261211.md#商品快速编辑排序)、[平台分类快捷编辑](admin-product-category-catalog-20261013.md#platform-category-quick-edit)、[商品范围、上下架、配送和标签选择](admin-legacy-product-selection-20261211.md)、[商品活动关联检查](admin-legacy-product-activity-check.md)、[普通和活动商品规格](admin-legacy-product-attributes.md) |
 | export | 22 | [新制会员卡密首次交付](admin-remaining-export-evidence.md#会员卡密首次交付)、[微信用户导出](admin-remaining-export-evidence.md#第七十九批微信用户导出)、[提货点导出](admin-remaining-export-evidence.md#第七十七批提货点导出)、[自营订单精确导出和批量快递历史](admin-remaining-export-evidence.md#自营普通订单精确导出)、[平台商品](admin-legacy-product-export-contract.md)、[事业部订单](admin-division-order-export.md)、[快递公司和脱敏答卷](admin-legacy-reference-export.md)、[秒杀、砍价和积分订单](admin-legacy-catalog-export.md)、[充值、佣金及发票](admin-finance-legacy-exports.md)、[资金和积分](admin-legacy-ledger-entry.md)、[拼团](admin-legacy-coupon-export-20261211.md)、[供应商流水](admin-supplier-reports-legacy.md)和[账单](admin-supplier-bills-legacy.md)、[推广员名册](admin-legacy-promoter-directory.md#推广员名册导出) |
 | agent | 25 | [查看已发布的推广方式](admin-pending-growth-evidence.md#查看已发布的推广方式)、 [上级关系](admin-pending-growth-evidence.md#上级关系变更)、[取消指定推广资格](admin-pending-growth-evidence.md#取消指定推广资格)、[查看推广码](admin-pending-growth-evidence.md#推广员已发布的渠道推广码)、[赠送分销等级](admin-legacy-agent-level-gift.md)、[返佣比例](admin-legacy-brokerage-rates.md)、[等级和任务明细测试](../test/admin-legacy-distributor-detail-http.test.ts)、[推广员审核](admin-promoter-legacy-review-contract.md)、[事业部角色和申请审核表单](admin-legacy-division-role-forms.md)、[推广员名册、下级、付款订单和统计](admin-legacy-promoter-directory.md) |
 | file | 9 | [网络图片导入](admin-legacy-scan-upload.md#网络图片导入)、[扫码上传图片](admin-legacy-scan-upload.md)、[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)、[附件分类与本人上传方式读写](admin-legacy-directory-contract.md) |
@@ -63,7 +63,7 @@
 | live | 7 | [创建微信直播间](admin-live-goods-review.md#创建微信直播间)、[保存微信直播商品](admin-live-goods-review.md#保存微信直播商品)、[生成直播商品](admin-live-goods-review.md#生成直播商品)、[重新提审与撤回](admin-live-goods-review.md)、[微信商品删除与直播间导入](admin-live-goods-review.md#删除和导入直播商品) |
 | city | 1 | [地区子级选择](admin-legacy-directory-contract.md) |
 
-本轮合计 395 条 GET、139 条 POST、105 条 PUT 和 57 条 DELETE。GET 包含明确确认后才会执行的旧状态操作。独立权限、数字菜单原有涵义、调用方法和作用域以各模块文档及 HTTP 测试为准。充值列表可筛未支付，汇总始终限已付。余额和积分调整共用同一幂等账本，GET 状态操作必须显式确认，部分表单和设计操作要求版本与操作编号。商品全部选择缺筛选范围时拒绝，避免误选。答卷默认隐藏自由文本及个人资料，微信人工提现在无法确认手工配置时拒绝。本轮未发起支付或供应商外部请求。旧页面未提供完整的请求或响应样本时，使用已提交的编辑器、解码器或同业务服务核对字段，未声称逐字段一致。商品导出按请求读取一致快照，旧客户端没有携带跨页标识，并发变更可能导致不同页数据变化。
+本轮合计 395 条 GET、140 条 POST、105 条 PUT 和 57 条 DELETE。GET 包含明确确认后才会执行的旧状态操作。独立权限、数字菜单原有涵义、调用方法和作用域以各模块文档及 HTTP 测试为准。充值列表可筛未支付，汇总始终限已付。余额和积分调整共用同一幂等账本，GET 状态操作必须显式确认，部分表单和设计操作要求版本与操作编号。商品全部选择缺筛选范围时拒绝，避免误选。答卷默认隐藏自由文本及个人资料，微信人工提现在无法确认手工配置时拒绝。本轮未发起支付或供应商外部请求。旧页面未提供完整的请求或响应样本时，使用已提交的编辑器、解码器或同业务服务核对字段，未声称逐字段一致。商品导出按请求读取一致快照，旧客户端没有携带跨页标识，并发变更可能导致不同页数据变化。
 
 ## 第二百六十五批的实际变更
 

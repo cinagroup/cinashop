@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(659);
+  expect(additions).toHaveLength(660);
+  const erpImport = 'POST /adminapi/product/import_erp_product';
+  expect(ledger.surfaces.admin.addedExecutable[erpImport]).toBe('AdminErpProductImport.importSheet');
+  const beforeErpImport = additions.filter(([key])=>key!==erpImport);
+  expect(beforeErpImport).toHaveLength(659);
   const clearBin = 'GET /adminapi/system/clear/:type';
   expect(ledger.surfaces.admin.addedExecutable[clearBin]).toBe('AdminRecycleClear.clear');
-  const beforeClearBin = additions.filter(([key])=>key!==clearBin);
+  const beforeClearBin = beforeErpImport.filter(([key])=>key!==clearBin);
   expect(beforeClearBin).toHaveLength(658);
   const smsReminders = ['GET /adminapi/serve/sms_config/edit_basics','POST /adminapi/serve/sms_config/save_basics'];
   expect(smsReminders.map(key => ledger.surfaces.admin.addedExecutable[key])).toEqual(['AdminSmsReminder.form','AdminSmsReminder.save']);

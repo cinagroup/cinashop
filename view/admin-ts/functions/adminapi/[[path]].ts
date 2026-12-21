@@ -32,7 +32,7 @@ const legacyOperations = new Set([
   "POST /product/copy", "POST /product/crawl", "POST /product/crawl/save", "GET /product/product/get_temp_keys",
   "GET /user/user/syncUsers", "GET /app/routine/syncSubscribe", "GET /app/wechat/syncSubscribe",
   "GET /app/routine/info", "POST /app/routine/download", "POST /system/hot_product_stock", "POST /system/replace_site_url", "GET /system/clear/recycle", "GET /system/refresh_cache/log", "GET /system/refresh_cache/cache", "GET /setting/city/clean_cache",
-  "POST /product/product/import_card/file", "GET /product/product/import_card",
+  "POST /product/import_erp_product", "POST /product/product/import_card/file", "GET /product/product/import_card",
 ]);
 
 function legacyOperation(method: string, pathname: string) {

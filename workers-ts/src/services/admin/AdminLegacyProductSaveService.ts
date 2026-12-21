@@ -130,6 +130,16 @@ export class AdminLegacyProductSaveService {
       return completed;
     } catch (error) { return saveError(error); }
   }
+  /** The import coordinator holds the Admin authority barrier and verifies
+   * the ERP observation and batch receipt in this same transaction. An
+   * imported style can never resolve to an existing product by source URL. */
+  async saveErpDraftInTransaction(tx: DbClient, body: Record<string,unknown>, actor: AdminAuthorityActor) {
+    if (Object.hasOwn(tx,'$client') || Object.hasOwn(body,'soure_link') || body.type!==0 || body.product_type!==0 ||
+        body.is_show!==0 || body.supplier_id!==0) throw new ValidateException('ERP 导入只允许新建下架自营实物商品');
+    const live=await loadAdminAuthorityLiveActor(tx,actor,'product.manage');
+    return this.persistInTransaction(tx,0,body,actor,{},live);
+  }
+
   /** The caller must already hold genuine Supplier authority table barriers.
    * Fixed target zero and a server capability keep this entry separate from
    * Admin HTTP authentication, operation namespaces and client mode flags. */

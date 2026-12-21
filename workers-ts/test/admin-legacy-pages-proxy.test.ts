@@ -61,7 +61,7 @@ const routes = [
   'GET /live/goods/audit/11','GET /live/goods/resestAudit/11',
   'GET /user/user/syncUsers','GET /app/routine/syncSubscribe','GET /app/wechat/syncSubscribe','POST /serve/opn_express','GET /serve/open','GET /serve/meal_list','GET /serve/info','GET /serve/dump_open','GET /serve/record','GET /serve/export_all','GET /serve/export_temp',
   'GET /queue/again/do_queue/11/7','GET /queue/again/do_queue/11/8','GET /queue/stop/wrong_queue/11','GET /queue/again/do_queue/11/9','GET /queue/again/do_queue/11/10',
-  'GET /queue/del/wrong_queue/11/10','GET /system/timer/del/11','DELETE /user/user/11','DELETE /product/product/thorough/11','POST /order/delivery_order/cancel/11','GET /order/delivery_order/cancelForm/11','DELETE /order/delivery_order/11','POST /order/shipment_cancel_order/11','POST /system/replace_site_url','GET /system/refresh_cache/log','GET /system/refresh_cache/cache','GET /setting/city/clean_cache','POST /product/product/import_card/file','GET /product/product/import_card',
+  'GET /queue/del/wrong_queue/11/10','GET /system/timer/del/11','DELETE /user/user/11','DELETE /product/product/thorough/11','POST /order/delivery_order/cancel/11','GET /order/delivery_order/cancelForm/11','DELETE /order/delivery_order/11','POST /order/shipment_cancel_order/11','POST /system/replace_site_url','GET /system/refresh_cache/log','GET /system/refresh_cache/cache','GET /setting/city/clean_cache','POST /product/import_erp_product','POST /product/product/import_card/file','GET /product/product/import_card',
 ];
 
 it.each(routes)('forwards one exact request to the mounted handler for %s',async route=>{

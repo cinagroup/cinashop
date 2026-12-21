@@ -91,7 +91,7 @@
 | 行 | 方法与路径 | 已证实范围与缺项 |
 |---|---|---|
 | 1493、1610 | PUT `category/set_category/:id`、GET `label_cate/:id` | 第 106 批按[分类快捷编辑](admin-product-category-catalog-20261013.md#platform-category-quick-edit)接入版本化的单字段修改。第 108 批按已冻结的资源声明及目录字段补入[商品标签分组详情](admin-product-label-catalog-20261013.md#商品标签分组详情)。继承方法的原始响应仍未确认。 |
-| 1499 | POST `import_erp_product` | [旧控制器](#商品导入与清理的证据边界)读取 A 列 SPU 并去重，实际派发已注释。缺可执行的同步及失败重试合同。 |
+| 1499 | POST `import_erp_product` | [旧控制器](#商品导入与清理的证据边界)读取 A 列 SPU 并去重，实际派发已注释。已接入[平台商品预览及原子导入](#从聚水潭导入平台商品)。 |
 | 1507 | GET `product/attrs/:id/:type` | [库存合同](php-ts-admin-stock-migration-20261015.md#L9)与[调用夹具](../test/fixtures/php-admin-source/src/api/product.js#L547)只证明单 ID 的普通 SKU。带类型目标为 `get_attrs`，类型域、活动身份和可见字段未明，不能忽略路径类型。 |
 | 1513、1519 | DELETE `product/thorough/:id`、PUT `product/set_product/:id` | [回收服务](../src/services/admin/AdminProductRecycleService.ts#L50)只处理回收与恢复。第 207 批按[彻底删除回收站自营商品](#彻底删除回收站自营商品)接入无业务引用的普通商品。第 107 批接入[单商品排序](admin-legacy-product-selection-20261211.md#商品快速编辑排序)，其他快捷变更字段仍缺依据。 |
 | 1543、1545、1547、1549 | GET `copy_config`，POST `crawl`、`copy`、`crawl/save` | [前端夹具](../test/fixtures/php-admin-source/src/api/product.js#L237)表明涉及第三方商品获取和提交。[本地复制](../src/services/admin/AdminProductCopy.ts)验证内部来源商品和归属。第 119 批已接入[平台采集接口选择](admin-legacy-product-copy-config.md)。第 160 批接入[一号通商品采集](admin-legacy-product-copy-config.md#一号通商品采集)。第 161 批接入[采集商品保存](admin-legacy-product-copy-config.md#采集商品保存)，使用已验证预览和平台素材新建下架商品。第 185 批接入[采集预览](admin-legacy-product-copy-config.md#采集预览与商品列表)，沿用一号通，原始 PHP 报文仍未取得。99Api 未接入。 |
@@ -163,6 +163,14 @@
 - 第 764–774 行的 import_card 接收 file，交给 readProductCardExcel 读取第 2 行起的数据并返回结果。没有直接入库。现行[两列模板](../src/controllers/api/v1/AdminLegacyProductExportController.ts#L15)可证明卡号可空、卡密必填和文本格式，[现有库存服务](../src/services/product/VirtualProductInventoryService.ts#L170)记录了旧编辑器的 key、value 行格式。原解析器的逐行错误及其他工作簿格式尚未证实。
 - 第 783–803 行的 import_erp_product 以 path 指向的表格 A 列提取 SPU，去空、去重后遍历。唯一的 ProductSyncErp 派发调用已注释，随后删除文件并返回已入队提示。该提示不能证明同步成功。[现有 ERP 商品编码](php-ts-platform-erp-product-codes-20261112.md)也不能确定导入归属、覆盖策略或重试边界。
 - 第 841–849 行的 thoroughDelete 在商品存在且已回收时委派给 SystemClearData 的 recycleProduct。清理服务原文未找到，不能以硬删除主行代替，也不能重复执行软删除来宣称完成。
+
+## 从聚水潭导入平台商品
+
+[管理端导入](../src/controllers/api/v1/AdminErpProductImportController.ts)采用显式确认的新合同。POST /adminapi/product/import_erp_product 提交 UTF-8 JSON，sheet 是单列文本，首行 SPU 或款式编码，后续最多 1000 行，去空及去重后 1 至 10 款。旧路径参数不接受，不打开或删除服务器文件。GET /erpapi/product/syncProduct 使用逗号分隔的 spu_str。两个入口均须有 connection、request_id、cate_id 和 cover_id，且 Idempotency-Key 为同一请求 UUID。只接受同源后台显式确认，X-Admin-Confirmed 绑定 erp-product-import、preview 或版本摘要、请求 UUID，三者以冒号分隔。确认提交再附带双引号包裹的 If-Match 预览版本。
+
+平台非超管须有独立的 product_erp_import.manage、erp.connection.manage、product.manage 和 attachment.view，保留 manage 对 view 的继承。拒绝分区和带数字菜单的普通管理员。仅使用独占平台默认店铺的活动连接及有效加密凭据。[普通商品资料查询](https://openweb.jushuitan.com/dev-doc?docId=14&docType=2)的 i_ids 是款式编码数组。[投影](../src/services/erp/ErpProductCatalog.ts)只接受完整单页、启用同步的普通成品，单款至多 50 种规格，整批至多 100 个 SKU。款式和规格分别写入商品及 SKU 的 code，本地 spu 仍独立生成。使用本地平台分类和图片，不下载外部图片或导入远端 HTML。
+
+[导入服务](../src/services/erp/ErpProductImport.ts)在事务外查询，预览及提交均前后重验授权、绑定、凭据、分类和素材。确认版本覆盖会话、输入、上下文和目录投影，资料变化要求重新预览。仅新建下架、零库存自营实物，已占用的款式或 SKU 使整批失败。复用商品保存事务与持久化事件，写入完整回执后重读每件商品、规格、审计、事件及权限。同会话同请求确认重试返回原编号，不再次查询提供方。跨入口、篡改回执或改变参数均拒绝。见[隔离合成测试](../test/admin-erp-product-import-http.test.ts)和[商品列表入口](../../view/admin-ts/src/components/ProductErpImport.vue)。
 
 ## 商品卡密文件读取
 

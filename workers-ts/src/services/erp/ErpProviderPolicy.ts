@@ -4,7 +4,7 @@ import { erpPhpJson, erpPopSign } from './ErpProtocol';
 
 export const ERP_PROVIDER_PATHS = {
   exchange:'/openWeb/auth/accessToken',refresh:'/openWeb/auth/refreshToken',shops:'/open/shops/query',
-  order:'/open/orders/single/query',inventory:'/open/inventory/query',product:'/open/mall/item/query',received:'/open/aftersale/received/query',
+  order:'/open/orders/single/query',inventory:'/open/inventory/query',product:'/open/mall/item/query',skuCatalog:'/open/sku/query',received:'/open/aftersale/received/query',
 } as const;
 export type ErpProviderOperation=keyof typeof ERP_PROVIDER_PATHS;
 export interface ErpProviderCredentials {appKey:string;appSecret:string;accessToken?:string}
