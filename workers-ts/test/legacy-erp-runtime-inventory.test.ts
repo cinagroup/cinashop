@@ -559,9 +559,14 @@ it.each([
 it.each([
   [74, 'AUDIT-CHANGE', 'UPDATE store_product_stock_record SET number = number + 1 WHERE product_id = NEW.id'],
   [75, 'AUDIT-REMOVE', 'DELETE FROM store_product_stock_record WHERE product_id = NEW.id'],
-] as const)('rolls back a late stock ledger mutation for SKU %i before acknowledging ERP', async (id, code, change) => {
+  [9073, 'DRIFT-LEASE', "UPDATE erp_operation SET attempt_count = attempt_count + 1 WHERE kind = 'stock' AND scope->'skuRows' @> jsonb_build_array(jsonb_build_object('productId', NEW.id))"],
+  [9074, 'DEFER-LEDGER', 'UPDATE store_product_stock_record SET number = number + 1 WHERE product_id = NEW.id', true],
+  [9075, 'DEFER-SKU', 'UPDATE store_product_attr_value SET stock = stock + 1 WHERE product_id = NEW.id', true],
+  [9076, 'DEFER-RECEIPT', "DELETE FROM erp_operation WHERE kind = 'stock' AND scope->'skuRows' @> jsonb_build_array(jsonb_build_object('productId', NEW.id))", true],
+] as const)('rolls back a late stock ledger mutation for SKU %i before acknowledging ERP', async (id, code, change, deferred?: boolean) => {
+  const unique='item'+String(id).padStart(4,'0');
   await f.db.insert(storeProduct).values({ id, stock: 1 });
-  await f.db.insert(storeProductAttrValue).values({ id, productId: id, code, stock: 1, sumStock: 3, unique: 'item00' + id });
+  await f.db.insert(storeProductAttrValue).values({ id, productId: id, code, stock: 1, sumStock: 3, unique });
   const state = async () => ({
     ledger: await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId, id)),
     products: await f.db.select().from(storeProduct).where(eq(storeProduct.id, id)),
@@ -574,8 +579,8 @@ it.each([
     const before = await state();
     await f.exec(`CREATE FUNCTION erp_change_ledger() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN ${change}; RETURN NEW; END $$;
-      CREATE TRIGGER erp_change_ledger AFTER UPDATE ON store_product
-      FOR EACH ROW EXECUTE FUNCTION erp_change_ledger()`);
+      CREATE ${deferred?'CONSTRAINT ':''}TRIGGER erp_change_ledger AFTER UPDATE ON store_product
+      ${deferred?'DEFERRABLE INITIALLY DEFERRED':''} FOR EACH ROW EXECUTE FUNCTION erp_change_ledger()`);
     try {
       expect((await stock()).status).toBe(409);
       expect(await state()).toEqual(before);
@@ -585,7 +590,7 @@ it.each([
     try {
       expect((await stock()).status).toBe(200);
       expect((await stock()).status).toBe(200);
-      expect((await state()).ledger).toMatchObject([{productId:id,unique:'item00'+id,number:5,pm:1}]);
+      expect((await state()).ledger).toMatchObject([{productId:id,unique,number:5,pm:1}]);
       expect(await receipts()).toMatchObject([{state:'business_committed',businessResult:{updated:1}}]);
     } finally { clock.mockRestore(); }
   }, code);
