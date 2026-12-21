@@ -212,3 +212,19 @@ test('refuses an unrelated QR host and never automatically resubmits', async () 
     assert.equal(r.lookups.length,2);
   } finally { await r.finish(); }
 });
+
+test('binds the explicitly selected Alipay channel to the request and receipt display', async () => {
+  const r = accountRuntime(c => c.method==='get' ? menu : envelope({request_id:c.headers['Idempotency-Key'],
+    code_url:'https://sms.crmeb.net/qr/second.png',display_until:Math.floor(Date.now()/1000)+120}),buyer);
+  try {
+    await tick();
+    await click(r,'短信套餐');
+    await click(r,'申请支付码');
+    await click(r,'确认申请支付宝支付码');
+    const call = r.lookups[1];
+    assert.equal(JSON.parse(call.data).pay_type,'alipay');
+    assert.equal(call.headers['X-Admin-Confirmed'],'onepass-meal:sms:19:500:68.50:alipay:'+call.headers['Idempotency-Key']);
+    assert.match(text(r.tree),/请核对支付宝中的收款方/);
+    assert.equal(buttons(r,'确认申请微信支付码').length,0);
+  } finally { await r.finish(); }
+});

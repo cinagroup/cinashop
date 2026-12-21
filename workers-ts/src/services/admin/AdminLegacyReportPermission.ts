@@ -43,7 +43,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/app/wechat/push', group: 'wechat_content', key: 'wechat_push.manage', label: '向已核验的公众号会员推送图文首篇', method: 'POST' },
   { path: '/adminapi/serve/modify', group: 'waybill', key: 'serve_password.manage', label: '修改旧一号通平台密码', method: 'POST' },
   { path: '/adminapi/serve/update_phone', group: 'waybill', key: 'serve_phone.manage', label: '换绑旧一号通平台手机', method: 'POST' },
-  { path: '/adminapi/serve/pay_meal', group: 'waybill', key: 'serve_meal_code.manage', label: '申请一号通套餐微信支付码', method: 'POST' },
+  { path: '/adminapi/serve/pay_meal', group: 'waybill', key: 'serve_meal_code.manage', label: '申请一号通套餐支付码', method: 'POST' },
   { path: '/adminapi/serve/login', group: 'waybill', key: 'serve_login.manage', label: '登录旧一号通平台账号', method: 'POST' },
   { path: '/adminapi/serve/info', group: 'waybill', key: 'serve_account.view', label: '查看一号通平台账号和服务余量' },
   { path: '/adminapi/serve/dump_open', group: 'waybill', key: 'serve_dump.view', label: '核对一号通电子面单开通状态' },

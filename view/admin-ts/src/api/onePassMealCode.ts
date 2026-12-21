@@ -10,10 +10,10 @@ export function mealGrants(type: Meal['type']) {
       type === 'copy' ? ['product.manage','product_collect.manage'] : [])];
 }
 
-export async function issueMealCode(item: Meal, signal: AbortSignal) {
+export async function issueMealCode(item: Meal, channel: 'weixin' | 'alipay', signal: AbortSignal) {
   const { type, id: meal_id, price, num } = item;
   const token = getToken(), session = localStorage.getItem('admin_session'), id = crypto.randomUUID();
-  const body = JSON.stringify({ type, meal_id, num, price, pay_type: 'weixin' });
+  const body = JSON.stringify({ type, meal_id, num, price, pay_type: channel });
   const invalid = () => Error('取码申请或登录状态已变化');
   function check() {
     const current = getAdminSession();
@@ -24,7 +24,7 @@ export async function issueMealCode(item: Meal, signal: AbortSignal) {
   check();
   const data = await getData<Reply>(request.post('/serve/pay_meal', body, {
     signal, headers: { 'Content-Type':'application/json', 'Idempotency-Key':id,
-      'X-Admin-Confirmed':['onepass-meal',type,meal_id,num,price,'weixin',id].join(':') },
+      'X-Admin-Confirmed':['onepass-meal',type,meal_id,num,price,channel,id].join(':') },
     transformRequest:[(_:unknown, headers:Record<string,unknown>) => {
       check();
       if (headers['Authori-zation'] !== 'Bearer ' + token) throw invalid();

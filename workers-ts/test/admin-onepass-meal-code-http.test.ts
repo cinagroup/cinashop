@@ -6,6 +6,7 @@ import { adminLegacyHttp } from './helpers/adminLegacyHttp';
 
 const { session } = vi.hoisted(() => ({ session: vi.fn() }));
 vi.mock('@/lib/di', async original => ({ ...await original<typeof import('@/lib/di')>(), createAdminDatabaseSession: session }));
+const formHeaders = { 'Content-Type':'application/x-www-form-urlencoded; charset=utf-8' };
 const path = '/adminapi/serve/pay_meal', grant = 'serve_meal_code.manage';
 const required = [grant,'express.manage','waybill.manage','serve_account.view','serve_meals.view','sms_account.view','notification.manage'];
 const full = required.join(','), division = full + ',order.view', numeric = full.replace(grant, '1702');
@@ -143,4 +144,25 @@ it('binds both delivery query spellings to one account scope and caps local disp
   packageRow = {...quote,type:'query'};
   expect((await post(full,{...body,type:'query'})).status).toBe(409);
   expect(calls()).toHaveLength(1);
+});
+
+it('accepts the old form contract and binds the confirmed channel across encodings',async () => {
+  const selection = {...body,pay_type:'alipay'};
+  const raw = 'meal_id=7&price=10%2E50&num=300&type=sms&pay_type=alipay';
+  result = {code_url,pay_type:'alipay'};
+  expect((await post(full,body,formHeaders,undefined,raw)).status).not.toBe(200);
+  expect(remote).not.toHaveBeenCalled();
+  const res = await post(full,selection,formHeaders,undefined,raw);
+  expect(res).toMatchObject({status:200,data:{code_url}});
+  expect(Object.fromEntries(calls()[0][1]?.body as URLSearchParams)).toEqual({...selection,meal_id:'7',num:'300'});
+  expect((await post()).status).toBe(409);
+  expect(calls()).toHaveLength(1);
+});
+it('rejects ambiguous, invalid and compressed forms before any provider call',async () => {
+  const raw = 'meal_id=7&price=10.50&num=300&type=sms&pay_type=weixin';
+  for (const value of [raw+'&%6eum=300',raw+'&',raw+'&uid=2',raw+'%',raw.replace('7','07'),
+    raw.replace('300','3e2'),raw.replace('7','9007199254740993'),raw.replace('=7','=+7'),'?'+raw])
+    expect((await post(full,body,formHeaders,undefined,value)).status).not.toBe(200);
+  expect((await post(full,body,{...formHeaders,'Content-Encoding':'gzip'},undefined,raw)).status).not.toBe(200);
+  expect(remote).not.toHaveBeenCalled();
 });

@@ -14,7 +14,7 @@
     <div v-else-if="meals">
       <p role="status">{{ meals.label }}套餐 · {{ meals.rows.length }} 项</p>
       <table v-if="meals.rows.length">
-        <thead><tr><th>套餐名称</th><th>数量</th><th>价格（元）</th><th v-if="allowCode">微信支付</th></tr></thead>
+        <thead><tr><th>套餐名称</th><th>数量</th><th>价格（元）</th><th v-if="allowCode">支付码</th></tr></thead>
         <tbody><tr v-for="item in meals.rows" :key="item.id">
           <th>{{ item.title }}</th><td>{{ item.num }}</td><td>{{ item.price }}</td>
           <td v-if="allowCode"><button type="button" :disabled="!!selected || !/[1-9]/.test(item.price)"
@@ -24,11 +24,12 @@
       <div v-if="selected && allowCode">
         <p>{{ meals.label }} · {{ selected.title }} × {{ selected.num }}，合计 {{ selected.price }} 元</p>
         <template v-if="code">
-          <p>请核对微信中的收款方与金额。支付码展示至 {{ new Date(code.display_until * 1000).toLocaleString() }}，付款结果请在平台核对。</p>
-          <img :src="code.code_url" alt="一号通微信支付码" referrerpolicy="no-referrer" crossorigin="anonymous" width="192" height="192" />
+          <p>请核对{{ channel === 'weixin' ? '微信' : '支付宝' }}中的收款方与金额。支付码展示至 {{ new Date(code.display_until * 1000).toLocaleString() }}，付款结果请在平台核对。</p>
+          <img :src="code.code_url" alt="一号通套餐支付码" referrerpolicy="no-referrer" crossorigin="anonymous" width="192" height="192" />
         </template>
         <template v-else>
-          <button type="button" @click="issue">确认申请微信支付码</button>
+          <button type="button" @click="issue('weixin')">确认申请微信支付码</button>
+          <button type="button" @click="issue('alipay')">确认申请支付宝支付码</button>
           <button type="button" @click="selected = null">取消申请</button>
         </template>
       </div>
@@ -79,15 +80,18 @@ const allowCode = computed(() => {
   const row = meals.value?.rows[0];
   return !!row && auth.userInfo?.division_id === 0 && can(...mealGrants(row.type));
 });
-async function issue() {
+type Channel = 'weixin' | 'alipay';
+const channel = ref<Channel>();
+async function issue(method: Channel) {
   const item = selected.value;
   if (!item || !allowCode.value || busy.value || code.value || !meals.value?.rows.includes(item)) return;
   active = new AbortController();
   const { signal } = active;
   busy.value = true;
   try {
-    const result = await issueMealCode(item, signal);
+    const result = await issueMealCode(item, method, signal);
     if (signal.aborted) return;
+    channel.value = method;
     code.value = result;
     timer = setTimeout(clear, result.display_until * 1000 - Date.now());
   } catch {
@@ -98,6 +102,7 @@ async function issue() {
 }
 function clear() {
   clearTimeout(timer);
+  channel.value = undefined;
   code.value = null;
   selected.value = null;
   active?.abort();

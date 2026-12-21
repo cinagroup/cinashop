@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 983253, sha256: '8cf369e3ca62665f98e210007ec8320cdba9938e03140dd98b6c70e33b1bb041',
-    gitBlobSha1: '463c3fa397685e5e6ce3094e8c3612ff38bc09d8',
+    bytes: 983253, sha256: '70fb20d79e2e09784d43e2f0d544499dc162077f4119066c14a3220d6ef3a7d6',
+    gitBlobSha1: '5f10b4a2f462fb0c85ce64e1e7100e75d0a8868e',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 983253, sha256: '6aedec3c3c701d04e290878bf3a956ee31beda15121cd6f72d485f477ec9f3b8',
-    gitBlobSha1: 'db2c1b496411bd05ae95e6e8b2f6bf41d8e871fc',
+    bytes: 983253, sha256: 'cb9827281ad52d0b8e555fbf376448ff7d863fa2fbe5cc78bc3d31f1d027796a',
+    gitBlobSha1: '3b54e3c526608ff97e489bb5a89ed96e08bdc3e3',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 983253, sha256: '85abde0d057cdbd2256b5dfa42dfca881770961ed2e41b219eee368580387247',
-    gitBlobSha1: '7a6eef2daca5a69b4425a722b67491d63bd24c6c',
+    bytes: 983253, sha256: '3c3929e60d378d523a0661435629a012b933a94ea1f69f01c56dc80091ac6332',
+    gitBlobSha1: '40d0c3f81887b1af8cf41ec7fc91b4990b36e8d2',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,8 +108,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 983253, sha256: '4b7d90551ce0e884baf1334ebea04be2c18279337c98fc5e6e79df42fbb2d2fb',
-    gitBlobSha1: 'dff8382f51be245b36855c19563bcb1bcc2b0d13',
+    bytes: 983253, sha256: 'd159d457de22747c4cf054f191af291bc62bfab3571b3b3c177aa02bb3777632',
+    gitBlobSha1: '2b42a4bf2e3fc8c282a3d6d73b04e0b1766f7f57',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const onePassMealCodeClient='view/admin-ts/src/api/onePassMealCode.ts';
@@ -117,7 +117,7 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
     {"method":"POST","path":"/serve/pay_meal","source":onePassMealCodeClient,"line":25,"registered":true,"matchedRoute":"/serve/pay_meal","matchedHandler":"AdminOnePassMealCode.issue","availability":"executable"},
   ];
   const onePassMealCodeSources=report.frontendSources.filter(row=>row.file===onePassMealCodeClient);
-  if(onePassMealCodeSources.length!==1 || onePassMealCodeSources[0].sha256!=='16906daa7463837334d2869e51c293cc5126b2b0423135cd623365e6c291eda1'
+  if(onePassMealCodeSources.length!==1 || onePassMealCodeSources[0].sha256!=='ec3a6cfd944d89fd19dd64ea57857450a5da87c9b40c029f3281b48c0fdd2a89'
     || JSON.stringify(report.calls.filter(row=>row.source===onePassMealCodeClient))!==JSON.stringify(onePassMealCodeCalls))
     throw Error('OnePass meal code calls differ');
   report.calls=report.calls.filter(row=>row.source!==onePassMealCodeClient);

@@ -226,7 +226,7 @@ export async function activateOnePassService(env: AccountEnv, target: 'query' | 
 
 export function mealSelection(body: Row) {
   const { type, meal_id, num, price, pay_type } = body;
-  if (Object.keys(body).length !== 5 || pay_type !== 'weixin' ||
+  if (Object.keys(body).length !== 5 || (pay_type !== 'weixin' && pay_type !== 'alipay') ||
     (type !== 'sms' && type !== 'query' && type !== 'expr_query' && type !== 'dump' && type !== 'copy') ||
     typeof meal_id !== 'number' || !Number.isSafeInteger(meal_id) || meal_id < 1 ||
     typeof num !== 'number' || !Number.isSafeInteger(num) || num < 1 ||

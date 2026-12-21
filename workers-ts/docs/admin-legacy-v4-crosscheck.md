@@ -55,6 +55,12 @@
 | 2250 | `POST /adminapi/user/user_level/save_task` | `v1.user.UserLevel/save_task` | id, level_id, task_type, number, is_show, sort, is_must, illustrate | 是 |
 | 2252 | `DELETE /adminapi/user/user_level/delete_task/:id` | `v1.user.UserLevel/delete_task` | — | 是 |
 
+## 取码和授权状态的返回字段
+
+第 1703 行的[一号通取码](admin-pending-integration-evidence.md#一号通套餐取码)已按五字段接入。手册明确列出微信和支付宝，原页面只展示微信。两种渠道共用套餐申请记录和重复检查。
+
+第 75 行的 `check_auth` 在标准版文档中无输入，响应包含授权布尔值及可选的过期天数。尚无多店版的可信授权来源和失效规则，不能将当前管理员的登录状态或站点版权文案作为授权证明。
+
 ## 服务开通相邻操作的证据
 
 第 247 批已单独接入 [1705 与 1709](admin-legacy-notification-catalog.md#开通短信服务和修改签名)。第 248 批已接入 [1697 的平台面单开通与配置](admin-pending-integration-evidence.md#电子面单开通及发件配置)。

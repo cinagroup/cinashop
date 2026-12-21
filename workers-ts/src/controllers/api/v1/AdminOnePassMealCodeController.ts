@@ -12,11 +12,31 @@ import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLega
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
 import { mealSelection, requestOnePassMealCode } from '@/services/waybill/OnePassAccount';
 import { ApiErrorCode, AuthException, HttpApiException, ValidateException } from '@/utils/errors';
+import { readBoundedUtf8Text } from '@/utils/request-body';
 import { jsonOk } from '@/utils/json';
 import { waybillActor } from './AdminWaybillCatalogController';
 
 const grant = 'serve_meal_code.manage';
 const conflict = () => new HttpApiException('请核对已有取码申请，勿重复提交', 409, 409);
+
+async function selection(request: Request) {
+  const media = request.headers.get('content-type') ?? '';
+  if (!/^application\/x-www-form-urlencoded(?:\s*;\s*charset=utf-8)?$/iu.test(media))
+    return mealSelection(await legacyWriteBody(request, 1024));
+  const invalid = () => new ValidateException('套餐表单无效或字段重复');
+  if (request.headers.has('content-encoding')) throw invalid();
+  const raw = await readBoundedUtf8Text(request, 1024);
+  if (raw.startsWith('?') || raw.split('&').length !== 5) throw invalid();
+  try { decodeURIComponent(raw); } catch { throw invalid(); }
+  const fields = new URLSearchParams(raw);
+  if (new Set(fields.keys()).size !== 5) throw invalid();
+  const positive = (key: string) => {
+    const value = fields.get(key);
+    if (!value || !/^[1-9]\d{0,15}$/u.test(value)) throw invalid();
+    return Number(value);
+  };
+  return mealSelection({ ...Object.fromEntries(fields), meal_id: positive('meal_id'), num: positive('num') });
+}
 
 export async function issue(c: Context<AppHonoEnv>) {
   const actor = waybillActor(c), container = c.get('container'), request = c.req.raw;
@@ -25,7 +45,7 @@ export async function issue(c: Context<AppHonoEnv>) {
     ['x-admin-id','x-division-id','x-user-id','x-original-method','x-http-method','x-http-method-override',
       'x-method-override','if-none-match','if-modified-since','range'].some(name => request.headers.has(name)))
     throw new ValidateException('请确认取码请求编号和身份');
-  const choice = mealSelection(await legacyWriteBody(request, 1024));
+  const choice = await selection(request);
   const { type, meal_id, price, num, pay_type } = choice;
   const target = ['onepass-meal', type, meal_id, num, price, pay_type, id].join(':');
   assertAdminConfirmation(request, 'X-Admin-Confirmed', target);
@@ -65,7 +85,7 @@ export async function issue(c: Context<AppHonoEnv>) {
           Number(last.action.slice(-10)) > now))) throw conflict();
       } else if (until <= now || rows.length !== 1 || last?.id !== rows[0].id || last.action !== intent ||
         last.adminId !== actor.id) throw conflict();
-      const page = '申请一号通套餐微信支付码';
+      const page = '申请一号通套餐支付码';
       await recordLegacyMutation(db, { adminId: actor.id, method: 'POST', path, type: event, page,
         action: until === undefined ? intent : issued });
       const after = await events();

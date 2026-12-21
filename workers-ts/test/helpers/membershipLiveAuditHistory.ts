@@ -216,7 +216,7 @@ function stageInputs(stage: string) {
     }
     if (file === onePassMealCodeClient) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior OnePass meal code client');
-      verifyMembershipImage(bytes, {"bytes": 2388, "sha256": "16906daa7463837334d2869e51c293cc5126b2b0423135cd623365e6c291eda1", "gitBlobSha1": "782a6b45ac325b6f8af3058167019bf9e91c19d3"});
+      verifyMembershipImage(bytes, {"bytes": 2416, "sha256": "ec3a6cfd944d89fd19dd64ea57857450a5da87c9b40c029f3281b48c0fdd2a89", "gitBlobSha1": "99afbb63b7216912dc96610714fd656e900cfd5f"});
       continue;
     }
     if (file === productErpImportClient) {
