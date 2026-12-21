@@ -229,6 +229,15 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 | app/controller/admin/AuthController.php L15 | b6d1c262dfff1b23a05a65cf44fcb6cc143b03c6957e707c18868a5f40c6971c |
 | app/controller/admin/AuthController.php L26 | 0ab05fef23aa3f6dca2ff268e71286ca74c5d297dedb4ef8b9e4464113870cfe |
 
+对[后台路由快照](../audit/legacy-route-authority.json)第 75、81 行另作只读复核。两个控制器方法的 SHA-256 均与[增量清单](../audit/legacy-api-continuation-20261211.json)的 controllerReview.adminMethodSha256 一致。
+
+| GET 路径 | 已确认的委托 | 尚需核对 |
+| --- | --- | --- |
+| /adminapi/check_auth | Common/check_auth 调用本对象的 checkAuthDecrypt | 校验的凭据来源、有效期、失效或校验失败的响应 |
+| /adminapi/auth | Common/auth 调用本对象的 getAuth | 安装身份、查询条件、返回字段及是否持久化授权 |
+
+Common 与直接父类 AuthController 均未声明这两个被调用的方法。现有证据只能确认委托，不能确认下一层如何分派，也不能据此认定查询只读。没有将平台版权展示配置当作授权结果。复核未执行 PHP 或解密基类。
+
 第 286 批核对多店版 Common/auth_apply 与直接调用的 SystemAuthServices/authApply，后者方法 SHA-256 为 `c906149ceaec3661261c315738f689f0fe6f40d073a9736753a21b2c69085f4e`。[申请解析器](../src/services/admin/AdminCommercialApplication.ts)保留 company_name、domain_name、phone、order_id 逐项必填顺序、captcha 默认空串。产品版本包含 min 时 label 默认 2，否则默认 3。域名只有在根域名前恰好一个 www 时才移除此前缀，按旧规则区别 com.cn、net.cn、org.cn、gov.cn、edu.cn。该转换只用于组装申请，不证明域名归属。
 
 [合成用例](../test/admin-commercial-application.test.ts)同时固定迁移端收紧的边界。要求由已核对的安装身份提供版本，拒绝客户端跨版本指定 label、外带请求头字段、非规范小写域名、重复 JSON 键与非明确回执。旧服务把 status 400 视为失败，未给出成功状态完整枚举。解析器暂只接受数值 200，不能据此确认已经取得商业授权。缺服务商对请求头的身份约定、申请主体与订单的绑定、版本来源及重复提交核对依据。未接入 POST，未发送企业信息或申请。
