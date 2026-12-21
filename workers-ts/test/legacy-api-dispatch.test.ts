@@ -103,8 +103,9 @@ it('keeps unresolved and confirmed empty actions outside concrete handlers', () 
   expect(errors).toEqual([]);
 });
 
-it('does not serve modern details or edit forms for the six empty PHP read actions', async () => {
-  expect(ledger.confirmedEmptyActions).toHaveLength(6);
+it('does not serve modern details or edit forms for the six empty PHP read actions or the comment-only Admin test page', async () => {
+  expect(ledger.confirmedEmptyActions).toHaveLength(7);
+  expect(ledger.confirmedEmptyActions).toContain('GET /adminapi/index');
   for (const key of ledger.confirmedEmptyActions) {
     const [method,template] = key.split(' ');
     expect(method).toBe('GET');

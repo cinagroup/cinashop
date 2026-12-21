@@ -45,6 +45,8 @@
 | 28 | `GET /supplierapi/index` | `Test/index` | 同组的“测试主页”，仍缺响应类型及调用证据。供应商业务首页已使用 home 系列。 |
 | 33 | `GET /supplierapi/copyright` | `Common/getCopyright` | 第六十批按[登录后的平台版权展示](#登录后的平台版权展示)接入。初查时[消费者端](../src/controllers/api/v1/PublicController.ts)的 `/api/get_copyright` 对应 `v1.Common`，读取 copyright_context、copyright_image、image_site_url。[客服端](../src/controllers/kefu/KefuController.ts)虽同名却返回常量。均未证实供应商的公开性、序列化键与授权状态来源。品牌、登录模板和版权授权不能互推。 |
 
+第 284 批在多店版指定路径未找到 `app/controller/supplier/Test.php` 与 `app/controller/supplier/v1/order/OtherOrder.php`。前者涉及上述两个测试入口，后者涉及第 388、390 行的线下收银。四项均缺方法依据，不能从平台同名动作推断供应商响应或收款身份。
+
 ### 供应商登录滑块
 
 [供应商登录页](../../view/supplier-ts/src/pages/Login.vue)通过[调用端](../../view/supplier-ts/src/api/loginCaptcha.ts)先读取 `POST /supplierapi/is_captcha`。未设置 `SUPPLIER_LOGIN_CAPTCHA` 或设置为 `off` 时保留密码登录，`blockPuzzle` 时必须完成滑块，`imageCode` 时必须通过图片验证，未知值拒绝登录。加载失败时允许重试。登录请求经[会话管理](../../view/supplier-ts/src/stores/auth.ts)送入 `POST /supplierapi/login`，保留并发切换账号的会话检查。校验请求不传密码。

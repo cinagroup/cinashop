@@ -18,6 +18,8 @@ const snapshot = JSON.parse(decoder.decode(read('audit/legacy-api-continuation-2
   adminSupportingUploads: Record<string, string>;
   adminSupportingReads: Record<string, string>;
   before: Counts; after: Counts; surfaces: Record<string, Surface>; confirmedEmptyActions: string[];
+  controllerReview: { absentSupplierFiles: Record<string,string[]>; undeclaredOnCommon: string[];
+    adminMethodSha256: Record<string,string> };
 };
 const proof = JSON.parse(decoder.decode(read('test/fixtures/admin-legacy-operations-predecessor-20261211.json'))) as {
   predecessorCommit: string; report: { currentBackendSha256: string;
@@ -347,7 +349,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const empty = routes.admin.filter(route => route.target === 'v1.system.config.SystemGroupData'
     && route.method === 'GET' && route.path.endsWith('_data/:id')).map(route => 'GET ' + route.path).sort();
   expect(empty).toHaveLength(6);
-  expect(snapshot.confirmedEmptyActions).toEqual(empty);
+  expect(snapshot.confirmedEmptyActions).toEqual(['GET /adminapi/index', ...empty]);
   const groups = snapshot.surfaces.admin.openContractSubsetByDocument['admin-legacy-sign-day-contract.md'];
   for (const action of empty) expect(groups).toContain(action);
   for (const stage of ['before', 'after'] as const) {
@@ -1209,7 +1211,8 @@ it('distinguishes pre-login Test routes from the actual image challenges in both
       expect(lines[line-1]).toContain("'real_name' => '" + label + "'");
       expect(routes[name].find(row => row.method === 'GET' && row.path === path)).toMatchObject({ line, target });
       expect(snapshot.surfaces[name].actionableRemaining).toContain('GET ' + path);
-      expect(snapshot.confirmedEmptyActions).not.toContain('GET ' + path);
+      if (name === 'admin') expect(snapshot.confirmedEmptyActions).toContain('GET ' + path);
+      else expect(snapshot.confirmedEmptyActions).not.toContain('GET ' + path);
     }
   }
 });
@@ -1236,4 +1239,24 @@ it('binds both platform cashier actions to the original admin controller, never 
     expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/supplier/order/'+suffix]).toBe('AdminOfflineOrder.'+handler);
     expect(snapshot.surfaces.supplier.actionableRemaining).toContain('GET /supplierapi/order/'+suffix);
   }
+});
+
+it('separates missing supplier files, unresolved method lookup and reviewed Admin declarations', () => {
+  const { absentSupplierFiles, undeclaredOnCommon, adminMethodSha256 } = snapshot.controllerReview;
+  expect(absentSupplierFiles).toEqual({
+    'app/controller/supplier/Test.php': ['code','index'],
+    'app/controller/supplier/v1/order/OtherOrder.php': ['offline_scan','scan_list'],
+  });
+  expect(undeclaredOnCommon).toEqual(['crmeb_login','crmeb_order','crmeb_order_info','crmeb_pay','crmeb_product','crmeb_verify']);
+  expect(adminMethodSha256['Test/index']).toBe('bdd20c043d704dbe50c5659f4ce8646cc5004fe4ccb81de2089b7c23ea9e6931');
+  expect(new Set(Object.values(adminMethodSha256)).size).toBe(7);
+  for (const hash of Object.values(adminMethodSha256)) expect(hash).toMatch(/^[0-9a-f]{64}$/u);
+  const targets = (name: string) => routes[name]
+    .filter(row => snapshot.surfaces[name].actionableRemaining.includes(row.method + ' ' + row.path))
+    .map(row => row.target).sort();
+  const missing = Object.entries(absentSupplierFiles).flatMap(([file,actions]) =>
+    actions.map(action => file.slice('app/controller/supplier/'.length,-4).replaceAll('/','.') + '/' + action));
+  expect(missing.sort()).toEqual(targets('supplier'));
+  const admin = [...Object.keys(adminMethodSha256), ...undeclaredOnCommon.map(name => 'Common/' + name)];
+  expect(admin.sort()).toEqual(targets('admin').filter(target => target !== 'v1.system.config.SystemGroupData'));
 });

@@ -11,7 +11,7 @@
 | 数量 | 旧动作 | 已知事实与需要补的证据 |
 | ---: | --- | --- |
 | 8 | GET `login/info`、`ajcaptcha`、`captcha_pro`，POST `ajcheck`、`login/secure`、`mobile_login`、`reset_pwd`、`verify` | [旧请求](../test/fixtures/php-admin-source/src/api/common.js)只给出滑块验证的方法和透传参数。已接入登录页展示、滑块、[图片验证码](#平台和供应商登录图片验证码)。已接入[密码和短信双重验证](#后台密码和短信双重验证)。第 181 批补入[短信登录与密码重置](#管理员短信登录与重置密码)，独立授权且不跳过验证码。 |
-| 2 | GET `index`、`r` | 旧清单第 51 和 53 行目标为 Test/index 和 Test/rule。第 239 批依据第 53 行的业务名称接入[后台路由地址](#后台路由地址)。[多店版路由](../audit/product-rule-author-source-binding-20261026.json)第 22 至 57 行将 index 放入无需授权组，标为“测试地址”，没有说明响应或副作用。公开 [v4.6.0](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/Test.php#L8-L14) 和 [v6.0.0](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Test.php#L16-L22) 中同名方法为空，未见多店版对应方法正文，不能将管理端或供应商端的 index 加入已确认空动作。 |
+| 2 | GET `index`、`r` | 旧清单第 51 和 53 行目标为 Test/index 和 Test/rule。第 239 批依据第 53 行的业务名称接入[后台路由地址](#后台路由地址)。[多店版路由](../audit/product-rule-author-source-binding-20261026.json)第 22 至 57 行将 index 放入无需授权组，标为“测试地址”，没有说明响应或副作用。公开 [v4.6.0](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/Test.php#L8-L14) 和 [v6.0.0](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Test.php#L16-L22) 中同名方法为空，第 284 批核对多店版，后台 Test/index 仅含注释，列为已确认空动作。供应商同名控制器文件缺失，仍缺依据。 |
 | 2 | GET `jnotice`、`menusList` | [消息调用](../test/fixtures/php-admin-source/src/api/common.js#L44)是无参数读取，未给出消息分组、已读范围和角色过滤。Common/menusList 与 SystemMenus/menus 的目标不同，缺少可对照的树字段、选项范围和调用方样本。 |
 | 10 | GET `auth`、`check_auth`、`crmeb_copyright`、`crmeb_order/:orderId`、`crmeb_product`、`crmeb_verify`，POST `auth_apply`、`crmeb_login`、`crmeb_order`、`crmeb_pay` | 商业授权与服务商交易缺站点主体、授权范围、服务商订单归属、签名和回执合同。后台登录、公开展示配置、商城订单均不能代替服务商授权。未发起真实请求。 |
 | 1 | POST `copyright` | [公开 v4](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/Common.php#L374-L414) 和 [v6](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Common.php#L343-L375) 的 saveCopyright 都提交 copyright、copyright_img，使用 nncnL_crmeb_copyright 和 nncnL_crmeb_copyright_image 两项。当前[展示读取](../src/services/system/CopyrightDisplay.ts)使用 copyright_context、copyright_image，PC 页脚另属分类 74。仍需确认多店版写入键、商业授权条件、图像归属和缓存清理范围，不能跨分类套用公开版定义。 |
@@ -212,6 +212,8 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 ## 商业授权的查询和申请
 
 [旧后台 system.js](../audit/config-class-author-source-binding-20261025.json) 第 365 至 489 行保留了服务商请求。`auth` 和 `crmeb_copyright` 为无参数 GET，产品、验证码和订单查询透传 params，订单查询另有路径 ID。登录、申请、创建订单和再次支付透传 data。客户端将 `crmeb_copyright` 标为申请版权。另有 `getCrmebCopyRight()` 和 `saveCrmebCopyRight(data)`，分别调用 GET 和 POST `copyright`。这些调用未给出保存字段、服务商票据、返回结构或写入授权依据。第 282 批仅修复了[展示读取](admin-legacy-header.md#版权展示字段)。
+
+第 284 批只读核对多店版 Common。`check_auth` 和 `auth` 分别委托授权校验与获取方法。版权查询和保存委托不透明的内部方法，保存接收 `copyright` 和 `copyright_img`。`crmeb_verify`、`crmeb_login`、`crmeb_order`、`crmeb_order_info`、`crmeb_pay` 和 `crmeb_product` 未在该控制器直接声明，尚不能排除继承或动态分派。未解密授权逻辑。
 
 第 255 批后继续核对 [GET auth 和 POST auth_apply 的多店版目标](../audit/legacy-route-authority.json#L4434)。这两项仍在管理端待补中，未接通授权服务。
 
