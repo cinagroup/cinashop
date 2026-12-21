@@ -5,6 +5,7 @@ import type { ErpOperationScope } from '@/models/erp';
 import { PRODUCT_SKU_IDENTITY_LOCK_NAMESPACE } from '@/services/product/ProductSkuIdentity';
 import { ServiceUnavailableException } from '@/utils/errors';
 import { erpCanonical } from './ErpProtocol';
+import { stockLedgerResult } from './ErpStockLedger';
 import type { ErpStockInput } from './ErpInput';
 import { erpBinding,erpConflict,erpDeadlines } from './ErpConnectionPolicy';
 import { ErpOperationService,type ErpOperationAdmission,type ErpOperationRow,type ErpRuntimeSnapshot } from './ErpOperationService';
@@ -115,12 +116,13 @@ export class ErpStockService {
         const expected={...product,stock,isSold:stock>0?0:1};expectedProducts.set(product.id,expected);
         const [written]=await tx.update(storeProduct).set({stock,isSold:expected.isSold}).where(eq(storeProduct.id,product.id)).returning();
         if(!written||erpCanonical(written)!==erpCanonical(expected))throw erpConflict('ERP 商品库存写入不一致');}
-      const completed=await this.operations.complete(tx,admission,{updated:ledger.size});
+      const businessResult=stockLedgerResult(operation,[...ledger.values()]);
+      const completed=await this.operations.complete(tx,admission,businessResult);
       // Flush deferred constraints before the last reads, including triggers
       // queued by receipt completion. Re-authorize against the same connection.
       await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
       const finalReceipt=await this.operations.authorize(tx,admission);
-      const expectedReceipt={...operation,state:'business_committed',businessResult:{updated:ledger.size},
+      const expectedReceipt={...operation,state:'business_committed',businessResult,
         leaseHash:null,leaseExpiresAt:null,errorCode:null,paymentAdmissionId:null,
         updatedAt:completed.updatedAt,completedAt:completed.completedAt};
       if(erpCanonical(finalReceipt)!==erpCanonical(completed) || erpCanonical(completed)!==erpCanonical(expectedReceipt))

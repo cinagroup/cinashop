@@ -4,6 +4,7 @@ import { erpOperation,type ErpBusinessResult,type ErpOperationKind,type ErpOpera
 import { ForbiddenException,ServiceUnavailableException } from '@/utils/errors';
 import { erpCapabilityHash,erpCanonical,erpEqualHash,erpRandomToken,erpSha256,type ErpCallbackQuery } from './ErpProtocol';
 import type { ErpStockInput } from './ErpInput';
+import { stockLedgerScope, verifyStockLedger } from './ErpStockLedger';
 import type { ErpObservedStock } from './ErpProviderFacts';
 import { readErpAuthorization } from './ErpAuthorization';
 import { ErpSecretCodec } from './ErpSecretCodec';
@@ -17,15 +18,14 @@ export interface ErpOperationAdmission {snapshot:ErpRuntimeSnapshot;operation:Er
 const now=()=>Math.floor(Date.now()/1000);
 const unavailable=()=>new ServiceUnavailableException('ERP 操作状态尚未就绪');
 export function erpOperationDto(row:ErpOperationRow){return {operation_id:row.id,connection_id:row.connectionId,kind:row.kind,state:row.state,
-  created_at:row.createdAt,updated_at:row.updatedAt,completed_at:row.completedAt,error_code:row.errorCode,result:row.businessResult};}
+  created_at:row.createdAt,updated_at:row.updatedAt,completed_at:row.completedAt,error_code:row.errorCode,result:row.kind==='stock' && row.businessResult ? {updated:row.businessResult.updated} : row.businessResult};}
 async function exact(tx:DbClient,expected:ErpOperationRow){
   const [fresh]=await tx.select().from(erpOperation).where(eq(erpOperation.id,expected.id)).limit(1);
   if(!fresh||erpCanonical(fresh)!==erpCanonical(expected))throw erpConflict('ERP 操作回执保存或回读不一致');
 }
-// Stock callbacks can only commit an integer changed-SKU count. They do
-// not issue payments. An observed policy mismatch cannot become a successful
-// replay merely because its retained state says business_committed.
-function checkStockReceipt(row: ErpOperationRow) {
+// All generations require a bounded count. New admissions also bind the
+// actual journal rows. An observed policy mismatch cannot become a success.
+async function checkStockReceipt(tx: DbClient, row: ErpOperationRow) {
   if (row.kind !== 'stock') return;
   const conflict = () => erpConflict('ERP 库存回执与业务结果不一致');
   if (row.paymentAdmissionId !== null || row.providerEventId !== null || row.state === 'provider_pending') throw conflict();
@@ -34,7 +34,7 @@ function checkStockReceipt(row: ErpOperationRow) {
     return;
   }
   const result = row.businessResult, targets = row.scope?.skuRows;
-  if (!targets?.length || targets.length > 200 || !result || Object.keys(result).length !== 1 ||
+  if (!targets?.length || targets.length > 200 || !result ||
       typeof result.updated !== 'number' || !Number.isSafeInteger(result.updated) ||
       result.updated < 0 || result.updated > targets.length ||
       row.leaseHash !== null || row.leaseExpiresAt !== null || row.errorCode !== null ||
@@ -49,6 +49,7 @@ function checkStockReceipt(row: ErpOperationRow) {
   if (callback.items.length !== targets.length || provider.stocks.length !== targets.length ||
       provider.stocks.some(stock => !stock.supported || stock.available !== callback.items.find(x => x.code === stock.code)?.quantity))
     throw conflict();
+  await verifyStockLedger(tx,row,result);
 }
 
 // An order callback without a local mapping may only hold a temporary
@@ -118,9 +119,12 @@ export class ErpOperationService {
         // Once shipped, the parcel no longer appears in the pending-order
         // query. The delivery adapter checks its terminal parcel receipt.
         const shipped=kind==='deliver' && before.state==='business_committed' && !Object.keys(scope).length;
-        if(!shipped && erpCanonical(before.scope)!==erpCanonical(scope))throw erpConflict('ERP 操作范围与原始回执不一致');
+        // 0181 makes the scope immutable from admission. Only pre-existing
+        // operations may omit the ledger version, including old pending leases.
+        const expectedScope=kind==='stock'?stockLedgerScope(scope,before):scope;
+        if(!shipped && erpCanonical(before.scope)!==erpCanonical(expectedScope))throw erpConflict('ERP 操作范围与原始回执不一致');
         checkUnmappedOrder(before);
-        checkStockReceipt(before);
+        await checkStockReceipt(tx,before);
         if(before.state==='business_committed'||before.state==='provider_pending'||before.state==='rejected')return {snapshot,operation:before,lease:'',replay:true};
         if(before.connectionRevision!==snapshot.connection.revision || before.capabilityVersion!==snapshot.connection.capabilityVersion ||
           before.credentialVersion!==snapshot.credential.version)throw erpConflict('ERP 待处理事件授权已变化');
@@ -143,7 +147,7 @@ export class ErpOperationService {
       const timestamp=now(),expected:ErpOperationRow={id:crypto.randomUUID(),connectionId:snapshot.connection.id,kind,businessKey,providerEventId:null,
         requestHash,sourceTs,receivedAt:timestamp,connectionRevision:snapshot.connection.revision,capabilityVersion:snapshot.connection.capabilityVersion,
         scopeRevision:snapshot.connection.scopeRevision,credentialVersion:snapshot.credential.version,state:'observed',leaseHash:erpSha256(lease),leaseExpiresAt:timestamp+120,attemptCount:1,
-        scope,observationHash,observedAt:timestamp,providerFacts:facts,businessResult:null,paymentAdmissionId:null,errorCode:null,createdAt:timestamp,updatedAt:timestamp,completedAt:null};
+        scope:kind==='stock'?stockLedgerScope(scope):scope,observationHash,observedAt:timestamp,providerFacts:facts,businessResult:null,paymentAdmissionId:null,errorCode:null,createdAt:timestamp,updatedAt:timestamp,completedAt:null};
       const [saved]=await tx.insert(erpOperation).values(expected).returning();if(!saved||erpCanonical(saved)!==erpCanonical(expected))throw erpConflict('ERP 事件未完整保存');
       await this.confirmLease(tx,snapshot,expected);
       return {snapshot,operation:expected,lease,replay:false};
@@ -163,7 +167,7 @@ export class ErpOperationService {
           row.scopeRevision !== admission.snapshot.connection.scopeRevision ||
           erpCanonical(row.providerFacts) !== erpCanonical(admission.operation.providerFacts))
         throw erpConflict('ERP 库存事件与原始回执不一致');
-      checkStockReceipt(row);
+      await checkStockReceipt(tx,row);
     }
     if(row.state==='business_committed'||row.state==='provider_pending')return row;
     if(row.state!=='observed'||!admission.lease||!erpEqualHash(row.leaseHash??'',erpSha256(admission.lease))||row.leaseExpiresAt!<=now())throw erpConflict('ERP 操作领取已变化或过期');
@@ -177,7 +181,7 @@ export class ErpOperationService {
     const expected={...before,state:paymentAdmissionId?'provider_pending' as const:'business_committed' as const,businessResult:result,paymentAdmissionId:paymentAdmissionId??null,
       updatedAt:now(),completedAt:paymentAdmissionId?null:now(),leaseHash:null,leaseExpiresAt:null,errorCode:null};
     checkUnmappedOrder(expected);
-    checkStockReceipt(expected);
+    await checkStockReceipt(tx,expected);
     const [written]=await tx.update(erpOperation).set(expected).where(eq(erpOperation.id,before.id)).returning();
     if(!written||erpCanonical(written)!==erpCanonical(expected))throw erpConflict('ERP 最终回执未完整保存');await exact(tx,expected);return expected;
   }

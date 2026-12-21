@@ -11,7 +11,7 @@ import { errorHandler } from '@/middleware/error';
 import { storeOrderPurchaseOrigin, storeOrderPurchasePhysicalOrigin, expressCompany, storeOrder as order, storeOrderCartInfo as cart, storeOrderFulfillmentBranch,
   storeOrderOutbox as outbox, storeOrderRefund, storeOrderStatus as history, orderWaybillJob, systemConfig } from '@/models/schema';
 import { erpOperation } from '@/models/erp';
-import { ErpOperationService, type ErpRuntimeSnapshot } from '@/services/erp/ErpOperationService';
+import { ErpOperationService, erpOperationDto, type ErpRuntimeSnapshot } from '@/services/erp/ErpOperationService';
 import { ERP_CALLBACK_METHODS, erpOrderedQuery, erpPushSign, type ErpCallbackKind } from '@/services/erp/ErpProtocol';
 import { reserveRefundQuantities } from '@/services/order/RefundQuantityReservation';
 import { ErpStockService } from '@/services/erp/ErpStockService';
@@ -629,10 +629,16 @@ it('checks the complete stock ledger for a mixed batch and writes nothing for un
       })).reverse()});
       return post('stock',{datas:rows.map(({code})=>({shop_id:9,sku_id:code,qty:6}))});
     };
-    for (const ts of [5,5,6]) expect((await send(ts)).status).toBe(200);
+    for (const ts of [5,5,6,6]) expect((await send(ts)).status).toBe(200);
     const receipts=(await f.db.select().from(erpOperation).where(eq(erpOperation.kind,'stock')))
       .filter(row=>row.scope?.skuRows?.some(sku=>sku.productId===productId));
     expect(receipts.map(row=>row.businessResult?.updated).sort()).toEqual([0,2]);
+    for(const row of receipts){
+      expect(row.scope).toMatchObject({stockLedgerVersion:1});
+      expect(erpOperationDto(row).result).toStrictEqual({updated:row.businessResult!.updated});
+      expect(row.businessResult).toMatchObject({stockLedger:{ids:expect.any(Array),digest:expect.stringMatching(/^[a-f0-9]{64}$/)}});
+    }
+    expect(receipts.find(row=>!row.businessResult?.updated)?.businessResult).toMatchObject({stockLedger:{ids:[]}});
     expect(await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId,productId))
       .orderBy(storeProductStockRecord.id)).toMatchObject([
         {unique:'item0076',number:5,pm:1},{unique:'item0077',number:2,pm:0},
@@ -1450,4 +1456,75 @@ it.each(['deliver','cancel','return'] as const)('uses the frozen checkout SKU an
     await f.db.update(storeOrderPurchasePhysicalOrigin).set({buyerId:12}).where(eq(storeOrderPurchasePhysicalOrigin.orderId,id));
     await unchanged();
   });
+});
+
+it('rechecks the exact stock ledger on replay without restoring an older stock count',async()=>{
+  const productId=5180, code='HISTORY5180';
+  await f.db.insert(storeProduct).values({id:productId,stock:1});
+  await f.db.insert(storeProductAttrValue).values({id:productId,productId,code,stock:1,sumStock:1,unique:'item5180'});
+  await withConnection(async()=>{
+    const send=()=>post('stock',{datas:[{shop_id:9,sku_id:code,qty:6}]});
+    const state=async()=>({
+      product:await f.db.select().from(storeProduct).where(eq(storeProduct.id,productId)),
+      sku:await f.db.select().from(storeProductAttrValue).where(eq(storeProductAttrValue.id,productId)),
+      logs:await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId,productId)).orderBy(storeProductStockRecord.id),
+      receipts:(await f.db.select().from(erpOperation).where(eq(erpOperation.kind,'stock')))
+        .filter(row=>row.scope?.skuRows?.[0]?.code===code),
+    });
+    expect((await send()).status).toBe(200);
+    const {logs:[original],receipts:[receipt]}=await state();
+    // Later sales and unrelated records must not invalidate the original event.
+    await f.db.update(storeProductAttrValue).set({stock:4}).where(eq(storeProductAttrValue.id,productId));
+    await f.db.update(storeProduct).set({stock:4}).where(eq(storeProduct.id,productId));
+    const {id,...copy}=original;
+    await f.db.insert(storeProductStockRecord).values(copy);
+    const later=await state();
+    expect(await (await send()).json()).toEqual({code:'0',msg:'执行成功'});
+    expect(await state()).toEqual(later);
+    const rejected=async()=>{
+      const before=await state();
+      const res=await send();
+      expect(res.status).toBe(409);
+      expect(await res.text()).not.toMatch(/item5180|HISTORY5180|operation_id|ledger|digest/i);
+      expect(await state()).toEqual(before);
+    };
+    const record=eq(storeProductStockRecord.id,id);
+    for(const patch of [{number:4},{pm:0},{unique:'changed'},{costPrice:'1.20'},{addTime:original.addTime+1},{storeId:2}]){
+      await f.db.update(storeProductStockRecord).set({...copy,...patch}).where(record);
+      await rejected();
+    }
+    await f.db.update(storeProductStockRecord).set(copy).where(record);
+    expect((await send()).status).toBe(200);
+    await f.db.delete(storeProductStockRecord).where(record);
+    await rejected();
+    // An identical row at a new ID must never substitute for the original.
+    await f.db.insert(storeProductStockRecord).values(original);
+    expect((await send()).status).toBe(200);
+    const operation=eq(erpOperation.id,receipt.id);
+    const proof=receipt.businessResult as {updated:number;stockLedger:{digest:string;ids:number[]}};
+    expect(proof.stockLedger.ids).toEqual([original.id]);
+    const duplicate=later.logs[1];
+    for(const stockLedger of [
+      {ids:[id],digest:'f'.repeat(64)}, {...proof.stockLedger,ids:[duplicate.id]},
+      {...proof.stockLedger,ids:[]}, {...proof.stockLedger,ids:[id,id]}, {...proof.stockLedger,extra:true},
+    ]){
+      const businessResult={updated:1,stockLedger};
+      await f.db.update(erpOperation).set({businessResult}).where(operation);
+      await rejected();
+    }
+    await f.db.update(erpOperation).set({businessResult:{updated:1}}).where(operation);
+    await rejected();
+    // Model the count-only generation before ledger IDs existed. Even a
+    // same-count legacy receipt must pass all the other replay checks.
+    const legacyScope={...receipt.scope};
+    Reflect.deleteProperty(legacyScope,'stockLedgerVersion');
+    await f.db.update(erpOperation).set({scope:legacyScope}).where(operation);
+    const legacy=await state();
+    expect((await send()).status).toBe(200);
+    expect(await state()).toEqual(legacy);
+    await f.db.update(erpOperation).set({businessResult:proof}).where(operation);
+    await rejected();
+    await f.db.update(erpOperation).set({scope:receipt.scope}).where(operation);
+    expect((await send()).status).toBe(200);
+  },code);
 });
