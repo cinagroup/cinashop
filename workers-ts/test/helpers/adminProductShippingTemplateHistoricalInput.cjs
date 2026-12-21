@@ -249,7 +249,33 @@ function projectCancellationSettings(file, source) {
 function projectReminderProviderPredecessor(file, source) {
   return projectSource(file, source, {sources:[operations.reminderProvider]}, 'Work reminder provider');
 }
+// Current GET mounts and the deferred menu catalog lookup are independent
+// of older reports. Verify the whole current and prior image for each.
+const readsRaw = readFileSync(resolve(__dirname, '../fixtures/php-ts-reads-predecessor-20261220.json'));
+if (sha(readsRaw) !== 'cb5280c3a887d90717cc4a345d7ab2118c31bf29c4b6dfac3c4d97d08ae33f1b')
+  throw Error('PHP compatibility reads proof differs');
+const reads = JSON.parse(decode(readsRaw));
+if (reads.schema !== 'php-ts-reads-predecessor/v1'
+  || reads.predecessorCommit !== '943540b8ac8d39703b0274c6508954e6437deffc'
+  || JSON.stringify(reads.sources.map(row => row.file)) !== JSON.stringify([
+    'workers-ts/src/app.ts', 'workers-ts/src/routes/index.ts', 'workers-ts/src/services/admin/AdminPlatformMenuService.ts',
+    'workers-ts/src/controllers/api/v1/PublicController.ts', 'view/admin-ts/src/api/welcomeScopedList.ts',
+    'workers-ts/audit/admin-frontend-inventory-current.json', 'workers-ts/test/helpers/migrationMergeSourceBinding.ts',
+    'view/admin-ts/functions/adminapi/[[path]].ts',
+  ])) throw Error('PHP compatibility reads scope differs');
+if (reads.menuCapability.sources.length !== 1
+  || reads.menuCapability.sources[0].file !== 'workers-ts/src/migrations/adminPlatformMenuWriteCapability.ts')
+  throw Error('Menu capability historical scope differs');
+function readAssemblyProof() { return structuredClone(reads); }
+
+function projectReadAssemblyPredecessor(file, source) {
+  source = projectSource(file, source, reads, 'PHP compatibility reads');
+  // This conditional Cashier check predates D337. The October author test
+  // independently pins the image before the conditional check was introduced.
+  return projectSource(file, source, reads.menuCapability, 'Platform menu capability');
+}
 function projectAdminLegacyOperationsPredecessor(file, source) {
+  source = projectReadAssemblyPredecessor(file, source);
   // The ERP checkout proof added one block to the pickup reader. Restore
   // its complete prior image before the older search-discovery inverse.
   if (file === 'workers-ts/test/helpers/checkoutPickupHistoricalInput.cjs') {
@@ -498,6 +524,7 @@ function readAdminProductShippingTemplateReportProof() {
 }
 
 module.exports = {
+  readAssemblyProof, projectReadAssemblyPredecessor,
   projectCancellationRuntime, projectCancellationSettings,
   readConsumerRouteProof: () => structuredClone(consumerRoute),
   projectReminderProviderPredecessor, projectChatDeletePredecessor, projectLiveInsertPredecessor, projectLiveRoomGoodsPredecessor, projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,

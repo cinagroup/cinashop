@@ -18,6 +18,7 @@ import { errorHandler } from "@/middleware/error";
 import { securityHeadersMiddleware } from "@/middleware/security-headers";
 import { responseCacheMiddleware } from "@/middleware/response-cache";
 import { apiRoutes } from "@/routes";
+import { adminWorkReadRoutes } from './routes/admin-work-reads';
 import { adminapiRoutes } from "@/routes/adminapi";
 import { adminFulfillmentAssignmentRoutes } from '@/routes/admin-fulfillment-assignments';
 import { managerAssignedFulfillmentRoutes } from '@/routes/manager-assigned-fulfillment';
@@ -70,6 +71,8 @@ export function createApp() {
   app.route("/api", apiRoutes);
 
   // 6. Admin 前端兼容路由 (/adminapi/*)
+  // Resolve the scoped welcome list before the legacy /work/welcome/:id entry.
+  app.route('/adminapi', adminWorkReadRoutes);
   app.route("/adminapi", adminapiRoutes);
 
   // 7. Supplier 独立后台兼容路由 (/supplierapi/*)

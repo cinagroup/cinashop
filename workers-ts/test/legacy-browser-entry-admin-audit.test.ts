@@ -6,7 +6,7 @@ import {describe,expect,it} from 'vitest';
 import {buildAdminFrontendApiAuditReport} from '../scripts/admin-frontend-api-audit';
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {restoreD313LegacyBrowserEntryAdminReport as restore} from './helpers/legacyBrowserEntryAdminAudit';
-import {restoreConsumerRouteReport, restoreAdminLegacyOperationsReport, projectAdminLegacyOperationsPredecessor, restoreAdminCombinationStatisticsReport, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminProductShippingTemplateReport, restoreD322FreightReport, restoreAdminPromoterListReport, projectAdminPromoterListPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
+import {projectReadAssemblyPredecessor, restoreConsumerRouteReport, restoreAdminLegacyOperationsReport, projectAdminLegacyOperationsPredecessor, restoreAdminCombinationStatisticsReport, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminProductShippingTemplateReport, restoreD322FreightReport, restoreAdminPromoterListReport, projectAdminPromoterListPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
 import {projectLegacyBrowserEntryHistoricalInput as project} from './helpers/legacyBrowserEntryHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
@@ -273,7 +273,7 @@ it('verifies every new executable Admin operation against the frozen authority a
   expect(current.counts).toStrictEqual(previous.counts);
   for (const row of operations.sources) {
     const input = readFileSync(resolve(root, row.file), 'utf8'), prior = d336Source(row.file, input);
-    expect(sha(Buffer.from(input))).toBe(row.current.sha256);
+    expect(sha(Buffer.from(projectReadAssemblyPredecessor(row.file, input)))).toBe(row.current.sha256);
     expect(sha(Buffer.from(prior))).toBe(row.predecessor.sha256);
     for (const corrupt of [input.slice(1), input + '\n', prior]) {
       expect(() => d336Source(row.file, corrupt)).toThrow('complete current source differs');
@@ -349,6 +349,10 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   current.calls=current.calls.filter(row=>row.source!==legacySmsPayClient);
   current.frontendSources=current.frontendSources.filter(row=>row.file!==legacySmsPayClient);
   for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
+  const appFile = 'workers-ts/src/app.ts';
+  const appSource = readFileSync(resolve(root, appFile), 'utf8');
+  expect(current.backend.rootRouteSources[0]).toEqual({file:appFile,sha256:sha(Buffer.from(appSource))});
+  current.backend.rootRouteSources[0]!.sha256 = sha(Buffer.from(d336Source(appFile, appSource)));
   const mount = 'workers-ts/src/routes/index.ts';
   const source = readFileSync(resolve(root, mount), 'utf8');
   expect(current.backend.rootRouteSources[1]).toEqual({file:mount,sha256:sha(Buffer.from(source))});

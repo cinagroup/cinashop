@@ -711,10 +711,14 @@ export function legacyReportPermission(method: string, path: string): string | n
       || (/^\/[1-9]\d{0,9}$/u.test(suffix) && Number(suffix.slice(1)) <= 2147483647);
     return valid && method.toUpperCase() === 'POST' ? 'diy_save.manage' : null;
   }
+  if (path === '/adminapi/work/contact_action/reservation'
+    || /^\/adminapi\/work\/contact_action\/(?:[1-9]\d{0,9}|:id)\/decision-context$/u.test(path)) {
+    return ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'enterprise_wechat.manage' : null;
+  }
   const welcome = /^\/adminapi\/work\/welcome\/([^/]+)$/u.exec(path);
   if (welcome && ['GET', 'HEAD'].includes(method.toUpperCase())) {
     const id = welcome[1];
-    return ['context', 'reservation', ':id'].includes(id) || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647)
+    return ['context', 'reservation', 'list', ':id'].includes(id) || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647)
       ? 'work_welcome_detail.view' : null;
   }
   // Keep the existing create form and category writes on their original resolver.

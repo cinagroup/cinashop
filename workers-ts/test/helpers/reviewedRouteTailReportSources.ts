@@ -1,6 +1,7 @@
 /** The October main report also pins three sources that the migration merge
  * retained unchanged. Later report evolution changed them, but no earlier
  * reader owns their October bytes. Restore only these three whole images. */
+import { projectAdminLegacyOperationsPredecessor } from './adminProductShippingTemplateAdminAudit';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -23,5 +24,7 @@ export const isReviewedRouteTailReportSource = (file: string): boolean => proof.
 export function projectReviewedRouteTailReportSource(file: string, source: Buffer): Buffer {
   const row = proof.sources.find(item => item.file === file);
   if (!row) throw Error('Reviewed route tail report source absent');
+  if (file === 'workers-ts/src/app.ts')
+    source = Buffer.from(projectAdminLegacyOperationsPredecessor(file, decodeMembershipAuditBytes(source)));
   return reverseMembershipAuditInput(source, row, row.predecessor);
 }

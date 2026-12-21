@@ -17,13 +17,18 @@ type ReportProof = {
   retainedRouteLineShifts: Array<[start: number, end: number, delta: number]>;
 } & ({ insertions: Array<{ index: number; route: Route }> } | { addedRoute: { index: number; route: Route } } | { addedRoutes: { index: number; routes: Route[] } });
 const {
-  readConsumerRouteProof, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
+  readAssemblyProof, projectReadAssemblyPredecessor, readConsumerRouteProof, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,
 } = require('./adminProductShippingTemplateHistoricalInput.cjs') as {
   projectAdminProductShippingTemplatePredecessor(file: string, source: string): string;
   projectAdminLegacyOperationsPredecessor(file: string, source: string): string;
+  projectReadAssemblyPredecessor(file: string, source: string): string;
+  readAssemblyProof(): {
+    sources: { file: string; current: Image; predecessor: Image }[];
+    report: { current: Image; predecessor: Image };
+  };
   readAdminLegacyOperationsReportProof(): ReportProof;
   readConsumerRouteProof(): { file: string; current: Image; predecessor: Image };
   projectAdminCombinationStatisticsPredecessor(file: string, source: string): string;
@@ -37,7 +42,7 @@ const freight = readAdminProductShippingTemplateReportProof();
 const promoter = readAdminPromoterListReportProof();
 const combination = readAdminCombinationStatisticsReportProof();
 const operations = readAdminLegacyOperationsReportProof();
-export { projectAdminLegacyOperationsPredecessor, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminPromoterListPredecessor };
+export { projectReadAssemblyPredecessor, projectAdminLegacyOperationsPredecessor, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminPromoterListPredecessor };
 
 function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
   verifyMembershipImage(current, proof.current);
@@ -76,6 +81,18 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The switch POST changes only the consumer root. Verify the entire previous
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
+  // The D337 read mounts only change the two root module digests in the
+  // static Admin report. Reject any other change before older projections.
+  const reads = readAssemblyProof();
+  verifyMembershipImage(input, reads.report.current);
+  const mounted = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
+  for (const source of reads.sources.slice(0, 2)) {
+    const row = mounted.backend.rootRouteSources.find(r => r.file === source.file);
+    if (row?.sha256 !== source.current.sha256) throw Error('PHP compatibility read mount differs');
+    row.sha256 = source.predecessor.sha256;
+  }
+  input = Buffer.from(JSON.stringify(mounted, null, 2) + '\n');
+  verifyMembershipImage(input, reads.report.predecessor);
   verifyMembershipImage(input, {"bytes": 985770, "sha256": "9202579cf05cc755f2e7007b486a07935cd634cc5ad1dfe2fb991e6f04e8a3cf", "gitBlobSha1": "5324bc0a1adcae145483025bb9885e823b7a108f"});
   const smsReport = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const mount = smsReport.backend.rootRouteSources[1];

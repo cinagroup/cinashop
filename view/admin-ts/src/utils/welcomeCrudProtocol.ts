@@ -1,4 +1,4 @@
-import { readDurablePending, type DurableWelcomePending, type ConfirmedWelcomeHistory, type PendingStore } from './welcomePendingStore';
+import { readDurablePending, type DurableWelcomePending, type ConfirmedWelcomeHistory, type PendingStore } from './welcomePendingContract';
 /** Uninstalled client protocol for the bound welcome HTTP candidate. Client
  * handles/tags isolate intent; server authentication remains authoritative. */
 export type WelcomeOperation='create'|'update'|'delete';

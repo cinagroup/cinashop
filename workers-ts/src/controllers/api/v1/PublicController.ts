@@ -92,7 +92,7 @@ export async function getUserAgreement(c: C) {
 export async function getAgreement(c: C) {
   try {
     return jsonOk(c, {
-      member_explain: await readAgreementByType(c.get("container"), c.req.param("type")),
+      member_explain: await readAgreementByType(c.get("container"), c.req.param("type") ?? "1"),
     });
   } catch (error) {
     if (error instanceof ValidateException) return jsonFail(c, error.message);

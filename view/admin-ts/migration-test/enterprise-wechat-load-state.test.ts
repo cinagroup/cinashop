@@ -10,7 +10,7 @@ vi.mock('@/api/welcomeSessionEpoch', () => ({ createWelcomeSessionEpoch: (_targe
 vi.mock('@/api/welcomeCrudTransport', () => ({ createWelcomeCrudTransport: () => ({ invalidateSession() {} }) }));
 vi.mock('@/api/contactActionDecision', () => ({ createContactActionDecisionClient: () => ({ invalidate() {} }), createContactActionTransport: () => ({}) }));
 vi.mock('@/utils/contactActionPendingStore', () => ({ createContactActionPendingStore: () => ({}) }));
-vi.mock('@/utils/auth', () => ({ getToken: () => 'test-token' }));
+vi.mock('@/utils/auth', () => ({ getToken: () => 'test-token', getAdminSession: () => null }));
 vi.mock('vue-router', () => ({ onBeforeRouteLeave() {} }));
 vi.mock('element-plus', () => ({ ElMessage: { error() {} } }));
 vi.mock('../src/pages/operations/WelcomeCrudPanel.vue', () => ({ default: defineComponent({ render: () => null }) }));

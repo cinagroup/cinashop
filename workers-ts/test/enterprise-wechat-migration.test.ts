@@ -144,28 +144,41 @@ describe("Enterprise WeChat migration boundary", () => {
   it("protects reads, action decisions, and remote-write placeholders with dedicated permissions", () => {
     expect(requiredAdminPermission("GET", "/adminapi/work/summary")).toBe("enterprise_wechat.view");
     expect(requiredAdminPermission("GET", "/adminapi/work/contact_action")).toBe("enterprise_wechat.view");
+    expect(requiredAdminPermission("GET", "/adminapi/work/contact_action/scoped-list")).toBe("enterprise_wechat.view");
+    expect(requiredAdminPermission("GET", "/adminapi/work/contact_action/123/decision-context")).toBe("enterprise_wechat.manage");
+    expect(requiredAdminPermission("GET", "/adminapi/work/contact_action/reservation")).toBe("enterprise_wechat.manage");
+    expect(requiredAdminPermission("GET", "/adminapi/work/welcome/list")).toBe("work_welcome_detail.view");
     expect(requiredAdminPermission("POST", "/adminapi/work/contact_action/123/decision")).toBe("enterprise_wechat.manage");
     expect(requiredAdminPermission("GET", "/adminapi/work/client/synch")).toBe("enterprise_wechat.manage");
     expect(requiredAdminPermission("POST", "/adminapi/work/welcome")).toBe("enterprise_wechat.manage");
   });
 
-  it("wires a responsive Admin catalog with only the audited action decision control", () => {
+  it("binds the responsive Admin catalog to scoped reads and keeps direct decisions unavailable", () => {
     const router = readFileSync("../view/admin-ts/src/router/index.ts", "utf8");
     const api = readFileSync("../view/admin-ts/src/api/enterpriseWechat.ts", "utf8");
     const page = readFileSync("../view/admin-ts/src/pages/operations/EnterpriseWechat.vue", "utf8");
     expect(router).toContain('path: "operations/work"');
     expect(hasCurrentAdminNavigationMenu('/operations/work')).toBe(true);
     expect(api).toContain('get("/work/summary")');
-    expect(api).toContain('get("/work/contact_action"');
-    expect(api).toContain('post(`/work/contact_action/${id}/decision`');
+    const reader = readFileSync("../view/admin-ts/src/api/contactActionRead.ts", "utf8");
+    const discovery = readFileSync("../view/admin-ts/src/api/contactActionDecision.ts", "utf8");
+    const welcome = readFileSync("../view/admin-ts/src/api/welcomeScopedList.ts", "utf8");
+    expect(reader).toContain("/work/contact_action/scoped-list?");
+    expect(reader).toContain("/work/contact_action/${id}/decision-context");
+    expect(reader).toContain("If-Contact-Action-Context");
+    expect(reader).toContain("x.readOnly!==true");
+    expect(reader).toContain("x.authorization!=='HOLD'");
+    expect(discovery).toContain("request('GET','/work/contact_action/reservation')");
+    expect(welcome).toContain("/work/welcome/list?");
+    expect(welcome).toContain("If-Welcome-Context");
+    expect(api + reader).not.toMatch(/["'` ]\/work\/contact_action(?:["'`?]|\/[^/]+\/decision["'`])/);
     expect(page).toContain("目录同步与主动发送保持关闭");
-    expect(page).toContain("目录只读 · 动作受控处置");
+    expect(page).toContain("只读 · 人工处置未开放");
     expect(page).toContain("mobile-list");
     expect(page).toContain("客户后置动作台账");
-    expect(page).toContain("C8 动作结构已进入生产数据库");
-    expect(page).toContain("欢迎码是 20 秒内单次使用凭据");
-    expect(page).toContain("decision.requestKey = crypto.randomUUID()");
-    expect(page).toContain("request_key: decision.requestKey");
-    expect(page).not.toMatch(/(?:新增|编辑|删除|同步|发送)[^<]{0,20}<\/el-button>/);
+    expect(page).toContain("actionReader.list(");
+    expect(page).toContain("actionReader.context(");
+    expect(page).toContain("readScopedWelcomeList(");
+    expect(page).not.toMatch(/\.(?:sendOriginal|prepare)\(|request_key: decision\./);
   });
 });
