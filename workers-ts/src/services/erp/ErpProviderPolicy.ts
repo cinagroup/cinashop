@@ -1,5 +1,5 @@
 import { ServiceUnavailableException } from '@/utils/errors';
-import { erpObject, erpUniqueJson } from './ErpInput';
+import { erpObject, erpUniqueJson, isErpJson } from './ErpInput';
 import { erpPhpJson, erpPopSign } from './ErpProtocol';
 
 export const ERP_PROVIDER_PATHS = {
@@ -30,10 +30,15 @@ export class ErpProviderClient {
           method:'POST',redirect:'manual',signal:abort.signal,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','Accept':'application/json'},
           body:new URLSearchParams(Object.entries(parameters).map(([key,value])=>[key,String(value)])).toString(),
         });
-        if(response.status!==200 || response.redirected || !response.body || !(response.headers.get('content-type')??'').toLowerCase().includes('application/json'))throw unavailable();
+        if(!response.body)throw unavailable();
+        if(abort.signal.aborted || response.status!==200 || response.redirected || !isErpJson(response.headers)){
+          void response.body.cancel().catch(()=>{});
+          throw unavailable();
+        }
+        reader=response.body.getReader();
         const length=response.headers.get('content-length');
         if(length!==null && (!/^\d+$/.test(length) || !Number.isSafeInteger(Number(length)) || Number(length)>MAX_BYTES))throw unavailable();
-        reader=response.body.getReader();const chunks:Uint8Array[]=[];let bytes=0;
+        const chunks:Uint8Array[]=[];let bytes=0;
         while(true){const item=await reader.read();if(item.done)break;bytes+=item.value.byteLength;if(bytes>MAX_BYTES){await reader.cancel();throw unavailable();}chunks.push(item.value);}
         const merged=new Uint8Array(bytes);let offset=0;for(const chunk of chunks){merged.set(chunk,offset);offset+=chunk.byteLength;}
         const body=erpObject(erpUniqueJson(new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(merged)));

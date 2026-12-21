@@ -132,14 +132,17 @@ const callbackPaths = {
   deliver: '/order/deliver_callback', cancel: '/order/cancel_callback',
   'refund-receive': '/refund/receive_callback', stock: '/stock/callback',
 };
-function post(kind: ErpCallbackKind, payload: object) {
+function signedCallbackUrl(kind: ErpCallbackKind) {
   const url = new URL('https://erp.invalid/erpapi' + callbackPaths[kind]);
   url.search = new URLSearchParams({
     method: ERP_CALLBACK_METHODS[kind], partnerid: 'erp', ts: String(Math.floor(Date.now() / 1000)),
     connection, cap: Buffer.alloc(32, 6).toString('base64url'),
   }).toString();
   url.searchParams.set('sign', erpPushSign(erpOrderedQuery(url.href)));
-  return app.request(url.href, {
+  return url.href;
+}
+function post(kind: ErpCallbackKind, payload: object) {
+  return app.request(signedCallbackUrl(kind), {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
   }, env);
 }
@@ -1549,4 +1552,34 @@ it('never acknowledges a wrong verb or unknown ERP callback path through the app
     expect(response.headers.get('cache-control')).toContain('no-store');
   }
   expect(open.mock.calls.length).toBe(before);
+});
+
+it('rejects malformed JSON transport on every signed push before connection lookup or SQL effects', async () => {
+  const lookup = vi.spyOn(ErpOperationService.prototype,'snapshot').mockRejectedValue(Error('must not reach connection lookup'));
+  const before = await f.db.select().from(erpOperation).orderBy(erpOperation.id);
+  try {
+    for (const [kind,payload] of [
+      ['stock',{datas:[{sku_id:'SAMPLE',shop_id:9,qty:6}]}],
+      ['deliver',{...logistics,so_id:ref.so_id,o_id:11,items}],
+      ['cancel',{so_id:ref.so_id}],
+      ['refund-receive',{...ref,as_id:4,action_name:'确认收货',outer_as_id:'ref-2'}],
+    ] as const) {
+      const raw = JSON.stringify(payload);
+      for (const [type,body,encoding] of [
+        ['application/jsonp',raw], ['application/json; charset=gbk',raw], ['application/json; charset=utf-8; charset=utf-8',raw],
+        ['application/json','{}' + ' '.repeat(262143)], ['application/json',new Uint8Array([0xff])],
+        ['application/json',raw,'gzip'],
+        ...(kind === 'stock' ? [['application/json',raw.replace('"qty":6','"qty":6.00000000000000001')] as const] : []),
+      ] as const) {
+        const headers = new Headers({'content-type':type});
+        if (encoding) headers.set('content-encoding',encoding);
+        const response = await app.request(signedCallbackUrl(kind),{method:'POST',headers,body},env);
+        expect.soft(response.status,kind + ' ' + type).toBe(400);
+        expect.soft(await response.json()).toMatchObject({status:400,data:null});
+        expect(response.headers.get('cache-control')).toContain('no-store');
+      }
+    }
+    expect(lookup).not.toHaveBeenCalled();
+    expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(before);
+  } finally { lookup.mockRestore(); }
 });

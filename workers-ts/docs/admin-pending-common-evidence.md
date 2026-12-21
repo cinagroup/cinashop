@@ -323,3 +323,11 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 [运行时清单](../test/legacy-erp-runtime-inventory.test.ts)逐项比较 PHP 快照、正式应用的路由表和最终处理器。原先 `POST /erpapi/auth` 落到应用默认处理器，返回 HTTP 200。对于依赖 HTTP 状态的发送方，这会造成错误确认。[ERP 路由](../src/routes/erpapi.ts)现在从已注册的八条路径取出允许的方法。除应用层处理的跨域预检外，路径正确但方法错误返回 405 和 Allow，未知路径返回 404，均禁止缓存。
 
 [授权和回调](../test/legacy-erp-authorization-http.test.ts)、[商品导入](../test/admin-erp-product-import-http.test.ts)及运行时清单中的 ERP 请求统一经过 `createApp()`，验证实际挂载和全局响应策略。使用隔离数据库与合成上游。保留空导入请求 503、已确认导入的预览和写入、待核回调 503 等原有业务断言。
+
+## ERP 回调和供应商响应的 JSON 边界
+
+四个已注册的旧回调分别接收库存、发货、取消和退仓事件。带合成签名的测试中，原逻辑把 JSONP、非 UTF-8 声明、重复 charset、声明 gzip 的明文当作 JSON，并将小数舍入后的 6 当作库存数量。共 17 次进入了本应跳过的连接查询。原供应商响应还接受把 application/json 写在其他类型参数中的内容，并可能把 `1e-500` 下溢后的 0 当作成功码。
+
+[输入](../src/services/erp/ErpInput.ts)和[供应商传输](../src/services/erp/ErpProviderPolicy.ts)要求 application/json，允许单个 UTF-8 charset。回调只接受未压缩正文。签名核验后，正文超出 256 KiB 或 UTF-8 非法时返回 HTTP 400，流读取异常仍按服务故障处理。拒绝的上游响应和超时后才返回的流会被取消，错误不向外回显。
+
+[业务 JSON 解析](../src/utils/business-json.ts)在验证重复字段、层数和节点数时也检查原始数值。解析结果如果为整数，先核对原小数点与指数对应的所有小数位。`6.000` 与 `60e-1` 可正常使用，`6.00000000000000001` 和非零下溢拒绝。保留 ERP 专用的 PHP 数值及字符串限制。见[输入测试](../test/erp-input.test.ts)、[传输测试](../test/erp-protocol.test.ts)、[应用回归](../test/legacy-erp-runtime-inventory.test.ts)及[两个历史文件的独立还原证明](../test/fixtures/app-erp-json-predecessors-20261220.json)。

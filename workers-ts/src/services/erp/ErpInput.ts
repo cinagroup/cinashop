@@ -1,4 +1,5 @@
-import { BadRequestException } from '@/utils/errors';
+import { parseBusinessJson } from '@/utils/business-json';
+import { BadRequestException, ValidateException } from '@/utils/errors';
 import { readBoundedUtf8Text } from '@/utils/request-body';
 import type { ErpCallbackKind } from './ErpProtocol';
 import { ERP_UUID, erpPhpJson } from './ErpProtocol';
@@ -22,46 +23,32 @@ export function erpInteger(value:unknown,name:string,min=1,max=2147483647):numbe
 }
 export function erpId(value:unknown):string { const id=erpText(value,'ERP 连接标识',36);if(!ERP_UUID.test(id)) throw new BadRequestException('ERP 连接标识无效');return id; }
 
-/** JSON.parse alone loses duplicate keys, including escaped equivalents.
- * This bounded grammar walk validates each complete nested object first. */
-export function erpUniqueJson(text:string):unknown {
-  if(!text || text.length>262144) throw new BadRequestException('ERP 正文无效或超限');
-  let offset=0,nodes=0;
-  const fail=()=>{throw new BadRequestException('ERP JSON 无效或含重复字段');};
-  const whitespace=()=>{while(/[\t\n\r ]/.test(text[offset]??'\u0000')) offset++;};
-  function string():string {
-    const start=offset;if(text[offset++]!=='"') return fail();
-    while(offset<text.length) {
-      const character=text[offset++];
-      if(character==='"') {try{return JSON.parse(text.slice(start,offset)) as string;}catch{return fail();}}
-      if(character==='\\') offset++;
-    }
-    return fail();
-  }
-  function value(depth:number):void {
-    if(depth>20 || ++nodes>10000) fail();whitespace();
-    if(text[offset]==='{') {
-      offset++;whitespace();const keys=new Set<string>();if(text[offset]==='}') {offset++;return;}
-      while(true) {
-        whitespace();const key=string();if(keys.has(key) || ['__proto__','prototype','constructor'].includes(key)) fail();keys.add(key);
-        whitespace();if(text[offset++]!==':') fail();value(depth+1);whitespace();
-        const end=text[offset++];if(end==='}') return;if(end!==',') fail();
-      }
-    }
-    if(text[offset]==='[') {
-      offset++;whitespace();if(text[offset]===']'){offset++;return;}
-      while(true){value(depth+1);whitespace();const end=text[offset++];if(end===']')return;if(end!==',')fail();}
-    }
-    if(text[offset]==='"'){string();return;}
-    const start=offset;while(offset<text.length && !/[\s,\]}]/.test(text[offset]))offset++;
-    if(start===offset)fail();try{const scalar:unknown=JSON.parse(text.slice(start,offset));if(scalar!==null && !['boolean','number'].includes(typeof scalar))fail();}catch{fail();}
-  }
-  value(0);whitespace();if(offset!==text.length)fail();
-  let result:unknown;try{result=JSON.parse(text);}catch{return fail();}erpPhpJson(result);return result;
+export function erpUniqueJson(text: string): unknown {
+  if (!text || text.length > 262144) throw new BadRequestException('ERP 正文无效或超限');
+  let result: unknown;
+  try { result = parseBusinessJson(text); }
+  catch { throw new BadRequestException('ERP JSON 无效或含重复字段'); }
+  erpPhpJson(result);
+  return result;
 }
+
+export function isErpJson(headers: Headers): boolean {
+  return /^application\/json(?:[ \t]*;[ \t]*charset[ \t]*=[ \t]*(?:utf-8|"utf-8"))?$/iu.test(headers.get('content-type') ?? '');
+}
+
 export async function erpReadJson(request:Request):Promise<ObjectValue> {
-  if(!(request.headers.get('content-type')??'').toLowerCase().startsWith('application/json')) throw new BadRequestException('ERP 正文必须为 JSON');
-  return erpObject(erpUniqueJson(await readBoundedUtf8Text(request,262144)));
+  if (!isErpJson(request.headers) || (request.headers.get('content-encoding') ?? 'identity').toLowerCase() !== 'identity')
+    throw new BadRequestException('ERP 正文必须为未压缩的 UTF-8 JSON');
+  let text: string;
+  try {
+    text = await readBoundedUtf8Text(request,262144);
+  } catch (error) {
+    // Convert only bounded-reader validation failures. A broken stream is
+    // still an infrastructure failure and must not be acknowledged as 200.
+    if (error instanceof ValidateException) throw new BadRequestException(error.message);
+    throw error;
+  }
+  return erpObject(erpUniqueJson(text));
 }
 
 export interface ErpItem {code:string;quantity:number;externalRowId:string;sourceOrderId:string}

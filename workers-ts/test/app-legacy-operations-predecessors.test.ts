@@ -206,3 +206,19 @@ it('binds the approved log inventory to the express proof and rejects unlisted f
   expect(() => readCheckedLocalFrozenLog(member.file + '.other.log', member.sha256)).toThrow('identity differs');
   expect(() => readCheckpointAcceptedAuthorView(resolve(root, member.file + '.other.log'))).toThrow(/ENOENT/);
 });
+
+it.each([[3374,'ErpInput'],[3379,'ErpProviderPolicy']] as const)(
+  'restores ERP JSON member %i through its own prior source', (index, name) => {
+    const file = 'workers-ts/src/services/erp/' + name + '.ts', path = resolve(root, file);
+    const native = readFileSync(path), accepted = readCheckpointAcceptedAuthorView(path);
+    const project = (live: Uint8Array, checkpoint: Uint8Array, start = 3360) =>
+      projectAppObservedUnchangedDigest(file, start, live, checkpoint, original);
+    const [expected, digest] = Object.entries(original.observed_unchanged)[index]!;
+    expect(file).toBe(expected);
+    expect(project(native, accepted)).toBe(digest);
+    expect(() => project(native, accepted, 3392)).toThrow('file not in exact chunk scope');
+    expect(() => project(native, native.subarray(1))).toThrow('native and checkpoint images differ');
+    const changed = Buffer.from(native.toString().replace('isErpJson','isAnyJson'));
+    for (const bad of [changed,native.subarray(1),Buffer.concat([native,Buffer.from('\n')])])
+      expect(() => project(bad,bad)).toThrow('complete current source differs');
+  });

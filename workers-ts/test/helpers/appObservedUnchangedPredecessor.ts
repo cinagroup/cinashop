@@ -647,6 +647,18 @@ if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
  ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[45,150,283,331,385,407,414,424,431,445,467,475,480,485,493,508,534,536,537,540,548,551,552,800,970,972,986,1020,1022,1041,1043,1578,1819,1823,1824,1826,1838,1849,1855,1975,2188,2311,2317,2330,2345,2354,2363,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2454,2462,2465,2492,2497,2518,2521,2522,2552,3009,3012,3021,3099,3115,3119,3120,3122,3154,3163,3171,3174,3181,3182,3184,3190,3206,3208,3210,3220,3232,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3363,3367,3373,3379,3382,3383,3384,3392,3399,3458,3521,3523,3528,3552,3562,3565,3622,3635,3644,3647,3649,3652,3656,3674,3697,3700,3708,3710,3716,3744,3749,3751,3753,3762,3764,3767,3983,3990,4107,4151,4175,4181,4190,4204,4207,4213,4898,5268,5703,5706,5741,5742,5792]')
  throw Error('App legacy operations historical scope differs');
+const erpJsonRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-json-predecessors-20261220.json'));
+if(sha(erpJsonRaw)!=='cceb938771e00d99c9e757acd9a75a013fabd8810e17e4d08553f99938346bf2')throw Error('App ERP JSON proof differs');
+const erpJson=immutable(JSON.parse(decodeMembershipAuditBytes(erpJsonRaw)) as typeof orderMembers);
+const erpJsonPrior=[stockLedger[0],operationsProof.members.find(row=>row.index===3379)!];
+if(erpJson.length!==2 || erpJson.some((row,i)=>{
+ const prior=erpJsonPrior[i];
+ return !prior || row.file!=='workers-ts/src/services/erp/'+['ErpInput','ErpProviderPolicy'][i]+'.ts'
+   ||row.file!==prior.file || row.index!==prior.index || row.chunkStart!==3360 || row.chunkStart!==prior.chunkStart
+   ||row.chunkEntriesSha256!==prior.chunkEntriesSha256 || row.predecessorCommit!=='dcaeebc96bbebd453a3dfb98abce47172d887c9b'
+   ||row.predecessorTree!=='7fca5d49f984962125104efe6d06c13d65519972' || JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)
+   ||JSON.stringify(row.predecessor)!==JSON.stringify(prior.current);
+}))throw Error('App ERP JSON scope differs');
 // Supplier routes share chunk 3008 with the migration runner. Only the five
 // insertions for review sync 0185 (52de0780) separate it from d715da71.
 const reviewMigration:ObservedByteEdits=immutable({
@@ -668,6 +680,7 @@ const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? erpCancellation.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? erpJson.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? erpHttp.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockCommitRows.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? overlapRows.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -693,6 +706,8 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
+ const jsonIndex=erpJson.findIndex(item=>item===row);
+ if(jsonIndex!==-1)return projectObservedByteEdits(predecessor,erpJsonPrior[jsonIndex],'ERP JSON');
  if(row===erpHttp[1])return projectObservedByteEdits(predecessor,receiptLease,'ERP stock receipt evidence');
  if(row===erpHttp[2])return projectObservedByteEdits(predecessor,stockCommit,'ERP stock ledger');
  if(row===receiptLease)return projectObservedByteEdits(predecessor,grantSnapshot,'ERP receipt lease');
@@ -931,6 +946,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
     edited===reviewMigration?'review migration':
+    edited && erpJson.some(row=>row===edited)?'ERP JSON':
     edited && erpInputs.some(row=>row===edited)?'ERP product input':
     edited && cashierMembers.some(row=>row===edited)?'cashier neighbor':
     edited && timerTestMembers.some(row=>row===edited)?'timer test neighbor':
@@ -995,7 +1011,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
   // The checkpoint reader independently restores later recharge and queue
   // revisions. Pin that exact blob as well as the live and original images.
-  const order=cashierMembers.find(row=>row===edited)??erpInputs.find(row=>row===edited)??timerTestMembers.find(row=>row===edited)??shelfMembers.find(row=>row===edited)??storeLoginNeighbors.find(row=>row===edited)??supplierLoginNeighbors.find(row=>row===edited)??serviceLoginNeighbors.find(row=>row===edited)??orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited)??cancelRows.find(row=>row===edited);
+  const order=erpJson.find(row=>row===edited)??cashierMembers.find(row=>row===edited)??erpInputs.find(row=>row===edited)??timerTestMembers.find(row=>row===edited)??shelfMembers.find(row=>row===edited)??storeLoginNeighbors.find(row=>row===edited)??supplierLoginNeighbors.find(row=>row===edited)??serviceLoginNeighbors.find(row=>row===edited)??orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited)??cancelRows.find(row=>row===edited);
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})
