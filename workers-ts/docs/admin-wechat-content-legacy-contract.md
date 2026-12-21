@@ -36,6 +36,12 @@
 
 仅返回本地主键、脱敏远端 ID、卡类型、核销码类型、品牌、标题、颜色、状态、添加时间。短标识不显示首尾片段，敏感文本不外发。不查领取、开户或激活信息，不带电话、私有链接、权益原文和票据，未开通卡券保存、推送、回调或外部同步。[合成回归](../test/admin-legacy-wechat-member-card-http.test.ts)对照现行表格所用列，验证空集、单项、多条、限额、身份和角色边界。未挂载的旧 POST 继续返回 501。
 
+### 会员卡写入仍缺的依据
+
+POST /adminapi/app/wechat/card 的旧调用只能证明用户提交了表单。[本地卡表](../src/models/schema/wechat_member_card.ts)允许多行使用同一 card_id，现有字段也无法判断该卡是否已经升级到微信支付的品牌体系。[老会员卡升级说明](https://pay.wechatpay.cn/doc/v3/merchant/4012545673)指出升级后卡号沿用，管理接口发生变化。因此仅凭历史卡号不能选择写入渠道。
+
+[新版模板创建](https://pay.wechatpay.cn/doc/v3/merchant/4012545584)涉及品牌 ID、应用身份、渠道上传的图片、有效期、码分配方式及唯一商户请求号。[模板查询](https://pay.wechatpay.cn/doc/v3/merchant/4012547650)需要远端模板编号。尚缺当前多店版的渠道选择依据、品牌归属、创建或修改的目标判定，以及在远端成功但响应丢失时按原请求核对结果的合同。没有把品牌显示名当作品牌 ID，未使用真实商户资料调用远端。旧入口保留缺项，现代目录的[只读约束](../test/wechat-member-card-migration.test.ts)保持不变。
+
 ## 回复二维码下载
 
 第 167 批接入 GET `/adminapi/app/wechat/code_reply/:id`。旧调用只确认请求方法、编号及下载意图，没有原始成功信封。本项目以 `{id,status,url}` 返回可以打开保存的官方原图地址。未取得永久码时返回 `pending` 和空地址，不表示任务已入队。
