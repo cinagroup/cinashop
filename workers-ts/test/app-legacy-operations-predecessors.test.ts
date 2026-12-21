@@ -14,6 +14,7 @@ const proof = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app
   members: { file: string; index: number; chunkStart: number }[];
 };
 
+const shopOrigins = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-shop-origins-predecessors-20261220.json'), 'utf8')) as typeof proof.members;
 const merge = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-si-merge-predecessors-20261220.json'), 'utf8')) as typeof proof.members;
 const neighbors = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-out-payment-predecessors-20261219.json'), 'utf8')) as typeof proof.members;
 
@@ -48,7 +49,7 @@ const login = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app
 
 const inventory = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-inventory-neighbors-20261219.json'), 'utf8')) as typeof proof.members;
 
-it.each([...proof.members, ...merge.filter(row=>!proof.members.some(item=>item.index===row.index)), ...neighbors, ...orders, ...categories, ...inventory, ...login, ...erp, ...shelf, ...erpInputs, ...timerTests, ...cashier, ...work, ...cancellation, ...replay.filter(row => row.index === 3375)])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
+it.each([...proof.members, ...shopOrigins, ...merge.filter(row=>!proof.members.some(item=>item.index===row.index)), ...neighbors, ...orders, ...categories, ...inventory, ...login, ...erp, ...shelf, ...erpInputs, ...timerTests, ...cashier, ...work, ...cancellation, ...replay.filter(row => row.index === 3375)])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
   const path = resolve(root, file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
   const [name, expected] = Object.entries(original.observed_unchanged)[index]!;
   expect(name).toBe(file);
@@ -123,7 +124,7 @@ it.each([...proof.members, ...merge.filter(row=>!proof.members.some(item=>item.i
       .toBe('a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944');
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
   }
-  if ([...merge, ...orders, ...inventory, ...login, ...erp, ...shelf, ...erpInputs, ...timerTests, ...cashier, ...work, ...cancellation].some(row => row.file === file)) {
+  if ([...shopOrigins, ...merge, ...orders, ...inventory, ...login, ...erp, ...shelf, ...erpInputs, ...timerTests, ...cashier, ...work, ...cancellation].some(row => row.file === file)) {
     const badCheckpoint = Buffer.from(checkpoint);
     badCheckpoint[badCheckpoint.length - 1] ^= 1;
     expect(() => project(native, badCheckpoint)).toThrow('native and checkpoint images differ');

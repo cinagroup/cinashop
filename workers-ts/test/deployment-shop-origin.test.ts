@@ -26,6 +26,7 @@ const env = {
   KEFU_AUTH_ALLOWED_ORIGINS: deploymentVar("KEFU_AUTH_ALLOWED_ORIGINS"),
 };
 const shop = "https://shop.cinaseek.ai";
+const shopSi = "https://shop.cinaseek.si";
 const app = new Hono<{ Bindings: typeof env }>();
 app.use("*", corsMiddleware);
 // This route only checks request metadata; no sessions, database or provider calls.
@@ -46,17 +47,17 @@ describe("shop custom-domain deployment origins", () => {
     expect(isAllowedAuthOrigin(env.KEFU_AUTH_ALLOWED_ORIGINS, env, "pc_user")).toBe(false);
     expect(isAllowedAuthOrigin(env.AUTH_ALLOWED_ORIGINS, env, "pc_user")).toBe(false);
   });
-  it("adds only shop while retaining existing storefront origins", () => {
+  it("limits storefront access to the exact shop and Pages origins", () => {
     expect(env.NODE_ENV).toBe("production");
     expect(env.ALLOWED_ORIGINS.split(",").sort()).toEqual([
-      "https://cinashop-h5.pages.dev", "https://cinashop-pc.pages.dev", shop,
+      "https://cinashop-h5.pages.dev", "https://cinashop-pc.pages.dev", shop, shopSi,
     ].sort());
     expect(env.PC_AUTH_ALLOWED_ORIGINS.split(",").sort()).toEqual([
-      "https://cinashop-pc.pages.dev", shop,
+      "https://cinashop-pc.pages.dev", shop, shopSi,
     ].sort());
   });
 
-  it.each([shop, "https://cinashop-pc.pages.dev"])("admits PC bootstrap from %s", async (origin) => {
+  it.each([shop, shopSi, "https://cinashop-pc.pages.dev"])("admits PC bootstrap from %s", async (origin) => {
     const result = await app.request("/api/pc/key", { method: "POST", headers: { Origin: origin } }, env);
     expect(result.status).toBe(200);
     expect(result.headers.get("Access-Control-Allow-Origin")).toBe(origin);
@@ -65,18 +66,20 @@ describe("shop custom-domain deployment origins", () => {
     expect(isAllowedAuthOrigin(origin, env, "kefu_agent")).toBe(false);
   });
 
-  it("handles shop browser preflight with the real CORS middleware", async () => {
+  it.each([shop, shopSi])("handles browser preflight for %s with the real CORS middleware", async (origin) => {
     const result = await app.request("/api/pc/key", {
       method: "OPTIONS",
-      headers: { Origin: shop, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "Content-Type,Form-type,Authori-zation" },
+      headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "Content-Type,Form-type,Authori-zation" },
     }, env);
     expect(result.status).toBe(204);
-    expect(result.headers.get("Access-Control-Allow-Origin")).toBe(shop);
+    expect(result.headers.get("Access-Control-Allow-Origin")).toBe(origin);
     expect(result.headers.get("Access-Control-Allow-Methods")).toContain("POST");
     expect(result.headers.get("Access-Control-Allow-Headers")).toContain("Authori-zation");
   });
 
   it.each([
+    "https://cinaseek.si", "https://shop.cinaseek.si.evil.example",
+    "http://shop.cinaseek.si", "https://shop.cinaseek.si:8443",
     "https://cinaseek.ai", "https://admin.cinaseek.ai", "https://api.cinaseek.ai",
     "https://www.cinaseek.ai", "https://shop.cinaseek.ai.evil.example",
     "http://shop.cinaseek.ai", "https://shop.cinaseek.ai:8443", "null",
@@ -94,10 +97,10 @@ describe("shop custom-domain deployment origins", () => {
     expect(result.headers.get("Access-Control-Allow-Origin")).toBe(origin);
   });
 
-  it("allows legacy GET Referer fallback without weakening POST Origin checks", () => {
-    const url = "https://shop.cinaseek.ai/api/pc/key";
-    const headers = { Referer: `${shop}/login` };
-    expect(allowlistedAuthRequest(new Request(url, { headers }), env, "pc_user").origin).toBe(shop);
+  it.each([shop, shopSi])("allows legacy GET Referer fallback at %s without weakening POST Origin checks", (origin) => {
+    const url = `${origin}/api/pc/key`;
+    const headers = { Referer: `${origin}/login` };
+    expect(allowlistedAuthRequest(new Request(url, { headers }), env, "pc_user").origin).toBe(origin);
     expect(() => allowlistedAuthRequest(new Request(url, { method: "POST", headers }), env, "pc_user"))
       .toThrow("请求来源未进入登录白名单");
   });

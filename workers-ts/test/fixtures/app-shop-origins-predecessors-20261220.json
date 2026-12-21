@@ -1,0 +1,107 @@
+[
+  {
+    "index": 4545,
+    "chunkStart": 4544,
+    "chunkEntriesSha256": "2a775a44babba8844b8dc0689ed419520d85adbf75ef8e4544170fb2f4c77f1a",
+    "predecessorCommit": "a2b8265276ec35f57110deaa7d3f9598ed6f9969",
+    "predecessorTree": "c147fd72dc342c62f83c8be7536c2c2242b2a830",
+    "checkpoint": {
+      "bytes": 5661,
+      "sha256": "484c034c1718028ba2648deecdc3f2c9e7dadc35ee35e52e7a824ca7dab966b6",
+      "gitBlobSha1": "7da358b30807cefc6c4aa7c8ed86e728610a8b8c"
+    },
+    "file": "workers-ts/test/deployment-shop-origin.test.ts",
+    "current": {
+      "bytes": 5661,
+      "sha256": "484c034c1718028ba2648deecdc3f2c9e7dadc35ee35e52e7a824ca7dab966b6",
+      "gitBlobSha1": "7da358b30807cefc6c4aa7c8ed86e728610a8b8c"
+    },
+    "predecessor": {
+      "bytes": 5405,
+      "sha256": "bcc5c47c6d9b94a7122c216b2acecf35a5222aa01bc77dc6f51a9aef59ad28ad",
+      "gitBlobSha1": "5261b803f6126ab9b67769a48672b47f64315137"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1377,
+        "afterBytes": 43,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2432,
+        "afterBytes": 77,
+        "beforeUtf8": "  it(\"adds only shop while retaining existing storefront origins\", () => {\n"
+      },
+      {
+        "offset": 2614,
+        "afterBytes": 86,
+        "beforeUtf8": "      \"https://cinashop-h5.pages.dev\", \"https://cinashop-pc.pages.dev\", shop,\n"
+      },
+      {
+        "offset": 2783,
+        "afterBytes": 53,
+        "beforeUtf8": "      \"https://cinashop-pc.pages.dev\", shop,\n"
+      },
+      {
+        "offset": 2858,
+        "afterBytes": 110,
+        "beforeUtf8": "  it.each([shop, \"https://cinashop-pc.pages.dev\"])(\"admits PC bootstrap from %s\", async (origin) => {\n"
+      },
+      {
+        "offset": 3425,
+        "afterBytes": 112,
+        "beforeUtf8": "  it(\"handles shop browser preflight with the real CORS middleware\", async () => {\n"
+      },
+      {
+        "offset": 3616,
+        "afterBytes": 151,
+        "beforeUtf8": "      headers: { Origin: shop, \"Access-Control-Request-Method\": \"POST\", \"Access-Control-Request-Headers\": \"Content-Type,Form-type,Authori-zation\" },\n"
+      },
+      {
+        "offset": 3817,
+        "afterBytes": 76,
+        "beforeUtf8": "    expect(result.headers.get(\"Access-Control-Allow-Origin\")).toBe(shop);\n"
+      },
+      {
+        "offset": 4086,
+        "afterBytes": 132,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5175,
+        "afterBytes": 316,
+        "beforeUtf8": "  it(\"allows legacy GET Referer fallback without weakening POST Origin checks\", () => {\n    const url = \"https://shop.cinaseek.ai/api/pc/key\";\n    const headers = { Referer: `${shop}/login` };\n    expect(allowlistedAuthRequest(new Request(url, { headers }), env, \"pc_user\").origin).toBe(shop);\n"
+      }
+    ]
+  },
+  {
+    "index": 5991,
+    "chunkStart": 5984,
+    "chunkEntriesSha256": "f23be39ac1caaad21930038caa861bdb88ed2e0a759c9c00198a5baf5aa3c404",
+    "predecessorCommit": "a2b8265276ec35f57110deaa7d3f9598ed6f9969",
+    "predecessorTree": "c147fd72dc342c62f83c8be7536c2c2242b2a830",
+    "checkpoint": {
+      "bytes": 5744,
+      "sha256": "67d10f319ae217c8fc62d5dd144376ea5620c51296c033fe74e6cf1fbc79425a",
+      "gitBlobSha1": "a4208ad68a060d590052f79d3a41d07f5975cbd9"
+    },
+    "file": "workers-ts/wrangler.toml",
+    "current": {
+      "bytes": 5744,
+      "sha256": "67d10f319ae217c8fc62d5dd144376ea5620c51296c033fe74e6cf1fbc79425a",
+      "gitBlobSha1": "a4208ad68a060d590052f79d3a41d07f5975cbd9"
+    },
+    "predecessor": {
+      "bytes": 5694,
+      "sha256": "b6fbf0c89a2922041e8f799183ac9226a649619ff52e836a36c401d3656a3987",
+      "gitBlobSha1": "d558c80f2c3c1bfff1ebaf70759a0156f88529e4"
+    },
+    "inverseEdits": [
+      {
+        "offset": 2973,
+        "afterBytes": 238,
+        "beforeUtf8": "ALLOWED_ORIGINS = \"https://cinashop-pc.pages.dev,https://cinashop-h5.pages.dev,https://shop.cinaseek.ai\"\nPC_AUTH_ALLOWED_ORIGINS = \"https://cinashop-pc.pages.dev,https://shop.cinaseek.ai\"\n"
+      }
+    ]
+  }
+]

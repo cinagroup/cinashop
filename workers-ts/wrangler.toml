@@ -69,8 +69,8 @@ OUT_API_REFRESH_LIMIT_PER_MINUTE = "30"
 OUT_API_READ_LIMIT_PER_MINUTE = "120"
 OUT_API_WRITE_LIMIT_PER_MINUTE = "30"
 # Only the approved shop subdomain belongs to this storefront; apex/admin/api are occupied.
-ALLOWED_ORIGINS = "https://cinashop-pc.pages.dev,https://cinashop-h5.pages.dev,https://shop.cinaseek.ai"
-PC_AUTH_ALLOWED_ORIGINS = "https://cinashop-pc.pages.dev,https://shop.cinaseek.ai"
+ALLOWED_ORIGINS = "https://cinashop-pc.pages.dev,https://cinashop-h5.pages.dev,https://shop.cinaseek.ai,https://shop.cinaseek.si"
+PC_AUTH_ALLOWED_ORIGINS = "https://cinashop-pc.pages.dev,https://shop.cinaseek.ai,https://shop.cinaseek.si"
 # Fixed storefront return origins, not browser-supplied redirect URLs.
 # Deploy both Pages return functions before enabling real offline collection.
 OFFLINE_PC_RETURN_ORIGIN = "https://shop.cinaseek.ai"
