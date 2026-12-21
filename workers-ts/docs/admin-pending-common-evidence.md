@@ -211,6 +211,8 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 
 ## 商业授权的查询和申请
 
+[旧后台 system.js](../audit/config-class-author-source-binding-20261025.json) 第 365 至 489 行保留了服务商请求。`auth` 和 `crmeb_copyright` 为无参数 GET，产品、验证码和订单查询透传 params，订单查询另有路径 ID。登录、申请、创建订单和再次支付透传 data。客户端将 `crmeb_copyright` 标为申请版权。另有 `getCrmebCopyRight()` 和 `saveCrmebCopyRight(data)`，分别调用 GET 和 POST `copyright`。这些调用未给出保存字段、服务商票据、返回结构或写入授权依据。第 282 批仅修复了[展示读取](admin-legacy-header.md#版权展示字段)。
+
 第 255 批后继续核对 [GET auth 和 POST auth_apply 的多店版目标](../audit/legacy-route-authority.json#L4434)。这两项仍在管理端待补中，未接通授权服务。
 
 - 公开标准版 [v4.6.0](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/Common.php#L46-L110) 和 [v6.0.0](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Common.php#L48-L88) 均按域名、版本和产品标识向服务商查询授权，通过后写入 cert_crmeb。该 GET 有数据库写入和授权凭据处理。前者还有域名替换重查，两个版本的重查行为不同。多店版的产品标识、授权域名绑定、密钥保存与撤销均需独立证明，不能由请求 Host 直接决定授权主体。
