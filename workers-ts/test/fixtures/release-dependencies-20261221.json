@@ -452,7 +452,7 @@
       ]
     },
     "workers-ts/test/helpers/migrationMergeSourceBinding.ts": {
-      "current": "4daad6b9e424fa0a9cc00099c5329a620a8d9ddfbaeb94d8402f9dd2fec49e85",
+      "current": "1a456d6ae3d6d42afa3980ec632b8ee39b6c06f380892cb6116dc95cee2f32e7",
       "previous": "f2b7a6a338a74cb96e8d7c2e060c73701a093c769ab02571f84fae89d58d541b",
       "edits": [
         [
@@ -499,7 +499,7 @@
       ]
     },
     "workers-ts/test/product-community-compiler-budget-source-continuity.test.ts": {
-      "current": "4c315f5e77830164076791e08fec89136a459cc570a4ff4278970c9eeefa6b04",
+      "current": "306b6dd81cb028fdd3a4685dfacc5f7e5be3364df10967fd800ebc6dacbf9d19",
       "previous": "9c87ab31cd6fdcfb3773aabac866aafc790df2c95d8ec66a9dcac1c8efbe1db6",
       "edits": [
         [

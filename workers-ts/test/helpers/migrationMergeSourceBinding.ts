@@ -56,7 +56,7 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   // These later changes postdate the unchanged October author fixtures.
   if (accepted && name === 'workers-ts/src/services/admin/AdminProfileSmsService.ts') {
     const previous = projectReleaseAppPredecessor(name, Buffer.from(value));
-    return typeof value === 'string' ? previous.toString('utf8') : previous;
+    return typeof value === 'string' ? previous.toString() : previous;
   }
   if (accepted && (name === 'view/admin-ts/scripts/exception-page-runtime.test.cjs' ||
       name === 'view/admin-ts/scripts/express-page-runtime.test.cjs')) {

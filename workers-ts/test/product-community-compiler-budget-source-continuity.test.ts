@@ -40,7 +40,7 @@ describe('exact product community and compiler budget successor (historical inpu
     expect(projectProductCommunityCompilerBudgetHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
   });
   it.each(proof.sources)('restores $file exactly and rejects predecessor and corrupted complete images',row=>{
-    const historical=projectReleaseAppPredecessor(row.file,Buffer.from(physical(row.file))).toString('utf8');
+    const historical=projectReleaseAppPredecessor(row.file,Buffer.from(physical(row.file))).toString();
     const actual=projectAccountSettingsHistoricalInput(row.file,historical);expect(image(actual)).toEqual(row.current);
     const before=projectD289ProductCommunityCompilerBudgetHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
     expect(actual).not.toBe(before);

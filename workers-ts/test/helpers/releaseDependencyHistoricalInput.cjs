@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const sha = source => createHash('sha256').update(source).digest('hex');
 const bytes = readFileSync(join(__dirname, '../fixtures/release-dependencies-20261221.json'));
-if (sha(bytes) !== '7b275a536c5f82de0de8799f4ae6e03d96d7a2e40c5d25dc56e86d2d2a303917') throw Error('Release dependency proof differs');
+if (sha(bytes) !== 'e930eccc05beca817a0081fdeabe0d3bc84ffc550c5881b06d2a90ef1999ac49') throw Error('Release dependency proof differs');
 const { files } = JSON.parse(bytes);
 
 function projectReleaseDependencyPredecessor(file, source) {
