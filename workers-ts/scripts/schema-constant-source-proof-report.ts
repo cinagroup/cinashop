@@ -60,6 +60,10 @@ const CITY_TIMESTAMP_MANIFEST_INVERSE = [
     before: 'export const MIGRATION_MANIFEST_VERSION = "2026-08-11.57";\n',
   },
 ] as const;
+const MYSQL2_RELEASE_INPUTS = {
+  "package.json": "619cde417c588fc5656ff50a353146ead826fd3846c6d5e54917abd2cd2803e1",
+  "package-lock.json": "06a1c7f49057c617e8264b17e5e4dfe5b55717953f9332a23daae8bd3703f971",
+} as const;
 const PROTECTED_GATE_INPUTS = [
   "scripts/data-migration/schema-source-extraction.ts",
   "scripts/data-migration/schema-audit.ts",
@@ -327,6 +331,17 @@ function deriveTransitionProof(workerRoot: string, currentInputs: TrackedSourceP
   assert(oldFixture.cohort.immutableEntriesSha256 === transition.oldCohortSha256 &&
     oldFixture.existing.unresolved === transition.oldUnresolved &&
     oldFixture.existing.staticLiterals === transition.oldStaticLiterals, "Historical aggregate fixture differs");
+  // Keep the actual Git input hashes in the live report. Only the dated D307
+  // and D325 reconstructions use the preceding toolchain. Refuse mixed pairs.
+  const originalPins = { ...currentInputs.protectedGateInputsSha256 };
+  const dependencyFiles = Object.keys(MYSQL2_RELEASE_INPUTS) as Array<keyof typeof MYSQL2_RELEASE_INPUTS>;
+  const previous = dependencyFiles.every(path => originalPins[path] === oldFixture.protectedGateInputsSha256[path]);
+  if (!previous) {
+    for (const path of dependencyFiles) {
+      assert(originalPins[path] === MYSQL2_RELEASE_INPUTS[path], "Supplemental proof fixture mismatch: protectedGateInputsSha256");
+      originalPins[path] = oldFixture.protectedGateInputsSha256[path];
+    }
+  }
   const manifestSuccessor = verifyManifestSuccessor(currentInputs, oldFixture);
   const outboxReview = reconstructOutboxReviewPredecessor(currentInputs.root, currentInputs.inputs);
   const ddlSuccessor = reconstructCookedDdlPredecessor(currentInputs.root, outboxReview?.before ?? currentInputs.inputs);
@@ -345,8 +360,8 @@ function deriveTransitionProof(workerRoot: string, currentInputs: TrackedSourceP
     historicalInputs.set(row.file, projectCookedProjectionToRaw(workerRoot, row.file, actualSource, numberedSource));
   }
   const historicalD307 = deriveSourceProof({ ...currentInputs, inputs: historicalInputs,
-    protectedGateInputsSha256: manifestSuccessor ? { ...currentInputs.protectedGateInputsSha256,
-      [MANIFEST_INPUT]: manifestSuccessor.predecessor.sha256 } : currentInputs.protectedGateInputsSha256,
+    protectedGateInputsSha256: manifestSuccessor ? { ...originalPins,
+      [MANIFEST_INPUT]: manifestSuccessor.predecessor.sha256 } : originalPins,
     candidateHead: transition.historicalCandidate, candidateTree: transition.historicalTree });
   verifySchemaConstantSourceProof(historicalD307, oldFixture);
   const current = deriveSourceProof(currentInputs);
@@ -359,18 +374,20 @@ function deriveTransitionProof(workerRoot: string, currentInputs: TrackedSourceP
       staticLiterals: transition.currentStaticLiterals + ddlSymbols.length } };
   // Undo just the three later declarations for D325. Its independent source
   // digest and counts must still match before accepting the live successor.
+  const liveFixture = previous ? successorFixture : { ...successorFixture,
+    protectedGateInputsSha256: { ...successorFixture.protectedGateInputsSha256, ...MYSQL2_RELEASE_INPUTS } };
   let historicalD325: SourceProofReport | undefined;
   if (outboxReview) {
-    historicalD325 = deriveSourceProof({ ...currentInputs, inputs: outboxReview.before,
+    historicalD325 = deriveSourceProof({ ...currentInputs, inputs: outboxReview.before, protectedGateInputsSha256: originalPins,
       candidateHead: "b548609daa311311fdd3478c511b39a15eae16ee", candidateTree: "08d16ceadd8d247e848b63d395be1809ded272b6" });
     verifySchemaConstantSourceProof(historicalD325, successorFixture);
     const count = outboxReview.convertedSymbols.length;
-    verifySchemaConstantSourceProof(current, { ...successorFixture,
+    verifySchemaConstantSourceProof(current, { ...liveFixture,
       cohort: { ...successorFixture.cohort, immutableEntriesSha256: OUTBOX_REVIEW_DDL_COHORT_SHA256 },
       existing: { ...successorFixture.existing, unresolved: successorFixture.existing.unresolved - count,
         staticLiterals: successorFixture.existing.staticLiterals + count } });
   } else {
-    verifySchemaConstantSourceProof(current, successorFixture);
+    verifySchemaConstantSourceProof(current, liveFixture);
   }
   return { version: 1, interpretation: transition.interpretation, current, historicalD307,
     ...(historicalD325 ? { historicalD325 } : {}),

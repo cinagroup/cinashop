@@ -74,11 +74,23 @@ function verifyNativeBudgetSource(source,candidate=baseline){
   assert.deepEqual(image(Buffer.from(previous,'utf8')),candidate.originalFiles['scripts/native-typecheck-candidate.mjs'],
     'all other native compiler, trace, pilot, 16 partitions and finalize/noEmit bytes remain exact');
 }
+const {projectReleaseDependencyPredecessor}=require('../test/helpers/releaseDependencyHistoricalInput.cjs');
 function verifyOriginalInputs(files,candidate=baseline){
   verifyBaseline(candidate);
   for(const file of ['package.json','package-lock.json','tsconfig.json','tsconfig.runtime-test.json']){
     assert.ok(files[file] instanceof Uint8Array);
-    assert.deepEqual(image(files[file]),candidate.originalFiles[file],'exact original compiler input differs: '+file);
+    let original=files[file];
+    if(file==='package.json'||file==='package-lock.json'){
+      // Check the complete current mysql2 successor before reconstructing D289.
+      // Compiler arguments and the installed TypeScript are checked on live bytes.
+      try {
+        const source=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(original);
+        original=Buffer.from(projectReleaseDependencyPredecessor('workers-ts/'+file,source));
+      } catch (cause) {
+        throw new Error('exact original compiler input differs: '+file,{cause});
+      }
+    }
+    assert.deepEqual(image(original),candidate.originalFiles[file],'exact original compiler input differs: '+file);
   }
   const pkg=JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(files['package.json']));
   for(const [name,value]of Object.entries(candidate.originalScripts))assert.equal(pkg.scripts[name],value);

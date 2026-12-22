@@ -264,6 +264,22 @@
         ]
       ]
     },
+    "view/uniapp-ts/scripts/terser-ws-source-continuity.cjs": {
+      "current": "cd94534d09f6d4f80e05e680a16d8bc4fb8c69a2a8734491fe9daf5f90b98a7e",
+      "previous": "2f9210c955d084174a86c5bca57d8bf4c89b8834883028bd2743667b991c528d",
+      "edits": [
+        [
+          47,
+          1,
+          ""
+        ],
+        [
+          49,
+          2,
+          ""
+        ]
+      ]
+    },
     "view/uniapp-ts/scripts/terser-ws-source-continuity.test.cjs": {
       "current": "0925df77b7f6797039d857b4da5f1a1f9dd65144e895078cfbdab98702199a0f",
       "previous": "bfed1e91443b3f10c583dd06b873772139894fee9af3526b4c7853bbd56d79cf",
@@ -294,6 +310,68 @@
           10,
           3,
           "    \"bytes\": 422060,\n    \"sha256\": \"4ea835f1f636ec3415c8ee0294cebd705aba112e19dc99d8abe20f1ac69f2506\",\n    \"gitBlobSha1\": \"f6ae2c83f4cf7b40fb2d1d05de70086291872da0\"\n"
+        ]
+      ]
+    },
+    "workers-ts/package-lock.json": {
+      "current": "06a1c7f49057c617e8264b17e5e4dfe5b55717953f9332a23daae8bd3703f971",
+      "previous": "74ad93474bc6cd6ef7918a00c335c9c19f931573b337d29b2b40ca5edf5c5271",
+      "edits": [
+        [
+          28,
+          1,
+          "        \"mysql2\": \"3.23.2\",\n"
+        ],
+        [
+          2255,
+          0,
+          "    \"node_modules/denque\": {\n      \"version\": \"2.1.0\",\n      \"resolved\": \"https://registry.npmmirror.com/denque/-/denque-2.1.0.tgz\",\n      \"integrity\": \"sha512-HVQE3AAb/pxF8fQAoiqpvg9i3evqug3hoiwakOyZAwJm+6vZehbkYXZ0l4JxS+I3QxM97v5aaRNhj8v5oBhekw==\",\n      \"devOptional\": true,\n      \"license\": \"Apache-2.0\",\n      \"engines\": {\n        \"node\": \">=0.10\"\n      }\n    },\n"
+        ],
+        [
+          3395,
+          3,
+          "      \"version\": \"1.1.4\",\n      \"resolved\": \"https://registry.npmmirror.com/lru.min/-/lru.min-1.1.4.tgz\",\n      \"integrity\": \"sha512-DqC6n3QQ77zdFpCMASA1a3Jlb64Hv2N2DciFGkO/4L9+q/IpIAuRlKOvCXabtRW6cQf8usbmM6BE/TOPysCdIA==\",\n"
+        ],
+        [
+          3439,
+          3,
+          "      \"version\": \"3.23.2\",\n      \"resolved\": \"https://registry.npmmirror.com/mysql2/-/mysql2-3.23.2.tgz\",\n      \"integrity\": \"sha512-fxh3HpQ8vJtu/Mmnd4Xsur19jGjHGzRLMxptiDtOkbX7EVBgnafGSGDx1WGGVmJLClVh2LeeBMMo24IFv8wCyQ==\",\n"
+        ],
+        [
+          3446,
+          0,
+          "        \"denque\": \"^2.1.0\",\n"
+        ],
+        [
+          3447,
+          1,
+          "        \"iconv-lite\": \"^0.7.2\",\n"
+        ],
+        [
+          3449,
+          2,
+          "        \"lru.min\": \"^1.1.4\",\n        \"named-placeholders\": \"^1.1.6\",\n        \"sql-escaper\": \"^1.5.1\"\n"
+        ],
+        [
+          3457,
+          0,
+          "      }\n    },\n    \"node_modules/named-placeholders\": {\n      \"version\": \"1.1.6\",\n      \"resolved\": \"https://registry.npmmirror.com/named-placeholders/-/named-placeholders-1.1.6.tgz\",\n      \"integrity\": \"sha512-Tz09sEL2EEuv5fFowm419c1+a/jSMiBjI9gHxVLrVdbUkkNUUfjsVYs9pVZu5oCon/kmRh9TfLEObFtkVxmY0w==\",\n      \"devOptional\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"lru.min\": \"^1.1.0\"\n      },\n      \"engines\": {\n        \"node\": \">=8.0.0\"\n"
+        ],
+        [
+          3695,
+          3,
+          "      \"version\": \"1.5.1\",\n      \"resolved\": \"https://registry.npmmirror.com/sql-escaper/-/sql-escaper-1.5.1.tgz\",\n      \"integrity\": \"sha512-4toX5E1fQbBrpfXidaHnF0669nkAdETeIPTs2SUjxxD7RRIs9ICG4gtpmfc68JCEKehsdwLFqBu9VlQqZ1P1gg==\",\n"
+        ]
+      ]
+    },
+    "workers-ts/package.json": {
+      "current": "619cde417c588fc5656ff50a353146ead826fd3846c6d5e54917abd2cd2803e1",
+      "previous": "e640602751c6f4badfd423c0c32b9f6440b4d54b0c63fcc7d903a425063c3711",
+      "edits": [
+        [
+          131,
+          1,
+          "    \"mysql2\": \"3.23.2\",\n"
         ]
       ]
     },

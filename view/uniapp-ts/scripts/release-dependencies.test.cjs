@@ -14,6 +14,9 @@ const uni = 'view/uniapp-ts/';
 
 test('dependency history admits only exact successor bytes and rejects old, swapped or corrupted files', () => {
   const expected = [
+    'workers-ts/package.json',
+    'workers-ts/package-lock.json',
+    'view/uniapp-ts/scripts/terser-ws-source-continuity.cjs',
     'workers-ts/test/helpers/providerHistoricalInputs.ts',
     'workers-ts/test/enterprise-wechat-migration.test.ts',
     'workers-ts/test/admin-recharge-orders-frontend.test.ts',
@@ -82,4 +85,27 @@ test('only three semver copies, the verified Vite backport and their precise aud
   assert.deepEqual(JSON.parse(read(partition)), { ...previous(partition), packageLock:{
     bytes, sha256:sha(live), gitBlobSha1:createHash('sha1').update('blob '+bytes+'\0').update(live).digest('hex') } });
   assert.equal(read(runner), project(runner,read(runner)).replace(sha(project(partition,read(partition))),sha(read(partition))));
+});
+
+test('Worker lock changes only the audited mysql2 dependency graph and retains compiler inputs', () => {
+  const file = 'workers-ts/package.json', lockFile = 'workers-ts/package-lock.json';
+  const pkg = previous(file), lock = previous(lockFile), live = JSON.parse(read(lockFile));
+  for (const manifest of [pkg, lock.packages['']]) {
+    assert.equal(manifest.devDependencies.mysql2, '3.23.2');
+    manifest.devDependencies.mysql2 = '3.27.0';
+  }
+  assert.deepEqual(JSON.parse(read(file)), pkg);
+  for (const [name, version] of [['mysql2', '3.27.0'], ['lru.min', '1.1.5'], ['sql-escaper', '1.10.5']]) {
+    const key = 'node_modules/' + name, entry = live.packages[key];
+    assert.equal(entry.version, version);
+    assert.equal(entry.resolved, 'https://registry.npmjs.org/' + name + '/-/' + name + '-' + version + '.tgz');
+    lock.packages[key] = entry;
+  }
+  assert.equal(live.packages['node_modules/mysql2'].integrity,
+    'sha512-KpQtTHxL5zxnAgkxeTGxqD7IJozLIXleWLXw814ic07jY/+1N6r2CFjdvzdwGmN8hmKRbkFzWSPigEhpubliLw==');
+  for (const name of ['denque', 'named-placeholders']) {
+    assert.equal(lock.packages['node_modules/' + name].devOptional, true);
+    delete lock.packages['node_modules/' + name];
+  }
+  assert.deepEqual(live, lock);
 });

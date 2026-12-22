@@ -45,7 +45,10 @@ function projectD301TerserWsPredecessor(file, source) {
 
 // Historical callers keep the same entry point and peel the newest approved
 // patch before invoking the untouched D301 inverse. Neither is runtime I/O.
+const { projectReleaseDependencyPredecessor } = require('../../../workers-ts/test/helpers/releaseDependencyHistoricalInput.cjs');
 function projectTerserWsPredecessor(file, source) {
+  if (file === 'workers-ts/package.json' || file === 'workers-ts/package-lock.json')
+    source = projectReleaseDependencyPredecessor(file, source);
   return projectD301TerserWsPredecessor(file, projectMinimatchPatchPredecessor(file, source));
 }
 

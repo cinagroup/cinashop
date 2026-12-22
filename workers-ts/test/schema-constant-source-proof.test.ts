@@ -127,7 +127,17 @@ describe("supplemental immutable schema declaration source proof", () => {
     ]);
     expect(d325.cohort).toEqual({...report.cohort,immutableEntriesSha256:"5d7779d7a220ba6698fff695bbdea3abcf9f4f718fc3d4da8223cbbc8973591b"});
     expect(d325.existing).toEqual({...report.existing,unresolved:652,staticLiterals:43});
-    expect(d325.protectedGateInputsSha256).toEqual(current.protectedGateInputsSha256);
+    const livePackages = {
+      "package.json": sourceProofSha256(readFileSync(resolve(workerRoot,"package.json"), "utf8")),
+      "package-lock.json": sourceProofSha256(readFileSync(resolve(workerRoot,"package-lock.json"), "utf8")),
+    };
+    expect(livePackages).toEqual({
+      "package.json": "619cde417c588fc5656ff50a353146ead826fd3846c6d5e54917abd2cd2803e1",
+      "package-lock.json": "06a1c7f49057c617e8264b17e5e4dfe5b55717953f9332a23daae8bd3703f971",
+    });
+    for (const path of Object.keys(livePackages))
+      expect(d325.protectedGateInputsSha256[path]).toBe(fixture.protectedGateInputsSha256[path]);
+    expect(current.protectedGateInputsSha256).toEqual({...d325.protectedGateInputsSha256, ...livePackages});
     expect(d325.supplemental).toEqual(report.supplemental);
     expect(d325.proofMetadata).toEqual(report.proofMetadata);
     expect(d325.maintenancePairs).toEqual(report.maintenancePairs);
@@ -145,7 +155,7 @@ describe("supplemental immutable schema declaration source proof", () => {
     expect(current.protectedGateInputsSha256[manifestPath]).toBe(manifestSha);
     if (manifestSha === fixture.protectedGateInputsSha256[manifestPath]) {
       expect(transition.manifestSuccessor).toBeUndefined();
-      expect(current.protectedGateInputsSha256).toEqual(report.protectedGateInputsSha256);
+      expect(current.protectedGateInputsSha256).toEqual({ ...report.protectedGateInputsSha256, ...livePackages });
     } else {
       expect(manifestSha).toBe("4f569f1f5985698d230306e644b202dfe47cc80193e00bd3582e868c5acf0761");
       expect(manifest).toContain('columnConversions: { create_time: "mysql_timestamp_to_epoch_seconds" }');
@@ -157,12 +167,12 @@ describe("supplemental immutable schema declaration source proof", () => {
         current: { head: "e6d73b051c9dcef529d65faff79bb07ae35bed1e", tree: "9a481e6acab9c028b23a703923893c7f487fc968",
           blob: "13ed5308d95fd601126e46e3f9a3de5c8d4f62b8", bytes: 35_543, sha256: manifestSha },
       });
-      expect(current.protectedGateInputsSha256).toEqual({ ...report.protectedGateInputsSha256, [manifestPath]: manifestSha });
+      expect(current.protectedGateInputsSha256).toEqual({ ...report.protectedGateInputsSha256, ...livePackages, [manifestPath]: manifestSha });
     }
     const unknownManifest = { ...current, protectedGateInputsSha256: { ...current.protectedGateInputsSha256,
       [manifestPath]: sourceProofSha256(manifest + "\n") } };
     expect(() => verifySchemaConstantSourceProof(unknownManifest, { ...fixture, cohort: current.cohort, existing: current.existing,
-      protectedGateInputsSha256: { ...fixture.protectedGateInputsSha256, [manifestPath]: manifestSha } }))
+      protectedGateInputsSha256: { ...fixture.protectedGateInputsSha256, ...livePackages, [manifestPath]: manifestSha } }))
       .toThrow("Supplemental proof fixture mismatch: protectedGateInputsSha256");
     expect(current.interpretation).toBe(report.interpretation);
     expect([current.installationEquivalenceProven,current.completeStaticSqlExtraction,current.unresolvedListExhaustive,
