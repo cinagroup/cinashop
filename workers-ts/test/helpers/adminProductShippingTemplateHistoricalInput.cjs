@@ -268,7 +268,11 @@ if (reads.menuCapability.sources.length !== 1
   throw Error('Menu capability historical scope differs');
 function readAssemblyProof() { return structuredClone(reads); }
 
+const { projectReleaseDependencyPredecessor } = require('./releaseDependencyHistoricalInput.cjs');
 function projectReadAssemblyPredecessor(file, source) {
+  if (file === 'workers-ts/test/helpers/migrationMergeSourceBinding.ts' ||
+      file === 'view/admin-ts/scripts/helpers/express-page-runtime.cjs')
+    source = projectReleaseDependencyPredecessor(file, source);
   source = projectSource(file, source, reads, 'PHP compatibility reads');
   // This conditional Cashier check predates D337. The October author test
   // independently pins the image before the conditional check was introduced.

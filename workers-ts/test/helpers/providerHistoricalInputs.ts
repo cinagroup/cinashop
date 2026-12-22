@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { projectReleaseDependencyPredecessor } from './releaseHistoricalInput';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -366,7 +367,11 @@ export function projectMigrationMergeInput(file: string, source: string): string
       throw Error('User filter replay predecessor differs');
     return previous;
   }
-  const predecessor = file === 'workers-ts/src/services/kefu/KefuAuthService.ts'
+  if (file === 'workers-ts/test/admin-recharge-orders-frontend.test.ts')
+    return projectReleaseDependencyPredecessor(file, source);
+  const predecessor = file === 'view/admin-ts/src/pages/level/LevelList.vue'
+    ? { index: 445, digest: '9f7c883d4dede1255e2aea97f328a389919722af5d6311a35b7e8bba73832c5a' }
+    : file === 'workers-ts/src/services/kefu/KefuAuthService.ts'
     ? { index: 3384, digest: '1a2346307a1e2ec81ee329332a3cd7ae2ee457add7eba5c4e54322cd35220d7b' }
     : file === 'workers-ts/test/supplier-order-generations.test.ts'
     ? { index: 5706, digest: '655a8b79a36ca14781a9db7375cf4778e3c6db28c0925ddd68403520cfcaaa33' }
@@ -389,11 +394,12 @@ export function projectMigrationMergeInput(file: string, source: string): string
     return reverse({ ...row, inverseEdits: row.inverseEdits.map(edit =>
       ({ start: edit.offset, removeBytes: edit.afterBytes, restoreUtf8: edit.beforeUtf8 })) }, source);
   }
-  // These three physical Admin inputs were verified by their exact D291
+  // These physical inputs were verified by the membership and D291
   // early readports and the older independent reader chain before reaching
   // this merge gate. Admit only the complete already restored October image,
   // never apply the physical D291 layer twice or accept a current substitution.
   const restoredAdminImages: Readonly<Record<string, Image>> = {
+    'workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts': { bytes: 20471, sha256: 'f7cd1058d2716b55d0f555311f83ccc48cc201d70de48fd16ca65362983228e9', gitBlobSha1: '95d1182c40760780f8229dfd65fa85da3a4a5ce5' },
     'view/admin-ts/src/router/index.ts': { bytes: 31218, sha256: 'ad9f817a57ad1d428570e54ecdf227037e3cebc647f73ce3e78f70a57b7917ef', gitBlobSha1: '573fe496ce8bd8ae91b176b1a003296ffbfdac30' },
     'workers-ts/src/routes/adminapi.ts': { bytes: 128136, sha256: '1886cf7111800759be6d2d9934bd91e1adfad3b849c570abff3f7d99ae4d2860', gitBlobSha1: '70672e175a3fafd69efd42ec52eab9ed00d70b7a' },
     'workers-ts/src/services/admin/AdminPermissionService.ts': { bytes: 149678, sha256: 'c2704f5b91d651e933873c937e647d34341e178565b1bcf671848d13855f4f0c', gitBlobSha1: '631cb44196f78f296c7a963ba93c89a3529c9f8a' },

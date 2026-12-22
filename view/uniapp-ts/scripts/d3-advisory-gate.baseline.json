@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lockSemanticSha256": "4565d5483e36665d9b4b7e19d3232b6bfce9d3a1e36aba122283e18e25ec5345",
+  "lockSemanticSha256": "12d3b61f8561523a09e26c1c4d17d82cc9938630e9ce0bb23a2e68e4f7d664a3",
   "reviewedReceipt": "2026-11-05 upstream affected-range correction for GHSA-g3hv-75wg-m249, updated2026-11-04T16:50:04Z: current affected range >=7.0.0 <11.0.1 excludes the unchanged installed callable3.1.5. This is not an upstream fixed3.x release, dependency upgrade or withdrawal of the active7-to10 advisory. Fresh official npm lock-only receipt SHAdba7acb608d1dfeef0ece4f3336134aec790ff0067dd049617bda99053edacba reports48 affected entries/25 direct objects/24 GHSA URLs,8 preserved chain definitions(6 active). Exactly source1244012 and its14 propagated-only entries leave the active inventory; six surviving entries receive the exact reviewed forward-path/severity/chain delta. All other42 complete entries,25 direct tuples,24 prior forbidden records, lock/package/vendor/installed bytes and gate comparison code remain unchanged. Source1244012 is now forbidden as an obsolete affected-range return. Full old62-entry baseline and its seven unresolved-range negative vectors remain separately executed as historical evidence. Exact raw receipt, upstream metadata projection and reversible delta are in workers-ts/audit/uni-d3-minimatch-range-review-20261105.json; the prior malformed centra cause is not established by this review.",
   "chains": {
     "intlify": "DCloud-retained Intlify9.1.9 with a project-maintained mixed-argument escaping source backport; other existing Intlify advisories and configured client-graph exclusions remain separately scoped",
@@ -187,6 +187,13 @@
       "severity": "high",
       "range": "<0.6.0",
       "chain": "encrypted-zip"
+    },
+    "1253286": {
+      "package": "vite",
+      "url": "https://github.com/advisories/GHSA-p4f5-76q4-ffq7",
+      "severity": "critical",
+      "range": ">=4.0.0 <6.4.6",
+      "chain": "vite-toolchain"
     }
   },
   "entries": {
@@ -1096,9 +1103,9 @@
       ]
     },
     "vite": {
-      "severity": "high",
+      "severity": "critical",
       "isDirect": true,
-      "range": "<=6.4.3",
+      "range": "<=6.4.5",
       "nodes": [
         "node_modules/vite"
       ],
@@ -1111,7 +1118,8 @@
         1242658,
         1242724,
         1242730,
-        1243432
+        1243432,
+        1253286
       ],
       "effects": [
         "@dcloudio/vite-plugin-uni",

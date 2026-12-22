@@ -1,3 +1,4 @@
+import {projectReleaseAppPredecessor,projectReleaseDependencyPredecessor} from './releaseHistoricalInput';
 /** Explicit source views for the two immutable parents of the migration merge.
  * Current runtime tests always import the real merged implementation. Historical
  * byte proofs first verify the full merged image, then reverse only listed exact
@@ -52,6 +53,16 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   const value=diskReadFileSync(file,options);if(typeof file==='number')return value;
   const path=resolve(typeof file==='string'?file:'href'in file?fileURLToPath(file.href):new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(file));
   const name=relative(root,path).replace(/\\/g,'/');
+  // These later changes postdate the unchanged October author fixtures.
+  if (accepted && name === 'workers-ts/src/services/admin/AdminProfileSmsService.ts') {
+    const previous = projectReleaseAppPredecessor(name, Buffer.from(value));
+    return typeof value === 'string' ? previous.toString('utf8') : previous;
+  }
+  if (accepted && (name === 'view/admin-ts/scripts/exception-page-runtime.test.cjs' ||
+      name === 'view/admin-ts/scripts/express-page-runtime.test.cjs')) {
+    const previous = projectReleaseDependencyPredecessor(name, value.toString());
+    return typeof value === 'string' ? previous : Buffer.from(previous);
+  }
   // The accepted App and Admin profile reports pin the same October
   // application mount. The merge did not itself edit this file.
   if (((accepted || parent === 'main') && name === 'workers-ts/src/app.ts') ||
@@ -104,6 +115,7 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
     || name === 'workers-ts/src/services/admin/AdminStaffAuthorService.ts'
     // Verify the full usage/account UI, test transport and order dispatch
     // separately before reading the original express-author snapshot.
+    || name === 'view/admin-ts/src/pages/system/LogList.vue'
     || name === 'view/admin-ts/src/pages/express/ExpressList.vue'
     || name === 'view/admin-ts/scripts/helpers/express-page-runtime.cjs'
     || name === 'workers-ts/src/services/waybill/OrderWaybillJobService.ts'

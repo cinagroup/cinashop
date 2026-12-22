@@ -100,15 +100,15 @@ test("the actual PostCSS fixed-size caller preserves anonymous CSS parsing", () 
 });
 
 if (["cinashop-kefu-ts", "cinashop-pc", "cinashop-admin-ts", "cinashop-supplier-ts"].includes(manifest.name)) {
-  test("all locked Vite copies include the official 6.4.5 HTML and file-boundary security fixes", () => {
-    assert.equal(manifest.devDependencies.vite, "^6.4.5");
+  test("all locked Vite copies include the official 6.4.6 dev server and file-boundary fixes", () => {
+    assert.equal(manifest.devDependencies.vite, "^6.4.6");
     const copies = Object.entries(lock.packages).filter(([path]) => path.endsWith("node_modules/vite"));
     assert.ok(copies.length > 0);
     for (const [path, entry] of copies) {
-      assert.equal(entry.version, "6.4.5", path);
-      assert.equal(entry.integrity, "sha512-4enwjFfi4IwtEh0w+jPzpLVOFQiPHmmzPxcHXQOyEur47o6u0jE573DmGpjA+7irXoMLYRZD5ZaFUEneS3abPg==", path);
+      assert.equal(entry.version, "6.4.6", path);
+      assert.equal(entry.integrity, "sha512-RtsraAwEG68idOA6iUOoIpOlcSKROnf815aIq9qHTSrDNpLoBrBa12suyfcEd8qn0xwOVQI1Yhm1GbmTjF600A==", path);
     }
-    assert.equal(require("vite/package.json").version, "6.4.5");
+    assert.equal(require("vite/package.json").version, "6.4.6");
   });
 }
 if (["cinashop-pc", "cinashop-uniapp"].includes(manifest.name)) {

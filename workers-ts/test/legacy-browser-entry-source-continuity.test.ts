@@ -1,3 +1,4 @@
+import { projectReleaseDependencyPredecessor } from './helpers/releaseHistoricalInput';
 /** D313 physical source successors for immutable dated proof readers only. */
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
@@ -123,7 +124,8 @@ describe('D313 exact production and historical-workflow successor input binding'
    changed[start]^=1;
    expect(()=>providerReader(file,changed.toString())).toThrow('complete current source differs');
   }
-  const checkout=Buffer.from(live);
+  const checkout=Buffer.from(projectReleaseDependencyPredecessor(file,live));
+  expect(()=>providerReader(file,decode(checkout))).toThrow('complete current source differs');
   expect(image(checkout)).toEqual({"bytes":40379,"sha256":"e99aa287b77421a56ad8539ea238c9df93a53ab3e1324ac0396f923008d0aede","gitBlobSha1":"88fe752126a5a9296448fd300e54cfc7e98026b1"});
   const permission=Buffer.concat([checkout.subarray(0,28235),checkout.subarray(29147,29389),checkout.subarray(29445)]);
   expect(()=>providerReader(file,decode(permission))).toThrow('complete current source differs');
@@ -243,11 +245,12 @@ describe('D313 exact production and historical-workflow successor input binding'
   }
   expect(native(file)).toEqual(actual);
   // D313 predates the category adapter in the independently bound D336 operations proof.
-  const d313=projectAdminLegacyOperationsPredecessor(file,text);
+  const original=projectReleaseDependencyPredecessor(file,text);
+  const d313=projectAdminLegacyOperationsPredecessor(file,original);
   expect(image(Buffer.from(d313,'utf8'))).toEqual(row.current);
   if(file===production[0]){
    expect(image(actual).sha256).toBe('77142df2734a8d37fa0f1bbc9bb5f41e2a0357bf68241d7fc9ed52d2771be71b');
    expect(()=>projectAdminLegacyOperationsPredecessor(file,d313)).toThrow('complete current source differs');
-  }else expect(d313).toBe(text);
+  }else expect(d313).toBe(original);
  });
 });

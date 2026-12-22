@@ -1,0 +1,461 @@
+{
+  "baseCommit": "ed6b0e5cbc03a61bca6a3e151c4533f4c7284359",
+  "files": {
+    "view/admin-ts/package-lock.json": {
+      "current": "a0b3d96e862f05c3966296e01bb6f6b0eee89040724ed882c3ea322d890fe467",
+      "previous": "b6e917e09369a4653c79fcd9f6521352dce5068ddbab0fdb3216526a91e25efb",
+      "edits": [
+        [
+          25,
+          1,
+          "        \"vite\": \"^6.4.5\",\n"
+        ],
+        [
+          1983,
+          3,
+          "      \"version\": \"6.4.5\",\n      \"resolved\": \"https://registry.npmjs.org/vite/-/vite-6.4.5.tgz\",\n      \"integrity\": \"sha512-4enwjFfi4IwtEh0w+jPzpLVOFQiPHmmzPxcHXQOyEur47o6u0jE573DmGpjA+7irXoMLYRZD5ZaFUEneS3abPg==\",\n"
+        ]
+      ]
+    },
+    "view/admin-ts/package.json": {
+      "current": "03557ae9b36fce7aa97665c698de30e79bb27d4f0bdc42a71dd11566856ab15d",
+      "previous": "9993601a00e18b9a05854de87b41265a9d135ea7b09194e5b415f5e7c4d6eedf",
+      "edits": [
+        [
+          70,
+          1,
+          "    \"vite\": \"^6.4.5\",\n"
+        ]
+      ]
+    },
+    "view/admin-ts/scripts/exception-page-runtime.test.cjs": {
+      "current": "00618a20eba520b00e5276297183b8c4289494e2a6c09096193069dd26e7057e",
+      "previous": "0374f983e4fc91bca1229a631bcb16c53666d93301d631e042640945fd39a3d3",
+      "edits": [
+        [
+          46,
+          12,
+          [
+            "test('the original request, auth storage and Pinia auth source bytes remain unchanged for this slice',()=>{for(const [file,expected]of [['utils/request.ts','",
+            {
+              "sha256": "adccd3953f4034a1118f1e2e46b537714ab8b4b536ed20ebe76974ef4033424d"
+            },
+            "'],['utils/auth.ts','",
+            {
+              "sha256": "e2432f676cb76bcc6bd7e41c22f190ba799be7840b6c1303668332a61cf77b7b"
+            },
+            "'],['stores/auth.ts','",
+            {
+              "sha256": "78b9225c82de1dc3888abfa27cca2e348be325e1957d58e66e702c5a75e21866"
+            },
+            "']])assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex'),expected,file);});\n"
+          ]
+        ]
+      ]
+    },
+    "view/admin-ts/scripts/express-page-runtime.test.cjs": {
+      "current": "706a6224c298f034e672fa8f0498483e1107d3d50ab92e16330968a9ab9d580f",
+      "previous": "35cc200b5b0b7ec0a743b6ab5710ab391f27ed0587e434ccd260d32168437e8f",
+      "edits": [
+        [
+          26,
+          1,
+          "scenario('new carrier flow and visibility/delete each require explicit confirmation',async mount=>{const r=await mount({rows:[row()]});await click(r,'新增快递');await update(r,'公司名称','新快递');await update(r,'快递编码','NEW');assert.equal(all(r.tree,n=>n.tag==='fieldset').length,0);await click(r,'核对保存');await click(r,'确认提交');assert.equal(r.writes()[0].body.payload.accounts.key.mode,'keep');await click(r,'隐藏');assert.equal(r.writes().length,1);await click(r,'确认提交');assert.equal(r.writes().length,2);await click(r,'删除');assert.match(text(r.tree),/已有面单/);await click(r,'取消');assert.equal(r.writes().length,2);});\n"
+        ]
+      ]
+    },
+    "view/admin-ts/scripts/helpers/express-page-runtime.cjs": {
+      "current": "5a9f866197a11c1a8ee469f5d14d1474098e14e5c5c38d0839e38e790696eb03",
+      "previous": "52ae286ca020e4dfee016ffc90f6c28d49b8e15477de1fc0a2e2e3017e977192",
+      "edits": [
+        [
+          87,
+          7,
+          " const node=tag=>({tag,props:{},children:[],parent:null,text:''});\n const renderer=vue.createRenderer({createElement:node,createText:text=>({...node('#text'),text}),createComment:text=>({...node('#comment'),text}),setText:(n,v)=>{n.text=v;},setElementText(n,v){n.text=v;for(const c of n.children)c.parent=null;n.children=[];},parentNode:n=>n?.parent??null,nextSibling(n){if(!n?.parent)return null;const a=n.parent.children;return a[a.indexOf(n)+1]??null;},patchProp:(n,k,_old,v)=>{n.props[k]=v;},insert(n,p,anchor=null){if(n.parent)n.parent.children=n.parent.children.filter(c=>c!==n);const at=anchor?p.children.indexOf(anchor):-1;n.parent=p;if(at<0)p.children.push(n);else p.children.splice(at,0,n);},remove(n){if(n?.parent){n.parent.children=n.parent.children.filter(c=>c!==n);n.parent=null;}}});\n"
+        ]
+      ]
+    },
+    "view/kefu-ts/package-lock.json": {
+      "current": "48a0e7192c5d094284ba5a69500ee05da8dfebc3978923e4ade945ae66a2240a",
+      "previous": "733bf892c8f3e3907ed4eb278c2f5c8012588aea27b106a4d69947201212a3d1",
+      "edits": [
+        [
+          20,
+          1,
+          "        \"vite\": \"^6.4.5\",\n"
+        ],
+        [
+          2017,
+          3,
+          "      \"version\": \"6.4.5\",\n      \"resolved\": \"https://registry.npmjs.org/vite/-/vite-6.4.5.tgz\",\n      \"integrity\": \"sha512-4enwjFfi4IwtEh0w+jPzpLVOFQiPHmmzPxcHXQOyEur47o6u0jE573DmGpjA+7irXoMLYRZD5ZaFUEneS3abPg==\",\n"
+        ]
+      ]
+    },
+    "view/kefu-ts/package.json": {
+      "current": "b902c202b5e3e6ac5005b651f71eea972db724c1eb1fb2a3310a1de2e7f16757",
+      "previous": "c3580affc80ef1b01f917d4994276feb90638b9ea1cde4b8239a74779462f3ef",
+      "edits": [
+        [
+          22,
+          1,
+          "    \"vite\": \"^6.4.5\",\n"
+        ]
+      ]
+    },
+    "view/pc-ts/package-lock.json": {
+      "current": "b1076670ecc702387242d2055691c03e34c5e60ae71bf476034359d06c01a79b",
+      "previous": "13e4cf414219d9d88647a86ebc59dd698908c4640b6b08c1296006e33781e9d5",
+      "edits": [
+        [
+          24,
+          1,
+          "        \"vite\": \"^6.4.5\",\n"
+        ],
+        [
+          2282,
+          3,
+          "      \"version\": \"6.4.5\",\n      \"resolved\": \"https://registry.npmjs.org/vite/-/vite-6.4.5.tgz\",\n      \"integrity\": \"sha512-4enwjFfi4IwtEh0w+jPzpLVOFQiPHmmzPxcHXQOyEur47o6u0jE573DmGpjA+7irXoMLYRZD5ZaFUEneS3abPg==\",\n"
+        ]
+      ]
+    },
+    "view/pc-ts/package.json": {
+      "current": "6749b518523b52c7b02d26c09ac959304afdb360852c88d19d4bc6cccf786f78",
+      "previous": "f511e391373e9547b1346c2a9d26dbb812475abff8c5a3390ae2f883d930e999",
+      "edits": [
+        [
+          27,
+          1,
+          "    \"vite\": \"^6.4.5\",\n"
+        ]
+      ]
+    },
+    "view/supplier-ts/package-lock.json": {
+      "current": "65af05f343cb35b1cc07db315d34c606dc5de811c6ff3b85b8f50d492a83bfef",
+      "previous": "0f90ed4996e5a52d8672bd9bb012ba5048ab09df963703133433a2148a299059",
+      "edits": [
+        [
+          23,
+          1,
+          "        \"vite\": \"^6.4.5\",\n"
+        ],
+        [
+          2071,
+          3,
+          "      \"version\": \"6.4.5\",\n      \"resolved\": \"https://registry.npmjs.org/vite/-/vite-6.4.5.tgz\",\n      \"integrity\": \"sha512-4enwjFfi4IwtEh0w+jPzpLVOFQiPHmmzPxcHXQOyEur47o6u0jE573DmGpjA+7irXoMLYRZD5ZaFUEneS3abPg==\",\n"
+        ]
+      ]
+    },
+    "view/supplier-ts/package.json": {
+      "current": "86fd200e737fe801bd5d09d5687116c0f43f5a19c42a35d28ebb22edff542715",
+      "previous": "d5ac8d083da32655497159664fbe2b6a48da21f731f80aef0cff10697d4ada6d",
+      "edits": [
+        [
+          25,
+          1,
+          "    \"vite\": \"^6.4.5\",\n"
+        ]
+      ]
+    },
+    "view/uniapp-ts/package-lock.json": {
+      "current": "fa15837cc7d57625701aaf005fcb69058c49b176022cf53664e5d0b616fb8ced",
+      "previous": "4ea835f1f636ec3415c8ee0294cebd705aba112e19dc99d8abe20f1ac69f2506",
+      "edits": [
+        [
+          8066,
+          3,
+          "      \"version\": \"7.8.5\",\n      \"resolved\": \"https://registry.npmmirror.com/semver/-/semver-7.8.5.tgz\",\n      \"integrity\": \"sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==\",\n"
+        ],
+        [
+          8574,
+          3,
+          "      \"version\": \"7.8.5\",\n      \"resolved\": \"https://registry.npmmirror.com/semver/-/semver-7.8.5.tgz\",\n      \"integrity\": \"sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==\",\n"
+        ],
+        [
+          9997,
+          3,
+          "      \"version\": \"6.3.1\",\n      \"resolved\": \"https://registry.npmmirror.com/semver/-/semver-6.3.1.tgz\",\n      \"integrity\": \"sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==\",\n"
+        ],
+        [
+          10888,
+          1,
+          "      \"integrity\": \"sha512-AAX6pC+pbjIgyb202dKiM7i0r1legogbqhP+DsL34/20TgCRTsxyT6huPdyb7RZRx10iuON4+G5tsSDTEdBS1Q==\",\n"
+        ]
+      ]
+    },
+    "view/uniapp-ts/scripts/d3-advisory-gate.baseline.json": {
+      "current": "6994188a3d67d689fd09b4f8c29063363a24c058326c3c004725cc9b7272af02",
+      "previous": "8cfac03e89f2396c2bd7c5f0fc53a4d9286045c416e334a3bba3c90be18752a9",
+      "edits": [
+        [
+          2,
+          1,
+          "  \"lockSemanticSha256\": \"4565d5483e36665d9b4b7e19d3232b6bfce9d3a1e36aba122283e18e25ec5345\",\n"
+        ],
+        [
+          189,
+          7,
+          ""
+        ],
+        [
+          1105,
+          1,
+          "      \"severity\": \"high\",\n"
+        ],
+        [
+          1107,
+          1,
+          "      \"range\": \"<=6.4.3\",\n"
+        ],
+        [
+          1120,
+          2,
+          "        1243432\n"
+        ]
+      ]
+    },
+    "view/uniapp-ts/scripts/d3-advisory-gate.test.cjs": {
+      "current": "1298ebfc8e9aa1f317167dac75ea4b550b7650566b1552b4bb9293a9afc4b939",
+      "previous": "c42f11de561c5261c0239f3d808383db314d0006fb0c9d8030263abaa91b7c6c",
+      "edits": [
+        [
+          19,
+          1,
+          ""
+        ],
+        [
+          89,
+          1,
+          "  assert.equal(Object.keys(baseline.advisories).length, 25);\n"
+        ],
+        [
+          95,
+          2,
+          "  assert.equal(result.directAdvisoryObjects, 25);\n  assert.equal(result.distinctAdvisoryUrls, 24);\n"
+        ],
+        [
+          163,
+          1,
+          "test(\"all eight scoped Vite advisories have exact reversible source patches, while redirect advisories are forbidden\", () => {\n"
+        ],
+        [
+          166,
+          1,
+          "  assert.deepEqual(sources, [1116229, 1120784, 1242622, 1242651, 1242658, 1242724, 1242730, 1243432]);\n"
+        ],
+        [
+          168,
+          2,
+          "  assert.equal(fixes.length, 10);\n  assert.equal(new Set(fixes.map(patch => patch.advisory)).size, 8);\n"
+        ],
+        [
+          173,
+          1,
+          "    assert.equal(fixes.filter(patch => advisory.url.endsWith(\"/\" + patch.advisory)).length, [1242724, 1242730].includes(id) ? 2 : 1);\n"
+        ],
+        [
+          181,
+          2,
+          "test(\"both newly patched Vite advisory tuples remain exact and cannot disappear or broaden\", () => {\n  for (const id of [1242724, 1242730]) {\n"
+        ],
+        [
+          837,
+          8,
+          "  assert.deepEqual(baseline, exactExpected);\n"
+        ]
+      ]
+    },
+    "view/uniapp-ts/scripts/terser-ws-source-continuity.test.cjs": {
+      "current": "0925df77b7f6797039d857b4da5f1a1f9dd65144e895078cfbdab98702199a0f",
+      "previous": "bfed1e91443b3f10c583dd06b873772139894fee9af3526b4c7853bbd56d79cf",
+      "edits": [
+        [
+          44,
+          3,
+          "  const lock = JSON.parse(readFileSync(resolve(root, 'view/uniapp-ts/package-lock.json'), 'utf8'));\n"
+        ]
+      ]
+    },
+    "view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs": {
+      "current": "67cd320970abc718e868ad558e3a24e738b696b3d8a5277eace893799dae2e69",
+      "previous": "bce3d7ae1d1b0d4060e167a973394c6e45098178f6cd7efef7b1a1cb71581b13",
+      "edits": [
+        [
+          16,
+          1,
+          "const MANIFEST_SHA='a20b29434e757723d17c61cc362ed2b06f0f412bdaa59236a78e7b6d3be5cddc';\n"
+        ]
+      ]
+    },
+    "view/uniapp-ts/scripts/uni-runtime-ci-partition.json": {
+      "current": "d9174b41fd62c5081387dc771a774adbefcf8a89adfd3191ed782b9da5dd7c38",
+      "previous": "a20b29434e757723d17c61cc362ed2b06f0f412bdaa59236a78e7b6d3be5cddc",
+      "edits": [
+        [
+          10,
+          3,
+          "    \"bytes\": 422060,\n    \"sha256\": \"4ea835f1f636ec3415c8ee0294cebd705aba112e19dc99d8abe20f1ac69f2506\",\n    \"gitBlobSha1\": \"f6ae2c83f4cf7b40fb2d1d05de70086291872da0\"\n"
+        ]
+      ]
+    },
+    "workers-ts/test/admin-recharge-orders-frontend.test.ts": {
+      "current": "479bd53f5b28062d5e0a2186f8195c0144edb56207816393e3e0d4bcdbb3c0d5",
+      "previous": "3310b212396197c6021848f566e13e288c01b7f71d1d505c5869a0b95dbc5899",
+      "edits": [
+        [
+          42,
+          1,
+          "  localStorage.setItem('admin_session', JSON.stringify({ userInfo: { id, account: 'operator', level: 1, roles: '' },\n"
+        ],
+        [
+          131,
+          40,
+          ""
+        ]
+      ],
+      "previousCommit": "25f2958b43a53000c541b99524d4ddfeb4f09ae7"
+    },
+    "workers-ts/test/enterprise-wechat-migration.test.ts": {
+      "current": "9bd0382ec143cde9a609df16ead8aa0572e9f0ae5eb83d97bf3f19d7d675701b",
+      "previous": "4dbbf226f0b5c35d401909a19af3adf66093acfb098c6486ded02b2005058317",
+      "edits": [
+        [
+          146,
+          4,
+          ""
+        ],
+        [
+          155,
+          1,
+          "  it(\"wires a responsive Admin catalog with only the audited action decision control\", () => {\n"
+        ],
+        [
+          162,
+          12,
+          "    expect(api).toContain('get(\"/work/contact_action\"');\n    expect(api).toContain('post(`/work/contact_action/${id}/decision`');\n"
+        ],
+        [
+          175,
+          1,
+          "    expect(page).toContain(\"目录只读 · 动作受控处置\");\n"
+        ],
+        [
+          178,
+          4,
+          "    expect(page).toContain(\"C8 动作结构已进入生产数据库\");\n    expect(page).toContain(\"欢迎码是 20 秒内单次使用凭据\");\n    expect(page).toContain(\"decision.requestKey = crypto.randomUUID()\");\n    expect(page).toContain(\"request_key: decision.requestKey\");\n    expect(page).not.toMatch(/(?:新增|编辑|删除|同步|发送)[^<]{0,20}<\\/el-button>/);\n"
+        ]
+      ],
+      "previousCommit": "943540b8ac8d39703b0274c6508954e6437deffc"
+    },
+    "workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.cjs": {
+      "current": "787cbfc0df548fed5cb3f98fe72bc50fa2596340cd760c054285e7ac6919bd9d",
+      "previous": "a7baeb3c152f4ec03c94586e55a688872282e2f7d6e6762af782bd5a3ba6a9c3",
+      "edits": [
+        [
+          80,
+          3,
+          "  if(file==='view/uniapp-ts/scripts/d3-advisory-gate.baseline.json'||\n"
+        ]
+      ]
+    },
+    "workers-ts/test/helpers/kefuProofReaderSourceBinding.ts": {
+      "current": "3fc8779d98f3bee4b61be170195a5f066e9995234f4fdce582441db0dea63ab0",
+      "previous": "464572f9e76e8c1e7d230693dae1e70c9b13c3a3b1a3477e1dd0df3482a0a23c",
+      "edits": [
+        [
+          0,
+          1,
+          ""
+        ],
+        [
+          61,
+          2,
+          ""
+        ]
+      ]
+    },
+    "workers-ts/test/helpers/migrationMergeSourceBinding.ts": {
+      "current": "4daad6b9e424fa0a9cc00099c5329a620a8d9ddfbaeb94d8402f9dd2fec49e85",
+      "previous": "f2b7a6a338a74cb96e8d7c2e060c73701a093c769ab02571f84fae89d58d541b",
+      "edits": [
+        [
+          0,
+          1,
+          ""
+        ],
+        [
+          55,
+          10,
+          ""
+        ],
+        [
+          117,
+          1,
+          ""
+        ]
+      ]
+    },
+    "workers-ts/test/helpers/providerHistoricalInputs.ts": {
+      "current": "afaf37e97680f7f577279020fb9856b7bb59491cacaaaad7e3a70d508b711adf",
+      "previous": "e99aa287b77421a56ad8539ea238c9df93a53ab3e1324ac0396f923008d0aede",
+      "edits": [
+        [
+          1,
+          1,
+          ""
+        ],
+        [
+          369,
+          5,
+          "  const predecessor = file === 'workers-ts/src/services/kefu/KefuAuthService.ts'\n"
+        ],
+        [
+          396,
+          1,
+          "  // These three physical Admin inputs were verified by their exact D291\n"
+        ],
+        [
+          401,
+          1,
+          ""
+        ]
+      ]
+    },
+    "workers-ts/test/product-community-compiler-budget-source-continuity.test.ts": {
+      "current": "4c315f5e77830164076791e08fec89136a459cc570a4ff4278970c9eeefa6b04",
+      "previous": "9c87ab31cd6fdcfb3773aabac866aafc790df2c95d8ec66a9dcac1c8efbe1db6",
+      "edits": [
+        [
+          0,
+          1,
+          ""
+        ],
+        [
+          42,
+          2,
+          "    const actual=projectAccountSettingsHistoricalInput(row.file,physical(row.file));expect(image(actual)).toEqual(row.current);\n"
+        ]
+      ]
+    },
+    "workers-ts/test/purchased-label-operations-source-continuity.test.ts": {
+      "current": "52bad8bacda3a84ab8ada9b0939ea856db524039a95d961066ab54583714fd31",
+      "previous": "5d81886078d0d0f996d6629c75b5d8597eb39ec0c9f477671cda909301064386",
+      "edits": [
+        [
+          0,
+          1,
+          "import { projectKefuProductMediaPredecessor } from './helpers/kefuProductMediaSourceContinuity';\nimport { projectPublicProductEstimatePredecessor as projectPublicProductEstimate9743Predecessor } from './helpers/publicProductEstimateSourceContinuity';\nimport { projectFirstOrderAuthorityPredecessor } from './helpers/firstOrderAuthoritySourceContinuity';\n"
+        ],
+        [
+          7,
+          0,
+          "// Peel the exact Kefu and first-order layers before this unchanged older view.\nconst projectPublicProductEstimatePredecessor = (file: string, source: string) =>\n  projectPublicProductEstimate9743Predecessor(file, projectFirstOrderAuthorityPredecessor(file, projectKefuProductMediaPredecessor(file, source)));\n"
+        ],
+        [
+          8,
+          1,
+          "const priorSource = (file: string) => projectPublicProductEstimatePredecessor(file, readFileSync(resolve(root, file), 'utf8'));\n"
+        ]
+      ]
+    }
+  }
+}

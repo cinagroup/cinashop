@@ -66,9 +66,15 @@ const liveProviderReaderImage={
   bytes:36385,sha256:'a1896db2b2adc1d357aa96e128b7c53786055519af5f60681685cc34b13e0612',
   gitBlobSha1:'22b099a1d128869b872353602fca4f41415f43dd',
 };
+const {projectReleaseDependencyPredecessor}=require('./releaseDependencyHistoricalInput.cjs');
 function projectLegacyProviderReader(file,source){
   if(file!==couponReader)return source;
   if(typeof source!=='string')throw Error('Coupon window reader complete current source differs');
+  try {
+    source=projectReleaseDependencyPredecessor(file,source);
+  } catch (cause) {
+    throw Error('Coupon window reader complete current source differs', { cause });
+  }
   // Undo only the checkout SKU proof wiring before replaying the older reader.
   const currentBytes=Buffer.from(source,'utf8');
   if(!matches(currentBytes,{"bytes": 40379, "sha256": "e99aa287b77421a56ad8539ea238c9df93a53ab3e1324ac0396f923008d0aede", "gitBlobSha1": "88fe752126a5a9296448fd300e54cfc7e98026b1"}) ||

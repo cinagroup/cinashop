@@ -1,3 +1,4 @@
+import { projectReleaseDependencyPredecessor } from './releaseHistoricalInput';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -58,6 +59,8 @@ function matches(source: string, image: Image): boolean {
 /** Reconstruct the three unmodified test readers used by the dated Kefu and
  * public product proofs, including the complete pre-change Git blob identity. */
 export function projectKefuProofReaderPredecessor(file: string, source: string): string {
+  if (file === 'workers-ts/test/purchased-label-operations-source-continuity.test.ts' || file === 'view/admin-ts/package.json')
+    return projectReleaseDependencyPredecessor(file, source);
   // The dated Kefu order proof pins this complete provider helper source.
   // Restore its exact physical D291 successor before the old Kefu layers.
   if (file === 'workers-ts/test/helpers/providerTransportSourceContinuity.ts')

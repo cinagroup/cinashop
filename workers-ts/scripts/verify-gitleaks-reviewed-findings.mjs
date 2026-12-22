@@ -62,8 +62,60 @@ const INTEGRAL_COUPON_TEST_PATH = 'workers-ts/hosted-test/admin-integral-coupon-
 const INTEGRAL_COUPON_TEST_LINE = 28;
 const INTEGRAL_COUPON_TEST_SHA256 = '8327e6ed465ff23bdf24b677d843486937b08d8340c38c9032da389dc8163418';
 const INTEGRAL_COUPON_TEST_FINGERPRINT = `${INTEGRAL_COUPON_TEST_COMMIT}:${INTEGRAL_COUPON_TEST_PATH}:generic-api-key:${INTEGRAL_COUPON_TEST_LINE}`;
-const REVIEWED_COUNT = QR_REVIEWED_COUNT + 1;
-const REVIEWED_IGNORE_SHA256 = 'f9a72e3b45549a0378bdd4642863c8a9593512542e0a8035daa1d032939d9972';
+const COUPON_COUNT = QR_REVIEWED_COUNT + 1;
+const COUPON_IGNORE_SHA256 = 'f9a72e3b45549a0378bdd4642863c8a9593512542e0a8035daa1d032939d9972';
+// Full immutable Git blobs reviewed in the December release. No rule or path is exempt.
+const DECEMBER_SOURCES = [
+  {
+    commit: '168043153bd6f8a11c2ccda4b988e800ef929e0f',
+    file: 'docs/php-ts-reaudit-20261220.json', lines: [31, 32, 33, 34, 35],
+    digest: '346b635cafbe8941db74b5cc7272f69f4b66ab97a697847e1b9e44bb5c0a57c5',
+  },
+  {
+    commit: '45d05c3625326cf0e036222ba0b047186e9e3c08',
+    file: 'workers-ts/test/admin-recharge-orders-frontend.test.ts', lines: [134],
+    digest: '479bd53f5b28062d5e0a2186f8195c0144edb56207816393e3e0d4bcdbb3c0d5',
+  },
+  {
+    commit: '4e599caadaf5143a9fa8f490230aafa3d0c581ea',
+    file: 'workers-ts/audit/legacy-route-backlog-20261214.json', lines: [5, 6, 11, 12, 13],
+    digest: 'ad2cf4573427184b443582707dced6a57b7558dfb4815ed17cf6fae7b8dd5950',
+  },
+  {
+    commit: '73ee77f38e559157bce8f94ac8cf3578de8c6d32',
+    file: 'workers-ts/test/legacy-api-continuation-ledger.test.ts', lines: [689],
+    digest: '4b6eb5fe57d9f1cfa07b987b1875153e12b22a8fd7914aa13d725203693108ae',
+  },
+  {
+    commit: '7f526b6fc5741c5fc2e27a6332889ea600dd59e5',
+    file: 'workers-ts/test/oss-bucket-list.test.ts', lines: [5],
+    digest: 'c119d987fc40d2c9f68a63726409400bbe1cdcb1a81c6ef3099537ef87ef3cdd',
+  },
+  {
+    commit: '7f526b6fc5741c5fc2e27a6332889ea600dd59e5',
+    file: 'workers-ts/test/qiniu-bucket-list.test.ts', lines: [24],
+    digest: '8b82780e4422568dd759b40f4027da11f36755ec4c7b95296e73c707721c7a6e',
+  },
+  {
+    commit: 'a54bdc01338f170b1ccbdcc6aef1d21b3cce7512',
+    file: 'workers-ts/test/legacy-switch-h5-contract.test.ts', lines: [23],
+    digest: '857e5b17195a5869e57c060b0f298f125401d2b415ca9c5249c7f4f2686e091e',
+  },
+  {
+    commit: 'e82583b0f1f6ad6fb6d5f5ff10d7e9f7e1f79f2b',
+    file: 'workers-ts/audit/legacy-api-continuation-20261211.json', lines: [1072, 1073, 1076],
+    digest: '9e332d1a5b54289c3a4c54bd406416ca522d2a068a07a3452bc0ace8d66a7def',
+  },
+  {
+    commit: 'f0634e4d7efdd2a8dff2fb4458253933989b54fa',
+    file: 'workers-ts/test/admin-storage-inventory-http.test.ts', lines: [16, 17, 18],
+    digest: '3cd765c5157ea89baf9cec3801d4f7b06cc454339297003607fd6d00884e6504',
+  },
+];
+const DECEMBER_FINGERPRINTS = DECEMBER_SOURCES.flatMap(({ commit, file, lines }) =>
+  lines.map(line => `${commit}:${file}:generic-api-key:${line}`));
+const REVIEWED_COUNT = COUPON_COUNT + DECEMBER_FINGERPRINTS.length;
+const REVIEWED_IGNORE_SHA256 = '85460c45232cd4a467ed4f58086289151976adf5c3fcd1af53c3acd76bc62225';
 const FROZEN_PATH = 'workers-ts/audit/wechat-app-author-source-binding-20261028.json';
 const CANARIES = [
   { rule: 'generic-api-key', field: 'api_key' },
@@ -120,6 +172,12 @@ async function main() {
   requireCondition(fingerprints[QR_REVIEWED_COUNT] === INTEGRAL_COUPON_TEST_FINGERPRINT,
     'Only the separately reviewed password fixture fingerprint may follow the QR callback entry');
 
+  const throughCoupon = fingerprints.slice(0, COUPON_COUNT).join('\n') + '\n';
+  requireCondition(createHash('sha256').update(throughCoupon).digest('hex') === COUPON_IGNORE_SHA256,
+    'The previous 291 reviewed fingerprints must remain byte-identical');
+  requireCondition(JSON.stringify(fingerprints.slice(COUPON_COUNT)) === JSON.stringify(DECEMBER_FINGERPRINTS),
+    'Only the reviewed historical digest and fixture addresses may follow the coupon entry');
+
   const temporary = await mkdtemp(join(tmpdir(), 'cinashop-gitleaks-canary-'));
   const ownedTemporary = await realpath(temporary);
   requireCondition(ownedTemporary !== await realpath(REPOSITORY), 'The canary must not target the working repository');
@@ -154,6 +212,12 @@ async function main() {
     requireCondition(passwordFixtureSource.status === 0
       && createHash('sha256').update(passwordFixtureSource.stdout).digest('hex') === INTEGRAL_COUPON_TEST_SHA256,
     'The reviewed password fixture source object differs or is unavailable');
+    for (const { commit, file, digest } of DECEMBER_SOURCES) {
+      const source = execute('git', ['-c', 'core.hooksPath=/dev/null', 'show', `${commit}:${file}`],
+        { cwd: REPOSITORY, env: environment });
+      requireCondition(source.status === 0 && createHash('sha256').update(source.stdout).digest('hex') === digest,
+        'Reviewed December source bytes differ or are unavailable');
+    }
     const version = execute(binary, ['version'], options);
     requireCondition(version.status === 0 && version.stdout.trim() === VERSION, 'The canary requires checksum-pinned Gitleaks 8.29.0');
     const git = (command) => {
@@ -203,6 +267,11 @@ async function main() {
       { file: INTEGRAL_COUPON_TEST_PATH, entries: [{ rule: 'generic-api-key', line: INTEGRAL_COUPON_TEST_LINE,
         text: `const password = '${createGenericKeyCanary()}';` }] },
     ];
+    for (const { file, lines } of DECEMBER_SOURCES) {
+      additions.push({ file, entries: lines.map(line => ({
+        rule: 'generic-api-key', line, text: `const api_key = '${createGenericKeyCanary()}';`,
+      })) });
+    }
     for (const [file, line] of MIGRATION_ADDRESSES) {
       let addition = additions.find(item => item.file === file);
       if (!addition) { addition = { file, entries: [] }; additions.push(addition); }

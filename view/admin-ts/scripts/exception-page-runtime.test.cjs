@@ -44,4 +44,15 @@ scenario('an old pending navigation failure cannot add an alert or release the n
 
 scenario('actual unchanged request rejects original HTTP failures without automatically routing to SPA error pages',async make=>{let original;const r=await make({path:'/403',token:'actor-A',transport:config=>{original=new axios.AxiosError('original HTTP failure','ERR_BAD_RESPONSE',config,null,{config,status:Number(config.url.slice(1)),statusText:'local',headers:{},data:{status:400,msg:'original'}});throw original;}}),request=r.request().default;for(const status of [400,403,404,500]){await assert.rejects(request.get('/'+status),error=>error===original);assert.equal(r.router.currentRoute.value.path,'/403');}assert.equal(r.events.io.length,4);assert.deepEqual(r.events.storageWrites,[]);assert.deepEqual(r.events.appErrors,[]);});
 scenario('HTTP200 business404 keeps AdminResponseError and never selects the SPA not-found route',async make=>{const r=await make({path:'/500',token:'actor-A',transport:config=>({config,status:200,statusText:'local',headers:{},data:{status:404,msg:'original business rejection',data:null}})}),request=r.request();await assert.rejects(request.default.get('/business-rejection'),error=>error instanceof request.AdminResponseError&&error.status===404&&error.message==='original business rejection');assert.equal(r.router.currentRoute.value.path,'/500');assert.equal(r.events.io.length,1);assert.deepEqual(r.events.storageWrites,[]);});
-test('the original request, auth storage and Pinia auth source bytes remain unchanged for this slice',()=>{for(const [file,expected]of [['utils/request.ts','adccd3953f4034a1118f1e2e46b537714ab8b4b536ed20ebe76974ef4033424d'],['utils/auth.ts','e2432f676cb76bcc6bd7e41c22f190ba799be7840b6c1303668332a61cf77b7b'],['stores/auth.ts','78b9225c82de1dc3888abfa27cca2e348be325e1957d58e66e702c5a75e21866']])assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex'),expected,file);});
+test('request and storage retain their original bytes and login changes preserve the exception-page baseline', () => {
+  const { projectAdminLegacyOperationsPredecessor } = require('../../../workers-ts/test/helpers/adminProductShippingTemplateHistoricalInput.cjs');
+  const digest = source => crypto.createHash('sha256').update(source).digest('hex');
+  assert.equal(digest(fs.readFileSync(path.join(root, 'utils/request.ts'))), 'adccd3953f4034a1118f1e2e46b537714ab8b4b536ed20ebe76974ef4033424d');
+  assert.equal(digest(fs.readFileSync(path.join(root, 'utils/auth.ts'))), 'e2432f676cb76bcc6bd7e41c22f190ba799be7840b6c1303668332a61cf77b7b');
+
+  // The login proof verifies the complete live store before reversing its reviewed edits.
+  const live = fs.readFileSync(path.join(root, 'stores/auth.ts'), 'utf8');
+  const previous = source => projectAdminLegacyOperationsPredecessor('view/admin-ts/src/stores/auth.ts', source);
+  assert.equal(digest(previous(live)), '78b9225c82de1dc3888abfa27cca2e348be325e1957d58e66e702c5a75e21866');
+  assert.throws(() => previous(live + '\n'), /differs/);
+});

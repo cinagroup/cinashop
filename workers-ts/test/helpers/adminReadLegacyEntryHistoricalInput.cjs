@@ -78,7 +78,9 @@ function projectAdminReadLegacyEntryHistoricalChain(file,source){
   // These exact dependency/Seckill historical paths enter their dedicated
   // source readports, which already own the D314 inverse. Do not project twice
   // while continuing through the older Admin historical chain.
-  if(file==='view/uniapp-ts/scripts/d3-advisory-gate.baseline.json'||
+  if(file==='view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs'||
+     file==='view/uniapp-ts/package-lock.json'||
+     file==='view/uniapp-ts/scripts/d3-advisory-gate.baseline.json'||
      file==='view/uniapp-ts/scripts/d3-advisory-gate.test.cjs'||
      file==='view/uniapp-ts/scripts/terser-ws-source-continuity.test.cjs')
     return projectAdminReadLegacyEntryHistoricalInput(file,source);

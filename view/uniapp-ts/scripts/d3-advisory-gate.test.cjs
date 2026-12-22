@@ -17,6 +17,7 @@ const preTerserWsBaseline = JSON.parse(preTerserWsBaselineBytes.toString('utf8')
 require('./terser-ws-source-continuity.test.cjs');
 require('./minimatch-patch-source-continuity.test.cjs');
 require('./cross-spawn-compat-source-continuity.test.cjs');
+require('./release-dependencies.test.cjs');
 const preRangeBaselineBytes = readFileSync(resolve(__dirname, "d3-advisory-gate.pre-minimatch-range-20261105.baseline.json"));
 const preRangeBaseline = JSON.parse(preRangeBaselineBytes.toString("utf8"));
 const preSecurityBaselineBytes = readFileSync(resolve(__dirname, "d3-advisory-gate.pre-security-backports-20261028.baseline.json"));
@@ -86,14 +87,14 @@ test('entry header reports every failed field using static diagnostics', () => {
 
 test("reviewed package entries each resolve to a scoped advisory chain", () => {
   assert.equal(Object.keys(baseline.entries).length, 48);
-  assert.equal(Object.keys(baseline.advisories).length, 25);
+  assert.equal(Object.keys(baseline.advisories).length, 26);
   assert.equal(Object.keys(baseline.resolvedAdvisories).length, 25);
   assert.ok(Object.values(baseline.entries).every((entry) => entry.chains.length > 0
     && entry.chains.every((chain) => Object.hasOwn(baseline.chains, chain))));
   const result = evaluateAudit(reviewedFixture(), baseline);
   assert.deepEqual(result.issues, []);
-  assert.equal(result.directAdvisoryObjects, 25);
-  assert.equal(result.distinctAdvisoryUrls, 24);
+  assert.equal(result.directAdvisoryObjects, 26);
+  assert.equal(result.distinctAdvisoryUrls, 25);
   assert.equal(Object.keys(baseline.chains).length, 8);
   assert.equal(new Set(Object.values(baseline.entries).flatMap(entry => entry.chains)).size, 6);
 });
@@ -160,17 +161,17 @@ test('officially patched follow-redirects source cannot return as a new allowanc
   rejected(report, 'resolved advisory reappeared: 1244003');
 });
 
-test("all eight scoped Vite advisories have exact reversible source patches, while redirect advisories are forbidden", () => {
+test("all nine scoped Vite advisories have exact reversible source patches, while redirect advisories are forbidden", () => {
   const builder = require("./build-vite-safety-backport.cjs");
   const sources = baseline.entries.vite.advisorySources;
-  assert.deepEqual(sources, [1116229, 1120784, 1242622, 1242651, 1242658, 1242724, 1242730, 1243432]);
+  assert.deepEqual(sources, [1116229, 1120784, 1242622, 1242651, 1242658, 1242724, 1242730, 1243432, 1253286]);
   const fixes = builder.PATCHES.filter(patch => patch.advisory);
-  assert.equal(fixes.length, 10);
-  assert.equal(new Set(fixes.map(patch => patch.advisory)).size, 8);
+  assert.equal(fixes.length, 14);
+  assert.equal(new Set(fixes.map(patch => patch.advisory)).size, 9);
   for (const id of sources) {
     const advisory = baseline.advisories[id];
     assert.equal(advisory.chain, "vite-toolchain");
-    assert.equal(fixes.filter(patch => advisory.url.endsWith("/" + patch.advisory)).length, [1242724, 1242730].includes(id) ? 2 : 1);
+    assert.equal(fixes.filter(patch => advisory.url.endsWith("/" + patch.advisory)).length, id === 1253286 ? 4 : [1242724, 1242730].includes(id) ? 2 : 1);
   }
   for (const id of [1242604, 1242605]) {
     assert.equal(baseline.resolvedAdvisories[id].package, "follow-redirects");
@@ -178,8 +179,8 @@ test("all eight scoped Vite advisories have exact reversible source patches, whi
   }
 });
 
-test("both newly patched Vite advisory tuples remain exact and cannot disappear or broaden", () => {
-  for (const id of [1242724, 1242730]) {
+test("newly patched Vite advisory tuples remain exact and cannot disappear or broaden", () => {
+  for (const id of [1242724, 1242730, 1253286]) {
     const changed = reviewedFixture();
     changed.vulnerabilities.vite.via.find(via => via.source === id).range = '<=6.4.2';
     rejected(changed, 'direct advisory changed');
@@ -834,7 +835,14 @@ test('adm-zip provider source identity changes only the exact reviewed key and e
   exactExpected.advisories[newSource] = tuple;
   exactExpected.entries['adm-zip'].advisorySources = exactExpected.entries['adm-zip'].advisorySources
     .map(id => id === oldSource ? newSource : id).sort((a, b) => a - b);
-  assert.deepEqual(baseline, exactExpected);
+  // Check the dated provider identity independently of the subsequent lock and Vite patch.
+  const { projectReleaseDependencyPredecessor } = require('../../../workers-ts/test/helpers/releaseDependencyHistoricalInput.cjs');
+  assert.deepEqual(JSON.parse(projectReleaseDependencyPredecessor(file, source)), exactExpected);
+  exactExpected.advisories[1253286] = { package: 'vite', url: 'https://github.com/advisories/GHSA-p4f5-76q4-ffq7',
+    severity: 'critical', range: '>=4.0.0 <6.4.6', chain: 'vite-toolchain' };
+  Object.assign(exactExpected.entries.vite, { severity: 'critical', range: '<=6.4.5' });
+  exactExpected.entries.vite.advisorySources.push(1253286);
+  assert.deepEqual(baseline, { ...exactExpected, lockSemanticSha256: baseline.lockSemanticSha256 });
   assert.notEqual(prior, source);
   assert.throws(() => project(file, prior), /complete current source differs/);
   assert.throws(() => project(file, source + '\n'), /complete current source differs/);

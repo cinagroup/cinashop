@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer";
+import { projectReleaseDependencyPredecessor } from './releaseHistoricalInput';
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -88,6 +89,8 @@ export function beforeShelfScheduleTest(file:string,source:string):string {
 
 /** Reconstruct only the older checkpoint proof view. Runtime tests use the current manifest. */
 export function projectCityAreaManifestCheckpointTestPredecessor(file: string, source: string): string {
+  if (file === 'workers-ts/test/enterprise-wechat-migration.test.ts')
+    source = projectReleaseDependencyPredecessor(file, source);
   source=beforeShelfScheduleTest(file,source);
   const row = proof.sources.find((item) => item.file === file);
   if (!row) return source;

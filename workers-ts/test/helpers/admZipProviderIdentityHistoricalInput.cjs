@@ -32,8 +32,18 @@ function base64(value){
   if(bytes.toString('base64')!==value)throw Error('Adm-zip provider identity exact inverse differs');
   return bytes;
 }
+const {projectReleaseDependencyPredecessor}=require('./releaseDependencyHistoricalInput.cjs');
 function projectAdmZipProviderIdentityPredecessor(file,source){
   const row=proof.sources.find(item=>item.file===file);
+  // Only the dependency and reader inputs which enter this view as physical
+  // bytes. The purchase, checkpoint and read assembly layers own other paths.
+  if (file.startsWith('view/uniapp-ts/') || file.startsWith('view/pc-ts/') ||
+      file.startsWith('view/kefu-ts/') || file.startsWith('view/supplier-ts/') ||
+      file === 'view/admin-ts/package-lock.json' ||
+      file === 'workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.cjs' ||
+      file === 'workers-ts/test/helpers/kefuProofReaderSourceBinding.ts' ||
+      file === 'workers-ts/test/product-community-compiler-budget-source-continuity.test.ts')
+    source = projectReleaseDependencyPredecessor(file, source);
   if(!row)return source;
   if(typeof source!=='string')throw Error('Adm-zip provider identity complete current source differs');
   const bytes=Buffer.from(source,'utf8');

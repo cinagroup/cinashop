@@ -91,6 +91,34 @@ const PATCHES = Object.freeze([
     "after": "        if (!resolved || resolved.meta?.[\"vite:alias\"]?.noResolved) {\n          if (ssr) {\n            return [url, void 0];\n          }"
   },
   {
+    "advisory": "GHSA-p4f5-76q4-ffq7",
+    "commit": "4b4291018a34d1591a6a18ab5c406d5b6a7a4ea1",
+    "fragment": "serialize browser module ID in resolver",
+    "before": "          id = id.slice(browserExternalId.length + 1);\n          return `export default new Proxy({}, {\n  get(_, key) {\n    throw new Error(\\`Module \"${id}\" has been externalized for browser compatibility. Cannot access \"${id}.\\${key}\" in client code.  See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\\`)",
+    "after": "          const modulePath = JSON.stringify(id.slice(browserExternalId.length + 1));\n          return `export default new Proxy({}, {\n  get(_, key) {\n    const path = ${modulePath}\n    throw new Error(\\`Module \"\\${path}\" has been externalized for browser compatibility. Cannot access \"\\${path}.\\${key}\" in client code.  See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\\`)"
+  },
+  {
+    "advisory": "GHSA-p4f5-76q4-ffq7",
+    "commit": "4b4291018a34d1591a6a18ab5c406d5b6a7a4ea1",
+    "fragment": "serialize optional peer names in resolver",
+    "before": "          return `throw new Error(\\`Could not resolve \"${peerDep}\" imported by \"${parentDep}\". Is it installed?\\`)`;",
+    "after": "          return `const peerDep = ${JSON.stringify(peerDep)};const parentDep = ${JSON.stringify(parentDep)};throw new Error(\\`Could not resolve \"\\${peerDep}\" imported by \"\\${parentDep}\". Is it installed?\\`)`;"
+  },
+  {
+    "advisory": "GHSA-p4f5-76q4-ffq7",
+    "commit": "4b4291018a34d1591a6a18ab5c406d5b6a7a4ea1",
+    "fragment": "serialize browser module ID in optimizer",
+    "before": "      console.warn(\\`Module \"${path2}\" has been externalized for browser compatibility. Cannot access \"${path2}.\\${key}\" in client code. See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\\`)",
+    "after": "      const path = ${JSON.stringify(path2)}\n      console.warn(\\`Module \"\\${path}\" has been externalized for browser compatibility. Cannot access \"\\${path}.\\${key}\" in client code. See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\\`)"
+  },
+  {
+    "advisory": "GHSA-p4f5-76q4-ffq7",
+    "commit": "4b4291018a34d1591a6a18ab5c406d5b6a7a4ea1",
+    "fragment": "serialize optional peer names in optimizer",
+    "before": "              contents: `throw new Error(\\`Could not resolve \"${peerDep}\" imported by \"${parentDep}\". Is it installed?\\`)`",
+    "after": "              contents: `const peerDep = ${JSON.stringify(peerDep)};const parentDep = ${JSON.stringify(parentDep)};throw new Error(\\`Could not resolve \"\\${peerDep}\" imported by \"\\${parentDep}\". Is it installed?\\`)`"
+  },
+  {
     compatibility: 'Vite PR #22346 target detection',
     commit: '5ab51c0f76f0896175e02ad797c1f5fe116d02f4',
     before: 'function resolveEsbuildTranspileOptions(config, format) {',

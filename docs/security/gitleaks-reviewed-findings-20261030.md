@@ -80,3 +80,16 @@ Gitleaks 8.29.0 reported one `generic-api-key` finding at line 28 in commit `5a7
 The verifier pins the original source blob to SHA-256 `8327e6ed465ff23bdf24b677d843486937b08d8340c38c9032da389dc8163418`. The prior 290 fingerprints remain byte-identical. Appending the single approved entry gives the 291-entry `.gitleaksignore` SHA-256 `f9a72e3b45549a0378bdd4642863c8a9593512542e0a8035daa1d032939d9972`.
 
 The bounded scan of the historical commit found one match with the 290-entry registry and zero with the 291-entry registry. The pinned scanner detected all 18 generated canaries in a fresh temporary commit, including the new random password canary at the same file and line. The full-history CI scan remains required.
+
+## December 21 migration review
+
+The [December 20 release scan](https://github.com/cinagroup/cinashop/actions/runs/50758000725) and the local redacted full-history scan with Gitleaks 8.29.0 identified the same 21 additional locations. Each entry is restricted to the commit, file, rule and original line recorded in `.gitleaksignore`. The verifier checks all nine source blobs from Git.
+
+| Commits | Matches | Review |
+| --- | ---: | --- |
+| `16804315`, `4e599caa`, `e82583b0` | 13 | Recomputed the SHA-256 values of the migration inputs, route sources and controller methods against their dated inputs. |
+| `73ee77f3`, `a54bdc01` | 2 | Confirmed the ledger and H5 test digests against the clean local PHP baseline at `8ed2a5b1`. |
+| `45d05c36` | 1 | Traced the fixed request identifier to the simulated browser prompt in the recharge order test. |
+| `7f526b6f`, `f0634e4d` | 5 | Verified that the object storage test inputs and expected signature are deterministic fixtures used by mocked adapters. |
+
+The first 291 entries retain their previous digest. The complete 312-entry registry has SHA-256 `85460c45232cd4a467ed4f58086289151976adf5c3fcd1af53c3acd76bc62225`. All 39 generated canaries were detected in an independent new commit, including all 21 added locations. The normal full-history scan remains enabled.

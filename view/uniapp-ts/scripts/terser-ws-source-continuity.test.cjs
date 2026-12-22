@@ -42,7 +42,9 @@ test('the current audit fingerprint admits only the approved lock change and ret
   const { projectAdmZipProviderIdentityPredecessor } = require('../../../workers-ts/test/helpers/admZipProviderIdentityHistoricalInput.cjs');
   const current = JSON.parse(projectAdmZipProviderIdentityPredecessor(file, physical)),
     before = JSON.parse(projectTerserWsPredecessor(file, physical));
-  const lock = JSON.parse(readFileSync(resolve(root, 'view/uniapp-ts/package-lock.json'), 'utf8'));
+  const { projectReleaseDependencyPredecessor } = require('../../../workers-ts/test/helpers/releaseDependencyHistoricalInput.cjs');
+  const lockFile = 'view/uniapp-ts/package-lock.json';
+  const lock = JSON.parse(projectReleaseDependencyPredecessor(lockFile, readFileSync(resolve(root, lockFile), 'utf8')));
   assert.equal(current.lockSemanticSha256, hash(JSON.stringify(lock)));
   assert.notEqual(current.lockSemanticSha256, before.lockSemanticSha256);
   assert.deepEqual(current, { ...before, lockSemanticSha256: current.lockSemanticSha256 });

@@ -1,3 +1,4 @@
+import { projectReleaseAppPredecessor } from './helpers/releaseHistoricalInput';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -39,7 +40,8 @@ describe('exact product community and compiler budget successor (historical inpu
     expect(projectProductCommunityCompilerBudgetHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
   });
   it.each(proof.sources)('restores $file exactly and rejects predecessor and corrupted complete images',row=>{
-    const actual=projectAccountSettingsHistoricalInput(row.file,physical(row.file));expect(image(actual)).toEqual(row.current);
+    const historical=projectReleaseAppPredecessor(row.file,Buffer.from(physical(row.file))).toString('utf8');
+    const actual=projectAccountSettingsHistoricalInput(row.file,historical);expect(image(actual)).toEqual(row.current);
     const before=projectD289ProductCommunityCompilerBudgetHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
     expect(actual).not.toBe(before);
     for(const invalid of [before,actual+'\n',actual.slice(1),actual.replace(/^[\s\S]/u,actual[0]==='a'?'b':'a')])

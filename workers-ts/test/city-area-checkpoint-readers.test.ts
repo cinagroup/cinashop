@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { projectReleaseDependencyPredecessor } from './helpers/releaseHistoricalInput';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -36,8 +37,12 @@ describe('city manifest versions in historical checkpoint readers', () => {
     expect(isCityAreaManifestCheckpointTest(file + '.other')).toBe(false);
     const input = projectCityAreaManifestCheckpointTestPredecessor(file, physical);
     expect(input).not.toBe(physical);
-    const current=beforeShelfScheduleTest(file,physical);
-    if(index===5256){
+    const current = index === 4633 ? projectReleaseDependencyPredecessor(file, physical) : beforeShelfScheduleTest(file, physical);
+    if (index === 4633) {
+      expect(file).toBe('workers-ts/test/enterprise-wechat-migration.test.ts');
+      expect(sha(current)).toBe('4dbbf226f0b5c35d401909a19af3adf66093acfb098c6486ded02b2005058317');
+      expect(() => projectCityAreaManifestCheckpointTestPredecessor(file,current)).toThrow('complete current source differs');
+    } else if(index===5256){
       expect(sha(current)).toBe('00925c08f54d207b0dff27d5f767a9afd189d0cc50cf75034f0c8bc95695f749');
       expect(current).not.toBe(physical);
       expect(()=>beforeShelfScheduleTest(file,current)).toThrow('complete current source differs');

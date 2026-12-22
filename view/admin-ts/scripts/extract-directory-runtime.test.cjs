@@ -123,10 +123,13 @@ test('existing finance route defaults to directory; authorized review survives w
   const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
   const {sourceRoot,fallbackRoot,vue}=require('./helpers/extract-directory-runtime.cjs');
   const read=relative=>fs.readFileSync(fs.existsSync(path.join(sourceRoot,relative))?path.join(sourceRoot,relative):path.join(fallbackRoot,relative),'utf8');
-  // Preserve the actual route import and every byte of the legacy review/API
-  // workspace. This suite does not claim new async-write fences for that code.
+  // The review page gained applicant corrections and version-bound decisions
+  // in e26f3045 and 2639824e. Mount and authenticate that exact successor.
   assert.match(read('router/index.ts'),/path: "finance\/extract",\s*name: "finance-extract",\s*component: \(\) => import\("@\/pages\/finance\/ExtractList\.vue"\)/);
-  assert.equal(crypto.createHash('sha256').update(read('pages/finance/ExtractReview.vue')).digest('hex'),'b48ae8ae063f714933084fc5824580313031ccc500ac08ba31b6497b4a177407');
+  const review=read('pages/finance/ExtractReview.vue');
+  assert.equal(crypto.createHash('sha256').update(review).digest('hex'),'eb8ac600a74cdb0e7d5b6042d3a80b913017a80c1851a0be50f830d6a1c905a2');
+  assert.match(review,/<WithdrawalCorrection v-if="!previewMode && !submitting && !loading && row.extractType !== 'balance'"/);
+  assert.match(review,/const decision = \{ status, reviewVersion: row.reviewVersion \}/);
   const delayed=deferred();let pendingMedia;
   const h=harness({fetch:call=>{if(call.url.includes('/media?')){pendingMedia=call;return delayed.promise;}return listed(call);}}),m=h.mountPage('ExtractList.vue');t.after(()=>m.unmount());await tick();
   const tab=label=>elements(m.tree,n=>n.props?.role==='tab'&&text(n)===label)[0];
