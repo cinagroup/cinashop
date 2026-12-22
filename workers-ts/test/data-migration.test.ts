@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { registeredTableNames, assertRegisteredModelCohort, reviewedExplicitDeclarationTables, assertExternalMigrationCohort } from './helpers/registeredCatalogCohort';
-import { reviewedPostMergeDeclarationSources, reviewedPostMergeDeclarationTableNames } from './helpers/postMergeDeclarationCohort';
+import { reviewedLaterDeclarations, reviewedPostMergeDeclarationSources, reviewedPostMergeDeclarationTableNames } from './helpers/postMergeDeclarationCohort';
 import { extractStaticMigrationSql } from '../scripts/data-migration/schema-source-extraction';
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -249,7 +249,9 @@ describe("MySQL to PostgreSQL schema audit", () => {
     const postMergeSourceNames = reviewedPostMergeDeclarationSources(workerRoot);
     expect(embeddedMigrationSources.filter(({ name }) => postMergeSourceNames.includes(name)).map(({ name }) => name))
       .toEqual(postMergeSourceNames);
-    const historicalMigrationSources = embeddedMigrationSources.filter(({ name }) => !postMergeSourceNames.includes(name));
+    const later = reviewedLaterDeclarations(embeddedMigrationSources);
+    const historicalMigrationSources = embeddedMigrationSources.filter(({ name }) =>
+      !postMergeSourceNames.includes(name) && !later.sourceNames.includes(name));
     const extractDeclarations = [readFileSync('src/services/MigrationService.ts', 'utf8'),
       ...historicalMigrationSources.map(({ sql }) => sql)].join('\n');
     const extractDefinitionDrift = comparePostgresDefinitions(externalTargetSql, extractDeclarations);
@@ -450,10 +452,13 @@ describe("MySQL to PostgreSQL schema audit", () => {
     expect(extractOnly).toEqual(['supplier_extract_application_operation_v1']);
     const postMergeTables = reviewedPostMergeDeclarationTableNames(workerRoot);
     expect(postMergeTables).toHaveLength(41);
-    const allCurrentOnly = [...reviewedExplicitDeclarationTables('current-supplier-extract'), ...postMergeTables].sort();
-    expect(allCurrentOnly).toHaveLength(77);
-    expect(new Set(allCurrentOnly).size).toBe(77);
-    expect(definitionDrift).toEqual({ externalTableCount: 287, workerTableCount: 361,
+    const previousOnly = [...reviewedExplicitDeclarationTables('current-supplier-extract'), ...postMergeTables].sort();
+    expect(previousOnly).toHaveLength(77);
+    expect(new Set(previousOnly).size).toBe(77);
+    const allCurrentOnly = [...previousOnly, ...later.tableNames].sort();
+    expect(allCurrentOnly).toHaveLength(110);
+    expect(new Set(allCurrentOnly).size).toBe(110);
+    expect(definitionDrift).toEqual({ externalTableCount: 287, workerTableCount: 394,
       externalOnlyTables: historicalDefinitionDrift.externalOnlyTables,
       workerOnlyTables: allCurrentOnly, columnDrift: [] });
     // Literal decoding is a separate declaration view; it does not install or
@@ -463,7 +468,7 @@ describe("MySQL to PostgreSQL schema audit", () => {
       ...embeddedMigrationSources.map(({ name, sql: source }) => ({ name: 'src/migrations/' + name, source })),
     ].flatMap(({ name, source }) => extractStaticMigrationSql(source, name).staticSqlLiterals.map(value => value.sql));
     expect(comparePostgresDefinitions(externalTargetSql, [embeddedTargetSql, ...currentStaticLiterals].join('\n')))
-      .toEqual({ externalTableCount: 287, workerTableCount: 364, externalOnlyTables: [],
+      .toEqual({ externalTableCount: 287, workerTableCount: 397, externalOnlyTables: [],
         workerOnlyTables: allCurrentOnly, columnDrift: [] });
     for (const path of ['embedded', 'external', 'orm'] as const)
       expect(registeredTableNames(path).filter(table => postMergeTables.includes(table))).toEqual([]);

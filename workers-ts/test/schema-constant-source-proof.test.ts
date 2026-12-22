@@ -108,7 +108,7 @@ describe("supplemental immutable schema declaration source proof", () => {
     expect(proveExplicitMaintenancePair({...proof,value:proof.value+"changed"},path,full+"changed")).toBeNull();
   });
 
-  it("binds D307, D325 and the live 652-file cohort with 11 independent maintenance pairs and the existing failed gate", () => {
+  it("binds D307, D325, the 652-file predecessor and all 677 live files with 11 independent maintenance pairs and the existing failed gate", () => {
     const workerRoot=resolve(import.meta.dirname,"..");
     const head=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(execFileSync("git",["-C",workerRoot,"rev-parse","HEAD"])).trim();
     const fixture=readSchemaConstantSourceProofFixture(workerRoot);
@@ -141,13 +141,29 @@ describe("supplemental immutable schema declaration source proof", () => {
     expect(d325.supplemental).toEqual(report.supplemental);
     expect(d325.proofMetadata).toEqual(report.proofMetadata);
     expect(d325.maintenancePairs).toEqual(report.maintenancePairs);
-    expect(current.cohort).toEqual({...report.cohort,immutableEntriesSha256:"67077c0ac032c168cfe57957a6961e31a9c19f41c0942fb84870ba867dd0de9d"});
-    expect(current.existing).toEqual({...report.existing,unresolved:649,staticLiterals:46});
+    const outbox = transition.historicalOutbox;
+    if (!outbox) throw new Error("Missing complete outbox predecessor proof");
+    expect(outbox.candidateHead).toBe("fa8ba61741faeafb87ae79fef86dca9faa5a036d");
+    expect(outbox.cohort).toEqual({...report.cohort,immutableEntriesSha256:"67077c0ac032c168cfe57957a6961e31a9c19f41c0942fb84870ba867dd0de9d"});
+    expect(outbox.existing).toEqual({...report.existing,unresolved:649,staticLiterals:46});
+    expect(outbox.protectedGateInputsSha256).toEqual(d325.protectedGateInputsSha256);
+    expect(outbox.supplemental).toEqual(report.supplemental);
+    expect(outbox.proofMetadata).toEqual(report.proofMetadata);
+    expect(current.cohort).toEqual({files:677,topLevelTypeScript:463,numberedRootSql:183,explicitMaintenanceSql:31,
+      immutableEntriesSha256:"4a9b26f7cd3862a6436b4deb13a185bcb91049d79a82099ea3d142da2decfb78"});
+    expect(current.existing).toEqual({...report.existing,unresolved:667,staticLiterals:49,workerDeclaredTables:397,workerOnly:110,
+      workerOnlyNamesSha256:"08721a59f3cd353ed148c93170d2776778ba8e147c8f87a3233fbadf83194250"});
     const d325Fixture={...fixture,cohort:d325.cohort,existing:d325.existing,protectedGateInputsSha256:d325.protectedGateInputsSha256};
     verifySchemaConstantSourceProof(d325,d325Fixture);
     expect(()=>verifySchemaConstantSourceProof(current,d325Fixture)).toThrow("Supplemental proof fixture mismatch: cohort");
-    expect(current.supplemental).toEqual(report.supplemental);
-    expect(current.proofMetadata).toEqual(report.proofMetadata);
+    expect(current.supplemental).toEqual({...report.supplemental,provenConstants:75,
+      proofMetadataSha256:"8e16477af0e3315d2c65134d203f04ca8a67366d812be2c7c44694e83b89041b"});
+    const original = new Set(report.proofMetadata.map(row => row.sourceName));
+    expect(current.proofMetadata.filter(row => original.has(row.sourceName))).toEqual(report.proofMetadata);
+    expect(current.proofMetadata.filter(row => !original.has(row.sourceName)).map(row => row.symbol)).toEqual([
+      "ADMIN_CITY_CANCELLATION_SQL", "ADMIN_QUEUE_CLEAR_SQL", "ADMIN_TIMER_DELETE_SQL", "ADMIN_RECHARGE_DELETION_SQL",
+      "ADMIN_SHELF_SCHEDULE_SQL", "ADMIN_SHELF_TIMER_SQL", "ADMIN_SYSTEM_LOG_ARCHIVE_SQL", "ADMIN_TABLE_MAINTENANCE_SQL",
+    ]);
     expect(current.maintenancePairs).toEqual(report.maintenancePairs);
     const manifestPath = "scripts/data-migration/manifest.ts";
     const manifest = readFileSync(resolve(workerRoot, manifestPath), "utf8");

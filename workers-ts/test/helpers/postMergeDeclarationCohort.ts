@@ -203,8 +203,23 @@ export function verifyPostMergeDeclarationCohort(
     runAllRegistrationProven: false as const, completeSqlEvaluation: false as const, unresolvedListExhaustive: false as const };
 }
 
+// 353ec0ed renamed the imported ACL check at its import and two call sites.
+// All declaration and owner bytes are still checked against the original proof.
+export function projectRoutineRefundDeclaration(source: string): string {
+  assert.equal(digest(source), 'fec4d79416017e521a32daf223e800a4845c3659fa150b1d97e3583c5c9cf92b',
+    'Routine refund ACL successor differs');
+  const name = 'inspectRoutineRefundSourceAclWithRecharge';
+  assert.equal(source.split(name).length, 4);
+  const previous = source.replaceAll(name, 'inspectRoutineRefundSourceAclMatrix');
+  assert.equal(digest(previous), '7c0eaebf596d22b7b3516bd807ff8bd9c06fa9c8321dea1609cf3c0a0f66ec36');
+  return previous;
+}
+
 export function assertPostMergeDeclarationCohort(root: string = workerRoot) {
-  return verifyPostMergeDeclarationCohort(file => readFileSync(resolve(root, file), 'utf8'));
+  return verifyPostMergeDeclarationCohort(file => {
+    const current = readFileSync(resolve(root, file), 'utf8');
+    return file === 'src/migrations/routineRefund.ts' ? projectRoutineRefundDeclaration(current) : current;
+  });
 }
 
 // Only these exact, verified basenames may leave a historical declaration view.
@@ -215,4 +230,45 @@ export function reviewedPostMergeDeclarationSources(root: string = workerRoot): 
 
 export function reviewedPostMergeDeclarationTableNames(root: string = workerRoot): string[] {
   return assertPostMergeDeclarationCohort(root).tableNames;
+}
+
+// Later declaration modules have no implied installation or role grants.
+// Verify all of their actual SQL table names and all source bytes before using
+// their independent inventory alongside the older 41-table proof.
+const laterDeclarations: Record<string, {sha256: string; tables: string[]}> = {
+  "adminOrderEditOperation.ts": { sha256: "e7d0b3300f5daaacfef9960432844eb0a4d5fb18fb411413f1d01a67065ecb55", tables: ["admin_order_edit_operation_v1"] },
+  "adminOrderGainPartition.ts": { sha256: "9875b29a13697b6c86fa6d36e7ceed30ff83066ae281c97f59bcd7bb73ad0372", tables: ["admin_order_gain_partition_v1"] },
+  "adminOrderPriceOperation.ts": { sha256: "d17283593d15b7b684e1fcd57d50ff2c176a9880e63672e5859d967e38e2fe2e", tables: ["admin_order_price_operation_v1"] },
+  "adminWorkChannelCreate.ts": { sha256: "ad541797ad5c57d53d3e8878ce46ace75633ed4c5267faa0ccee891ea029404b", tables: ["work_channel_create_ack", "work_channel_create_intent"] },
+  "adminWorkChatCreate.ts": { sha256: "b573d04fc5a5b407086fb402cb27564791ace564e5c75e0b120cdb2c39277fb8", tables: ["work_chat_create_ack", "work_chat_create_intent"] },
+  "purchasedProductLabelContract.ts": { sha256: "af40efd31079f13a17ebdde11bb05fca01480daa0a9aaf7094be179754db2591", tables: ["purchased_product_label_intent", "purchased_product_label_result", "purchased_product_label_state"] },
+  "rechargeRoutineRefundAccount.ts": { sha256: "ee12909a54c7ae00c3abf9471bfc734a3ebf8bb37115d32e1bc331ff61402e38", tables: ["recharge_routine_refund_account_policy"] },
+  "workCallbackAssetGrant.ts": { sha256: "a766e4c28057a2bdecbd14346b2731cdf78be767aa6749a2676313039b900ab8", tables: ["wcb_channel_asset_grant_candidate_v1"] },
+  "workCallbackContentGrant.ts": { sha256: "29af8407101245a2eb13621badea7361610f40abe88440be118ee8c3cebcb479", tables: ["wcb_channel_content_bundle_v218", "wcb_channel_content_grant_v218"] },
+  "workCallbackMediaLedger.ts": { sha256: "d035970e06abadcff49205920bce523651cdb41f948bbd71b2b09e51d7a44bd9", tables: ["wcb_welcome_media_mark_v217", "wcb_welcome_media_outcome_v217", "wcb_welcome_media_request_v217"] },
+  "workCallbackMediaLifecycle.ts": { sha256: "b7ad8532088efc2500dbee2b69d642a4ed5267c5e021610e2b37779fb88861d9", tables: ["wcb_welcome_media_mark_candidate_v1", "wcb_welcome_media_outcome_candidate_v1", "wcb_welcome_media_request_candidate_v1"] },
+  "workChannelPurposeContext.ts": { sha256: "b39104a4c7cca67dacfbb29c6248e4e96c2070c2a0bdc1651f64441700086ef8", tables: ["wcb_channel_purpose_scope_candidate_v1"] },
+  "workContactActionDecision.ts": { sha256: "b3efcb09e5702056b84cc01144811ab4ab663db2cf651179aa91efc17207255b", tables: ["wcb_action_decision_marker_v231", "wcb_action_decision_receipt_v231"] },
+  "workContactActionReservation.ts": { sha256: "5b5e40c91a2e716727d7d54bc57ce30dc0a87f07e2cd64cc6d39cc0f0897582e", tables: ["wcb_action_reservation_v231"] },
+  "workContactActionVersion.ts": { sha256: "05c0b6c674af31015c3b0b370b1118fedc2e56af1145e90518bf47c813e9c058", tables: ["wcb_action_version_v230"] },
+  "workWelcomeContentUse.ts": { sha256: "3953a1682e8a325fe24345d04df2208bc020f44b3068965171e8e91127dd255c", tables: ["wcb_welcome_content_bundle_v219", "wcb_welcome_content_grant_v219", "wcb_welcome_content_source_v219"] },
+  "workWelcomeCrud.ts": { sha256: "b41943575c056213f6802b6ed9fefeb4fa5044053ecb9231868c6763879286bb", tables: ["wcb_welcome_receipt_v220", "wcb_welcome_tombstone_v220", "wcb_welcome_tx_cap_v220"] },
+  "workWelcomeOutcome.ts": { sha256: "d1b59e1c20e334f268ec0c9d85860086b2ebe0ad6035ede326c256c76c9672ad", tables: ["wcb_welcome_wire_v225"] },
+  "workWelcomeReservation.ts": { sha256: "829558ae4fd787a3d5bb226a914d55eb0c3ba0fe76a9aa09e002e7f774cfb5a6", tables: ["wcb_welcome_reservation_v227"] },
+};
+
+export function reviewedLaterDeclarations(sources: Array<{name: string; sql: string}>) {
+  const modules = sources.filter(({name}) => Object.hasOwn(laterDeclarations, name));
+  const sourceNames = modules.map(({name}) => name);
+  assert.deepEqual(sourceNames, Object.keys(laterDeclarations).sort());
+  const tableNames = modules.flatMap(({name,sql}) => {
+    const expected = laterDeclarations[name]!;
+    assert.equal(digest(sql), expected.sha256, 'Later declaration source differs: ' + name);
+    const tables = [...parseCreateTables(sql, 'postgres').keys()].sort();
+    assert.deepEqual(tables, expected.tables, 'Later table declarations differ: ' + name);
+    return tables;
+  }).sort();
+  assert.equal(sourceNames.length, 19);
+  assert.equal(new Set(tableNames).size, 33);
+  return {sourceNames, tableNames};
 }

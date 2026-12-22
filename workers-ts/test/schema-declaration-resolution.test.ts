@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { resolveSchemaDeclarations } from "../scripts/data-migration/schema-declaration-resolution";
 import { extractStaticMigrationSql } from "../scripts/data-migration/schema-source-extraction";
 import { proveStaticSqlConstants, sourceProofSha256 as sha } from "../scripts/data-migration/schema-constant-source-proof";
+import { beforeReleaseDeclarations } from "../scripts/schema-release-declarations";
 import { collectSchemaDeclarationResolution, main } from "../scripts/schema-constant-source-proof-report";
 
 const source = (sourceText: string, sourceName = "src/migrations/synthetic.ts") => ({ sourceName, sourceText });
@@ -124,8 +125,26 @@ describe("static table declarations with complete constant function bodies", () 
     const paths = ["src/services/MigrationService.ts",
       ...readdirSync(resolve(root, "src/migrations")).filter(name => name.endsWith(".ts")).sort()
         .map(name => "src/migrations/" + name)];
-    expect(paths).toHaveLength(440);
-    const files = paths.map(path => source(readFileSync(resolve(root, path), "utf8"), path));
+    expect(paths).toHaveLength(463);
+    const maintenance = readdirSync(resolve(root, "src/migrations/maintenance")).filter(name => name.endsWith(".sql"))
+      .map(name => "src/migrations/maintenance/" + name);
+    const live = new Map([...paths, ...maintenance].map(path =>
+      ["workers-ts/" + path, readFileSync(resolve(root, path), "utf8")] as const));
+    // The earlier scan and the complete current scan below are independent.
+    const previous = beforeReleaseDeclarations(live);
+    if (!previous) throw Error("Missing release transition");
+    for (const file of ["adminWorkChannelCreate.ts", "maintenance/0211_ordinary_level_tasks.sql",
+      "auditRuntimeBusinessPrivileges.ts"]) {
+      const key = "workers-ts/src/migrations/" + file;
+      const changed = new Map(live);
+      changed.set(key, live.get(key) + "\n");
+      expect(() => beforeReleaseDeclarations(changed)).toThrow();
+      changed.delete(key);
+      expect(() => beforeReleaseDeclarations(changed)).toThrow();
+    }
+    const files = paths.filter(path => previous.has("workers-ts/" + path))
+      .map(path => source(previous.get("workers-ts/" + path)!, path));
+    expect(files).toHaveLength(440);
     const { originalUnresolved, unresolved, provenDeclarations, provenTableNames, staticSqlLiterals } =
       resolveSchemaDeclarations(files);
     expect(originalUnresolved).toHaveLength(649);
@@ -159,11 +178,15 @@ it("binds the metadata-only report to the full selected commit without changing 
   const report = collectSchemaDeclarationResolution(root, head);
   expect(report).toMatchObject({
     candidateHead: head, candidateTree: git("HEAD^{tree}"),
-    originalComparison: { unresolved: 649, staticLiterals: 46, workerOnly: 106 },
+    originalComparison: { unresolved: 667, staticLiterals: 49, workerOnly: 110 },
     strictGateChanged: false, installationEquivalenceProven: false, completeStaticExtractionProven: false,
   });
+  expect(report.cohort).toMatchObject({files:677,topLevelTypeScript:463,numberedRootSql:183,explicitMaintenanceSql:31});
+  expect(report.originalUnresolvedSha256).toBe("65a7ccef1aaa714caff2837b91a4bdd4905be3b0b33e7f5979b56a9c210cd7ca");
+  expect(report.provenDeclarations).toHaveLength(47);
+  expect(report.unresolved).toHaveLength(620);
   expect(hash(report.provenDeclarations)).toBe("2d2b504cfda7dbd6ea510624efbafb95059a02f7d051090c5f08ba1e21ef9ed4");
-  expect(hash(report.unresolved)).toBe("c9c7ea556a740ee29c3ed1392ebc3eb567bca97b736ed3775555012c8a2fa9e9");
+  expect(hash(report.unresolved)).toBe("e2753d799938669b821eb3ee44cffa77f68f15f8892737aea601b3940f51b2a0");
   expect(report.provenTableNames).toHaveLength(60);
   expect(JSON.stringify(report)).not.toMatch(/CREATE TABLE|CREATE FUNCTION|PRIMARY KEY|"sql":/);
   expect(() => main(["--declarations-head", head.slice(0, 8)])).toThrow();

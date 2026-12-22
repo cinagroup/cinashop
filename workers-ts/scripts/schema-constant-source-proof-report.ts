@@ -3,6 +3,7 @@
  * equivalence, migration execution, a replacement for schema-audit, or a
  * reason to waive its existing failures.
  */
+import { beforeReleaseDeclarations } from "./schema-release-declarations.js";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -254,6 +255,7 @@ export interface SourceProofTransitionReport {
   current: SourceProofReport;
   historicalD307: SourceProofReport;
   historicalD325?: SourceProofReport;
+  historicalOutbox?: SourceProofReport;
   manifestSuccessor?: typeof CITY_TIMESTAMP_MANIFEST_SUCCESSOR;
   historicalSourceView: "three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout" |
     "seven-pinned-inverses-from-current-exact-tracked-cohort-not-checkout" |
@@ -343,12 +345,21 @@ function deriveTransitionProof(workerRoot: string, currentInputs: TrackedSourceP
     }
   }
   const manifestSuccessor = verifyManifestSuccessor(currentInputs, oldFixture);
-  const outboxReview = reconstructOutboxReviewPredecessor(currentInputs.root, currentInputs.inputs);
-  const ddlSuccessor = reconstructCookedDdlPredecessor(currentInputs.root, outboxReview?.before ?? currentInputs.inputs);
+  // The older reports have 23 fewer TS inputs and two fewer maintenance files.
+  // Restrict only their inventories after validating every individual successor.
+  const earlier = beforeReleaseDeclarations(currentInputs.inputs);
+  const historicalScope = earlier ? { ...currentInputs, inputs: earlier,
+    typescript: currentInputs.typescript.filter(path => earlier.has(path)),
+    maintenance: currentInputs.maintenance.filter(path => earlier.has(path)),
+    ordered: currentInputs.ordered.filter(path => earlier.has(path)),
+  } : currentInputs;
+  const outboxReview = reconstructOutboxReviewPredecessor(currentInputs.root, historicalScope.inputs);
+  if (earlier) assert(outboxReview, "Release inputs require the complete outbox predecessor");
+  const ddlSuccessor = reconstructCookedDdlPredecessor(currentInputs.root, outboxReview?.before ?? historicalScope.inputs);
   if (outboxReview) {
     assert(ddlSuccessor && manifestSuccessor, "Outbox and review DDL requires the complete D325 source cohort");
   }
-  const historicalInputs = ddlSuccessor?.before ?? new Map(currentInputs.inputs);
+  const historicalInputs = ddlSuccessor?.before ?? new Map(historicalScope.inputs);
   for (const row of transition.rows) {
     assert(currentInputs.typescript.includes(row.file) && currentInputs.numbers.includes(row.numberedFile),
       "Transition pair is outside the tracked declaration cohort");
@@ -359,7 +370,7 @@ function deriveTransitionProof(workerRoot: string, currentInputs: TrackedSourceP
       "Transition projection or numbered worktree differs from selected candidate");
     historicalInputs.set(row.file, projectCookedProjectionToRaw(workerRoot, row.file, actualSource, numberedSource));
   }
-  const historicalD307 = deriveSourceProof({ ...currentInputs, inputs: historicalInputs,
+  const historicalD307 = deriveSourceProof({ ...historicalScope, inputs: historicalInputs,
     protectedGateInputsSha256: manifestSuccessor ? { ...originalPins,
       [MANIFEST_INPUT]: manifestSuccessor.predecessor.sha256 } : originalPins,
     candidateHead: transition.historicalCandidate, candidateTree: transition.historicalTree });
@@ -377,12 +388,27 @@ function deriveTransitionProof(workerRoot: string, currentInputs: TrackedSourceP
   const liveFixture = previous ? successorFixture : { ...successorFixture,
     protectedGateInputsSha256: { ...successorFixture.protectedGateInputsSha256, ...MYSQL2_RELEASE_INPUTS } };
   let historicalD325: SourceProofReport | undefined;
+  let historicalOutbox: SourceProofReport | undefined;
   if (outboxReview) {
-    historicalD325 = deriveSourceProof({ ...currentInputs, inputs: outboxReview.before, protectedGateInputsSha256: originalPins,
+    historicalD325 = deriveSourceProof({ ...historicalScope, inputs: outboxReview.before, protectedGateInputsSha256: originalPins,
       candidateHead: "b548609daa311311fdd3478c511b39a15eae16ee", candidateTree: "08d16ceadd8d247e848b63d395be1809ded272b6" });
     verifySchemaConstantSourceProof(historicalD325, successorFixture);
     const count = outboxReview.convertedSymbols.length;
-    verifySchemaConstantSourceProof(current, { ...liveFixture,
+    if (earlier) {
+      historicalOutbox = deriveSourceProof({ ...historicalScope, protectedGateInputsSha256: originalPins,
+        candidateHead: "fa8ba61741faeafb87ae79fef86dca9faa5a036d", candidateTree: "30898a929e7fb5bfc68d00bbf3a36dc226105455" });
+      verifySchemaConstantSourceProof(current, { ...liveFixture,
+        cohort: { files: 677, topLevelTypeScript: 463, numberedRootSql: 183, explicitMaintenanceSql: 31,
+          immutableEntriesSha256: "4a9b26f7cd3862a6436b4deb13a185bcb91049d79a82099ea3d142da2decfb78" },
+        existing: { ...oldFixture.existing, unresolved: 667, staticLiterals: 49, workerDeclaredTables: 397,
+          workerOnly: 110, workerOnlyNamesSha256: "08721a59f3cd353ed148c93170d2776778ba8e147c8f87a3233fbadf83194250" },
+        supplemental: { ...oldFixture.supplemental, provenConstants: 75,
+          proofMetadataSha256: "8e16477af0e3315d2c65134d203f04ca8a67366d812be2c7c44694e83b89041b" } });
+      const retained = current.proofMetadata.filter(row => earlier.has(REPO_WORKER + row.sourceName));
+      assert(encodeMetadata(retained) === encodeMetadata(historicalOutbox.proofMetadata),
+        "Historical declaration proof metadata differs");
+    }
+    verifySchemaConstantSourceProof(historicalOutbox ?? current, { ...(historicalOutbox ? successorFixture : liveFixture),
       cohort: { ...successorFixture.cohort, immutableEntriesSha256: OUTBOX_REVIEW_DDL_COHORT_SHA256 },
       existing: { ...successorFixture.existing, unresolved: successorFixture.existing.unresolved - count,
         staticLiterals: successorFixture.existing.staticLiterals + count } });
@@ -391,6 +417,7 @@ function deriveTransitionProof(workerRoot: string, currentInputs: TrackedSourceP
   }
   return { version: 1, interpretation: transition.interpretation, current, historicalD307,
     ...(historicalD325 ? { historicalD325 } : {}),
+    ...(historicalOutbox ? { historicalOutbox } : {}),
     ...(manifestSuccessor ? { manifestSuccessor } : {}),
     historicalSourceView: outboxReview ? "ten-pinned-inverses-from-current-exact-tracked-cohort-not-checkout" :
       ddlSuccessor ? "seven-pinned-inverses-from-current-exact-tracked-cohort-not-checkout" :
@@ -424,7 +451,7 @@ export function readSchemaConstantSourceProofFixture(workerRoot: string): Source
 export function collectSchemaDeclarationResolution(workerRoot: string, candidateHead: string) {
   const inputs = readTrackedSourceProofInputs(workerRoot, candidateHead);
   for (const path of ["scripts/data-migration/schema-declaration-resolution.ts",
-    "scripts/data-migration/schema-constant-source-proof.ts", "scripts/schema-constant-source-proof-report.ts"]) {
+    "scripts/data-migration/schema-constant-source-proof.ts", "scripts/schema-release-declarations.ts", "scripts/schema-constant-source-proof-report.ts"]) {
     const tracked = gitRead(inputs.root, "show", candidateHead + ":" + REPO_WORKER + path);
     assert(decoder.decode(readFileSync(resolve(workerRoot, path))) === tracked,
       "Declaration proof working copy differs from selected candidate");

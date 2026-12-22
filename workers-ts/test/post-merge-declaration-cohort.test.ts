@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { assertPostMergeDeclarationCohort, POST_MERGE_DECLARATION_PROOF_FILE,
+import { reviewedLaterDeclarations, projectRoutineRefundDeclaration, assertPostMergeDeclarationCohort, POST_MERGE_DECLARATION_PROOF_FILE,
   POST_MERGE_DECLARATION_PROOF_SHA256, postMergeDeclarationProof as proof,
   reviewedPostMergeDeclarationSources, reviewedPostMergeDeclarationTableNames,
   verifyPostMergeDeclarationCohort } from './helpers/postMergeDeclarationCohort';
@@ -16,6 +16,29 @@ const frozenSource = (file: string): string => {
 };
 
 describe('post-merge independent declaration cohort without installed-catalog claims', () => {
+  it('admits only the exact refund ACL rename before checking the earlier SQL and owners', () => {
+    const file = 'src/migrations/routineRefund.ts';
+    const current = readFileSync(resolve(root, file), 'utf8');
+    const previous = projectRoutineRefundDeclaration(current);
+    expect(previous).toBe(frozenSource(file));
+    for (const changed of [previous, current + '\n', current.replace('CREATE TABLE', 'CREATE OTHER')])
+      expect(() => projectRoutineRefundDeclaration(changed)).toThrow('ACL successor differs');
+  });
+
+  it('keeps all later declaration inputs and refuses a changed, missing or duplicate module', () => {
+    const dir = resolve(root, 'src/migrations');
+    const sources = readdirSync(dir).filter(name => name.endsWith('.ts')).sort()
+      .map(name => ({ name, sql: readFileSync(resolve(dir, name), 'utf8') }));
+    const later = reviewedLaterDeclarations(sources);
+    expect(later.sourceNames).toHaveLength(19);
+    expect(later.tableNames).toHaveLength(33);
+    const file = sources.find(s => s.name === 'workContactActionReservation.ts')!;
+    expect(later.tableNames).toContain('wcb_action_reservation_v231');
+    expect(() => reviewedLaterDeclarations(sources.filter(s => s !== file))).toThrow();
+    expect(() => reviewedLaterDeclarations([...sources,file])).toThrow();
+    expect(() => reviewedLaterDeclarations(sources.map(s => s === file ? { ...s, sql:s.sql+'\n' } : s))).toThrow();
+  });
+
   it('pins the complete Git-backed fixture, all sources, and explicit installation owners', () => {
     const bytes = readFileSync(resolve(root, POST_MERGE_DECLARATION_PROOF_FILE));
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(POST_MERGE_DECLARATION_PROOF_SHA256);
