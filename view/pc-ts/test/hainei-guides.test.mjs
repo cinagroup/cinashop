@@ -83,3 +83,21 @@ test('homepage carousel omits branding while product cards retain the registered
   assert.match(home, /slug: 'towels', name: '毛巾'/);
   assert.match(home, /<ProductImage [^>]*item\.image[^>]*\bbranded\b/);
 });
+
+test('catalog slides stay unbranded when switching categories or leaving services', async () => {
+  const html = await read('index.html');
+  assert.match(html, /<section class="hero" /);
+  const updates = (await read('catalog.js')).match(/function updateHero\(searching\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(updates);
+  assert.match(updates, /\$\('\.hero'\)\.classList\.toggle\('hainei-media', serviceMode\)/);
+});
+
+test('square catalog images reserve enough space for the full mark without cropping products', async () => {
+  const css = await read('brand.css');
+  const rule = css.match(/\.hainei-media > img\[src\*="assets\/products\/"\] \{([^}]+)\}/)?.[1];
+  assert.ok(rule);
+  assert.match(rule, /object-fit: contain/);
+  assert.match(rule, /aspect-ratio: 1;/);
+  const padding = Number(rule.match(/padding-top: ([\d.]+)%/)?.[1]);
+  assert.ok(padding > 2.5 + 27 * 288 / 608);
+});

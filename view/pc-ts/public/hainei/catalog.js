@@ -44,7 +44,7 @@ function updateHero(searching) {
     : slide || ['linen', '按用途查找产品，查看规格与选型要点。'];
   const compact = !serviceMode && !slide;
   $('.hero').classList.toggle('compact', compact);
-  $('.hero').classList.toggle('hainei-media', !compact);
+  $('.hero').classList.toggle('hainei-media', serviceMode);
   if (!compact) $('#scene').src = 'assets/' + image + '.webp';
   $('h1').textContent = serviceMode ? '工程服务' : category || (searching ? '搜索结果' : '全部产品');
   $('#intro').textContent = intro;

@@ -9,6 +9,16 @@ picture.hainei-media, picture.hainei-media > img {
 picture.hainei-media > img {
   width: 100%;
 }
+/* The mark ends at 2.5% + 27% × 288/608. Keep the full product below it. */
+.gallery .hainei-media > img,
+.hainei-media > img[src*="assets/products/"] {
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  padding-top: 16.5%;
+  background: #f8f8f8;
+  object-fit: contain;
+  object-position: center;
+}
 .hainei-media::after {
   content: "";
   position: absolute;

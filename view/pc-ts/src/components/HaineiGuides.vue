@@ -163,7 +163,6 @@ onMounted(async () => {
 .suggestions {display:grid; grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .suggestions a {background:white; display:flex; flex-direction:column; min-width:0; transition:box-shadow .2s}
 .suggestions a:hover {box-shadow: 0 3px 18px #0002}
-.suggestions img {width:100%; aspect-ratio:1;object-fit:cover}
 .suggestions strong,.suggestions span,.suggestions em {margin: 0 14px}
 .suggestions strong {font-weight:normal;margin-top:12px;font-size:18px}
 .suggestions span {color:#65615f; margin-block:4px 10px; font-size:14px; line-height:1.6}
