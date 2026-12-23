@@ -4,12 +4,12 @@
       <template #default="{ paused }">
         <el-carousel class="scenes" height="100%" :interval="6500" :autoplay="!paused" arrow="hover">
           <el-carousel-item v-for="banner in banners" :key="banner.id">
-            <router-link v-if="bannerLink(banner)?.kind === 'router'" class="banner-card" :to="bannerLink(banner)!.href" :aria-label="banner.title || '查看轮播内容'"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" branded /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></router-link>
-            <a v-else-if="bannerLink(banner)" class="banner-card" :href="bannerLink(banner)!.href" :aria-label="banner.title || '查看轮播内容'" rel="noopener noreferrer"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" branded /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></a>
-            <div v-else class="banner-card"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" branded /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></div>
+            <router-link v-if="bannerLink(banner)?.kind === 'router'" class="banner-card" :to="bannerLink(banner)!.href" :aria-label="banner.title || '查看轮播内容'"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></router-link>
+            <a v-else-if="bannerLink(banner)" class="banner-card" :href="bannerLink(banner)!.href" :aria-label="banner.title || '查看轮播内容'" rel="noopener noreferrer"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></a>
+            <div v-else class="banner-card"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></div>
           </el-carousel-item>
           <el-carousel-item v-for="scene in scenes" :key="scene.slug">
-            <a class="scene hainei-media" :href="'/hainei/?product=' + scene.slug">
+            <a class="scene" :href="'/hainei/?product=' + scene.slug">
               <img :src="'/hainei/assets/' + scene.image + '.webp'" alt="" />
               <div><h2>{{ scene.name }}</h2><p>{{ scene.line }}</p><span>查看产品</span></div>
             </a>
@@ -80,8 +80,8 @@ import { captureAuthSession, isCurrentAuthSession, onAuthChange } from '@/utils/
 import { apiPcHomeBanners, resolvePcBannerLink, type PcHomeBanner } from '@/api/pcBanner';
 
 const scenes = [
-  { slug: 'coffee-makers', name: '海内咖啡机', line: '从一杯意式浓缩开始', image: 'coffee' },
-  { slug: 'towels', name: '海内毛巾', line: '洗浴、洁面与运动随行', image: 'linen' },
+  { slug: 'coffee-makers', name: '咖啡机', line: '从一杯意式浓缩开始', image: 'coffee' },
+  { slug: 'towels', name: '毛巾', line: '洗浴、洁面与运动随行', image: 'linen' },
   { slug: 'rattan-storage', name: '藤编收纳', line: '为日常小物留一处空间', image: 'home' },
   { slug: 'thread', name: '针线与花边', line: '细看衣角的色彩与纹理', image: 'sewing' },
 ];
@@ -124,7 +124,7 @@ onMounted(async () => {
 .scenes {flex:1; min-width:0; height:100%}
 .scene {height: 100%; display: flex; position: relative; align-items: center; padding-left: 6%}
 .scene img {position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: 49% center}
-.scene div {position:relative; max-width: 47%; margin-top: 14%}
+.scene div {position:relative; max-width: 47%}
 .scene h2 {font-size: clamp(32px,3.5vw,50px); font-weight: normal; line-height: 1.4}
 .scene p {font-size: clamp(16px,1.55vw,22px); margin: 10px 0 34px}
 .scene span {display: inline-block; color: white; background: var(--accent); padding: 9px 32px; font-size:18px}

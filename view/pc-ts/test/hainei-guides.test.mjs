@@ -70,6 +70,16 @@ test('catalog and shop use the same registered mark and omit the old image capti
   for (const file of ['index.html', 'catalog.js', '../../src/components/HaineiGuides.vue', '../../src/pages/Home.vue']) {
     const source = await read(file);
     assert.doesNotMatch(source, /AI\s*(?:产品|包装|系列|示意)|示意图/);
-    assert.match(source, /hainei-media/);
+    if (!file.endsWith('/Home.vue')) assert.match(source, /hainei-media/);
   }
+});
+
+test('homepage carousel omits branding while product cards retain the registered mark', async () => {
+  const home = await read('../../src/pages/Home.vue');
+  const carousel = home.match(/<el-carousel\s[\s\S]*?<\/el-carousel>/)?.[0];
+  assert.ok(carousel);
+  assert.doesNotMatch(carousel, /\bhainei-media\b|\bbranded\b/);
+  assert.match(home, /slug: 'coffee-makers', name: '咖啡机'/);
+  assert.match(home, /slug: 'towels', name: '毛巾'/);
+  assert.match(home, /<ProductImage [^>]*item\.image[^>]*\bbranded\b/);
 });
