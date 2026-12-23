@@ -13,7 +13,7 @@
         :to="`/combination/${item.id}`"
       >
         <div class="goods-image">
-          <ProductImage :src="item.image" :alt="item.title" loading="lazy" />
+          <ProductImage :src="item.image" :alt="item.title" loading="lazy" branded />
         </div>
         <div class="goods-info">
           <div class="goods-name"><span v-if="item.brand_name" class="group-brand">{{ item.brand_name }}</span>{{ item.title }}</div>

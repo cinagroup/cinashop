@@ -6,7 +6,7 @@
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
     <el-button v-if="!prepared" :disabled="loading || buying" @click="load()">刷新预售商品</el-button>
     <section v-if="detail" class="selection" aria-label="预售商品规格">
-      <ProductImage class="product-image" :src="selectedSku?.image || detail.image" :alt="detail.title" fit="contain" />
+      <ProductImage class="product-image" :src="selectedSku?.image || detail.image" :alt="detail.title" fit="contain" branded />
       <div class="selection-info">
         <h2>{{ detail.title }}</h2>
         <p>{{ detail.subtitle }}</p>

@@ -132,3 +132,18 @@ it('integrates all 16 product-image pages without changing the source data to pl
   assert.match(detail, /v-if="detail.slider_image.length"/);
   assert.match(detail, /<ProductImage v-else :src="detail.image"/);
 });
+
+it('applies the registered mark only to opted-in product photos and removes it on failure', async () => {
+  const f = mount({ src: '/item.webp' });
+  try {
+    assert.doesNotMatch(f.root().props.class, /hainei-media/);
+    f.props.branded = true;
+    await nextTick();
+    assert.match(f.root().props.class, /hainei-media/);
+    await fail(f.image());
+    assert.doesNotMatch(f.root().props.class, /hainei-media/);
+    f.props.src = '/other.webp';
+    await nextTick();
+    assert.match(f.root().props.class, /hainei-media/);
+  } finally { f.close(); }
+});

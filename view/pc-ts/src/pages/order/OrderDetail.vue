@@ -118,7 +118,7 @@
       <div class="detail-card">
         <h3>商品清单</h3>
         <div v-for="ci in order.cart_info" :key="ci.id" class="cart-line">
-          <ProductImage v-if="ci.cart_info?.product" :src="ci.cart_info.product.image" :alt="ci.cart_info.product.storeName" class="thumb" />
+          <ProductImage v-if="ci.cart_info?.product" :src="ci.cart_info.product.image" :alt="ci.cart_info.product.storeName" class="thumb" branded />
           <span class="cart-name">{{ ci.cart_info?.product?.storeName }}</span>
           <span class="cart-price">¥{{ ci.cart_info?.sku?.price }}</span>
           <span class="cart-num">x{{ ci.cart_num }}</span>

@@ -15,7 +15,7 @@
         <el-table-column label="商品" min-width="300">
           <template #default="{ row }">
             <div class="product-cell" @click="$router.push(`/goods/${row.productId}`)">
-              <ProductImage v-if="row.productInfo" :src="row.productInfo.image" :alt="row.productInfo.storeName" class="thumb" />
+              <ProductImage v-if="row.productInfo" :src="row.productInfo.image" :alt="row.productInfo.storeName" class="thumb" branded />
               <span class="name">{{ row.productInfo?.storeName ?? "商品已失效" }}</span>
               <small>{{ row.productInfo?.suk }}</small>
               <small v-if="row.isValid && cartPromotionSummary(row)" class="price-label">{{ cartPromotionSummary(row) }}</small>

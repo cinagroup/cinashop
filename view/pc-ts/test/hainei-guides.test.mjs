@@ -59,3 +59,17 @@ test('public content includes only editorial products and the three official ser
   assert.doesNotMatch(await read('entries.js'), /"((?:trademark|supplier)\w*|price|stock|purchasable|publicationState|reviewBrief)"\s*:/i);
   assert.doesNotMatch(await read('catalog.js'), /shop\.cinaseek\.ai/);
 });
+
+test('catalog and shop use the same registered mark and omit the old image captions', async () => {
+  const style = await read('brand.css');
+  assert.match(style, /hainei-songti-horizontal-registered-608\.png/);
+  assert.match(style, /width: 27%/);
+  assert.match(style, /top: 2\.5%/);
+  assert.match(style, /left: 2\.5%/);
+  for (const page of ['index.html', '../../index.html']) assert.match(await read(page), /brand\.css/);
+  for (const file of ['index.html', 'catalog.js', '../../src/components/HaineiGuides.vue', '../../src/pages/Home.vue']) {
+    const source = await read(file);
+    assert.doesNotMatch(source, /AI\s*(?:产品|包装|系列|示意)|示意图/);
+    assert.match(source, /hainei-media/);
+  }
+});

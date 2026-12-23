@@ -44,6 +44,7 @@ function updateHero(searching) {
     : slide || ['linen', '按用途查找产品，查看规格与选型要点。'];
   const compact = !serviceMode && !slide;
   $('.hero').classList.toggle('compact', compact);
+  $('.hero').classList.toggle('hainei-media', !compact);
   if (!compact) $('#scene').src = 'assets/' + image + '.webp';
   $('h1').textContent = serviceMode ? '工程服务' : category || (searching ? '搜索结果' : '全部产品');
   $('#intro').textContent = intro;
@@ -54,16 +55,22 @@ function updateHero(searching) {
 function photo(item) {
   const image = element('img');
   image.src = 'assets/products/' + item.slug + '.webp';
-  image.alt = item.name + '示意图';
+  image.alt = item.name;
   image.loading = 'lazy';
   return image;
+}
+
+function productPicture(item) {
+  const frame = element('picture', '', 'hainei-media');
+  frame.append(photo(item));
+  return frame;
 }
 
 function productCard(item) {
   const row = element('article');
   const link = element('a', '', 'itemLink');
   link.href = '?product=' + item.slug;
-  link.append(photo(item), element('span', item.name, 'name'), element('span', item.usage, 'purpose'),
+  link.append(productPicture(item), element('span', item.name, 'name'), element('span', item.usage, 'purpose'),
     element('span', '查看规格　›', 'more'));
   row.append(link);
   return row;
@@ -122,7 +129,6 @@ function render() {
   }
   if (!term) $('#results').append(element('span', '共 ' + filtered.length + ' 项'));
   if (!serviceMode) {
-    $('#results').append(element('span', 'AI 产品示意', 'caption'));
     if ($('#sort').value === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
   }
   $('#columns').hidden = !serviceMode || filtered.length === 0;
@@ -159,7 +165,7 @@ function switchMode() {
   $('#columns').replaceChildren(...columns.map(title => element('span', title)));
   $('#note').textContent = serviceMode
     ? '具体范围、周期和费用以书面方案为准。'
-    : '本目录提供品类选型参考，示意图不代表交付实物。具体型号、供货与定制条件另行确认。';
+    : '本目录提供品类选型参考。具体型号、供货与定制条件另行确认。';
   if (serviceMode) {
     const source = element('a', '查看集团官网服务说明 ↗');
     source.href = 'https://cinagroup.com/zh/pricing/';
@@ -229,7 +235,7 @@ function showProduct(item) {
 
   const overview = element('div', '', 'overview');
   const gallery = element('div', '', 'gallery');
-  const large = element('button', '', 'large');
+  const large = element('button', '', 'large hainei-media');
   large.setAttribute('aria-label', '查看大图');
   large.onclick = () => {
     $('#zoom div').replaceChildren(large.firstElementChild.cloneNode(true));
@@ -241,13 +247,13 @@ function showProduct(item) {
   if (scenes[item.slug]) {
     const scene = element('img');
     scene.src = 'assets/' + scenes[item.slug] + '.webp';
-    scene.alt = item.name + '系列示意图';
+    scene.alt = item.name + '系列';
     photos.push(scene);
   }
-  if (item.slug === 'towels') photos.push($('#example .pack').cloneNode(true));
+  if (item.slug === 'towels') photos.push($('#example .pack img').cloneNode(true));
   const thumbs = element('div', '', 'thumbs');
   photos.forEach((image, index) => {
-    const thumb = element('button');
+    const thumb = element('button', '', 'hainei-media');
     thumb.append(image.cloneNode(true));
     thumb.setAttribute('aria-label', '查看图片 ' + (index + 1));
     thumb.onclick = () => {
@@ -258,7 +264,7 @@ function showProduct(item) {
   });
   thumbs.firstElementChild.click();
   thumbs.hidden = photos.length === 1;
-  gallery.append(large, element('span', 'AI 示意图', 'caption'), thumbs);
+  gallery.append(large, thumbs);
   const info = element('div', '', 'info');
   info.append(title, element('p', item.usage, 'summary'), element('p', '供货与报价　请咨询客服确认型号及定制条件', 'quote'));
   overview.append(gallery, info);
@@ -320,11 +326,11 @@ function showProduct(item) {
   for (const other of others.slice(0, 3)) {
     const link = element('a');
     link.href = '?product=' + other.slug;
-    link.append(photo(other), other.name);
+    link.append(productPicture(other), other.name);
     rail.append(link);
   }
   overview.append(rail);
   const related = element('div', '', 'related');
   related.append(...others.map(productCard));
-  section.append(guide, element('h2', '同类产品'), related, element('p', '本页图片为 AI 示意图，具体型号、供货与定制条件另行确认。', 'disclaimer'));
+  section.append(guide, element('h2', '同类产品'), related, element('p', '具体型号、供货与定制条件另行确认。', 'disclaimer'));
 }

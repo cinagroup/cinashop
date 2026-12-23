@@ -25,7 +25,7 @@
         <button type="button" class="order-body" :disabled="busy" :aria-label="`查看订单 ${order.order_id}`" @click="goDetail(order)">
           <template v-if="order.cart_info?.length">
             <div v-for="ci in order.cart_info" :key="ci.id" class="cart-line">
-              <ProductImage v-if="ci.cart_info?.product" :src="ci.cart_info.product.image" :alt="ci.cart_info.product.storeName" class="thumb" />
+              <ProductImage v-if="ci.cart_info?.product" :src="ci.cart_info.product.image" :alt="ci.cart_info.product.storeName" class="thumb" branded />
               <span class="cart-name">{{ ci.cart_info?.product?.storeName }}</span>
               <span class="cart-num">x{{ ci.cart_num }}</span>
             </div>

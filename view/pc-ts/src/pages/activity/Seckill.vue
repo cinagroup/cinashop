@@ -33,7 +33,7 @@
         :to="`/seckill/${item.id}`"
       >
         <div class="goods-image">
-          <ProductImage :src="item.image" :alt="item.title" loading="lazy" />
+          <ProductImage :src="item.image" :alt="item.title" loading="lazy" branded />
           <ProductImage v-if="item.activity_image" :src="item.activity_image" alt="" class="activity-frame" fit="contain" aria-hidden="true" loading="lazy" />
         </div>
         <div class="goods-info">

@@ -7,7 +7,7 @@
     <el-button v-if="!prepared && !pendingStart" :disabled="loading || busy" @click="load()">{{ helpMode ? '刷新邀请与资格' : '刷新规格与资格' }}</el-button>
     <el-button v-if="!authenticated" :disabled="busy || loading" @click="login">{{ helpMode ? '登录查看砍价邀请' : '登录查看本人资格' }}</el-button>
     <section v-if="helpMode && friend" class="selection" aria-label="朋友砍价进度">
-      <div class="product-gallery"><ProductImage class="product-image" :src="friend.image" :alt="friend.title" fit="contain" /></div>
+      <div class="product-gallery"><ProductImage class="product-image" :src="friend.image" :alt="friend.title" fit="contain" branded /></div>
       <div class="selection-info">
         <p>{{ friend.owner.nickname || '朋友' }}的砍价</p>
         <h3>{{ friend.title }}</h3>
@@ -22,9 +22,9 @@
     </section>
     <section v-else-if="!helpMode && detail" class="selection" aria-label="砍价活动规格">
       <div class="product-gallery">
-        <ProductImage class="product-image" :src="galleryImage || selectedSku?.image || detail.image" :alt="detail.title" fit="contain" />
+        <ProductImage class="product-image" :src="galleryImage || selectedSku?.image || detail.image" :alt="detail.title" fit="contain" branded />
         <div v-if="detail.content?.images.length" class="gallery-thumbs" aria-label="活动轮播图">
-          <button v-for="(image,index) in detail.content.images" :key="index" :aria-label="`查看活动图片 ${index+1}`" :aria-pressed="galleryImage === image" @click="galleryImage=image"><ProductImage :src="image" :alt="`活动图片 ${index+1}`" /></button>
+          <button v-for="(image,index) in detail.content.images" :key="index" :aria-label="`查看活动图片 ${index+1}`" :aria-pressed="galleryImage === image" @click="galleryImage=image"><ProductImage :src="image" :alt="`活动图片 ${index+1}`" branded /></button>
         </div>
       </div>
       <div class="selection-info">

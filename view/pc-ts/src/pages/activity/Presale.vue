@@ -10,7 +10,7 @@
     <p v-if="state.error" class="error" role="alert">{{ state.error }} <button :disabled="state.loading || navigating" @click="session.load(state.page > 0)">重试加载</button></p>
     <div class="products">
       <article v-for="item in state.list" :key="item.id" class="product">
-        <img v-if="item.image" :src="item.image" alt="" class="product-image" />
+        <picture v-if="item.image" class="hainei-media"><img :src="item.image" :alt="item.name" class="product-image" /></picture>
         <div v-if="item.brand" class="brand">{{ item.brand }}</div>
         <h2>{{ item.name }}</h2>
         <div class="labels"><span v-for="label in item.labels" :key="label.id" class="label"

@@ -29,7 +29,7 @@
       </section>
       <section class="record-card"><h3>退款商品</h3>
         <el-alert v-if="detail.itemsError" :title="detail.itemsError" type="warning" :closable="false" />
-        <div v-for="item in detail.items" :key="item.id" class="record-item"><ProductImage :src="item.image" :alt="item.name" />
+        <div v-for="item in detail.items" :key="item.id" class="record-item"><ProductImage :src="item.image" :alt="item.name" branded />
           <div><strong>{{ item.name }}</strong><p>{{ item.sku }}</p><p>本次申请数量：{{ item.quantity ?? '旧快照未注明，请核对总件数' }}</p></div></div>
       </section>
       <section v-if="detail.returnContact" class="record-card"><h3>退货收件信息</h3>

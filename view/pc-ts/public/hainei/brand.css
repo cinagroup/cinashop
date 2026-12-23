@@ -1,0 +1,22 @@
+/* One transparent registered lockup for the shop and the standalone catalog. */
+:where(.hainei-media) {
+  position: relative;
+  isolation: isolate;
+}
+picture.hainei-media, picture.hainei-media > img {
+  display: block;
+}
+picture.hainei-media > img {
+  width: 100%;
+}
+.hainei-media::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: 2.5%;
+  top: 2.5%;
+  width: 27%;
+  aspect-ratio: 608 / 288;
+  background: url("assets/hainei-songti-horizontal-registered-608.png") center / contain no-repeat;
+}

@@ -5,7 +5,7 @@
   <p v-if="state.message" role="status">{{ state.message }}</p>
   <div class="actions"><button type="button" :disabled="state.loading||state.busy" @click="load">刷新核对</button><button v-if="state.uncertain" type="button" :disabled="!canFinish" @click="finishUncertain">已核对，结束本次操作</button></div>
   <template v-if="detail">
-   <RouterLink v-if="detail.product.id" class="product" :to="(detail.product.is_presale_product ? '/presale/' : '/goods/')+detail.product.id"><ProductImage :src="detail.product.image" :alt="detail.product.store_name"/><span>{{ detail.product.store_name }}</span><span>查看商品 ›</span></RouterLink>
+   <RouterLink v-if="detail.product.id" class="product" :to="(detail.product.is_presale_product ? '/presale/' : '/goods/')+detail.product.id"><ProductImage :src="detail.product.image" :alt="detail.product.store_name" branded /><span>{{ detail.product.store_name }}</span><span>查看商品 ›</span></RouterLink>
    <article class="card">
     <div class="author"><ProductImage v-if="detail.reply.avatar" :src="detail.reply.avatar" :alt="detail.reply.nickname+'的头像'" class="avatar"/><strong>{{ detail.reply.nickname || '匿名用户' }}</strong><span v-if="detail.user.level_name" class="badge">{{ detail.user.level_name }}</span><span v-if="detail.user.vip_status" class="badge">SVIP</span></div>
     <p class="rating">{{ '★'.repeat(Number(detail.star)) }} · 商品 {{ detail.reply.product_score }} / 服务 {{ detail.reply.service_score }} / 物流 {{ detail.reply.delivery_score }}</p>

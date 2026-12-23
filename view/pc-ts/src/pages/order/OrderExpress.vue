@@ -35,7 +35,7 @@
         <section class="tracking-card" aria-label="当前包裹商品"><h3>{{ kind === 'refund' ? '本次退货商品' : '当前包裹商品' }}</h3>
           <el-alert v-if="shipment.itemsError" :title="shipment.itemsError" :closable="false" type="warning" />
           <p v-else-if="!shipment.items.length" class="tracking-muted">暂无商品记录</p>
-          <div v-for="item in shipment.items" :key="item.id" class="tracking-goods"><ProductImage :src="item.image" :alt="item.name" />
+          <div v-for="item in shipment.items" :key="item.id" class="tracking-goods"><ProductImage :src="item.image" :alt="item.name" branded />
             <div><strong>{{ item.name }}</strong><p class="tracking-muted">{{ item.sku }}</p>
               <p>{{ item.unitPrice === null ? '历史单价未注明' : '单价 ¥' + item.unitPrice }} · {{ item.quantity === null ? '数量请核对退款详情' : '×' + item.quantity }}</p></div></div>
         </section>

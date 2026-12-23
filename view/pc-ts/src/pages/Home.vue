@@ -4,15 +4,14 @@
       <template #default="{ paused }">
         <el-carousel class="scenes" height="100%" :interval="6500" :autoplay="!paused" arrow="hover">
           <el-carousel-item v-for="banner in banners" :key="banner.id">
-            <router-link v-if="bannerLink(banner)?.kind === 'router'" class="banner-card" :to="bannerLink(banner)!.href" :aria-label="banner.title || '查看轮播内容'"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></router-link>
-            <a v-else-if="bannerLink(banner)" class="banner-card" :href="bannerLink(banner)!.href" :aria-label="banner.title || '查看轮播内容'" rel="noopener noreferrer"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></a>
-            <div v-else class="banner-card"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></div>
+            <router-link v-if="bannerLink(banner)?.kind === 'router'" class="banner-card" :to="bannerLink(banner)!.href" :aria-label="banner.title || '查看轮播内容'"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" branded /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></router-link>
+            <a v-else-if="bannerLink(banner)" class="banner-card" :href="bannerLink(banner)!.href" :aria-label="banner.title || '查看轮播内容'" rel="noopener noreferrer"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" branded /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></a>
+            <div v-else class="banner-card"><ProductImage :src="banner.image" :alt="banner.title || '首页轮播'" branded /><span v-if="banner.title" class="banner-title">{{ banner.title }}</span></div>
           </el-carousel-item>
           <el-carousel-item v-for="scene in scenes" :key="scene.slug">
-            <a class="scene" :href="'/hainei/?product=' + scene.slug">
+            <a class="scene hainei-media" :href="'/hainei/?product=' + scene.slug">
               <img :src="'/hainei/assets/' + scene.image + '.webp'" alt="" />
               <div><h2>{{ scene.name }}</h2><p>{{ scene.line }}</p><span>查看产品</span></div>
-              <small>AI 示意图</small>
             </a>
           </el-carousel-item>
         </el-carousel>
@@ -36,7 +35,7 @@
               @click="$router.push(`/goods/${item.id}`)"
             >
               <div class="goods-image">
-                <ProductImage :src="item.image" :alt="item.store_name" loading="lazy" />
+                <ProductImage :src="item.image" :alt="item.store_name" loading="lazy" branded />
               </div>
               <div class="goods-info">
                 <div class="goods-name">{{ item.store_name }}</div>
@@ -125,20 +124,18 @@ onMounted(async () => {
 .scenes {flex:1; min-width:0; height:100%}
 .scene {height: 100%; display: flex; position: relative; align-items: center; padding-left: 6%}
 .scene img {position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: 49% center}
-.scene div {position:relative; max-width: 47%}
+.scene div {position:relative; max-width: 47%; margin-top: 14%}
 .scene h2 {font-size: clamp(32px,3.5vw,50px); font-weight: normal; line-height: 1.4}
 .scene p {font-size: clamp(16px,1.55vw,22px); margin: 10px 0 34px}
 .scene span {display: inline-block; color: white; background: var(--accent); padding: 9px 32px; font-size:18px}
-.scene small {position: absolute; right: 10px; bottom: 8px; color: #333; background:#fffC; font-size: 12px; padding: 0 5px}
 @media(max-width:950px) {
   .scene img {object-position:45% center}
 }
 @media(max-width:760px) {
-  .scenes {flex:none;height:clamp(165px,46vw,290px)}
+  .scenes {flex:none;height:clamp(200px,50vw,300px)}
   .scene h2 {font-size:clamp(22px,5vw,35px)}
   .scene p {font-size:13px; margin:6px 0 14px}
   .scene span {padding:5px 14px; font-size:13px}
-  .scene small {font-size:10px}
   .scene {padding-left:5%}
   .scene img {object-position: 42% center}
 }

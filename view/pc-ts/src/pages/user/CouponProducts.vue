@@ -30,7 +30,7 @@
     <div v-if="error" role="alert" class="error"><p>{{ error }}</p><el-button :disabled="state.loading" @click="load(state.nextCursor !== null)">重试加载范围商品</el-button></div>
     <ul class="scope-grid">
       <li v-for="product in state.list" :key="product.id" class="scope-product">
-        <ProductImage :src="product.image" :alt="product.title" class="scope-product-image" fit="contain" /><h3>{{ product.title }}</h3><p>目录价 ¥{{ product.catalogPrice }}</p>
+        <ProductImage :src="product.image" :alt="product.title" class="scope-product-image" fit="contain" branded /><h3>{{ product.title }}</h3><p>目录价 ¥{{ product.catalogPrice }}</p>
         <el-button :disabled="blocked" @click="openProduct(product.id)">查看商品详情</el-button>
       </li>
     </ul>

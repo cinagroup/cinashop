@@ -1,5 +1,5 @@
 <template>
-  <span class="product-media" :style="{ '--product-image-fit': fit }">
+  <span class="product-media" :class="{ 'hainei-media': branded && source && !failed }" :style="{ '--product-image-fit': fit }">
     <img v-if="source && !failed" :key="source" ref="image" :src="source" :alt="alt"
       :loading="loading" decoding="async" @error="onError" />
     <span v-else class="image-unavailable" role="img" :aria-label="`${alt || '商品'}：${message}`">
@@ -13,6 +13,7 @@ import { computed, ref, watch } from "vue";
 
 const props = withDefaults(defineProps<{
   src?: string | null;
+  branded?: boolean;
   alt?: string;
   loading?: "eager" | "lazy";
   fit?: "cover" | "contain";

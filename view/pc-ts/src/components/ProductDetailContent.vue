@@ -51,7 +51,7 @@
       <div v-if="state.recommendationError" class="notice error" role="alert">{{ state.recommendationError }}</div>
       <div v-if="state.contentVisible" class="recommendation-grid">
         <RouterLink v-for="item in state.recommendations" :key="item.id" class="recommendation-card" :to="'/goods/' + item.id" :aria-label="'查看推荐商品：' + item.title">
-          <ProductImage :key="state.recommendationVersion + ':' + item.id" :src="item.image" :alt="item.title" loading="lazy" />
+          <ProductImage :key="state.recommendationVersion + ':' + item.id" :src="item.image" :alt="item.title" loading="lazy" branded />
           <h3>{{ item.title || '商品' }}</h3><div class="recommendation-meta"><strong>¥{{ item.price }}</strong><span>销量 {{ item.sales }}</span></div>
         </RouterLink>
       </div>
@@ -90,7 +90,7 @@ watch(() => [state.contentVersion, state.description, state.contentVisible], () 
 const decodeSource = (source: string) => source.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
 const descriptionHtml = computed(() => state.description.replace(/<img\b[^>]*>/gi, tag => {
   const source = /\bsrc="([^"]*)"/i.exec(tag)?.[1];
-  return !source || failedImages.value.includes(decodeSource(source)) ? '<span class="description-image-unavailable" role="img" aria-label="商品正文图片暂不可用">商品正文图片暂不可用</span>' : tag;
+  return !source || failedImages.value.includes(decodeSource(source)) ? '<span class="description-image-unavailable" role="img" aria-label="商品正文图片暂不可用">商品正文图片暂不可用</span>' : `<picture class="hainei-media">${tag}</picture>`;
 }));
 function imageFailed(event: Event) {
   const image = event.target as HTMLImageElement | null;

@@ -19,11 +19,11 @@
           <template v-if="detail.slider_image.length">
             <el-carousel height="100%" class="product-carousel">
               <el-carousel-item v-for="(img, i) in detail.slider_image" :key="i">
-                <ProductImage :src="img" class="gallery-img" :alt="detail.store_name" />
+                <ProductImage :src="img" class="gallery-img" :alt="detail.store_name" branded />
               </el-carousel-item>
             </el-carousel>
           </template>
-          <ProductImage v-else :src="detail.image" class="gallery-img" :alt="detail.store_name" />
+          <ProductImage v-else :src="detail.image" class="gallery-img" :alt="detail.store_name" branded />
         </div>
 
         <!-- 信息 -->
@@ -132,7 +132,7 @@
             >
               {{ isRequiredPackageEntry(entry) ? "必选" : "可选" }}
             </el-checkbox>
-            <ProductImage :src="entry.image" :alt="entry.title" class="package-product-image" />
+            <ProductImage :src="entry.image" :alt="entry.title" class="package-product-image" branded />
             <div class="package-product-info">
               <strong>{{ entry.title }}</strong>
               <el-select

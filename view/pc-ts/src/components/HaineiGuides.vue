@@ -2,13 +2,13 @@
   <section class="hainei" aria-label="海内产品">
     <template v-if="directory && guides.length">
       <div class="guide-head">
-        <h2>海内产品</h2><small>AI 产品示意</small>
+        <h2>海内产品</h2>
         <a :href="target">全部产品　›</a>
       </div>
       <div class="directory">
         <div v-for="group in directoryGroups" :key="group.name">
           <a class="cover" :href="categoryLink(group.name)">
-            <img :src="picture(group.items[0]!.slug)" alt="" />
+            <picture class="hainei-media"><img :src="picture(group.items[0]!.slug)" alt="" /></picture>
             <span>{{ group.name }}　›</span>
           </a>
           <div class="links">
@@ -29,17 +29,17 @@
         <a class="fly-title" :href="categoryLink(active)">{{ active }}　›</a>
         <div class="subcategories">
           <a v-for="item in guides.filter(row => row.category === active)" :key="item.slug" :href="detailLink(item.slug)">
-            <img :src="picture(item.slug)" alt="" />{{ item.name }}
+            <picture class="hainei-media"><img :src="picture(item.slug)" alt="" /></picture>{{ item.name }}
           </a>
         </div>
       </div>
     </div>
     <div v-if="home && matches.length" class="highlights">
       <a class="highlights-title" :href="target">
-        <h2>海内精选</h2><small>AI 产品示意</small><span>全部产品　›</span>
+        <h2>海内精选</h2><span>全部产品　›</span>
       </a>
       <a v-for="item in matches.slice(0, 4)" :key="item.slug" :href="detailLink(item.slug)">
-        <img :src="picture(item.slug)" :alt="item.name + '示意图'" />
+        <picture class="hainei-media"><img :src="picture(item.slug)" :alt="item.name" /></picture>
         <strong>{{ item.name }}</strong>
       </a>
     </div>
@@ -47,12 +47,11 @@
     <div v-for="group in sections" :key="group.title">
       <div class="guide-head">
         <h2>{{ group.title }}</h2>
-        <small>AI 产品示意</small>
         <a :href="group.href">{{ group.label }} ›</a>
       </div>
       <div class="suggestions">
         <a v-for="item in group.items" :key="item.slug" :href="detailLink(item.slug)">
-          <img :src="picture(item.slug)" :alt="item.name + '示意图'" loading="lazy"/>
+          <picture class="hainei-media"><img :src="picture(item.slug)" :alt="item.name" loading="lazy"/></picture>
           <strong>{{ item.name }}</strong>
           <span>{{ item.usage }}</span>
           <em>查看规格　›</em>
@@ -129,12 +128,12 @@ onMounted(async () => {
 .directory {display:grid;gap:12px}
 .directory > div {display:flex;align-items:center;gap:26px;background:#fff;padding:14px 20px}
 .cover {display:flex;align-items:center;gap:14px; min-width:230px; font-size:18px}
-.cover img {width:92px; aspect-ratio:1}
+.cover picture {flex:none;width:92px; aspect-ratio:1}
 .links {display:flex;flex-wrap:wrap;gap:10px 20px;font-size:14px;color:#524e4b}
 .directory a:hover {color:var(--accent)}
 @media(max-width:760px) {
   .directory > div {align-items:start; flex-direction:column; padding:12px;gap:12px}
-  .cover img {width:58px}
+  .cover picture {flex:none;width:58px}
   .links {gap:8px 16px}
 }
 .stage {display: flex; position: relative; height: 410px; --rail: 202px; background: #f6f2ee}
@@ -146,22 +145,20 @@ onMounted(async () => {
 .fly-title {display:block; padding-bottom: 12px; border-bottom: 1px solid #eee; color:var(--accent); font-size:19px}
 .subcategories {display:grid;grid-template-columns: repeat(auto-fill,minmax(180px,1fr));gap:10px; margin-top:14px}
 .subcategories a {display:flex; align-items:center;gap:10px;font-size:14px}
-.subcategories img {width:52px; height:52px; object-fit:cover}
+.subcategories picture {flex:none; width:52px}
 .highlights {display:grid; grid-template-columns:202px repeat(4,minmax(0,1fr)); background:white; margin:16px 0 2px}
 .highlights a {display:flex; flex-direction:column; align-items:center; justify-content:center; padding:13px 0; position:relative}
 .highlights a + a::before {content:"";position:absolute; left:0; height:67%; width:1px; background:#eee}
-.highlights img {width:68%; max-width:150px; aspect-ratio:1; mix-blend-mode:multiply; transition:transform .2s}
-.highlights a:hover img {transform:translateY(-3px)}
+.highlights picture {width:68%; max-width:150px; aspect-ratio:1; transition:transform .2s}
+.highlights a:hover picture {transform:translateY(-3px)}
 .highlights strong {font-weight:normal; margin-top:8px}
 .highlights a:hover strong {color:var(--accent)}
 .highlights-title {background:#d73524;color:white;gap:6px}
 .highlights h2 {font-size:28px; font-weight:normal}
 .highlights-title span {font-size:14px; margin-top:14px; border:1px solid #fffb; padding:5px 14px}
-.highlights-title small {font-size:13px}
 .guide-head {display: flex; gap: 16px; align-items: baseline; padding: 22px 0 12px}
 .guide-head a {margin-left:auto; font-size:14px}
 .guide-head h2 {font-size: 25px;font-weight:normal}
-.guide-head small {color:#686561; font-size:13px}
 .guide-head a:hover,.subcategories a:hover,.suggestions a:hover strong {color:var(--accent)}
 .suggestions {display:grid; grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .suggestions a {background:white; display:flex; flex-direction:column; min-width:0; transition:box-shadow .2s}
@@ -181,9 +178,8 @@ onMounted(async () => {
   .highlights {grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px}
   .highlights .highlights-title {grid-column:1/-1; flex-direction:row; padding:8px 10px; gap:8px}
   .highlights h2 {font-size:18px}
-  .highlights-title small {font-size:11px}
   .highlights-title span {margin:0 0 0 auto; font-size:13px; padding:0; border:none}
-  .highlights img {width:88%}
+  .highlights picture {width:88%}
   .stage {height:auto; flex-direction:column-reverse; background:white}
   .categories {width:100%; grid-template-columns:repeat(3,1fr);background:white; color:#252321; padding:6px}
   .categories a {justify-content:center;padding:8px 0;font-size:13px}
@@ -195,6 +191,5 @@ onMounted(async () => {
   .suggestions strong {font-size:16px}
   .guide-head {gap:9px;padding-top:14px}
   .guide-head h2 {font-size:20px}
-  .guide-head small {font-size:11px}
 }
 </style>

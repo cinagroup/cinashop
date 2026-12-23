@@ -7,7 +7,7 @@
     <el-button v-if="!prepared" :disabled="loading || buying" @click="load()">刷新活动与拼团</el-button>
     <el-button v-if="!detail && !loading && error && selectedGroup" :disabled="buying" @click="discardGroup">放弃指定团并重新选择</el-button>
     <section v-if="detail" class="selection" aria-label="拼团活动规格">
-      <ProductImage class="product-image" :src="selectedSku?.image || detail.image" :alt="detail.title" fit="contain" />
+      <ProductImage class="product-image" :src="selectedSku?.image || detail.image" :alt="detail.title" fit="contain" branded />
       <div class="selection-info">
         <h3>{{ detail.title }}</h3>
         <p role="status">{{ open ? '拼团活动进行中' : '活动未开始或已结束，请刷新确认' }}</p>

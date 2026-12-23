@@ -7,7 +7,7 @@
     <el-button v-if="error" :disabled="loading" @click="load(page)">重试商品列表</el-button>
     <div class="goods-grid">
       <router-link v-for="item in goods" :key="item.id" :to="`/bargain/${item.id}`" class="goods-card">
-        <ProductImage :src="item.image" :alt="item.title" loading="lazy" />
+        <ProductImage :src="item.image" :alt="item.title" loading="lazy" branded />
         <div class="goods-info">
           <h3><span v-if="item.brand_name" class="brand">{{ item.brand_name }}</span>{{ item.title }}</h3>
           <p>起价 ¥{{ item.price }} · 可砍至 ¥{{ item.minimum }} <del v-if="item.ot_price !== undefined">¥{{ item.ot_price }}</del></p>

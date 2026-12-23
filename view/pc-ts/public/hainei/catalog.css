@@ -32,9 +32,9 @@ nav a[aria-current]::after {
 .search:focus-within {border-color: var(--accent)}
 input {min-width: 0; width: 100%; outline: none !important}
 input::placeholder {color: #514f4d}
-.hero {position: relative; background: #d8cdc2; isolation: isolate; height: clamp(240px, 21vw, 340px)}
+.hero {position: relative; background: #d8cdc2; isolation: isolate; height: calc(14vw + 211px)}
 #scene {position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: -1}
-.hero .wrap {height: 100%; position: relative; display: flex; align-items: center; padding-bottom: 4%}
+.hero .wrap {height: 100%; position: relative; display: flex; align-items: center; padding: 14vw 0 52px}
 .hero [aria-live] {width: 100%}
 h1 {font: inherit; font-size: clamp(38px, 3.5vw, 58px); letter-spacing: .075em; line-height: 1.4; color: #100f0d}
 #intro {margin-top: .68rem; font-size: 1.1rem; letter-spacing: .025em; max-width: 41%}
@@ -42,7 +42,6 @@ h1 {font: inherit; font-size: clamp(38px, 3.5vw, 58px); letter-spacing: .075em; 
 #slides button {border: 1px solid; width: 1.95rem; height: 1.95rem; border-radius: 50%; display: grid; place-content: center; font: 1.45rem/1 Arial; padding-bottom: .13em}
 #slides button:hover {background: #ffffff8c}
 #counter {text-align: center; min-width: 4em}
-small {position: absolute; right: 0; bottom: 5%; font-size: .72rem; background: #ffffffc9; padding: .15em .55em}
 #categories, #primary {display: flex; align-items: stretch; justify-content: space-between; gap: 1rem}
 #categories {height: 66px; font-size: 1rem; border-bottom: 1px solid var(--line); gap: 6%; padding: 0 var(--gutter)}
 #primary {flex: 1}
@@ -77,13 +76,12 @@ footer {border-top: 1px solid var(--line); display: flex; justify-content: space
   .brand {width: 88px}
   nav {font-size: 1rem; gap: 1.5rem; justify-self: end}
   .search {grid-column: 1/-1; width: 100%; margin-top: .9rem; padding-left: .6rem}
-  .hero {height: clamp(195px, 48vw, 255px)}
+  .hero {height: calc(14vw + 167px)}
   #scene {object-position: 45% center}
   h1 {font-size: clamp(26px, 6.5vw, 40px); max-width: 50vw; letter-spacing: .02em}
   #intro {max-width: 44vw; font-size: .88rem; margin-top: .45rem}
-  .hero .wrap {padding-bottom: 12%}
+  .hero .wrap {padding-bottom: 40px}
   #slides {gap: .6rem; font-size: .84rem; bottom: 7%}
-  small {font-size: .66rem}
   #categories {height: auto; align-items: center; gap: .25rem; padding: .55rem 0; font-size: .92rem}
   #primary {display: contents}
   #categories {display: grid; grid-template-columns: repeat(3, 1fr)}
@@ -97,7 +95,7 @@ footer {border-top: 1px solid var(--line); display: flex; justify-content: space
   #note a {display: block; margin: 0}
 }
 .hero.compact {height: auto; background: #f4f1ed}
-.compact :is(#scene,small) {display: none}
+.compact #scene {display: none}
 .compact .wrap {padding: 1.2rem 0}
 .compact h1, .compact #intro {max-width: none}
 .compact h1 {font-size: 2rem}
@@ -110,7 +108,6 @@ dialog form {position: absolute; z-index: 1; right: .6rem; top: .6rem}
 dialog form button {width: 40px; height: 40px; background: white; border-radius: 50%; font: 24px Arial}
 .pack {position: relative}
 .pack img {width: 100%; display: block}
-.pack .mark {width: 20%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%)}
 .sampleText {padding: 1rem 1.5rem 1.5rem}
 h2 {font-size: 1.45rem; font-weight: normal; margin: 0}
 .sampleText p {font-size: .91rem; margin-top: .6rem}
@@ -134,13 +131,12 @@ header {background: white; box-shadow: 0 0 0 100vmax white; clip-path: inset(0 -
 .filterBar, #results {display:flex; align-items:center; gap: 16px}
 .filterBar {padding: 15px 0; justify-content:space-between; font-size:14px}
 .filterBar select {padding:0; font-size:inherit; border:none}
-.caption {color: #676463; font-size: 13px}
 .services article {padding-inline: var(--gutter)}
 #items:not(.services), .related {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px}
 article:has(.itemLink) {border:none; background:white}
 .itemLink {display:flex; flex-direction:column; height:100%; padding-bottom:14px; transition:box-shadow .2s}
 .itemLink:hover {box-shadow:0 4px 18px #0002}
-.itemLink img {width:100%; aspect-ratio:1; object-fit:cover}
+.itemLink img {aspect-ratio:1; object-fit:cover}
 .itemLink span {margin-inline:14px}
 .itemLink .name {margin-top:12px}
 .itemLink .purpose {margin-block: 5px 12px; color:#635e5a; font-size:14px}
@@ -148,13 +144,12 @@ article:has(.itemLink) {border:none; background:white}
 .breadcrumbs {font-size:14px; padding-block:16px; color:#615e5a}
 .overview {background:white; display:grid; grid-template-columns: 35% minmax(0,1fr) 17%; gap:3%; padding:26px}
 .gallery {position:relative}
-.gallery .caption {position:absolute; top:8px; left:8px; padding:2px 7px; background:#fffc; pointer-events:none}
 .large {display:grid; align-items:center; cursor:zoom-in; width:100%; aspect-ratio:1; background:#f8f8f8}
 .large > img, .thumbs button > img {display:block; width:100%; aspect-ratio:1; object-fit:cover; object-position:right}
 .thumbs {display:flex; gap:10px; margin-top:14px}
 .thumbs button {width:17%; border:1px solid #ddd}
 .thumbs button[aria-pressed=true] {border-color:var(--accent)}
-#zoom div > img:not(.mark) {display:block; width:100%}
+#zoom div > img {display:block; width:100%}
 #zoom:has(div > img[src^="assets/"]:not([src*="products/"])) {width:min(94vw,1150px)}
 #product {padding-bottom:24px}
 #product h1 {max-width:none; font-size:28px; line-height:1.45; letter-spacing:.04em}
@@ -173,7 +168,8 @@ article:has(.itemLink) {border:none; background:white}
 .specs textarea {width:100%; margin-top:1rem; height:11em; font:inherit}
 aside {border-left:1px solid #eee; text-align:center; padding-left:16px}
 aside a {display:block; margin-top:10px; font-size:14px}
-aside img {width:100px; aspect-ratio:1; display:block; margin:0 auto 4px}
+aside picture {width:min(100%,100px); margin:0 auto 4px}
+aside img {aspect-ratio:1}
 .guide {background:white; margin-block:18px; padding:20px 26px}
 .guide h2 {font-size:20px; padding-bottom:10px; border-bottom:1px solid #eee}
 .guide ul {display:grid; grid-template-columns:repeat(3,1fr); gap:25px; margin:16px 0 4px}
@@ -202,5 +198,4 @@ aside img {width:100px; aspect-ratio:1; display:block; margin:0 auto 4px}
   .quote,.specs label {font-size:14px}
   .guide {padding:16px}
   .guide ul {display:block; font-size:15px; line-height:2}
-  .caption {font-size:12px}
 }

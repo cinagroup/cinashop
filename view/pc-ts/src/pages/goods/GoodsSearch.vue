@@ -31,7 +31,7 @@
         @click="goDetail(item)"
       >
         <div class="goods-image">
-          <ProductImage :src="item.image" :alt="item.store_name" loading="lazy" />
+          <ProductImage :src="item.image" :alt="item.store_name" loading="lazy" branded />
         </div>
         <div class="goods-info">
           <div class="goods-name">{{ item.store_name }}</div>

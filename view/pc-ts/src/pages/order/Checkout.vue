@@ -85,7 +85,7 @@
         <el-table-column label="商品">
           <template #default="{ row }">
             <div class="product-cell">
-              <ProductImage v-if="row.productInfo" :src="row.productInfo.image" :alt="row.productInfo.storeName" class="thumb" />
+              <ProductImage v-if="row.productInfo" :src="row.productInfo.image" :alt="row.productInfo.storeName" class="thumb" branded />
               <span>{{ row.productInfo?.storeName }}<small class="checkout-sku">{{ row.productInfo?.suk }}</small><small v-if="quoteReady && partSummary(row.id)" class="checkout-sku">{{ partSummary(row.id) }}</small></span>
             </div>
           </template>
@@ -104,7 +104,7 @@
       <ul class="checkout-mobile-items" aria-label="结算商品">
         <li v-for="item in displayItems" :key="item.id">
           <div class="product-cell">
-            <ProductImage v-if="item.productInfo" :src="item.productInfo.image" :alt="item.productInfo.storeName" class="thumb" />
+            <ProductImage v-if="item.productInfo" :src="item.productInfo.image" :alt="item.productInfo.storeName" class="thumb" branded />
             <span>{{ item.productInfo?.storeName }}<small class="checkout-sku">{{ item.productInfo?.suk }}</small><small v-if="quoteReady && partSummary(item.id)" class="checkout-sku">{{ partSummary(item.id) }}</small></span>
           </div>
           <dl>
