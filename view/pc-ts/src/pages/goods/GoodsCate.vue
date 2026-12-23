@@ -1,6 +1,7 @@
 <template>
   <div class="goods-cate container">
     <h2 class="title">全部分类</h2>
+    <HaineiGuides directory />
     <div v-if="categories.length" class="cate-tree">
       <div v-for="top in categories" :key="top.id" class="cate-group">
         <div class="cate-top" @click="$router.push({ path: '/goods', query: { cid: top.id } })">
@@ -19,11 +20,11 @@
         </div>
       </div>
     </div>
-    <el-empty v-else description="暂无分类" />
   </div>
 </template>
 
 <script setup lang="ts">
+import HaineiGuides from "@/components/HaineiGuides.vue";
 import { ref, onMounted } from "vue";
 import { apiCategory } from "@/api/product";
 import type { CategoryNode } from "@/types/product";

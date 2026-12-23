@@ -1,12 +1,27 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Connect } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { fileURLToPath, URL } from "node:url";
 
 const apiProxyTarget = process.env.CINASHOP_API_PROXY_TARGET
   ?? "https://cinashop-api.cinagroup.workers.dev";
 
+// Serve the Pages directory index before the Vue history fallback.
+const haineiIndex: Connect.NextHandleFunction = (req, res, next) => {
+  const url = req.url ?? "";
+  if (/^\/hainei(?:\?|$)/.test(url)) {
+    res.writeHead(302, { Location: url.replace("/hainei", "/hainei/") });
+    return res.end();
+  }
+  req.url = url.replace(/^\/hainei\/(?=\?|$)/, "/hainei/index.html");
+  next();
+};
+
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), {
+    name: "hainei-directory-index",
+    configureServer(server) { server.middlewares.use(haineiIndex); },
+    configurePreviewServer(server) { server.middlewares.use(haineiIndex); },
+  }],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

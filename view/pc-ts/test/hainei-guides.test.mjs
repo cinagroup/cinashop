@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+
+const read = name => readFile(new URL('../public/hainei/' + name, import.meta.url), 'utf8');
+const feed = JSON.parse(await read('catalog.json'));
+const entries = JSON.parse((await read('entries.js')).replace(/^window\.haineiCatalog = /, '').trim().replace(/;$/, ''));
+
+test('all Hainei search records resolve to the matching public guide, without commerce fields', () => {
+  assert.equal(feed.kind, 'selection-guide');
+  assert.equal(feed.version, 1);
+  assert.equal(feed.count, feed.list.length);
+  assert.equal(feed.count, entries.products.length);
+  assert.equal(new Set(feed.list.map(r => r.slug)).size, feed.count);
+  assert.ok(feed.count > 0);
+  for (const [i, row] of feed.list.entries()) {
+    const product = entries.products[i];
+    assert.match(row.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.equal(new Set(product.specFields).size, 3);
+    assert.deepEqual(row, {
+      slug: product.slug, brand_name: '海内', store_name: product.name,
+      cate_name: product.category, store_info: product.usage, keyword: product.aliases,
+      selection: product.selection, spec_fields: product.specFields,
+      image: 'https://shop.cinaseek.si/hainei/assets/products/' + product.slug + '.webp',
+      image_type: 'ai-illustration',
+      url: 'https://shop.cinaseek.si/hainei/?product=' + product.slug,
+    });
+  }
+});
+
+test('the catalog includes the branded sample and the links used in search', () => {
+  const towel = feed.list.find(r => r.slug === 'towels');
+  assert.equal(towel.store_name, '毛巾');
+  assert.ok(towel.keyword.includes('纺织品毛巾'));
+  assert.equal(feed.list.find(r => r.slug === 'coffee-makers').store_name, '电动咖啡机');
+});
+
+test('all category and product links can use local WebP illustrations', async () => {
+  assert.equal(new Set(feed.list.map(row => row.cate_name)).size, 12);
+  for (const row of feed.list) {
+    const path = new URL('../public/hainei/assets/products/' + row.slug + '.webp', import.meta.url);
+    const data = await readFile(path);
+    assert.equal(data.toString('ascii', 0, 4), 'RIFF', row.slug);
+    assert.equal(data.toString('ascii', 8, 12), 'WEBP', row.slug);
+    assert.equal(data.readUInt32LE(4) + 8, data.length, row.slug);
+  }
+});
+
+test('public content includes only editorial products and the three official services', async () => {
+  assert.equal(feed.url, 'https://shop.cinaseek.si/hainei/');
+  assert.deepEqual(entries.services.map(service => service.id).sort(), ['audit', 'ongoing', 'sprint']);
+  for (const service of entries.services) {
+    assert.equal(service.deliverables.length, 3);
+    assert.ok(service.name && service.quote && service.exclusions);
+  }
+  for (const item of entries.products) {
+    assert.deepEqual(Object.keys(item).sort(), ['aliases', 'category', 'name', 'selection', 'slug', 'specFields', 'usage']);
+  }
+  assert.doesNotMatch(await read('entries.js'), /"((?:trademark|supplier)\w*|price|stock|purchasable|publicationState|reviewBrief)"\s*:/i);
+  assert.doesNotMatch(await read('catalog.js'), /shop\.cinaseek\.ai/);
+});

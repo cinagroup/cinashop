@@ -4,6 +4,7 @@
       搜索: <span class="keyword">{{ keyword }}</span>
     </h2>
 
+    <HaineiGuides v-if="routeValid && keyword.trim() && page === 1" :keyword="keyword" />
     <!-- 热门搜索 -->
     <div v-if="routeValid && !keyword && hotKeywords.length" class="hot-section">
       <span class="hot-label">热门搜索:</span>
@@ -41,7 +42,7 @@
         </div>
       </div>
     </div>
-    <el-empty v-else-if="routeValid" description="未找到相关商品" />
+    <el-empty v-else-if="routeValid" :description="page > 1 ? '本页未找到相关商品，请返回上一页' : '暂无匹配的在售商品'" />
     <nav v-if="!loading && !error && routeValid && (total > limit || page > 1)" class="pagination" aria-label="商品搜索分页">
       <button type="button" :disabled="page <= 1" @click="changePage(-1)">上一页</button>
       <span>第 {{ page }} 页 · 共 {{ total }} 件商品</span>
@@ -52,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import HaineiGuides from "@/components/HaineiGuides.vue";
 import ProductImage from "@/components/ProductImage.vue";
 import { computed, ref, watch, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";

@@ -2,18 +2,38 @@
   <div class="layout">
     <!-- 顶部导航 -->
     <header class="header">
+      <div class="utility"><div class="container utility-inner">
+        <router-link to="/" class="welcome">{{ siteName }}</router-link>
+        <div class="actions">
+          <router-link to="/order" class="action-link">我的订单</router-link>
+          <router-link to="/user/collect" class="action-link optional">我的收藏</router-link>
+          <router-link to="/cart" class="action-link">
+            <el-badge :value="cartStore.count" :hidden="cartStore.count === 0">
+              购物车
+            </el-badge>
+          </router-link>
+          <template v-if="authStore.isLoggedIn">
+            <PcMessageNav />
+            <router-link to="/user" class="action-link">个人中心</router-link>
+            <el-button link @click="handleLogout">退出</el-button>
+          </template>
+          <router-link v-else to="/login" class="action-link">登录</router-link>
+        </div>
+      </div></div>
       <div class="container header-inner">
         <router-link to="/" class="logo" aria-label="返回商城首页">
-          <img v-if="siteLogo" :src="siteLogo" :alt="siteName" class="logo-img" /><span v-else>{{ siteName }}</span>
+          <img v-if="siteLogo" :src="siteLogo" :alt="siteName" class="logo-img" /><img v-else src="/hainei/assets/hainei-songti-horizontal-registered-608.png" class="logo-img" alt="海内" />
         </router-link>
         <nav class="nav" aria-label="商城导航">
           <router-link to="/" class="nav-link">首页</router-link>
           <router-link to="/category" class="nav-link">全部分类</router-link>
           <router-link to="/goods" class="nav-link">全部商品</router-link>
-          <router-link to="/seckill" class="nav-link">秒杀</router-link>
+          <a href="/hainei/" class="nav-link">海内产品</a>
+          <a href="/hainei/#services" class="nav-link">服务项目</a>
+          <router-link to="/seckill" class="nav-link">限时秒杀</router-link>
           <router-link to="/bargain" class="nav-link">砍价</router-link>
           <router-link to="/combination" class="nav-link">拼团</router-link>
-          <router-link to="/presale" class="nav-link">预售</router-link>
+          <router-link to="/presale" class="nav-link">限时预售</router-link>
           <router-link to="/community" class="nav-link">社区</router-link>
           <router-link to="/service" class="nav-link">客服</router-link>
         </nav>
@@ -29,19 +49,6 @@
             </template>
           </el-input>
         </form>
-        <div class="actions">
-          <router-link to="/cart" class="action-link">
-            <el-badge :value="cartStore.count" :hidden="cartStore.count === 0">
-              购物车
-            </el-badge>
-          </router-link>
-          <template v-if="authStore.isLoggedIn">
-            <PcMessageNav />
-            <router-link to="/user" class="action-link">个人中心</router-link>
-            <el-button link @click="handleLogout">退出</el-button>
-          </template>
-          <router-link v-else to="/login" class="action-link">登录</router-link>
-        </div>
       </div>
     </header>
 
@@ -50,6 +57,11 @@
       <router-view />
     </main>
 
+    <aside v-if="route.path === '/'" class="quick" aria-label="常用功能">
+      <router-link to="/cart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>购物车</router-link>
+      <router-link to="/service"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15v-4a9 9 0 0 1 18 0v5q0 5-5 5h-3"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/></svg>客服</router-link>
+      <button @click="backToTop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16M12 22V8m-7 7 7-7 7 7"/></svg>顶部</button>
+    </aside>
     <!-- 页脚 -->
     <footer class="footer">
       <div class="container footer-inner">
@@ -113,6 +125,9 @@ function setFavicon(url: string) {
   link.href = url;
 }
 
+function backToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 function doSearch() {
   router.push({ path: "/search", query: { keyword: searchWord.value } });
 }
@@ -170,131 +185,47 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.header {
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-  position: sticky;
-  top: 0;
-  z-index: 100;
+.header {background: #fff; position: relative; z-index: 100; border-bottom: 1px solid #eee}
+.utility {background: #272727; color: #e2e2e2; font-size: 13px}
+.utility-inner, .actions, .header-inner, .nav {display: flex; align-items: center}
+.utility-inner {justify-content: space-between; min-height: 38px}
+.actions {gap: 18px}
+.action-link:hover, .welcome:hover {color: white; text-decoration: underline}
+.actions :deep(.el-button), .actions :deep(.message-nav .action-link), .actions :deep(.message-refresh) {color: inherit}
+.actions :deep(.message-pending) {color:#ffd19a}
+@font-face {font-family:Hainei;src:url("/hainei/assets/hainei.woff2") format("woff2");font-display:swap}
+.header,.quick {font-family:Hainei,"Source Han Serif SC",serif}
+.quick {display:none}
+@media(min-width:1340px) {
+  .quick {position:fixed; top:48%; right:max(10px,calc(50% - 672px)); z-index:8; display:grid; background:white; box-shadow:0 2px 12px #0001}
+  .quick a,.quick button {background:white; border:0; border-bottom:1px solid #eee; color:inherit; width:60px; padding:10px 0; font:inherit; font-size:13px; cursor:pointer; display:grid; justify-items:center; gap:6px}
+  .quick svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .quick a:hover,.quick button:hover {color:#d73826}
 }
-
-.header-inner {
-  display: grid;
-  grid-template-areas: "logo nav search account";
-  grid-template-columns: auto minmax(0, 1fr) 260px auto;
-  align-items: center;
-  gap: 16px;
-  min-height: 64px;
-  padding-block: 10px;
+.header-inner {gap: 28px; justify-content: space-between; min-height: 94px; padding-block: 12px}
+.logo {display: flex; flex: none}
+.logo-img {height: 58px; width: auto; max-width: 160px; object-fit: contain}
+.nav {gap: 8px 15px; flex-wrap: wrap; font-size: 15px}
+.nav-link {white-space: nowrap; padding: 6px 0}
+.nav-link:hover,.nav-link.router-link-exact-active {color: #d73826}
+.search-form {flex: 0 1 280px; min-width: 200px}
+.search-input :deep(.el-input__wrapper) {border-radius: 2px 0 0 2px; box-shadow: inset 0 0 0 1px #df3927; height: 40px}
+.search-input :deep(.el-input-group__append) {border-radius: 0 2px 2px 0; color: #fff; background: #df3927; box-shadow: none}
+@media (max-width: 1199px) {
+  .header-inner {display: grid; grid-template-columns: auto 1fr; gap: 4px 30px; padding-bottom: 6px}
+  .nav {grid-area: 2 / 1 / auto / -1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none}
+  .search-form {width: min(100%, 455px); justify-self: end; min-width: 0}
 }
-
-.logo {
-  grid-area: logo;
-  display: flex;
-  cursor: pointer;
-}
-
-.logo-img {
-  height: 40px;
-  width: auto;
-  object-fit: contain;
-}
-
-.nav {
-  grid-area: nav;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  min-width: 0;
-}
-
-.nav-link {
-  white-space: nowrap;
-  padding-block: 6px;
-  color: #333;
-  font-size: 15px;
-  transition: color 0.2s;
-}
-
-.nav-link:hover,
-.nav-link.router-link-active {
-  color: #e64340;
-}
-
-.actions {
-  grid-area: account;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.search-form {
-  grid-area: search;
-  min-width: 0;
-}
-
-.search-input {
-  width: 100%;
-}
-
-.action-link {
-  white-space: nowrap;
-  color: #333;
-  font-size: 14px;
-}
-
-.action-link:hover {
-  color: #e64340;
-}
-
-@media (max-width: 1100px) {
-  .header-inner {
-    grid-template-areas: "logo search account" "nav nav nav";
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 6px 16px;
-  }
-
-  .nav {
-    justify-content: center;
-  }
-}
-
 @media (max-width: 600px) {
-  .header-inner {
-    grid-template-areas: "logo account" "search search" "nav nav";
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px 12px;
-    padding-inline: 12px;
-  }
-
-  .logo-img {
-    height: 34px;
-  }
-
-  .nav {
-    justify-content: flex-start;
-    gap: 0 16px;
-  }
-
-  .nav-link {
-    font-size: 14px;
-    padding-block: 8px;
-  }
-
-  .actions {
-    min-width: 0;
-    max-width: calc(100vw - 140px);
-    flex-wrap: wrap;
-    gap: 8px 10px;
-  }
-
-  .action-link {
-    white-space: nowrap;
-    font-size: 13px;
-  }
+  .actions {gap: 12px; flex-wrap: wrap; justify-content: end}
+  .optional,.welcome {display: none}
+  .utility-inner {justify-content: end; min-height: 32px; font-size: 12px}
+  .header-inner {gap: 6px 14px; min-height: auto; padding-block: 8px 4px}
+  .logo-img {height: 38px; max-width: 94px}
+  .nav {font-size: 14px; gap: 18px}
+  .search-input :deep(.el-input__wrapper) {height: 34px; min-width: 0}
+  .search-input :deep(.el-input-group__append) {padding: 0 12px}
 }
-
 .main {
   min-height: calc(100vh - 150px);
 }

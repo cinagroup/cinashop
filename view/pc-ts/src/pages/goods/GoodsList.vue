@@ -1,5 +1,6 @@
 <template>
   <div class="goods-list container">
+    <HaineiGuides v-if="!Object.keys(route.query).length && !selectedCount && !activeCategory" />
     <!-- 筛选栏 -->
     <div class="filter-bar">
       <div class="filter-group">
@@ -65,7 +66,7 @@
           </div>
         </div>
       </div>
-      <el-empty v-else-if="!state.error" description="暂无商品" />
+      <el-empty v-else-if="!state.error" description="暂无匹配的在售商品" />
     </template>
 
     <!-- 分页 -->
@@ -82,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import HaineiGuides from "@/components/HaineiGuides.vue";
 import ProductImage from "@/components/ProductImage.vue";
 import { computed, reactive, ref, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';

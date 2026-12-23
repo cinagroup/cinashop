@@ -1,0 +1,206 @@
+@font-face {
+  font-family: Hainei;
+  src: url("assets/hainei.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --accent: #d73524;
+  --line: #d3d3d1;
+  --ink: #181714;
+  --gutter: clamp(12px, 1.6vw, 28px);
+  color: var(--ink);
+  font: 16px/1.65 Hainei, "Source Han Serif SC", "Songti SC", serif;
+  font-synthesis: none;
+}
+* {box-sizing: border-box}
+body, h1, p, ul {margin: 0}
+[hidden] {display: none !important}
+.wrap {width: min(94%, 1200px); margin-inline: auto}
+a, button, input, select {color: inherit; font: inherit; background: none; border: 0; padding: 0; text-decoration: none}
+button, select {cursor: pointer}
+a:hover, button:hover, select:hover, .active {color: var(--accent)}
+:focus-visible {outline: 2px solid var(--accent); outline-offset: 3px}
+header {display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 94px}
+.brand {width: 122px}
+.brand img {display: block; width: 100%; height: auto}
+nav {display: flex; gap: 3vw; font-size: 1rem; letter-spacing: .06em}
+nav a {position: relative; padding: .6em 0}
+nav a[aria-current]::after {
+  content: ""; position: absolute; bottom: 0; left: 25%; width: 50%; height: 3px; background: var(--accent);
+}
+.search {display: flex; align-items: center; gap: .5rem; justify-self: end; width: min(26vw, 305px); border: 1px solid var(--accent); padding-left: .7rem; font-size: 14px}
+.search:focus-within {border-color: var(--accent)}
+input {min-width: 0; width: 100%; outline: none !important}
+input::placeholder {color: #514f4d}
+.hero {position: relative; background: #d8cdc2; isolation: isolate; height: clamp(240px, 21vw, 340px)}
+#scene {position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: -1}
+.hero .wrap {height: 100%; position: relative; display: flex; align-items: center; padding-bottom: 4%}
+.hero [aria-live] {width: 100%}
+h1 {font: inherit; font-size: clamp(38px, 3.5vw, 58px); letter-spacing: .075em; line-height: 1.4; color: #100f0d}
+#intro {margin-top: .68rem; font-size: 1.1rem; letter-spacing: .025em; max-width: 41%}
+#slides {display: flex; align-items: center; position: absolute; bottom: 9%; gap: 1.15rem}
+#slides button {border: 1px solid; width: 1.95rem; height: 1.95rem; border-radius: 50%; display: grid; place-content: center; font: 1.45rem/1 Arial; padding-bottom: .13em}
+#slides button:hover {background: #ffffff8c}
+#counter {text-align: center; min-width: 4em}
+small {position: absolute; right: 0; bottom: 5%; font-size: .72rem; background: #ffffffc9; padding: .15em .55em}
+#categories, #primary {display: flex; align-items: stretch; justify-content: space-between; gap: 1rem}
+#categories {height: 66px; font-size: 1rem; border-bottom: 1px solid var(--line); gap: 6%; padding: 0 var(--gutter)}
+#primary {flex: 1}
+#primary button, select {padding: .7em .38em .3em; border-bottom: 3px solid transparent; white-space: nowrap}
+#primary button[aria-pressed=true], select.active {color: var(--accent); border-color: currentColor}
+#results button, #note a {color: var(--accent); white-space: nowrap}
+.grid {display: grid; grid-template-columns: 15% 37% 1fr 1.5em; align-items: start; width: 100%; padding: 1rem var(--gutter); gap: 0 2%; text-align: left}
+#columns {border-bottom: 1px solid #bdbdbb; padding-top: 1.6rem; color: #54534f; letter-spacing: .06em; font-size: .93rem}
+article {position: relative; border-bottom: 1px solid var(--line)}
+.name {font-size: 1.15rem; line-height: 1.45}
+.symbol {font: 1.4em/1.2 Arial; text-align: right}
+[aria-expanded=true] :is(.name,.symbol), article:hover .name {color: var(--accent)}
+article button:hover {color: inherit}
+.detail {margin: 0 var(--gutter); padding: 0 5% 1rem 55%; line-height: 1.85}
+ul {padding-left: 1.25em}
+li::marker {color: var(--accent)}
+.services .detail {padding-left: 17%}
+.detail p {color: #494946; margin-top: .35em}
+strong {color: var(--accent); font-weight: normal; padding-right: .8em}
+#note, footer {color: #615f5c; font-size: .86rem; padding: 1.8rem var(--gutter); line-height: 2}
+#note a {display: inline-block; margin-left: 1em}
+footer {border-top: 1px solid var(--line); display: flex; justify-content: space-between}
+@media (max-width: 1000px) {
+  #categories {font-size: 1rem; gap: 2%; padding: 0}
+  #primary {gap: .2rem}
+  #scene {object-position: 43% center}
+  #intro {font-size: 1rem; max-width: 43%}
+}
+@media (max-width: 760px) {
+  .wrap {width: 91%}
+  header {height: auto; grid-template-columns: auto 1fr; padding: 12px 0}
+  .brand {width: 88px}
+  nav {font-size: 1rem; gap: 1.5rem; justify-self: end}
+  .search {grid-column: 1/-1; width: 100%; margin-top: .9rem; padding-left: .6rem}
+  .hero {height: clamp(195px, 48vw, 255px)}
+  #scene {object-position: 45% center}
+  h1 {font-size: clamp(26px, 6.5vw, 40px); max-width: 50vw; letter-spacing: .02em}
+  #intro {max-width: 44vw; font-size: .88rem; margin-top: .45rem}
+  .hero .wrap {padding-bottom: 12%}
+  #slides {gap: .6rem; font-size: .84rem; bottom: 7%}
+  small {font-size: .66rem}
+  #categories {height: auto; align-items: center; gap: .25rem; padding: .55rem 0; font-size: .92rem}
+  #primary {display: contents}
+  #categories {display: grid; grid-template-columns: repeat(3, 1fr)}
+  #primary button, select {padding: .5em 0; border-width: 2px; text-align: center; min-width: 0}
+  .grid {grid-template-columns: 1fr auto; padding: .95rem 0; gap: .3rem}
+  #columns,.teaser {display: none}
+  .purpose {grid-row: 2; color: #52504d; font-size: .93rem}
+  .symbol {grid-column: 2; grid-row: 1}
+  .services .teaser {display: block; grid-row: 3; font-size: .85rem; color: var(--accent)}
+  #note, footer {padding: 1.2rem 0; font-size: .78rem}
+  #note a {display: block; margin: 0}
+}
+.hero.compact {height: auto; background: #f4f1ed}
+.compact :is(#scene,small) {display: none}
+.compact .wrap {padding: 1.2rem 0}
+.compact h1, .compact #intro {max-width: none}
+.compact h1 {font-size: 2rem}
+.compact #intro {font-size: 1rem}
+.sampleLink {pointer-events: auto; color: var(--accent); margin-top: .3rem; font-size: .9rem}
+.sampleLink:hover {text-decoration: underline; color: var(--accent)}
+dialog {padding: 0; border: 0; width: min(94vw, 600px); color: var(--ink)}
+dialog::backdrop {background: #131f2b80}
+dialog form {position: absolute; z-index: 1; right: .6rem; top: .6rem}
+dialog form button {width: 40px; height: 40px; background: white; border-radius: 50%; font: 24px Arial}
+.pack {position: relative}
+.pack img {width: 100%; display: block}
+.pack .mark {width: 20%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%)}
+.sampleText {padding: 1rem 1.5rem 1.5rem}
+h2 {font-size: 1.45rem; font-weight: normal; margin: 0}
+.sampleText p {font-size: .91rem; margin-top: .6rem}
+.sampleText p:first-of-type {color: var(--accent)}
+.sampleText p:last-of-type {font-size: .8rem; color: #575755}
+@media (max-width: 360px) {
+  #scene {object-position: 41% center}
+  #slides {gap: .38rem}
+}
+
+body {background: #f5f5f5}
+.utility {background: #272727; color: #eee; font-size: 13px}
+.utility .wrap {display: flex; align-items: center; gap: 18px; min-height: 38px}
+.utility a:first-child {margin-right: auto}
+.utility a:hover {color: white; text-decoration: underline}
+header {background: white; box-shadow: 0 0 0 100vmax white; clip-path: inset(0 -100vmax)}
+.search button {background: var(--accent); color: white; width: 68px; height: 38px; flex: none}
+.search svg {flex:none; width: 17px}
+.search:focus-within {box-shadow: 0 0 0 1px var(--accent)}
+#categories,.services,#columns {background: white}
+.filterBar, #results {display:flex; align-items:center; gap: 16px}
+.filterBar {padding: 15px 0; justify-content:space-between; font-size:14px}
+.filterBar select {padding:0; font-size:inherit; border:none}
+.caption {color: #676463; font-size: 13px}
+.services article {padding-inline: var(--gutter)}
+#items:not(.services), .related {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px}
+article:has(.itemLink) {border:none; background:white}
+.itemLink {display:flex; flex-direction:column; height:100%; padding-bottom:14px; transition:box-shadow .2s}
+.itemLink:hover {box-shadow:0 4px 18px #0002}
+.itemLink img {width:100%; aspect-ratio:1; object-fit:cover}
+.itemLink span {margin-inline:14px}
+.itemLink .name {margin-top:12px}
+.itemLink .purpose {margin-block: 5px 12px; color:#635e5a; font-size:14px}
+.itemLink .more {margin-top:auto; color:var(--accent); font-size:14px}
+.breadcrumbs {font-size:14px; padding-block:16px; color:#615e5a}
+.overview {background:white; display:grid; grid-template-columns: 35% minmax(0,1fr) 17%; gap:3%; padding:26px}
+.gallery {position:relative}
+.gallery .caption {position:absolute; top:8px; left:8px; padding:2px 7px; background:#fffc; pointer-events:none}
+.large {display:grid; align-items:center; cursor:zoom-in; width:100%; aspect-ratio:1; background:#f8f8f8}
+.large > img, .thumbs button > img {display:block; width:100%; aspect-ratio:1; object-fit:cover; object-position:right}
+.thumbs {display:flex; gap:10px; margin-top:14px}
+.thumbs button {width:17%; border:1px solid #ddd}
+.thumbs button[aria-pressed=true] {border-color:var(--accent)}
+#zoom div > img:not(.mark) {display:block; width:100%}
+#zoom:has(div > img[src^="assets/"]:not([src*="products/"])) {width:min(94vw,1150px)}
+#product {padding-bottom:24px}
+#product h1 {max-width:none; font-size:28px; line-height:1.45; letter-spacing:.04em}
+.summary {margin:8px 0 14px; color:#56514d}
+.quote {background:#fff3ee; color:#ba3121; font-size:15px; padding:13px 14px}
+.specs {padding-top:18px}
+.specs h2, aside h2 {font-size:17px}
+.specs label {display:grid; grid-template-columns:34% 1fr; font-size:15px; align-items:center; margin:12px 0}
+.specs input {border:1px solid #dcdcdc; padding:6px 10px; font-size:14px}
+.specs input:focus {border-color:var(--accent)}
+.specs input::placeholder {color:#787574}
+.specs button,.specs a {display:inline-block; background:var(--accent); border:1px solid var(--accent); color:white; padding:9px 0; width:42%; max-width:150px; text-align:center; margin-top:10px}
+.specs a {margin-left:10px; color:var(--accent); background:#fff5f1}
+.specs a:hover,.specs button:hover {background:#b52a19; color:white}
+.specs p, .disclaimer {font-size:13px; color:#63605a; margin-top:12px}
+.specs textarea {width:100%; margin-top:1rem; height:11em; font:inherit}
+aside {border-left:1px solid #eee; text-align:center; padding-left:16px}
+aside a {display:block; margin-top:10px; font-size:14px}
+aside img {width:100px; aspect-ratio:1; display:block; margin:0 auto 4px}
+.guide {background:white; margin-block:18px; padding:20px 26px}
+.guide h2 {font-size:20px; padding-bottom:10px; border-bottom:1px solid #eee}
+.guide ul {display:grid; grid-template-columns:repeat(3,1fr); gap:25px; margin:16px 0 4px}
+.related {margin-top:12px}
+@media(max-width:960px) {
+  #items:not(.services),.related {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .overview {grid-template-columns:38% minmax(0,1fr); padding:20px}
+  aside {display:none}
+}
+@media(max-width:760px) {
+  .utility {font-size:12px}
+  .utility .wrap {min-height:32px; gap:10px}
+  .search button {height:32px}
+  .brand {width:78px}
+  #categories {padding:6px}
+  #items:not(.services),.related {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .itemLink span {margin-inline:10px}
+  .itemLink .purpose, .itemLink .more {font-size:13px}
+  .itemLink .name {font-size:16px}
+  #results {gap:8px; flex-wrap:wrap}
+  .filterBar select {flex:none}
+  .overview {display:block; padding:14px}
+  .gallery {max-width:390px; margin:0 auto 18px}
+  .breadcrumbs {font-size:13px; padding-block:12px}
+  #product h1 {font-size:22px}
+  .quote,.specs label {font-size:14px}
+  .guide {padding:16px}
+  .guide ul {display:block; font-size:15px; line-height:2}
+  .caption {font-size:12px}
+}

@@ -21,7 +21,7 @@ const storage = () => {
 const splitIdentity = value => { const at = value.indexOf(':'); return [value.slice(0, at), value.slice(at + 1)]; };
 const metaKeys = ['name:description', 'name:keywords', 'property:og:title', 'property:og:description', 'property:og:image'];
 function documentHost() {
-  const nodes = [], doc = { title: 'Initial document title' };
+  const nodes = [], doc = Object.assign(new EventTarget(), { title: 'Initial document title' });
   const make = tag => {
     const attrs = new Map();
     return { tag, parentNode: null, getAttribute: key => attrs.get(key) ?? null, setAttribute: (key, value) => attrs.set(key, String(value)),
@@ -112,7 +112,7 @@ async function mount(answer = () => undefined, options = {}) {
   const empty = defineComponent({ name: 'ChildRoute', setup: () => () => h('p', {}, 'Home child') });
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: layout, children: [
     { path: '', component: empty }, { path: 'login', component: empty }, { path: 'goods/70', component: product },
-    ...['category', 'goods', 'seckill', 'bargain', 'combination', 'presale', 'community', 'service', 'cart', 'user', 'search'].map(path => ({ path, component: empty })),
+    ...['category', 'goods', 'seckill', 'bargain', 'combination', 'presale', 'community', 'service', 'cart', 'user', 'order', 'user/collect', 'user/messages', 'search'].map(path => ({ path, component: empty })),
   ] }] });
   const tree = node('root'), app = renderer.createApp({ render: () => h(RouterView) });
   for (const name of ['ElInput', 'ElButton', 'ElBadge']) app.component(name, defineComponent({ name, setup(_props, { slots }) {
@@ -200,7 +200,8 @@ it('layout unmount restores only still-owned values and aborts pending full publ
   try {
     assert.equal(f.head.read('name:description'), 'Current description'); assert.equal(document.title, 'Current company');
     f.head.write('name:keywords', 'Later route keywords'); hold = true; f.auth.applyLogin({ token: token(11) }); await flush();
-    const pending = f.calls.slice(-3); assert.ok(pending.every(row => !row.signal.aborted));
+    const pending = f.calls.filter(row => ['/site_config', '/share', '/pc/get_company_info'].includes(row.url)).slice(3);
+    assert.equal(pending.length, 3); assert.ok(pending.every(row => !row.signal.aborted));
     await f.router.push('/goods/70'); await flush(); f.sameLayout(); assert.equal(document.title, 'Product route title'); f.close(); await flush();
     assert.ok(pending.every(row => row.signal.aborted)); assert.equal(f.head.read('name:description'), 'initial name:description');
     assert.equal(f.head.read('name:keywords'), 'Later route keywords'); assert.equal(document.title, 'Initial document title');

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>海内 · 产品目录与服务项目 | CinaShop</title>
+  <link rel="icon" href="assets/hainei-songti-symbol-registered-320.png">
+  <meta name="description" content="海内产品选型指南与工程服务介绍。按用途、材料与交付需求浏览。">
+  <link rel="stylesheet" href="catalog.css">
+  <script src="entries.js" defer></script>
+  <script src="catalog.js" defer></script>
+</head>
+<body>
+  <div class="utility"><div class="wrap">
+    <a data-shop="/" href="/">CinaShop</a>
+    <a data-shop="/order" href="/order">我的订单</a>
+    <a data-shop="/user/collect" href="/user/collect">我的收藏</a>
+    <a data-shop="/cart" href="/cart">购物车</a>
+    <a data-shop="/service" href="/service">客服</a>
+  </div></div>
+  <header class="wrap">
+    <a class="brand" href="./index.html" aria-label="海内产品目录"><img width="608" height="288" alt="海内" src="assets/hainei-songti-horizontal-registered-608.png"></a>
+    <nav aria-label="栏目"><a href="#goods">产品目录</a><a href="#services">服务项目</a><a id="shop" href="/">商城首页</a></nav>
+    <form class="search" role="search">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5 22 22"/></svg>
+      <input type="search" id="query" placeholder="搜索产品" aria-label="搜索产品">
+    <button>搜索</button></form>
+  </header>
+  <main>
+    <dialog id="zoom" aria-label="查看大图"><form method="dialog"><button aria-label="关闭大图">×</button></form><div></div></dialog>
+    <section id="product" class="wrap" hidden aria-labelledby="productTitle"></section>
+    <section class="hero" aria-label="系列介绍">
+      <img id="scene" alt="" src="assets/linen.webp" width="2172" height="724">
+      <div class="wrap">
+        <div aria-live="polite"><h1></h1><p id="intro"></p></div>
+        <div id="slides">
+          <button aria-label="上一系列" id="prev">‹</button>
+          <span id="counter"></span>
+          <button aria-label="下一系列" id="next">›</button>
+        </div>
+        <small>AI 系列示意图</small>
+      </div>
+    </section>
+    <section class="wrap" aria-label="目录">
+      <div id="categories" aria-label="产品分类">
+        <div id="primary"></div>
+        <select id="more" aria-label="更多分类"><option value="" disabled selected>更多分类</option></select>
+      </div>
+      <div class="filterBar">
+        <div id="results" role="status"></div>
+        <select id="sort" aria-label="产品排序"><option value="default">默认排序</option><option value="name">名称排序</option></select>
+      </div>
+      <div id="columns" class="grid" aria-hidden="true"></div>
+      <div id="items"></div>
+      <noscript>请启用 JavaScript 浏览目录。</noscript>
+      <p id="note"></p>
+    </section>
+  </main>
+  <dialog id="example" aria-labelledby="sampleTitle">
+    <form method="dialog"><button aria-label="关闭示例">×</button></form>
+    <div class="pack">
+      <img src="assets/towel.webp" alt="深蓝色运动巾与白色纸腰封，AI 包装效果图">
+      <img class="mark" src="assets/hainei-songti-horizontal-registered-608.png" alt="海内">
+    </div>
+    <div class="sampleText">
+      <h2 id="sampleTitle">海内运动毛巾</h2>
+      <p>选型示例 · 超细纤维 · 35 × 75 cm · 105 g</p>
+      <p>适合放入健身包，在跑步或训练间隙擦汗。比较同尺寸毛巾时，可留意单条重量和晾干所需的时间。</p>
+      <p>规格参考供应商公开资料。图片为 AI 包装设计示意，尚未打样或开售。</p>
+    </div>
+  </dialog>
+  <footer class="wrap"><span>海内技术集团有限公司</span><a href="#top" id="topLink">返回顶部 ↑</a></footer>
+</body>
+</html>
