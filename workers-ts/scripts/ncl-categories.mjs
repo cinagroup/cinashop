@@ -21,11 +21,18 @@ const complete = rows => rows.length === 45 && rows.every((row, i) => row.pid ==
 // The caller supplies a transaction. Reject unknown rows and references instead of
 // guessing a new class for a product, rewriting a coupon, or orphaning a child.
 export async function migrateCategories(query, apply) {
+  await query('SET LOCAL search_path = pg_catalog, public');
   await query("SET LOCAL lock_timeout = '2s'");
   await query("SET LOCAL statement_timeout = '10s'");
   await query('SELECT pg_advisory_xact_lock(731703, 0)');
+  // Installations predating reusable coupon templates have issued coupons only.
+  // A permission failure or a malformed table still aborts the transaction.
+  const hasTemplates = async () => (await query(
+    "SELECT to_regclass('public.store_coupon_template') IS NOT NULL AS present"
+  ))[0].present;
+  const templates = await hasTemplates();
   await query(`LOCK TABLE store_product_category, store_product, store_product_relation,
-    store_product_cate, store_product_category_brand, store_coupon_issue, store_coupon_template
+    store_product_cate, store_product_category_brand, store_coupon_issue${templates ? ', store_coupon_template' : ''}
     IN SHARE ROW EXCLUSIVE MODE`);
   const before = await query(tree);
   if (complete(before)) return 'NCL already installed';
@@ -48,7 +55,7 @@ export async function migrateCategories(query, apply) {
         UNION ALL SELECT 1 FROM store_product_cate WHERE cate_id IN (SELECT id FROM ids) OR cate_pid IN (SELECT id FROM ids)
         UNION ALL SELECT 1 FROM store_product_category_brand WHERE cate_id IN (SELECT id FROM ids)
         UNION ALL SELECT 1 FROM store_coupon_issue WHERE coupon_type=1 AND legacy_category_id IN (SELECT id FROM ids)
-        UNION ALL SELECT 1 FROM store_coupon_template WHERE scope_type=1 AND category_id IN (SELECT id FROM ids)
+        ${templates ? 'UNION ALL SELECT 1 FROM store_coupon_template WHERE scope_type=1 AND category_id IN (SELECT id FROM ids)' : ''}
       ) AS used`, [JSON.stringify(keys)]);
     return result.used;
   };
@@ -76,6 +83,7 @@ export async function migrateCategories(query, apply) {
   const removed = await query(`DELETE FROM store_product_category WHERE type=0 AND relation_id=0 AND
     id IN (SELECT value::int FROM jsonb_array_elements_text($1::jsonb)) RETURNING id`, [JSON.stringify(ids)]);
   if (removed.length !== ids.length || !complete(await query(tree))) throw Error('Unexpected replacement result');
+  if (templates !== await hasTemplates()) throw Error('Coupon schema changed during migration');
   return 'Replaced ' + ids.length + ' seed categories with 45 NCL classes';
 }
 

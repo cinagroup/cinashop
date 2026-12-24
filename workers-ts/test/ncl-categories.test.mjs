@@ -48,5 +48,17 @@ test('platform NCL conversion protects references and other owners, and is atomi
     assert.deepEqual(result[45], original[2]);
     await run(true);
     assert.deepEqual(await tree(), result);
+
+    // Older databases lack the reusable template module but still issue coupons.
+    await db.exec(`DROP TABLE store_coupon_template;
+      DELETE FROM store_product_category WHERE type=0;
+      INSERT INTO store_product_category(id,cate_name,sort) VALUES(60,'电子产品',100);
+      INSERT INTO store_coupon_issue VALUES(1,'60',0);`);
+    await assert.rejects(run(true), /references/);
+    await db.exec('DELETE FROM store_coupon_issue');
+    assert.match(await run(false), /Checked 1 seed/);
+    assert.match(await run(true), /Replaced 1 seed/);
+    assert.equal(await run(false), 'NCL already installed');
+    assert.deepEqual((await tree())[45], original[2]);
   } finally { await db.close(); }
 });
