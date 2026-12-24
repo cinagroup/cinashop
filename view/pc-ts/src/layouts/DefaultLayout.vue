@@ -40,8 +40,8 @@
         <form class="search-form" role="search" aria-label="商品搜索" @submit.prevent="doSearch">
           <el-input
             v-model="searchWord"
-            placeholder="名称或 NCL 编号"
-            aria-label="搜索商品和服务名称或 NCL 编号"
+            placeholder="名称或六位编号"
+            aria-label="搜索商品和服务名称或六位编号"
             class="search-input"
           >
             <template #append>

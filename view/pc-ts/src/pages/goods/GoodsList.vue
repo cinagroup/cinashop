@@ -4,17 +4,17 @@
     <!-- 筛选栏 -->
     <div class="filter-bar">
       <div class="filter-group">
-        <span class="label">尼斯分类</span>
+        <span class="label">商品分类</span>
         <el-select v-if="platformCategories.length" :model-value="platformCategories.some(c => c.id === activeCategory) ? activeCategory : undefined"
           style="width:180px" placeholder="全部分类" clearable @change="switchCategory">
           <el-option
             v-for="cate in platformCategories"
             :key="cate.id"
-            :label="cate.cate_name"
+            :label="cate.cate_name.replace(/^NCL /, '')"
             :value="cate.id"
           />
         </el-select>
-        <router-link v-else to="/category">查看全部 NCL 分类　›</router-link>
+        <router-link v-else to="/category">查看全部分类　›</router-link>
       </div>
       <div class="filter-group">
         <span class="label">排序:</span>

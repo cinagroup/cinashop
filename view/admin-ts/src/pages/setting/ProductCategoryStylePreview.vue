@@ -17,7 +17,7 @@
           <div v-if="preset.template === 4" class="hero-category"><span>{{ preset.level === 3 ? '三级分类筛选' : '二级分类筛选' }}</span><span>综合　销量　价格⌄</span></div>
           <section v-for="(product,index) in products.slice(0, preset.template === 4 ? 1 : compact ? 4 : 2)" :key="product.name" class="product">
             <div class="product-image" :class="`picture-${index % 4}`"><span>{{ product.icon }}</span></div>
-            <div class="product-copy"><strong>{{ product.name }}</strong><small>NCL {{ product.number }}</small><div class="product-line"><b>¥{{ product.price }}</b><span v-if="compact" class="quantity">−　1　+</span><span v-else class="buy">{{ preset.template === 4 ? '▣　购买' : '加入购物车' }}</span></div></div>
+            <div class="product-copy"><strong>{{ product.name }}</strong><small>{{ product.number }}</small><div class="product-line"><b>¥{{ product.price }}</b><span v-if="compact" class="quantity">−　1　+</span><span v-else class="buy">{{ preset.template === 4 ? '▣　购买' : '加入购物车' }}</span></div></div>
           </section>
           <div v-if="preset.template === 4" class="pagination">下拉加载更多商品</div>
         </template>

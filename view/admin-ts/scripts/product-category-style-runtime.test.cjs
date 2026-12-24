@@ -171,7 +171,7 @@ test('all ten actual preview SFC renders retain directory large small navigation
   for (const [level,index,template,compact] of cases) {
     const html = await require('@vue/server-renderer').renderToString(vue.createSSRApp(component,{ value:{ level,index } }));
     assert.ok(html.includes(`data-layout="${level}/${index}"`)); assert.ok(html.includes(`template-${template}`)); assert.equal(html.includes('compact-products'),compact); assert.equal(html.includes('shopping-bar'),template === 2 || template === 3); assert.equal(html.includes('category-grid'),template === 1); assert.equal(html.includes('pagination'),template === 4); assert.equal(html.includes('top-categories'),template === 2);
-    assert.ok(html.includes(template === 1 ? '24 布料床单' : 'NCL 240072'));
+    assert.ok(html.includes(template === 1 ? '24 布料床单' : '<small>240072</small>'));
     if (template === 4) assert.ok(html.includes(level === 3 ? '三级分类筛选' : '二级分类筛选')); hashes.add(require('node:crypto').createHash('sha256').update(html).digest('hex'));
   }
   assert.equal(hashes.size,10);

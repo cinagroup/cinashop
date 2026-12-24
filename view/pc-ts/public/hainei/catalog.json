@@ -2,7 +2,7 @@
   "version": 2,
   "kind": "selection-guide",
   "url": "https://shop.cinaseek.si/hainei/",
-  "count": 171,
+  "count": 199,
   "list": [
     {
       "slug": "towels",
@@ -4362,6 +4362,809 @@
       "category": "09",
       "basicNumbers": [
         "090026"
+      ]
+    },
+    {
+      "slug": "alkaline-earth-metals",
+      "brand_name": "海内",
+      "store_name": "碱土金属",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "供材料研究与工业原料比选，按元素和纯度区分。",
+      "keyword": [
+        "碱土金属单质",
+        "镁金属",
+        "钙金属"
+      ],
+      "selection": [
+        "确认所需元素的名称和符号",
+        "对照批次检测单中的杂质限值",
+        "核对包装标识和安全数据表"
+      ],
+      "spec_fields": [
+        "元素名称",
+        "标称纯度",
+        "材料形态"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/alkaline-earth-metals.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=alkaline-earth-metals",
+      "category": "01",
+      "basicNumbers": [
+        "010039"
+      ]
+    },
+    {
+      "slug": "rare-earth-salts",
+      "brand_name": "海内",
+      "store_name": "稀土金属盐",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "用于材料制备与分析，按稀土元素和盐的种类区分。",
+      "keyword": [
+        "稀土盐",
+        "稀土盐类"
+      ],
+      "selection": [
+        "核对盐的化学名称与分子式",
+        "区分无水物和水合物",
+        "确认含量按盐还是按元素计"
+      ],
+      "spec_fields": [
+        "化学名称",
+        "水合状态",
+        "含量基准"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/rare-earth-salts.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=rare-earth-salts",
+      "category": "01",
+      "basicNumbers": [
+        "010162"
+      ]
+    },
+    {
+      "slug": "nuclear-reactor-fuel",
+      "brand_name": "海内",
+      "store_name": "核反应堆用燃料",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "核能领域的专用燃料，归入第 01 类化学原料。",
+      "keyword": [
+        "核燃料",
+        "反应堆燃料"
+      ],
+      "selection": [
+        "英文条目为 Fuel for nuclear reactors",
+        "此条目指燃料，反应堆设备另行分类",
+        "配图为电站冷却塔模型，仅用于说明应用领域"
+      ],
+      "spec_fields": [],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/nuclear-reactor-fuel.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=nuclear-reactor-fuel",
+      "category": "01",
+      "basicNumbers": [
+        "010087"
+      ],
+      "referenceOnly": true
+    },
+    {
+      "slug": "motor-fuel-additives",
+      "brand_name": "海内",
+      "store_name": "易燃制剂（发动机燃料用化学添加剂）",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "用于发动机燃料的化学添加剂，按适用燃料区分。",
+      "keyword": [
+        "发动机燃料用化学添加剂",
+        "燃料添加剂",
+        "燃油添加剂"
+      ],
+      "selection": [
+        "核对产品标注的燃料类型",
+        "查阅设备手册中的适配说明",
+        "检查包装标签和安全数据表"
+      ],
+      "spec_fields": [
+        "燃料类型",
+        "适用机型",
+        "包装容量"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/motor-fuel-additives.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=motor-fuel-additives",
+      "category": "01",
+      "basicNumbers": [
+        "010001"
+      ]
+    },
+    {
+      "slug": "scientific-preparations",
+      "brand_name": "海内",
+      "store_name": "科学用化学制剂（非医用、非兽医用）",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "供科研实验与分析检测使用，排除医疗和兽医用途。",
+      "keyword": [
+        "科研试剂",
+        "实验室试剂",
+        "科学用化学制剂",
+        "非医用非兽医用"
+      ],
+      "selection": [
+        "依据实验方法核对试剂名称",
+        "确认分析等级与杂质限度",
+        "查看批号和检测报告是否一致"
+      ],
+      "spec_fields": [
+        "试剂名称",
+        "试剂等级",
+        "包装规格"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/scientific-preparations.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=scientific-preparations",
+      "category": "01",
+      "basicNumbers": [
+        "010177"
+      ]
+    },
+    {
+      "slug": "photographic-reducers",
+      "brand_name": "海内",
+      "store_name": "摄影用还原剂",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "用于传统摄影暗房的影像密度调整。",
+      "keyword": [
+        "摄影还原剂",
+        "暗房还原剂",
+        "胶片减薄剂"
+      ],
+      "selection": [
+        "区分胶片和相纸用途",
+        "核对适用的感光材料",
+        "查看包装上注明的保存期限"
+      ],
+      "spec_fields": [
+        "感光材料",
+        "制剂形态",
+        "包装容量"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/photographic-reducers.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=photographic-reducers",
+      "category": "01",
+      "basicNumbers": [
+        "010027"
+      ]
+    },
+    {
+      "slug": "unprocessed-synthetic-resins",
+      "brand_name": "海内",
+      "store_name": "未加工合成树脂",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "作为成型加工的原料，可按树脂种类和牌号查找。",
+      "keyword": [
+        "未加工的人造树脂",
+        "合成树脂原料",
+        "树脂颗粒"
+      ],
+      "selection": [
+        "根据成品用途确认树脂种类",
+        "对照牌号与材料数据表",
+        "核对颗粒、粉末或液体形态"
+      ],
+      "spec_fields": [
+        "树脂种类",
+        "材料牌号",
+        "原料形态"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/unprocessed-synthetic-resins.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=unprocessed-synthetic-resins",
+      "category": "01",
+      "basicNumbers": [
+        "010455"
+      ]
+    },
+    {
+      "slug": "fertilizers",
+      "brand_name": "海内",
+      "store_name": "肥料",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "为农作物和园艺植物补充生长所需的养分。",
+      "keyword": [
+        "植物肥料",
+        "园艺肥料",
+        "化肥"
+      ],
+      "selection": [
+        "结合土壤检测结果了解养分需求",
+        "对比标签上的氮磷钾含量",
+        "区分颗粒肥与液体肥的包装单位"
+      ],
+      "spec_fields": [
+        "适用作物",
+        "养分配比",
+        "净含量"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/fertilizers.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=fertilizers",
+      "category": "01",
+      "basicNumbers": [
+        "010271"
+      ]
+    },
+    {
+      "slug": "flame-retardants",
+      "brand_name": "海内",
+      "store_name": "阻燃剂",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "用于改善材料的阻燃表现，按防火制剂列出参考基本号。",
+      "keyword": [
+        "阻燃制剂",
+        "防火制剂",
+        "阻燃添加剂"
+      ],
+      "selection": [
+        "确认适用的基材种类",
+        "区分表面处理与材料添加用途",
+        "核对检测报告对应的成品与测试标准"
+      ],
+      "spec_fields": [
+        "基材种类",
+        "加工方式",
+        "测试标准"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/flame-retardants.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=flame-retardants",
+      "category": "01",
+      "basicNumbers": [
+        "010294"
+      ]
+    },
+    {
+      "slug": "quenching-agents",
+      "brand_name": "海内",
+      "store_name": "淬火剂",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "用于金属热处理，按金属硬化制剂列出参考基本号。",
+      "keyword": [
+        "金属淬火剂",
+        "淬火介质",
+        "金属硬化制剂"
+      ],
+      "selection": [
+        "核对工件的材料牌号",
+        "对比同一测试条件下的冷却曲线",
+        "确认与现有热处理设备的兼容性"
+      ],
+      "spec_fields": [
+        "工件材料",
+        "介质类型",
+        "设备要求"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/quenching-agents.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=quenching-agents",
+      "category": "01",
+      "basicNumbers": [
+        "010249"
+      ]
+    },
+    {
+      "slug": "soldering-fluxes",
+      "brand_name": "海内",
+      "store_name": "助焊剂",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "用于焊接时改善焊料对接合面的润湿性。",
+      "keyword": [
+        "焊锡助焊剂",
+        "焊剂"
+      ],
+      "selection": [
+        "对照焊料与基材的适配范围",
+        "区分膏状和液态产品",
+        "核对焊后残留物的清洗要求"
+      ],
+      "spec_fields": [
+        "焊料类型",
+        "制剂形态",
+        "清洗要求"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/soldering-fluxes.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=soldering-fluxes",
+      "category": "01",
+      "basicNumbers": [
+        "010584"
+      ]
+    },
+    {
+      "slug": "beer-clarifiers-preservatives",
+      "brand_name": "海内",
+      "store_name": "啤酒澄清剂和防腐剂",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "啤酒澄清剂用于改善清亮度，防腐剂用于保存，两者分别编号。",
+      "keyword": [
+        "啤酒澄清剂",
+        "啤酒防腐剂",
+        "啤酒保藏剂"
+      ],
+      "selection": [
+        "先区分澄清与保存两种用途",
+        "核对标签中的成分和适用范围",
+        "依据使用地食品标准确认适用条件"
+      ],
+      "spec_fields": [
+        "制剂用途",
+        "主要成分",
+        "适用标准"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/beer-clarifiers-preservatives.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=beer-clarifiers-preservatives",
+      "category": "01",
+      "basicNumbers": [
+        "010121",
+        "010619"
+      ]
+    },
+    {
+      "slug": "leather-currying-preparations",
+      "brand_name": "海内",
+      "store_name": "皮革鞣剂",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "用于皮革加工，按皮料种类和成革手感要求选择。",
+      "keyword": [
+        "鞣皮革制剂",
+        "皮革鞣制剂",
+        "制革鞣剂"
+      ],
+      "selection": [
+        "确认皮料来源与处理阶段",
+        "说明成革的色泽和柔软度要求",
+        "对照小样的手感与颜色变化"
+      ],
+      "spec_fields": [
+        "皮料种类",
+        "加工阶段",
+        "成革要求"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/leather-currying-preparations.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=leather-currying-preparations",
+      "category": "01",
+      "basicNumbers": [
+        "010215"
+      ]
+    },
+    {
+      "slug": "industrial-adhesives",
+      "brand_name": "海内",
+      "store_name": "工业用黏合剂",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "用于工业装配中相同或不同材料的接合。",
+      "keyword": [
+        "工业用粘合剂",
+        "工业胶",
+        "工业胶黏剂"
+      ],
+      "selection": [
+        "列明接合两面的材质",
+        "区分定位时间与完全固化时间",
+        "核对接合部位的温湿度范围"
+      ],
+      "spec_fields": [
+        "接合材料",
+        "固化方式",
+        "使用环境"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/industrial-adhesives.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=industrial-adhesives",
+      "category": "01",
+      "basicNumbers": [
+        "010002"
+      ]
+    },
+    {
+      "slug": "paper-pulp",
+      "brand_name": "海内",
+      "store_name": "纸浆",
+      "cate_name": "NCL 01 化学原料",
+      "store_info": "供造纸与纸制品加工使用，按纤维来源和浆料形态区分。",
+      "keyword": [
+        "造纸纸浆",
+        "造纸浆料",
+        "木浆"
+      ],
+      "selection": [
+        "按纸张用途比较纤维长短",
+        "查看漂白程度和白度指标",
+        "核对报价重量所依据的含水率"
+      ],
+      "spec_fields": [
+        "纤维来源",
+        "白度要求",
+        "交付形态"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/paper-pulp.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=paper-pulp",
+      "category": "01",
+      "basicNumbers": [
+        "010156"
+      ]
+    },
+    {
+      "slug": "hand-abrasives",
+      "brand_name": "海内",
+      "store_name": "磨具（手工具）",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "手工修整工件表面或边角。",
+      "keyword": [
+        "手动磨具",
+        "手磨块",
+        "砂磨块"
+      ],
+      "selection": [
+        "按工件材质选择磨料",
+        "根据粗磨或精修要求比较粒度",
+        "检查磨块形状能否贴合工件"
+      ],
+      "spec_fields": [
+        "工件材质",
+        "磨料粒度",
+        "磨具尺寸"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/hand-abrasives.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=hand-abrasives",
+      "category": "08",
+      "basicNumbers": [
+        "080002"
+      ]
+    },
+    {
+      "slug": "hand-operated-tools",
+      "brand_name": "海内",
+      "store_name": "手动的手工具",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "供日常装配和维修时手动紧固、夹持或敲击。",
+      "keyword": [
+        "手动工具",
+        "手工具套装",
+        "手动手工具"
+      ],
+      "selection": [
+        "按常用任务列出单件工具",
+        "核对工作端尺寸和公制或英制标记",
+        "检查套装清单中是否包含所需规格"
+      ],
+      "spec_fields": [
+        "工具种类",
+        "工作端尺寸",
+        "套装件数"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/hand-operated-tools.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=hand-operated-tools",
+      "category": "08",
+      "basicNumbers": [
+        "080072"
+      ]
+    },
+    {
+      "slug": "hand-garden-tools",
+      "brand_name": "海内",
+      "store_name": "园艺工具（手动的）",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "为盆栽移植、松土和花坛整理选择手动工具。",
+      "keyword": [
+        "手动园艺工具",
+        "园艺铲",
+        "移栽铲"
+      ],
+      "selection": [
+        "按盆口宽度选择铲面",
+        "比较手柄长度与握持感",
+        "查看金属表面的防锈处理"
+      ],
+      "spec_fields": [
+        "工具用途",
+        "铲面宽度",
+        "手柄长度"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/hand-garden-tools.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=hand-garden-tools",
+      "category": "08",
+      "basicNumbers": [
+        "080145"
+      ]
+    },
+    {
+      "slug": "skinning-tools",
+      "brand_name": "海内",
+      "store_name": "动物剥皮用器具和工具",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "用于皮张初加工，按工序和工具结构区分。",
+      "keyword": [
+        "皮张处理工具",
+        "剥皮工具",
+        "皮革刮刀"
+      ],
+      "selection": [
+        "核对适用的皮张种类",
+        "比较工具工作面的宽度与弧度",
+        "确认手柄材质和清洁要求"
+      ],
+      "spec_fields": [
+        "皮张种类",
+        "工作面宽度",
+        "手柄材质"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/skinning-tools.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=skinning-tools",
+      "category": "08",
+      "basicNumbers": [
+        "080019"
+      ]
+    },
+    {
+      "slug": "harpoons",
+      "brand_name": "海内",
+      "store_name": "鱼叉",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "传统渔具中的叉形工具，归入第 08 类手工器械。",
+      "keyword": [
+        "渔叉",
+        "捕鱼叉"
+      ],
+      "selection": [
+        "英文条目为 Harpoons",
+        "此处收录完整渔具的名称",
+        "配图展示传统渔具的外观"
+      ],
+      "spec_fields": [],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/harpoons.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=harpoons",
+      "category": "08",
+      "basicNumbers": [
+        "080140"
+      ],
+      "referenceOnly": true
+    },
+    {
+      "slug": "razors",
+      "brand_name": "海内",
+      "store_name": "剃须刀",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "用于面部剃须，可按手动和电动款式区分。",
+      "keyword": [
+        "剃胡刀",
+        "刮胡刀",
+        "手动剃须刀",
+        "电动剃须刀"
+      ],
+      "selection": [
+        "比较手动和电动款式的握持感",
+        "确认刀头与替换件的兼容性",
+        "核对清洁方式和水洗范围"
+      ],
+      "spec_fields": [
+        "剃须方式",
+        "刀头类型",
+        "清洁方式"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/razors.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=razors",
+      "category": "08",
+      "basicNumbers": [
+        "080179"
+      ]
+    },
+    {
+      "slug": "hand-reamers",
+      "brand_name": "海内",
+      "store_name": "铰刀",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "用于已有孔的手工精加工，修整孔径和孔壁。",
+      "keyword": [
+        "手用铰刀",
+        "手动铰刀"
+      ],
+      "selection": [
+        "根据图纸核对成品孔径和公差",
+        "区分通孔与盲孔",
+        "确认柄部形状与夹持工具适配"
+      ],
+      "spec_fields": [
+        "成品孔径",
+        "孔径公差",
+        "柄部规格"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/hand-reamers.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=hand-reamers",
+      "category": "08",
+      "basicNumbers": [
+        "080010"
+      ]
+    },
+    {
+      "slug": "manual-jacks",
+      "brand_name": "海内",
+      "store_name": "手动千斤顶",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "用于维修场景的手动顶升，按额定载荷和高度范围区分。",
+      "keyword": [
+        "手摇千斤顶",
+        "剪式千斤顶",
+        "手动起重器"
+      ],
+      "selection": [
+        "核对设备手册中的载荷要求",
+        "对照最低高度与可用空间",
+        "区分顶升工具和独立支撑装置"
+      ],
+      "spec_fields": [
+        "额定载荷",
+        "最低高度",
+        "最大顶升高度"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/manual-jacks.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=manual-jacks",
+      "category": "08",
+      "basicNumbers": [
+        "080024"
+      ]
+    },
+    {
+      "slug": "tweezers",
+      "brand_name": "海内",
+      "store_name": "镊子",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "用于夹取和摆放小件，按尖端形状与精度选择。",
+      "keyword": [
+        "尖头镊子",
+        "平头镊子",
+        "夹镊"
+      ],
+      "selection": [
+        "根据物件形状选尖头或平头",
+        "检查闭合时两端的对齐程度",
+        "核对材质及防静电要求"
+      ],
+      "spec_fields": [
+        "尖端形状",
+        "镊身长度",
+        "材质要求"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/tweezers.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=tweezers",
+      "category": "08",
+      "basicNumbers": [
+        "080042"
+      ]
+    },
+    {
+      "slug": "scissors",
+      "brand_name": "海内",
+      "store_name": "剪刀",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "用于纸张、织物等材料的日常裁剪。",
+      "keyword": [
+        "手工剪",
+        "裁剪刀",
+        "家用剪刀"
+      ],
+      "selection": [
+        "按裁剪材料选择刃型",
+        "对比剪刃长度和整剪长度",
+        "确认指圈大小和惯用手方向"
+      ],
+      "spec_fields": [
+        "裁剪材料",
+        "剪刃长度",
+        "手柄款式"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/scissors.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=scissors",
+      "category": "08",
+      "basicNumbers": [
+        "080040"
+      ]
+    },
+    {
+      "slug": "side-arms",
+      "brand_name": "海内",
+      "store_name": "除火器外的随身武器",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "第 08 类中的历史兵器分类条目，图中为带鞘藏品。",
+      "keyword": [
+        "非火器类随身武器",
+        "随身武器（火器除外）"
+      ],
+      "selection": [
+        "英文条目为 Side arms, other than firearms",
+        "该名称明确排除火器",
+        "配图仅展示历史藏品的外观"
+      ],
+      "spec_fields": [],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/side-arms.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=side-arms",
+      "category": "08",
+      "basicNumbers": [
+        "080022"
+      ],
+      "referenceOnly": true
+    },
+    {
+      "slug": "table-cutlery",
+      "brand_name": "海内",
+      "store_name": "餐具（刀、叉和匙）",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "按用餐人数搭配餐刀、餐叉和餐匙。",
+      "keyword": [
+        "刀叉勺",
+        "刀叉匙",
+        "西餐餐具",
+        "餐刀",
+        "餐叉",
+        "餐匙"
+      ],
+      "selection": [
+        "确认每套餐具的件数和组合",
+        "比较单件长度与握柄重量",
+        "查看材质和洗碗机适用说明"
+      ],
+      "spec_fields": [
+        "用餐人数",
+        "套装组合",
+        "餐具材质"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/table-cutlery.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=table-cutlery",
+      "category": "08",
+      "basicNumbers": [
+        "080059"
+      ]
+    },
+    {
+      "slug": "knife-handles",
+      "brand_name": "海内",
+      "store_name": "刀柄",
+      "cate_name": "NCL 08 手工器械",
+      "store_info": "刀具的握持部件，可按材质和外形区分。",
+      "keyword": [
+        "刀把",
+        "刀具握柄",
+        "木制刀柄"
+      ],
+      "selection": [
+        "确认对应的刀具型号",
+        "比较握柄轮廓与手掌贴合度",
+        "查看表面处理和日常清洁要求"
+      ],
+      "spec_fields": [
+        "适配型号",
+        "握柄材质",
+        "握柄长度"
+      ],
+      "image": "https://shop.cinaseek.si/hainei/assets/products/knife-handles.webp",
+      "image_type": "ai-illustration",
+      "url": "https://shop.cinaseek.si/hainei/?product=knife-handles",
+      "category": "08",
+      "basicNumbers": [
+        "080276"
       ]
     }
   ],

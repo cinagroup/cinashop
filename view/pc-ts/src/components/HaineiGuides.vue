@@ -1,9 +1,5 @@
 <template>
   <section class="hainei" aria-label="海内产品与服务">
-    <p v-if="directory || home || sections.length" class="source">
-      <a :href="ncl.source">尼斯分类 NCL {{ ncl.version }}（{{ ncl.effectiveDate }} 生效） {{ ncl.copyright }}</a>
-      <span v-if="directory"> · 前两位为类别，六位为参考基本号。无对应基本号时仅列类别。</span>
-    </p>
     <template v-if="directory">
       <section v-for="section in directorySections" :key="section.title">
         <div class="guide-head">
@@ -22,7 +18,7 @@
           </a>
           <div class="links">
             <a v-for="item in group.items" :key="item.slug" :href="detailLink(item)">
-              {{ item.name }} <small>{{ item.basicNumbers.join(' / ') }}</small>
+              {{ item.name }} <small v-if="item.basicNumbers.length">{{ numberLabel(item) }}</small>
             </a>
           </div>
         </div>
@@ -51,7 +47,7 @@
       </a>
       <a v-for="item in matches.slice(0, 4)" :key="item.slug" :href="detailLink(item)">
         <picture :class="{ 'hainei-media': !item.project }"><img :src="picture(item)" :alt="item.name" /></picture>
-        <strong>{{ item.name }}</strong><small>{{ numberLabel(item) }}</small>
+        <strong>{{ item.name }}</strong><small v-if="item.basicNumbers.length">{{ numberLabel(item) }}</small>
       </a>
     </div>
     <slot name="commerce" />
@@ -64,9 +60,9 @@
         <a v-for="item in group.items" :key="item.slug" :href="detailLink(item)">
           <picture :class="{ 'hainei-media': !item.project }"><img :src="picture(item)" :alt="item.name" loading="lazy"/></picture>
           <strong>{{ item.name }}</strong>
-          <span>{{ numberLabel(item) }}</span>
+          <span v-if="item.basicNumbers.length">{{ numberLabel(item) }}</span>
           <span>{{ item.usage }}</span>
-          <em>{{ isService(item.category) ? '查看服务' : '查看规格' }}　›</em>
+          <em>{{ item.referenceOnly ? '查看分类' : isService(item.category) ? '查看服务' : '查看规格' }}　›</em>
         </a>
       </div>
     </div>
@@ -80,11 +76,11 @@ import ncl from '../../../common/ncl.json';
 
 const props = defineProps<{ keyword?: string; home?: boolean; directory?: boolean }>();
 const target = computed(() => props.keyword ? '/hainei/?q=' + encodeURIComponent(props.keyword) : '/hainei/?all=1');
-type Guide = { slug: string; name: string; category: string; basicNumbers: string[]; usage: string; search: string; project?: boolean };
+type Guide = { slug: string; name: string; category: string; basicNumbers: string[]; usage: string; search: string; project?: boolean; referenceOnly?: boolean };
 const classes: Record<string, string> = ncl.classes;
 const classCodes = Object.keys(classes).sort();
 const label = (code: string) => code + ' ' + classes[code];
-const numberLabel = (item: Guide) => ['NCL ' + item.category, ...item.basicNumbers].join(' · ');
+const numberLabel = (item: Guide) => item.basicNumbers.join(' · ');
 const isService = (code: string) => Number(code) > 34;
 const categoryLink = (code: string) => isService(code) ? '/hainei/?group=' + code + '#services' : '/hainei/?category=' + code;
 const detailLink = (item: Guide) => item.project ? '/hainei/#services/' + item.slug
@@ -108,7 +104,7 @@ const directoryGroups = computed(() => categories.value.map(code => ({
   code, items: allGuides.value.filter(row => row.category === code),
 })));
 function search(items: Guide[], term: string) {
-  const number = term.match(/^(?:ncl\s*|第)?(\d{1,2}|\d{6})类?$/)?.[1];
+  const number = term.match(/^(?:ncl|第)?\s*(\d{1,2}|\d{6})\s*类?$/)?.[1];
   if (number) return items.filter(item => number.length === 6
     ? item.basicNumbers.includes(number) : item.category === number.padStart(2, '0'));
   return /^\d+$/.test(term) ? [] : items.filter(item => item.search.includes(term));
@@ -169,7 +165,7 @@ onMounted(async () => {
         if (!service && ![row.selection, row.keyword, row.spec_fields].every(Array.isArray)) return [];
         const fields = service ? [] : [...row.selection, ...row.keyword, ...row.spec_fields];
         const search = ['海内' + name, classes[category], usage, ...fields].join(' ').toLowerCase();
-        return [{ slug, name, usage, category, basicNumbers, search, project }];
+        return [{ slug, name, usage, category, basicNumbers, search, project, referenceOnly: row.referenceOnly === true }];
       });
     }
     guides.value = parse(feed.list, false);
@@ -182,8 +178,6 @@ onMounted(async () => {
 
 <style scoped>
 .hainei {margin-bottom: 22px; font: 16px/1.55 Hainei, "Source Han Serif SC", serif; color: #221f1e; --accent:#da3524}
-.source {color:#665f59; font:13px/1.7 sans-serif; padding:10px 0}
-.source a {text-decoration:underline; text-underline-offset:3px}
 .class-index {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:#eee;margin-bottom:14px}
 .class-index a {background:white;padding:10px;font-size:14px}
 .class-index a:hover {color:var(--accent)}

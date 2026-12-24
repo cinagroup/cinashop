@@ -16,8 +16,9 @@ test('all Hainei search records resolve to the matching public guide, without co
   for (const [i, row] of feed.list.entries()) {
     const product = entries.products[i];
     assert.match(row.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-    assert.equal(new Set(product.specFields).size, 3);
+    assert.equal(new Set(product.specFields).size, product.referenceOnly ? 0 : 3);
     assert.deepEqual(row, {
+      ...(product.referenceOnly ? { referenceOnly: true } : {}),
       slug: product.slug, brand_name: '海内', store_name: product.name,
       cate_name: 'NCL ' + product.category + ' ' + entries.ncl.classes[product.category],
       category: product.category, basicNumbers: product.basicNumbers, store_info: product.usage, keyword: product.aliases,
@@ -37,7 +38,7 @@ test('the catalog includes the branded sample and the links used in search', () 
 });
 
 test('all category and product links can use local WebP illustrations', async () => {
-  assert.equal(new Set(feed.list.map(row => row.cate_name)).size, 19);
+  assert.equal(new Set(feed.list.map(row => row.cate_name)).size, 21);
   for (const row of feed.list) {
     const path = new URL('../public/hainei/assets/products/' + row.slug + '.webp', import.meta.url);
     const data = await readFile(path);
@@ -54,7 +55,7 @@ test('all guides use the same 45 NCL classes and only compatible basic numbers',
   assert.equal(feed.nclVersion, ncl.version);
   assert.deepEqual(Object.keys(ncl.classes).sort(), Array.from({length:45}, (_, i) => String(i + 1).padStart(2, '0')));
   const items = [...entries.products, ...entries.serviceGuides, ...entries.services];
-  assert.equal(items.length, 226);
+  assert.equal(items.length, 254);
   for (const item of items) {
     assert.ok(ncl.classes[item.category]);
     assert.equal(Number(item.category) <= 34, entries.products.includes(item));
@@ -72,6 +73,41 @@ test('all guides use the same 45 NCL classes and only compatible basic numbers',
   assert.deepEqual(numbers('哈达'), []);
   assert.deepEqual(feed.services, entries.services.map(({id,name,category,basicNumbers,description}) =>
     ({id,name,category,basicNumbers,description})));
+});
+
+test('storefront and standalone guides show only basic numbers without a classification notice', async () => {
+  const shop = await read('../../src/components/HaineiGuides.vue');
+  const script = await read('catalog.js');
+  for (const source of [shop, script, await read('index.html'), await read('../../src/layouts/DefaultLayout.vue')]) {
+    assert.doesNotMatch(source, /尼斯分类 NCL|nclSource|ncl\.copyright|NCL 编号/);
+  }
+  for (const source of [shop, script]) {
+    assert.match(source, /=> item\.basicNumbers\.join\(' · '\)/);
+  }
+  assert.match(script, /if \(item\.basicNumbers\.length\) lines\.unshift\(numberLabel\(item\)\)/);
+});
+
+test('chemicals and hand tools keep one guide per name and searchable NCL numbers', () => {
+  const groups = {
+    '01': '010039 010162 010087 010001 010177 010027 010455 010271 010294 010249 010584 010121 010619 010215 010002 010156',
+    '08': '080002 080072 080145 080019 080140 080179 080010 080024 080042 080040 080022 080059 080276',
+  };
+  for (const [category, numbers] of Object.entries(groups)) {
+    const items = entries.products.filter(item => item.category === category);
+    assert.equal(items.length, category === '01' ? 15 : 13);
+    assert.equal(new Set(items.map(item => item.name)).size, items.length);
+    assert.deepEqual(items.flatMap(item => item.basicNumbers).sort(), numbers.split(' ').sort());
+    for (const item of items) {
+      assert.equal(new Set(item.selection).size, 3);
+      assert.ok(!item.aliases.some(alias => /^\d{4}$/.test(alias)));
+    }
+  }
+  const codes = name => entries.products.find(p => p.name === name).basicNumbers;
+  assert.deepEqual(codes('纸浆'), ['010156']);
+  assert.deepEqual(codes('手动的手工具'), ['080072']);
+  assert.deepEqual(codes('啤酒澄清剂和防腐剂'), ['010121', '010619']);
+  assert.deepEqual(entries.products.filter(p => p.referenceOnly).map(p => p.name).sort(),
+    ['核反应堆用燃料', '鱼叉', '除火器外的随身武器'].sort());
 });
 
 test('the six populated service classes have searchable illustrated guides', async () => {
@@ -104,7 +140,8 @@ test('public content retains the three official engineering services and omits c
     assert.ok(service.name && service.quote && service.exclusions);
   }
   for (const item of entries.products) {
-    assert.deepEqual(Object.keys(item).sort(), ['aliases', 'basicNumbers', 'category', 'name', 'selection', 'slug', 'specFields', 'usage']);
+    assert.deepEqual(Object.keys(item).sort(), ['aliases', 'basicNumbers', 'category', 'name',
+      ...(item.referenceOnly === true ? ['referenceOnly'] : []), 'selection', 'slug', 'specFields', 'usage']);
   }
   assert.doesNotMatch(await read('entries.js'), /"((?:trademark|supplier)\w*|price|stock|purchasable|publicationState|reviewBrief)"\s*:/i);
   assert.doesNotMatch(await read('catalog.js'), /shop\.cinaseek\.ai/);

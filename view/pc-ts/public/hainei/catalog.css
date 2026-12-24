@@ -222,8 +222,6 @@ aside img {aspect-ratio:1}
   .guide ul {display:block; font-size:15px; line-height:2}
 }
 
-.nclNote {color:#655e57; font:13px/1.8 sans-serif; padding:18px 0}
-.nclNote a {text-decoration:underline; text-underline-offset:3px}
 #more {max-width:10em}
 #serviceCategories button, #primary button {line-height:1.5; font-variant-numeric:tabular-nums}
 @media(max-width:1000px) {
