@@ -41,7 +41,7 @@ export async function migrateCategories(query, apply) {
   // Include legacy CSV fields, retired products, both sides of the parent relation and coupon scopes.
   const referenced = async keys => {
     if (!keys.length) return false;
-    const [result] = await query(`WITH ids AS (SELECT value::int AS id FROM jsonb_array_elements_text($1::jsonb)),
+    const [result] = await query(`WITH ids AS (SELECT value::int AS id FROM jsonb_array_elements_text($1::text::jsonb)),
       tokens AS (
         SELECT unnest(string_to_array(cate_id, ',')) AS token FROM store_product
         UNION ALL SELECT unnest(string_to_array(category_id, ',')) FROM store_coupon_issue WHERE coupon_type=1
@@ -77,11 +77,11 @@ export async function migrateCategories(query, apply) {
     END $ncl$`);
   const added = await query(`INSERT INTO store_product_category (cate_name, sort, add_time)
     SELECT value, 46 - ord::int, extract(epoch from now())::int
-    FROM jsonb_array_elements_text($1::jsonb) WITH ORDINALITY AS classes(value, ord)
+    FROM jsonb_array_elements_text($1::text::jsonb) WITH ORDINALITY AS classes(value, ord)
     ORDER BY ord RETURNING id`, [JSON.stringify(labels)]);
   if (await referenced(added.map(row => row.id))) throw Error('New IDs would adopt unrelated references');
   const removed = await query(`DELETE FROM store_product_category WHERE type=0 AND relation_id=0 AND
-    id IN (SELECT value::int FROM jsonb_array_elements_text($1::jsonb)) RETURNING id`, [JSON.stringify(ids)]);
+    id IN (SELECT value::int FROM jsonb_array_elements_text($1::text::jsonb)) RETURNING id`, [JSON.stringify(ids)]);
   if (removed.length !== ids.length || !complete(await query(tree))) throw Error('Unexpected replacement result');
   if (templates !== await hasTemplates()) throw Error('Coupon schema changed during migration');
   return 'Replaced ' + ids.length + ' seed categories with 45 NCL classes';

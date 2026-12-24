@@ -1405,7 +1405,7 @@ v1Routes.post("/_seed", operationsAuthMiddleware, async (c) => {
     await container.db.execute(sql`
       INSERT INTO store_product_category (cate_name, sort, add_time)
       SELECT 'NCL ' || code || ' ' || title, 46 - code::integer, ${now}
-      FROM jsonb_each_text(${JSON.stringify(ncl.classes)}::jsonb) AS classes(code, title)
+      FROM jsonb_each_text(${JSON.stringify(ncl.classes)}::text::jsonb) AS classes(code, title)
       WHERE NOT EXISTS (SELECT 1 FROM store_product_category WHERE type=0 AND relation_id=0)
       ORDER BY code
     `);
