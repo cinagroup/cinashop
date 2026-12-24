@@ -76,34 +76,64 @@ function productCard(item) {
   return row;
 }
 
-function serviceEntry(item, open) {
-  const row = element('article');
-  const button = element('button', '', 'grid');
-  const symbol = element('span', '+', 'symbol');
-  symbol.setAttribute('aria-hidden', 'true');
-  button.append(element('span', item.name, 'name'), element('span', item.description, 'purpose'),
-    element('span', item.typicalWindow, 'teaser'), symbol);
-  const detail = element('div', '', 'detail');
-  const list = element('ul');
-  for (const text of item.deliverables) list.append(element('li', text));
-  detail.append(list);
-  for (const [label, text] of [['建议准备', item.prepare], ['范围外', item.exclusions], ['报价', item.quote]]) {
-    const line = element('p');
-    line.append(element('strong', label), text);
-    detail.append(line);
+const serviceTabs = $('#serviceTabs');
+const serviceIcons = {
+  audit: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5M7 11l2 2 5-5',
+  sprint: 'M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',
+  ongoing: 'M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5M21 14a9 9 0 0 1-15 5l-3-3m0 5v-5h5',
+};
+
+function selectService(tab, navigate) {
+  for (const button of serviceTabs.children) {
+    const active = button === tab;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
   }
-  detail.id = 'detail-' + item.id;
-  button.setAttribute('aria-controls', detail.id);
-  function expand(state) {
-    detail.hidden = !state;
-    button.setAttribute('aria-expanded', String(state));
-    symbol.textContent = state ? '−' : '+';
+  document.title = tab.getAttribute('aria-label') + ' · 海内服务项目 | CinaShop';
+  if (navigate) {
+    tab.focus();
+    if (!offline) history.replaceState(null, '', '#services/' + tab.dataset.service);
   }
-  expand(open);
-  button.onclick = () => expand(detail.hidden);
-  row.append(button, detail);
-  return row;
 }
+
+function renderServices(items) {
+  for (const item of items) {
+    const tab = $('#serviceTab').content.firstElementChild.cloneNode(true);
+    const panel = $('#servicePanel').content.firstElementChild.cloneNode(true);
+    tab.id = 'tab-' + item.id;
+    panel.id = 'detail-' + item.id;
+    tab.dataset.service = item.id;
+    tab.setAttribute('aria-label', item.name);
+    tab.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('aria-labelledby', tab.id);
+    tab.querySelector('path').setAttribute('d', serviceIcons[item.id]);
+    tab.querySelector('.tabName').textContent = item.name;
+    tab.querySelector('.tabWindow').textContent = item.typicalWindow;
+    tab.onclick = () => selectService(tab, true);
+    panel.querySelector('h2').textContent = item.name;
+    panel.querySelector('.mobileWindow').textContent = item.typicalWindow;
+    panel.querySelector('.description').textContent = item.description;
+    panel.querySelector('ul').append(...item.deliverables.map(text => element('li', text)));
+    panel.querySelector('.prepare').textContent = item.prepare;
+    panel.querySelector('.exclusions').textContent = item.exclusions;
+    panel.querySelector('.quoteMethod').textContent = item.quote;
+    panel.querySelector('.consult').href = $('[data-shop="/service"]').href;
+    serviceTabs.append(tab);
+    $('#items').append(panel);
+  }
+  const selected = Array.from(serviceTabs.children).find(tab => location.hash === '#services/' + tab.dataset.service);
+  selectService(selected || serviceTabs.firstElementChild, false);
+}
+
+serviceTabs.onkeydown = event => {
+  const tabs = Array.from(serviceTabs.children);
+  const i = tabs.indexOf(event.target);
+  const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[event.key];
+  if (i < 0 || !Number.isInteger(next) || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  selectService(tabs[(next + tabs.length) % tabs.length], true);
+};
 
 function render() {
   const term = query.value.trim().toLowerCase();
@@ -112,7 +142,7 @@ function render() {
   const filtered = data.filter(item => {
     if (!serviceMode && current && !term && current !== item.category) return false;
     return ['海内' + item.name, item.category, item.usage, item.description, item.prepare,
-      item.typicalWindow, item.exclusions, ...(item.selection || item.deliverables),
+      item.typicalWindow, item.exclusions, item.quote, ...(item.selection || item.deliverables),
       ...(item.aliases || []), ...(item.specFields || [])].join(' ').toLowerCase().includes(term);
   });
   for (const tab of $('#primary').children) {
@@ -131,10 +161,18 @@ function render() {
   if (!serviceMode) {
     if ($('#sort').value === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
   }
-  $('#columns').hidden = !serviceMode || filtered.length === 0;
+  $('.filterBar').hidden = serviceMode && !term;
+  serviceTabs.hidden = !serviceMode || !filtered.length;
+  serviceTabs.replaceChildren();
   $('#sort').hidden = serviceMode || !filtered.length;
-  $('#items').replaceChildren(...filtered.map((item, i) => serviceMode ? serviceEntry(item, i === 0) : productCard(item)));
-  if (!offline && !serviceMode) {
+  if (serviceMode) {
+    $('#items').replaceChildren();
+    if (filtered.length) renderServices(filtered);
+    else document.title = '搜索服务 · 海内服务项目 | CinaShop';
+    return;
+  }
+  $('#items').replaceChildren(...filtered.map(productCard));
+  if (!offline) {
     const url = new URL(location.href);
     url.search = '';
     if (current) url.searchParams.set('category', current);
@@ -152,7 +190,8 @@ function choose(category) {
 }
 
 function switchMode() {
-  serviceMode = location.hash === '#services';
+  serviceMode = location.hash === '#services' || location.hash.startsWith('#services/');
+  if (!serviceMode) document.title = '海内 · 产品目录与服务项目 | CinaShop';
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === (serviceMode ? '#services' : '#goods')) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -161,8 +200,6 @@ function switchMode() {
   $('#items').classList.toggle('services', serviceMode);
   query.placeholder = serviceMode ? '搜索服务' : '搜索产品';
   query.setAttribute('aria-label', query.placeholder);
-  const columns = ['服务项目', '适用场景', '通常周期与交付内容'];
-  $('#columns').replaceChildren(...columns.map(title => element('span', title)));
   $('#note').textContent = serviceMode
     ? '具体范围、周期和费用以书面方案为准。'
     : '本目录提供品类选型参考。具体型号、供货与定制条件另行确认。';

@@ -101,3 +101,19 @@ test('square catalog images reserve enough space for the full mark without cropp
   const padding = Number(rule.match(/padding-top: ([\d.]+)%/)?.[1]);
   assert.ok(padding > 2.5 + 27 * 288 / 608);
 });
+
+test('service tabs expose a labelled panel, deliverables, terms and a storefront contact link', async () => {
+  const html = await read('index.html');
+  assert.match(html, /role="tablist" aria-label="服务项目"/);
+  assert.match(html, /<button type="button" role="tab">/);
+  assert.match(html, /<article role="tabpanel" tabindex="0">/);
+  assert.match(html, /class="consult" href="\/service"/);
+  const script = await read('catalog.js');
+  for (const service of entries.services) {
+    assert.ok(service.description && service.typicalWindow && service.prepare);
+    assert.match(script, new RegExp('^  ' + service.id + ": 'M", 'm'));
+  }
+  assert.match(script, /setAttribute\('aria-controls', panel\.id\)/);
+  assert.match(script, /setAttribute\('aria-labelledby', tab\.id\)/);
+  assert.match(script, /setAttribute\('aria-selected', String\(active\)\)/);
+});

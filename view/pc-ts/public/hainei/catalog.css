@@ -25,6 +25,7 @@ header {display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
 .brand img {display: block; width: 100%; height: auto}
 nav {display: flex; gap: 3vw; font-size: 1rem; letter-spacing: .06em}
 nav a {position: relative; padding: .6em 0}
+nav a[aria-current] {color: var(--accent)}
 nav a[aria-current]::after {
   content: ""; position: absolute; bottom: 0; left: 25%; width: 50%; height: 3px; background: var(--accent);
 }
@@ -49,19 +50,11 @@ h1 {font: inherit; font-size: clamp(38px, 3.5vw, 58px); letter-spacing: .075em; 
 #primary button, select {padding: .7em .38em .3em; border-bottom: 3px solid transparent; white-space: nowrap}
 #primary button[aria-pressed=true], select.active {color: var(--accent); border-color: currentColor}
 #results button, #note a {color: var(--accent); white-space: nowrap}
-.grid {display: grid; grid-template-columns: 15% 37% 1fr 1.5em; align-items: start; width: 100%; padding: 1rem var(--gutter); gap: 0 2%; text-align: left}
-#columns {border-bottom: 1px solid #bdbdbb; padding-top: 1.6rem; color: #54534f; letter-spacing: .06em; font-size: .93rem}
 article {position: relative; border-bottom: 1px solid var(--line)}
 .name {font-size: 1.15rem; line-height: 1.45}
-.symbol {font: 1.4em/1.2 Arial; text-align: right}
-[aria-expanded=true] :is(.name,.symbol), article:hover .name {color: var(--accent)}
-article button:hover {color: inherit}
-.detail {margin: 0 var(--gutter); padding: 0 5% 1rem 55%; line-height: 1.85}
+article:hover .name {color: var(--accent)}
 ul {padding-left: 1.25em}
 li::marker {color: var(--accent)}
-.services .detail {padding-left: 17%}
-.detail p {color: #494946; margin-top: .35em}
-strong {color: var(--accent); font-weight: normal; padding-right: .8em}
 #note, footer {color: #615f5c; font-size: .86rem; padding: 1.8rem var(--gutter); line-height: 2}
 #note a {display: inline-block; margin-left: 1em}
 footer {border-top: 1px solid var(--line); display: flex; justify-content: space-between}
@@ -75,7 +68,7 @@ footer {border-top: 1px solid var(--line); display: flex; justify-content: space
   .wrap {width: 91%}
   header {height: auto; grid-template-columns: auto 1fr; padding: 12px 0}
   .brand {width: 88px}
-  nav {font-size: 1rem; gap: 1.5rem; justify-self: end}
+  nav {font-size: clamp(14px, 4vw, 16px); gap: clamp(8px, 4vw, 24px); justify-self: end}
   .search {grid-column: 1/-1; width: 100%; margin-top: .9rem; padding-left: .6rem}
   .hero {height: calc(14vw + 167px)}
   #scene {object-position: 45% center}
@@ -87,11 +80,6 @@ footer {border-top: 1px solid var(--line); display: flex; justify-content: space
   #primary {display: contents}
   #categories {display: grid; grid-template-columns: repeat(3, 1fr)}
   #primary button, select {padding: .5em 0; border-width: 2px; text-align: center; min-width: 0}
-  .grid {grid-template-columns: 1fr auto; padding: .95rem 0; gap: .3rem}
-  #columns,.teaser {display: none}
-  .purpose {grid-row: 2; color: #52504d; font-size: .93rem}
-  .symbol {grid-column: 2; grid-row: 1}
-  .services .teaser {display: block; grid-row: 3; font-size: .85rem; color: var(--accent)}
   #note, footer {padding: 1.2rem 0; font-size: .78rem}
   #note a {display: block; margin: 0}
 }
@@ -115,6 +103,8 @@ h2 {font-size: 1.45rem; font-weight: normal; margin: 0}
 .sampleText p:first-of-type {color: var(--accent)}
 .sampleText p:last-of-type {font-size: .8rem; color: #575755}
 @media (max-width: 360px) {
+  header .brand {width:64px}
+  nav {gap:8px; letter-spacing:0}
   #scene {object-position: 41% center}
   #slides {gap: .38rem}
 }
@@ -128,11 +118,44 @@ header {background: white; box-shadow: 0 0 0 100vmax white; clip-path: inset(0 -
 .search button {background: var(--accent); color: white; width: 68px; height: 38px; flex: none}
 .search svg {flex:none; width: 17px}
 .search:focus-within {box-shadow: 0 0 0 1px var(--accent)}
-#categories,.services,#columns {background: white}
+#categories,.services {background: white}
 .filterBar, #results {display:flex; align-items:center; gap: 16px}
 .filterBar {padding: 15px 0; justify-content:space-between; font-size:14px}
 .filterBar select {padding:0; font-size:inherit; border:none}
-.services article {padding-inline: var(--gutter)}
+#serviceTabs {display:flex; background:white; border-bottom:1px solid var(--line)}
+#serviceTabs button {
+  display:flex; flex:1; align-items:center; justify-content:center; gap:16px;
+  padding:22px 8px; border-bottom:3px solid transparent; text-align:left;
+}
+#serviceTabs [aria-selected=true] {color:var(--accent); border-color:currentColor; background:#fff7f4}
+#serviceTabs svg {flex:none}
+.tabName {display:block; font-size:20px; letter-spacing:.04em}
+.tabWindow {display:block; color:#655d59; font-size:14px}
+.services article {display:grid; grid-template-columns:1fr 1fr; gap:5%; padding:clamp(24px,3vw,46px)}
+.services h2 {font-size:28px; letter-spacing:.05em}
+.services h3 {font-size:18px; font-weight:normal; margin:24px 0 8px}
+.mobileWindow {display:none}
+.services .description {margin-top:6px; color:#544c46}
+.services ul {line-height:1.95}
+.terms {border-left:1px solid var(--line); padding-left:10%}
+.terms dl {display:grid; grid-template-columns:auto 1fr; gap:16px 22px; margin:6px 0 24px}
+.terms dt {color:#655d59}
+.terms dd {margin:0}
+.consult {display:inline-flex; gap:24px; align-items:center; padding:10px 24px; background:var(--accent); color:white}
+.consult:hover {background:#b52a19; color:white}
+@media (max-width: 760px) {
+  #serviceTabs button {flex-direction:column; gap:4px; padding:13px 2px 10px}
+  #serviceTabs svg {width:24px; height:24px}
+  .tabName {font-size:16px}
+  .tabWindow {display:none}
+  .services article {grid-template-columns:1fr; gap:20px; padding:20px 16px; font-size:15px}
+  .services h2 {font-size:22px}
+  .mobileWindow {display:block; color:var(--accent); font-size:14px}
+  .services h3 {font-size:17px; margin-top:16px}
+  .terms {border:none; border-top:1px solid var(--line); padding:12px 0 0}
+  .terms dl {gap:12px; margin-bottom:18px}
+  .consult {justify-content:center; width:100%}
+}
 #items:not(.services), .related {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px}
 article:has(.itemLink) {border:none; background:white}
 .itemLink {display:flex; flex-direction:column; height:100%; padding-bottom:14px; transition:box-shadow .2s}

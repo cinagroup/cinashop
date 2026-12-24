@@ -50,7 +50,32 @@
         <div id="results" role="status"></div>
         <select id="sort" aria-label="产品排序"><option value="default">默认排序</option><option value="name">名称排序</option></select>
       </div>
-      <div id="columns" class="grid" aria-hidden="true"></div>
+      <div id="serviceTabs" role="tablist" aria-label="服务项目" hidden></div>
+      <template id="serviceTab">
+        <button type="button" role="tab">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path/></svg>
+          <span><span class="tabName"></span><span class="tabWindow"></span></span>
+        </button>
+      </template>
+      <template id="servicePanel">
+        <article role="tabpanel" tabindex="0">
+          <section>
+            <h2></h2>
+            <p class="mobileWindow"></p>
+            <p class="description"></p>
+            <h3>交付内容</h3>
+            <ul></ul>
+          </section>
+          <section class="terms">
+            <dl>
+              <dt>建议准备</dt><dd class="prepare"></dd>
+              <dt>不含项目</dt><dd class="exclusions"></dd>
+              <dt>报价方式</dt><dd class="quoteMethod"></dd>
+            </dl>
+            <a class="consult" href="/service">咨询客服 <span aria-hidden="true">→</span></a>
+          </section>
+        </article>
+      </template>
       <div id="items"></div>
       <noscript>请启用 JavaScript 浏览目录。</noscript>
       <p id="note"></p>
