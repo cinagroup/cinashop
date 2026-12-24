@@ -11,6 +11,7 @@ picture.hainei-media > img {
 }
 /* The mark ends at 2.5% + 27% × 288/608. Keep the full product below it. */
 .gallery .hainei-media > img,
+.hainei-media > img[src*="assets/services/"],
 .hainei-media > img[src*="assets/products/"] {
   box-sizing: border-box;
   aspect-ratio: 1;

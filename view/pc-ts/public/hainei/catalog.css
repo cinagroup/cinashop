@@ -107,7 +107,18 @@ body {background: #f5f5f5}
   .shop-header .search-form {height:34px}
   .search-form button {padding-inline:8px}
 }
-#categories,.services {background: white}
+#categories, #serviceCategories, .services {background: white}
+#serviceCategories {display:grid; grid-template-columns:repeat(8,1fr); border-bottom:1px solid var(--line)}
+#serviceCategories button {padding:18px 0 14px; border-bottom:3px solid transparent}
+#serviceCategories button[aria-pressed=true] {color:var(--accent); border-color:currentColor}
+@media (max-width:960px) {
+  #serviceCategories {grid-template-columns:repeat(4,1fr); font-size:clamp(12px,3.3vw,15px)}
+  #serviceCategories button {padding:11px 0 8px}
+}
+#items:not(:empty) + #serviceTabs {margin-top:20px}
+.serviceCode {color:#77675b; font:14px/1.5 Arial,sans-serif; margin-top:10px}
+.itemLink .serviceCode + .name {margin-top:3px}
+.info .serviceCode {margin:0 0 6px}
 .filterBar, #results {display:flex; align-items:center; gap: 16px}
 .filterBar {padding: 15px 0; justify-content:space-between; font-size:14px}
 .filterBar select {padding:0; font-size:inherit; border:none}
@@ -145,7 +156,7 @@ body {background: #f5f5f5}
   .terms dl {gap:12px; margin-bottom:18px}
   .consult {justify-content:center; width:100%}
 }
-#items:not(.services), .related {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px}
+#items, .related {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px}
 article:has(.itemLink) {border:none; background:white}
 .itemLink {display:flex; flex-direction:column; height:100%; padding-bottom:14px; transition:box-shadow .2s}
 .itemLink:hover {box-shadow:0 4px 18px #0002}
@@ -158,14 +169,14 @@ article:has(.itemLink) {border:none; background:white}
 .gallery {position:relative}
 .large {display:grid; align-items:center; cursor:zoom-in; width:100%; aspect-ratio:1; background:#f8f8f8}
 .large > img, .thumbs button > img {display:block; width:100%; aspect-ratio:1}
-.gallery .hainei-media > img:not([src*="assets/products/"]) {
+.gallery .hainei-media > img:not([src*="assets/products/"],[src*="assets/services/"]) {
   object-fit: cover; object-position: right;
 }
 .thumbs {display:flex; gap:10px; margin-top:14px}
 .thumbs button {width:17%; border:1px solid #ddd}
 .thumbs button[aria-pressed=true] {border-color:var(--accent)}
 #zoom div > img {display:block; width:100%}
-#zoom:has(div > img[src^="assets/"]:not([src*="products/"])) {width:min(94vw,1150px)}
+#zoom:has(div > img[src^="assets/"]:not([src*="products/"],[src*="services/"])) {width:min(94vw,1150px)}
 #product {padding-bottom:24px}
 #product h1 {max-width:none; font-size:28px; line-height:1.45; letter-spacing:.04em}
 .summary {margin:8px 0 14px; color:#56514d}
@@ -190,13 +201,13 @@ aside img {aspect-ratio:1}
 .guide ul {display:grid; grid-template-columns:repeat(3,1fr); gap:25px; margin:16px 0 4px}
 .related {margin-top:12px}
 @media(max-width:960px) {
-  #items:not(.services),.related {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #items,.related {grid-template-columns:repeat(4,minmax(0,1fr))}
   .overview {grid-template-columns:38% minmax(0,1fr); padding:20px}
   aside {display:none}
 }
 @media(max-width:760px) {
   #categories {padding:6px}
-  #items:not(.services),.related {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #items,.related {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .itemLink span {margin-inline:10px}
   .itemLink .purpose, .itemLink .more {font-size:13px}
   .itemLink .name {font-size:16px}

@@ -1,5 +1,5 @@
 <template>
-  <section class="hainei" aria-label="海内产品">
+  <section class="hainei" aria-label="海内产品与服务">
     <template v-if="directory && guides.length">
       <div class="guide-head">
         <h2>海内产品</h2>
@@ -8,11 +8,11 @@
       <div class="directory">
         <div v-for="group in directoryGroups" :key="group.name">
           <a class="cover" :href="categoryLink(group.name)">
-            <picture class="hainei-media"><img :src="picture(group.items[0]!.slug)" alt="" /></picture>
+            <picture class="hainei-media"><img :src="picture(group.items[0]!)" alt="" /></picture>
             <span>{{ group.name }}　›</span>
           </a>
           <div class="links">
-            <a v-for="item in group.items" :key="item.slug" :href="detailLink(item.slug)">{{ item.name }}</a>
+            <a v-for="item in group.items" :key="item.slug" :href="detailLink(item)">{{ item.name }}</a>
           </div>
         </div>
       </div>
@@ -28,8 +28,8 @@
       <div v-if="active" class="flyout">
         <a class="fly-title" :href="categoryLink(active)">{{ active }}　›</a>
         <div class="subcategories">
-          <a v-for="item in guides.filter(row => row.category === active)" :key="item.slug" :href="detailLink(item.slug)">
-            <picture class="hainei-media"><img :src="picture(item.slug)" alt="" /></picture>{{ item.name }}
+          <a v-for="item in guides.filter(row => row.category === active)" :key="item.slug" :href="detailLink(item)">
+            <picture class="hainei-media"><img :src="picture(item)" alt="" /></picture>{{ item.name }}
           </a>
         </div>
       </div>
@@ -38,8 +38,8 @@
       <a class="highlights-title" :href="target">
         <h2>海内精选</h2><span>全部产品　›</span>
       </a>
-      <a v-for="item in matches.slice(0, 4)" :key="item.slug" :href="detailLink(item.slug)">
-        <picture class="hainei-media"><img :src="picture(item.slug)" :alt="item.name" /></picture>
+      <a v-for="item in matches.slice(0, 4)" :key="item.slug" :href="detailLink(item)">
+        <picture class="hainei-media"><img :src="picture(item)" :alt="item.name" /></picture>
         <strong>{{ item.name }}</strong>
       </a>
     </div>
@@ -50,11 +50,12 @@
         <a :href="group.href">{{ group.label }} ›</a>
       </div>
       <div class="suggestions">
-        <a v-for="item in group.items" :key="item.slug" :href="detailLink(item.slug)">
-          <picture class="hainei-media"><img :src="picture(item.slug)" :alt="item.name" loading="lazy"/></picture>
+        <a v-for="item in group.items" :key="item.slug" :href="detailLink(item)">
+          <picture class="hainei-media"><img :src="picture(item)" :alt="item.name" loading="lazy"/></picture>
           <strong>{{ item.name }}</strong>
+          <span v-if="item.codes">{{ item.codes.join(' / ') }}</span>
           <span>{{ item.usage }}</span>
-          <em>查看规格　›</em>
+          <em>{{ item.codes ? '查看服务' : '查看规格' }}　›</em>
         </a>
       </div>
     </div>
@@ -67,13 +68,14 @@ import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue';
 
 const props = defineProps<{ keyword?: string; home?: boolean; directory?: boolean }>();
 const target = computed(() => props.keyword ? '/hainei/?q=' + encodeURIComponent(props.keyword) : '/hainei/?all=1');
-const detailLink = (slug: string) => '/hainei/?product=' + slug;
+const detailLink = ({ slug, codes }: Guide) => (codes ? '/hainei/?service=' : '/hainei/?product=') + slug;
 const categoryLink = (name: string) => '/hainei/?category=' + encodeURIComponent(name);
-const picture = (slug: string) => '/hainei/assets/products/' + slug + '.webp';
+const picture = ({ slug, codes }: Guide) => (codes ? '/hainei/assets/services/' : '/hainei/assets/products/') + slug + '.webp';
 const active = ref('');
 const featured = ['towels', 'furniture', 'coffee-makers', 'music-boxes', 'air-purifiers'];
-type Guide = { slug: string; name: string; category: string; usage: string; search: string };
+type Guide = { slug: string; name: string; category: string; usage: string; search: string; codes?: string[] };
 const guides = shallowRef<Guide[]>([]);
+const serviceGuides = shallowRef<Guide[]>([]);
 const categories = computed(() => [...new Set(guides.value.map(row => row.category))]);
 const directoryGroups = computed(() => categories.value.map(name => ({
   name, items: guides.value.filter(row => row.category === name)
@@ -85,11 +87,22 @@ const matches = computed(() => {
   return featured.flatMap(slug => guides.value.filter(row => row.slug === slug));
 });
 const sections = computed(() => {
-  if (!props.home) return matches.value.length ? [{
-    title: props.keyword ? '相关产品' : '海内精选', href: target.value,
-    label: props.keyword ? '查看 ' + matches.value.length + ' 项' : '全部产品',
-    items: matches.value.slice(0, 5)
-  }] : [];
+  if (!props.home) {
+    const results = matches.value.length ? [{
+      title: props.keyword ? '相关产品' : '海内精选', href: target.value,
+      label: props.keyword ? '查看 ' + matches.value.length + ' 项' : '全部产品',
+      items: matches.value.slice(0, 5)
+    }] : [];
+    const term = props.keyword?.trim().toLowerCase();
+    if (term) {
+      const services = serviceGuides.value.filter(row => row.search.includes(term));
+      if (services.length) results.push({
+        title: '相关服务', href: '/hainei/?sq=' + encodeURIComponent(term) + '#services',
+        label: '查看 ' + services.length + ' 项', items: services.slice(0, 5)
+      });
+    }
+    return results;
+  }
   const picked = new Set(matches.value.slice(0, 4).map(row => row.slug));
   return categories.value.slice(0, 4).map(title => ({
     title, href: categoryLink(title), label: '更多产品',
@@ -117,6 +130,15 @@ onMounted(async () => {
         ...row.selection, ...row.keyword, ...row.spec_fields].join(' ').toLowerCase();
       return [{ slug: row.slug, name: row.store_name, category: row.cate_name, usage: row.store_info, search }];
     });
+    if (Array.isArray(feed.serviceGuides)) {
+      serviceGuides.value = feed.serviceGuides.flatMap((row: Record<string, unknown>) => {
+        if (!row || typeof row.slug !== 'string' || !/^[a-z0-9-]+$/.test(row.slug) ||
+            typeof row.name !== 'string' || typeof row.category !== 'string' || typeof row.usage !== 'string' ||
+            !Array.isArray(row.codes) || !row.codes.every(code => typeof code === 'string' && /^\d{4}$/.test(code))) return [];
+        const search = ['海内' + row.name, row.category, row.usage, ...row.codes].join(' ').toLowerCase();
+        return [{ slug: row.slug, name: row.name, category: row.category, usage: row.usage, codes: row.codes, search }];
+      });
+    }
   } catch {
     // A failed editorial index must not block the ordinary commerce API.
   }

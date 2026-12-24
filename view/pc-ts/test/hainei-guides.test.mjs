@@ -46,7 +46,37 @@ test('all category and product links can use local WebP illustrations', async ()
   }
 });
 
-test('public content includes only editorial products and the three official services', async () => {
+test('the six service groups preserve all source codes and have searchable illustrated guides', async () => {
+  const guides = entries.serviceGuides;
+  assert.equal(guides.length, 52);
+  assert.equal(new Set(guides.map(row => row.name)).size, 52);
+  assert.equal(new Set(guides.map(row => row.slug)).size, 52);
+  const codes = guides.flatMap(row => row.codes);
+  assert.equal(codes.length, 54);
+  assert.equal(new Set(codes).size, 44);
+  assert.deepEqual(guides.find(row => row.name === '运载工具保养和修理').codes, ['3707', '3708', '3709']);
+  const groups = new Map();
+  for (const [i, item] of guides.entries()) {
+    const { slug, name, codes, category, usage, selection, specFields } = item;
+    assert.deepEqual(feed.serviceGuides[i], { slug, name, codes, category, usage });
+    assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.ok(name && category && usage && codes.length);
+    assert.equal(new Set(selection).size, 3);
+    assert.equal(new Set(specFields).size, 3);
+    for (const code of codes) {
+      assert.match(code, /^\d{4}$/);
+      if (!groups.has(category)) groups.set(category, code.slice(0, 2));
+      assert.equal(groups.get(category), code.slice(0, 2));
+    }
+    const data = await readFile(new URL('../public/hainei/assets/services/' + slug + '.webp', import.meta.url));
+    assert.equal(data.toString('ascii', 8, 12), 'WEBP', slug);
+    assert.equal(data.readUInt32LE(4) + 8, data.length, slug);
+  }
+  assert.deepEqual([...groups.values()].sort(), ['37', '40', '42', '43', '44', '45']);
+  assert.equal(feed.serviceGuides.length, guides.length);
+});
+
+test('public content retains the three official engineering services and omits commerce fields', async () => {
   assert.equal(feed.url, 'https://shop.cinaseek.si/hainei/');
   assert.deepEqual(entries.services.map(service => service.id).sort(), ['audit', 'ongoing', 'sprint']);
   for (const service of entries.services) {
@@ -107,6 +137,7 @@ test('the standalone header matches the storefront menu and keeps both local sec
 
 test('square catalog images reserve enough space for the full mark without cropping products', async () => {
   const css = await read('brand.css');
+  assert.match(css, /\.hainei-media > img\[src\*="assets\/services\/"\],\s*\.hainei-media > img\[src\*="assets\/products\/"\]/);
   const rule = css.match(/\.hainei-media > img\[src\*="assets\/products\/"\] \{([^}]+)\}/)?.[1];
   assert.ok(rule);
   assert.match(rule, /object-fit: contain/);

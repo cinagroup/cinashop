@@ -3697,5 +3697,477 @@
       "image_type": "ai-illustration",
       "url": "https://shop.cinaseek.si/hainei/?product=alarms"
     }
+  ],
+  "serviceGuides": [
+    {
+      "slug": "hydraulic-fracturing",
+      "name": "水力压裂服务",
+      "codes": [
+        "3703"
+      ],
+      "category": "安装维修",
+      "usage": "围绕井场条件与作业范围整理压裂需求。"
+    },
+    {
+      "slug": "chip-equipment-maintenance",
+      "name": "集成电路制造机器和装置的修理或维护",
+      "codes": [
+        "3706"
+      ],
+      "category": "安装维修",
+      "usage": "梳理晶圆制造设备的故障检修或例行维护需求。"
+    },
+    {
+      "slug": "power-installation",
+      "name": "电力和发电设备的安装",
+      "codes": [
+        "3706"
+      ],
+      "category": "安装维修",
+      "usage": "按场地和用电需求规划电力或发电设备安装。"
+    },
+    {
+      "slug": "electronics-repair",
+      "name": "电子设备修理",
+      "codes": [
+        "3706"
+      ],
+      "category": "安装维修",
+      "usage": "针对无法开机、显示或接口异常等问题咨询检修。"
+    },
+    {
+      "slug": "vehicle-maintenance",
+      "name": "运载工具保养和修理",
+      "codes": [
+        "3707",
+        "3708",
+        "3709"
+      ],
+      "category": "安装维修",
+      "usage": "根据运载工具的类型和使用记录安排保养或检修。"
+    },
+    {
+      "slug": "land-vehicle-repair",
+      "name": "陆地车辆保养和修理",
+      "codes": [
+        "3707"
+      ],
+      "category": "安装维修",
+      "usage": "按里程、车况和行驶表现梳理车辆保养项目。"
+    },
+    {
+      "slug": "aircraft-maintenance",
+      "name": "飞机保养与修理",
+      "codes": [
+        "3708"
+      ],
+      "category": "安装维修",
+      "usage": "整理飞机定检、故障排查和维修记录需求。"
+    },
+    {
+      "slug": "camera-repair",
+      "name": "摄影机器和设备的修理或维护",
+      "codes": [
+        "3710"
+      ],
+      "category": "安装维修",
+      "usage": "按机身、镜头或附件的异常情况咨询维修保养。"
+    },
+    {
+      "slug": "watch-repair",
+      "name": "钟表修理服务",
+      "codes": [
+        "3711"
+      ],
+      "category": "安装维修",
+      "usage": "针对走时偏差、停走或外观损伤整理钟表维修需求。"
+    },
+    {
+      "slug": "phone-repair",
+      "name": "智能电话的修理和维护",
+      "codes": [
+        "3718"
+      ],
+      "category": "安装维修",
+      "usage": "按屏幕、电池或接口等部件的状况咨询手机检修。"
+    },
+    {
+      "slug": "laser-processing",
+      "name": "用激光束处理材料",
+      "codes": [
+        "4001"
+      ],
+      "category": "加工生产",
+      "usage": "按图样和材料要求沟通激光切割、打标或雕刻。"
+    },
+    {
+      "slug": "metal-casting",
+      "name": "金属铸造",
+      "codes": [
+        "4002"
+      ],
+      "category": "加工生产",
+      "usage": "根据零件图或实物样件梳理铸件加工要求。"
+    },
+    {
+      "slug": "fabric-treatment",
+      "name": "织物耐火处理",
+      "codes": [
+        "4003"
+      ],
+      "category": "加工生产",
+      "usage": "按织物用途和目标性能沟通耐火处理。"
+    },
+    {
+      "slug": "woodworking",
+      "name": "木器制作",
+      "codes": [
+        "4004"
+      ],
+      "category": "加工生产",
+      "usage": "按空间尺寸和用途定制木制器物或部件。"
+    },
+    {
+      "slug": "paper-processing",
+      "name": "纸张加工",
+      "codes": [
+        "4005"
+      ],
+      "category": "加工生产",
+      "usage": "根据后续用途选择纸张分切、压纹或折叠方式。"
+    },
+    {
+      "slug": "glass-blowing",
+      "name": "吹制玻璃器皿",
+      "codes": [
+        "4006"
+      ],
+      "category": "加工生产",
+      "usage": "按器形草图和使用场景沟通吹制玻璃器皿。"
+    },
+    {
+      "slug": "ceramics",
+      "name": "陶瓷加工",
+      "codes": [
+        "4007"
+      ],
+      "category": "加工生产",
+      "usage": "围绕器形、坯料和釉色整理陶瓷加工需求。"
+    },
+    {
+      "slug": "oil-processing",
+      "name": "油料加工",
+      "codes": [
+        "4008"
+      ],
+      "category": "加工生产",
+      "usage": "按油料品种与成品用途咨询榨油和后续加工。"
+    },
+    {
+      "slug": "garment-making",
+      "name": "服装制作",
+      "codes": [
+        "4010"
+      ],
+      "category": "加工生产",
+      "usage": "将款式图或样衣转化为打样与批量制作需求。"
+    },
+    {
+      "slug": "printing",
+      "name": "印刷",
+      "codes": [
+        "4011"
+      ],
+      "category": "加工生产",
+      "usage": "根据印品用途确定开本、纸材和印后工艺。"
+    },
+    {
+      "slug": "recycling",
+      "name": "废物和垃圾的回收利用",
+      "codes": [
+        "4012"
+      ],
+      "category": "加工生产",
+      "usage": "按废弃物种类和数量了解分类回收安排。"
+    },
+    {
+      "slug": "air-purification",
+      "name": "空气净化",
+      "codes": [
+        "4013"
+      ],
+      "category": "加工生产",
+      "usage": "根据空间用途和空气质量目标沟通净化需求。"
+    },
+    {
+      "slug": "water-treatment",
+      "name": "水处理和净化",
+      "codes": [
+        "4014"
+      ],
+      "category": "加工生产",
+      "usage": "结合水源和用水场景整理处理及净化要求。"
+    },
+    {
+      "slug": "energy-production",
+      "name": "能源生产",
+      "codes": [
+        "4015"
+      ],
+      "category": "加工生产",
+      "usage": "围绕当地资源与用能需求比较能源生产方案。"
+    },
+    {
+      "slug": "drone-survey",
+      "name": "由无人机进行的制图测量或热成像测量服务",
+      "codes": [
+        "4210"
+      ],
+      "category": "设计检测",
+      "usage": "按测区范围与用途选择航拍制图或热成像测量。"
+    },
+    {
+      "slug": "product-testing",
+      "name": "产品测试",
+      "codes": [
+        "4214"
+      ],
+      "category": "设计检测",
+      "usage": "针对样品性能、耐用性或使用表现拟定测试需求。"
+    },
+    {
+      "slug": "prototyping",
+      "name": "产品原型设计",
+      "codes": [
+        "4216"
+      ],
+      "category": "设计检测",
+      "usage": "用外观模型或功能样机验证产品构想。"
+    },
+    {
+      "slug": "architecture",
+      "name": "建筑学服务",
+      "codes": [
+        "4217"
+      ],
+      "category": "设计检测",
+      "usage": "围绕场地、空间布局和使用需求沟通建筑设计。"
+    },
+    {
+      "slug": "fashion-design",
+      "name": "服装设计",
+      "codes": [
+        "4218"
+      ],
+      "category": "设计检测",
+      "usage": "从穿着场景和风格偏好出发规划款式与系列。"
+    },
+    {
+      "slug": "art-appraisal",
+      "name": "艺术品鉴定",
+      "codes": [
+        "4224"
+      ],
+      "category": "设计检测",
+      "usage": "按作品类型和鉴定目的准备艺术品资料。"
+    },
+    {
+      "slug": "graphic-design",
+      "name": "平面美术设计",
+      "codes": [
+        "4227"
+      ],
+      "category": "设计检测",
+      "usage": "为海报、包装或数字页面规划图形与版式。"
+    },
+    {
+      "slug": "meeting-rooms",
+      "name": "提供会议室",
+      "codes": [
+        "4302"
+      ],
+      "category": "场地与托管",
+      "usage": "按参会规模和会议形式选择房间及配套设备。"
+    },
+    {
+      "slug": "childcare",
+      "name": "托儿所服务",
+      "codes": [
+        "4304"
+      ],
+      "category": "场地与托管",
+      "usage": "了解适龄范围、托育时段与日常照护安排。"
+    },
+    {
+      "slug": "pet-boarding",
+      "name": "动物寄养",
+      "codes": [
+        "4305"
+      ],
+      "category": "场地与托管",
+      "usage": "根据动物习性和寄养时长了解住宿照料条件。"
+    },
+    {
+      "slug": "office-furniture-rental",
+      "name": "办公家具出租",
+      "codes": [
+        "4306"
+      ],
+      "category": "场地与托管",
+      "usage": "按工位数量和场地布局搭配租用的办公桌椅。"
+    },
+    {
+      "slug": "nursing",
+      "name": "护理服务",
+      "codes": [
+        "4401"
+      ],
+      "category": "健康与园艺",
+      "usage": "按照护场景和日常安排了解护理服务范围。"
+    },
+    {
+      "slug": "medical-information",
+      "name": "通过互联网提供医疗信息服务",
+      "codes": [
+        "4401"
+      ],
+      "category": "健康与园艺",
+      "usage": "按主题查找医疗科普资料与就医流程信息。"
+    },
+    {
+      "slug": "beauty",
+      "name": "美容服务",
+      "codes": [
+        "4402"
+      ],
+      "category": "健康与园艺",
+      "usage": "按护理部位和个人偏好了解美容项目。"
+    },
+    {
+      "slug": "veterinary-information",
+      "name": "在线提供兽医信息服务",
+      "codes": [
+        "4403"
+      ],
+      "category": "健康与园艺",
+      "usage": "按动物种类了解日常养护与兽医公开信息。"
+    },
+    {
+      "slug": "gardening-information",
+      "name": "提供园艺信息",
+      "codes": [
+        "4404"
+      ],
+      "category": "健康与园艺",
+      "usage": "查找植物品种、季节养护和种植环境资料。"
+    },
+    {
+      "slug": "garden-consulting",
+      "name": "园艺咨询",
+      "codes": [
+        "4404"
+      ],
+      "category": "健康与园艺",
+      "usage": "针对庭院、阳台等具体空间讨论植物搭配。"
+    },
+    {
+      "slug": "eyewear",
+      "name": "配镜服务",
+      "codes": [
+        "4405"
+      ],
+      "category": "健康与园艺",
+      "usage": "根据用眼场景与配镜资料了解镜架和镜片选择。"
+    },
+    {
+      "slug": "security-monitoring",
+      "name": "安全系统监控",
+      "codes": [
+        "4501"
+      ],
+      "category": "安保与生活",
+      "usage": "围绕场所和现有安防系统梳理监控值守需求。"
+    },
+    {
+      "slug": "security-consulting",
+      "name": "安全保卫咨询",
+      "codes": [
+        "4501"
+      ],
+      "category": "安保与生活",
+      "usage": "按场地或活动特点讨论人员组织与安全保卫安排。"
+    },
+    {
+      "slug": "companionship",
+      "name": "社交陪伴",
+      "codes": [
+        "4502"
+      ],
+      "category": "安保与生活",
+      "usage": "按兴趣和活动偏好了解社交陪伴安排。"
+    },
+    {
+      "slug": "personal-styling",
+      "name": "个人服装搭配咨询",
+      "codes": [
+        "4503"
+      ],
+      "category": "安保与生活",
+      "usage": "结合衣橱单品与出席场合讨论穿搭方案。"
+    },
+    {
+      "slug": "funeral",
+      "name": "殡仪",
+      "codes": [
+        "4504"
+      ],
+      "category": "安保与生活",
+      "usage": "按家属意愿了解告别仪式和场地安排。"
+    },
+    {
+      "slug": "online-matching",
+      "name": "计算机交友服务",
+      "codes": [
+        "4505"
+      ],
+      "category": "安保与生活",
+      "usage": "了解线上交友的兴趣匹配和互动方式。"
+    },
+    {
+      "slug": "domain-rental",
+      "name": "互联网域名租赁",
+      "codes": [
+        "4505"
+      ],
+      "category": "安保与生活",
+      "usage": "按网站用途了解域名租用和到期交接安排。"
+    },
+    {
+      "slug": "software-licensing",
+      "name": "计算机软件许可（法律服务）",
+      "codes": [
+        "4506"
+      ],
+      "category": "安保与生活",
+      "usage": "围绕软件使用、部署和分发梳理许可事项。"
+    },
+    {
+      "slug": "ip-licensing",
+      "name": "知识产权许可",
+      "codes": [
+        "4506"
+      ],
+      "category": "安保与生活",
+      "usage": "针对商标、专利等权利整理许可合作需求。"
+    },
+    {
+      "slug": "copyright-management",
+      "name": "版权管理",
+      "codes": [
+        "4506"
+      ],
+      "category": "安保与生活",
+      "usage": "按作品和使用渠道整理版权台账与授权记录。"
+    }
   ]
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>海内 · 产品目录与服务项目 | CinaShop</title>
   <link rel="icon" href="assets/hainei-songti-symbol-registered-320.png">
-  <meta name="description" content="海内产品选型指南与工程服务介绍。按用途、材料与交付需求浏览。">
+  <meta name="description" content="海内产品选型指南与服务项目。按产品用途、服务名称或编号查找，整理咨询需求。">
   <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="catalog.css">
   <link rel="stylesheet" href="navigation.css">
@@ -69,10 +69,12 @@
         <div id="primary"></div>
         <select id="more" aria-label="更多分类"><option value="" disabled selected>更多分类</option></select>
       </div>
+      <div id="serviceCategories" role="group" aria-label="服务分类" hidden></div>
       <div class="filterBar">
         <div id="results" role="status"></div>
         <select id="sort" aria-label="产品排序"><option value="default">默认排序</option><option value="name">名称排序</option></select>
       </div>
+      <div id="items"></div>
       <div id="serviceTabs" role="tablist" aria-label="服务项目" hidden></div>
       <template id="serviceTab">
         <button type="button" role="tab">
@@ -99,7 +101,7 @@
           </section>
         </article>
       </template>
-      <div id="items"></div>
+      <div id="engineering" class="services" hidden></div>
       <noscript>请启用 JavaScript 浏览目录。</noscript>
       <p id="note"></p>
     </section>
