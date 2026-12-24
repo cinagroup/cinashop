@@ -70,7 +70,6 @@
         <span v-if="company?.address">{{ company.address }}</span>
         <nav v-if="company?.links.length" aria-label="友情链接"><a v-for="(link, index) in company.links" :key="index" :href="link.url" rel="noopener noreferrer">{{ link.name }}</a></nav>
         <div v-for="(filing, index) in company?.filings ?? []" :key="index" class="filing"><a v-if="filing.url" :href="filing.url" rel="noopener noreferrer"><img v-if="filing.icon" :src="filing.icon" alt="" />{{ filing.name }}</a><span v-else><img v-if="filing.icon" :src="filing.icon" alt="" />{{ filing.name }}</span></div>
-        <span v-if="recordNo">{{ recordNo }}</span>
       </div>
     </footer>
   </div>
@@ -110,7 +109,6 @@ onUnmounted(() => {
 const authStore = useAuthStore();
 const cartStore = useCartStore();
 const searchWord = ref("");
-const recordNo = ref("");
 const siteName = ref("CinaShop");
 const siteLogo = ref("");
 
@@ -157,7 +155,7 @@ async function loadPublicData() {
     setFavicon(site.value.ico_path);
   }
   if (pc.status === "fulfilled") {
-    company.value = pc.value; siteLogo.value = pc.value.logo; recordNo.value = pc.value.recordNo;
+    company.value = pc.value; siteLogo.value = pc.value.logo;
     siteName.value = pc.value.siteName || siteName.value;
     if (metadataCurrent()) {
       metadata.set('name', 'description', pc.value.description);

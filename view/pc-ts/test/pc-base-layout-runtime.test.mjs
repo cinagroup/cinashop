@@ -153,6 +153,7 @@ it('a real Pinia login aborts all old public requests and restores company data 
     for (const url of ['/site_config', '/share', '/pc/get_company_info']) assert.equal(f.calls.filter(row => row.url === url).length, 2);
     assert.ok(f.calls.slice(3).every(row => row.headers.get('Authori-zation') === 'Bearer ' + nextToken));
     assert.ok(words(f.tree).includes('New session address'));
+    assert.doesNotMatch(words(f.tree), /Current (site )?record/);
     oldCompany.resolve(company({ company_address: 'Retired account address', site_description: 'Retired account description' })); await flush();
     assert.ok(!words(f.tree).includes('Retired account address')); assert.ok(words(f.tree).includes('New session address'));
   } finally { oldCompany.resolve(company()); f.close(); }
