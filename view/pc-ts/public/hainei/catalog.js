@@ -14,12 +14,13 @@ const params = new URLSearchParams(location.search);
 const productKey = params.get('product');
 const offline = location.protocol === 'file:';
 const home = offline ? './index.html' : './';
-$('#shop').href = offline ? 'https://shop.cinaseek.si/' : '/';
-$('.brand').href = home;
+const customerService = offline ? 'https://shop.cinaseek.si/service' : '/service';
 if (offline) {
-  for (const link of document.querySelectorAll('[data-shop]')) link.href = 'https://shop.cinaseek.si' + link.dataset.shop;
+  for (const link of document.querySelectorAll('.shop-header a[href^="/"]')) {
+    link.href = 'https://shop.cinaseek.si' + link.getAttribute('href');
+  }
 }
-$('.search').onsubmit = event => {
+$('.search-form').onsubmit = event => {
   event.preventDefault();
   if (productKey !== null) location.href = '?q=' + encodeURIComponent(query.value);
   else render();
@@ -44,7 +45,6 @@ function updateHero(searching) {
     : slide || ['linen', '按用途查找产品，查看规格与选型要点。'];
   const compact = !serviceMode && !slide;
   $('.hero').classList.toggle('compact', compact);
-  $('.hero').classList.toggle('hainei-media', serviceMode);
   if (!compact) $('#scene').src = 'assets/' + image + '.webp';
   $('h1').textContent = serviceMode ? '工程服务' : category || (searching ? '搜索结果' : '全部产品');
   $('#intro').textContent = intro;
@@ -118,7 +118,7 @@ function renderServices(items) {
     panel.querySelector('.prepare').textContent = item.prepare;
     panel.querySelector('.exclusions').textContent = item.exclusions;
     panel.querySelector('.quoteMethod').textContent = item.quote;
-    panel.querySelector('.consult').href = $('[data-shop="/service"]').href;
+    panel.querySelector('.consult').href = customerService;
     serviceTabs.append(tab);
     $('#items').append(panel);
   }
@@ -189,13 +189,23 @@ function choose(category) {
   render();
 }
 
+function highlightSection() {
+  const nav = $('.nav');
+  for (const link of nav.querySelectorAll('a')) {
+    if (link.hash === (serviceMode ? '#services' : '#goods')) {
+      link.setAttribute('aria-current', 'page');
+      // Keep the active link visible in the horizontal menu without scrolling the document.
+      const rect = link.getBoundingClientRect(), bounds = nav.getBoundingClientRect();
+      if (rect.right > bounds.right) nav.scrollLeft += rect.right - bounds.right + 12;
+      if (rect.left < bounds.left) nav.scrollLeft += rect.left - bounds.left - 12;
+    } else link.removeAttribute('aria-current');
+  }
+}
+
 function switchMode() {
   serviceMode = location.hash === '#services' || location.hash.startsWith('#services/');
   if (!serviceMode) document.title = '海内 · 产品目录与服务项目 | CinaShop';
-  for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === (serviceMode ? '#services' : '#goods')) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
+  highlightSection();
   $('#categories').hidden = serviceMode;
   $('#items').classList.toggle('services', serviceMode);
   query.placeholder = serviceMode ? '搜索服务' : '搜索产品';
@@ -230,13 +240,16 @@ function cycle(step) {
 }
 $('#prev').onclick = () => cycle(-1);
 $('#next').onclick = () => cycle(1);
+window.addEventListener('resize', highlightSection);
+if (document.fonts) document.fonts.ready.then(highlightSection);
 $('#topLink').onclick = event => {
   event.preventDefault();
-  $('.brand').focus();
+  $('.logo').focus();
   window.scrollTo(0, 0);
 };
 if (productKey !== null) {
   showProduct(products.find(item => item.slug === productKey));
+  highlightSection();
 } else {
   query.addEventListener('input', render);
   window.addEventListener('hashchange', switchMode);
@@ -334,7 +347,7 @@ function showProduct(item) {
   fallback.hidden = true;
   fallback.setAttribute('aria-label', '手动复制规格清单');
   const consult = element('a', '咨询客服');
-  consult.href = $('[data-shop="/service"]').href;
+  consult.href = customerService;
   consult.target = '_blank';
   consult.rel = 'noopener';
   form.append(copy, consult, feedback, fallback);

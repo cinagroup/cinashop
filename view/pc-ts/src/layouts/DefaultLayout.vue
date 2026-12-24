@@ -1,7 +1,7 @@
 <template>
   <div class="layout">
     <!-- 顶部导航 -->
-    <header class="header">
+    <header class="header shop-header">
       <div class="utility"><div class="container utility-inner">
         <router-link to="/" class="welcome">{{ siteName }}</router-link>
         <div class="actions">
@@ -183,12 +183,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.header {background: #fff; position: relative; z-index: 100; border-bottom: 1px solid #eee}
-.utility {background: #272727; color: #e2e2e2; font-size: 13px}
-.utility-inner, .actions, .header-inner, .nav {display: flex; align-items: center}
-.utility-inner {justify-content: space-between; min-height: 38px}
-.actions {gap: 18px}
-.action-link:hover, .welcome:hover {color: white; text-decoration: underline}
 .actions :deep(.el-button), .actions :deep(.message-nav .action-link), .actions :deep(.message-refresh) {color: inherit}
 .actions :deep(.message-pending) {color:#ffd19a}
 @font-face {font-family:Hainei;src:url("/hainei/assets/hainei.woff2") format("woff2");font-display:swap}
@@ -199,30 +193,6 @@ onMounted(() => {
   .quick a,.quick button {background:white; border:0; border-bottom:1px solid #eee; color:inherit; width:60px; padding:10px 0; font:inherit; font-size:13px; cursor:pointer; display:grid; justify-items:center; gap:6px}
   .quick svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   .quick a:hover,.quick button:hover {color:#d73826}
-}
-.header-inner {gap: 28px; justify-content: space-between; min-height: 94px; padding-block: 12px}
-.logo {display: flex; flex: none}
-.logo-img {height: 58px; width: auto; max-width: 160px; object-fit: contain}
-.nav {gap: 8px 15px; flex-wrap: wrap; font-size: 15px}
-.nav-link {white-space: nowrap; padding: 6px 0}
-.nav-link:hover,.nav-link.router-link-exact-active {color: #d73826}
-.search-form {flex: 0 1 280px; min-width: 200px}
-.search-input :deep(.el-input__wrapper) {border-radius: 2px 0 0 2px; box-shadow: inset 0 0 0 1px #df3927; height: 40px}
-.search-input :deep(.el-input-group__append) {border-radius: 0 2px 2px 0; color: #fff; background: #df3927; box-shadow: none}
-@media (max-width: 1199px) {
-  .header-inner {display: grid; grid-template-columns: auto 1fr; gap: 4px 30px; padding-bottom: 6px}
-  .nav {grid-area: 2 / 1 / auto / -1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none}
-  .search-form {width: min(100%, 455px); justify-self: end; min-width: 0}
-}
-@media (max-width: 600px) {
-  .actions {gap: 12px; flex-wrap: wrap; justify-content: end}
-  .optional,.welcome {display: none}
-  .utility-inner {justify-content: end; min-height: 32px; font-size: 12px}
-  .header-inner {gap: 6px 14px; min-height: auto; padding-block: 8px 4px}
-  .logo-img {height: 38px; max-width: 94px}
-  .nav {font-size: 14px; gap: 18px}
-  .search-input :deep(.el-input__wrapper) {height: 34px; min-width: 0}
-  .search-input :deep(.el-input-group__append) {padding: 0 12px}
 }
 .main {
   min-height: calc(100vh - 150px);

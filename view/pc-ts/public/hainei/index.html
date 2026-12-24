@@ -8,24 +8,47 @@
   <meta name="description" content="海内产品选型指南与工程服务介绍。按用途、材料与交付需求浏览。">
   <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="catalog.css">
+  <link rel="stylesheet" href="navigation.css">
   <script src="entries.js" defer></script>
   <script src="catalog.js" defer></script>
+  <script type="module">
+    if (location.protocol !== 'file:') import('/catalog-account.js');
+  </script>
 </head>
 <body>
-  <div class="utility"><div class="wrap">
-    <a data-shop="/" href="/">CinaShop</a>
-    <a data-shop="/order" href="/order">我的订单</a>
-    <a data-shop="/user/collect" href="/user/collect">我的收藏</a>
-    <a data-shop="/cart" href="/cart">购物车</a>
-    <a data-shop="/service" href="/service">客服</a>
-  </div></div>
-  <header class="wrap">
-    <a class="brand" href="./index.html" aria-label="海内产品目录"><img width="608" height="288" alt="海内" src="assets/hainei-songti-horizontal-registered-608.png"></a>
-    <nav aria-label="栏目"><a href="#goods">产品目录</a><a href="#services">服务项目</a><a id="shop" href="/">商城首页</a></nav>
-    <form class="search" role="search">
-      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5 22 22"/></svg>
-      <input type="search" id="query" placeholder="搜索产品" aria-label="搜索产品">
-    <button>搜索</button></form>
+  <header class="shop-header">
+    <div class="utility"><div class="container utility-inner">
+      <a href="/" class="welcome">CinaShop</a>
+      <div class="actions">
+        <a href="/order" class="action-link">我的订单</a>
+        <a href="/user/collect" class="action-link optional">我的收藏</a>
+        <a href="/cart" class="action-link"><span class="cart-label">购物车</span><sup id="cartCount" hidden></sup></a>
+        <a href="/login" class="action-link" id="login">登录</a>
+        <a href="/user/messages" class="action-link" id="messages" hidden>站内信</a>
+        <a href="/user" class="action-link" id="account" hidden>个人中心</a>
+        <button type="button" id="logout" hidden>退出</button>
+      </div>
+    </div></div>
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="返回商城首页"><img class="logo-img" alt="海内" src="assets/hainei-songti-horizontal-registered-608.png"></a>
+      <nav class="nav" aria-label="商城导航">
+        <a href="/" class="nav-link">首页</a>
+        <a href="/category" class="nav-link">全部分类</a>
+        <a href="/goods" class="nav-link">全部商品</a>
+        <a href="#goods" class="nav-link">海内产品</a>
+        <a href="#services" class="nav-link">服务项目</a>
+        <a href="/seckill" class="nav-link">限时秒杀</a>
+        <a href="/bargain" class="nav-link">砍价</a>
+        <a href="/combination" class="nav-link">拼团</a>
+        <a href="/presale" class="nav-link">限时预售</a>
+        <a href="/community" class="nav-link">社区</a>
+        <a href="/service" class="nav-link">客服</a>
+      </nav>
+      <form class="search-form" role="search">
+        <input type="search" id="query" placeholder="搜索产品" aria-label="搜索产品">
+        <button type="submit">搜索</button>
+      </form>
+    </div>
   </header>
   <main>
     <dialog id="zoom" aria-label="查看大图"><form method="dialog"><button aria-label="关闭大图">×</button></form><div class="hainei-media"></div></dialog>

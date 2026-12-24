@@ -19,7 +19,13 @@ const haineiIndex: Connect.NextHandleFunction = (req, res, next) => {
 export default defineConfig({
   plugins: [vue(), {
     name: "hainei-directory-index",
-    configureServer(server) { server.middlewares.use(haineiIndex); },
+    configureServer(server) {
+      server.middlewares.use(haineiIndex);
+      server.middlewares.use((req, _res, next) => {
+        if (req.url === "/catalog-account.js") req.url = "/src/catalogAccount.ts";
+        next();
+      });
+    },
     configurePreviewServer(server) { server.middlewares.use(haineiIndex); },
   }],
   resolve: {
@@ -49,6 +55,12 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    rollupOptions: {
+      input: { index: "index.html", catalogAccount: "src/catalogAccount.ts" },
+      output: {
+        entryFileNames: chunk => chunk.name === "catalogAccount" ? "catalog-account.js" : "assets/[name]-[hash].js",
+      },
+    },
     sourcemap: false,
     chunkSizeWarningLimit: 2000,
   },

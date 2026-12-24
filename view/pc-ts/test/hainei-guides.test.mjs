@@ -84,12 +84,25 @@ test('homepage carousel omits branding while product cards retain the registered
   assert.match(home, /<ProductImage [^>]*item\.image[^>]*\bbranded\b/);
 });
 
-test('catalog slides stay unbranded when switching categories or leaving services', async () => {
+test('product and service banners never overlay the registered mark', async () => {
   const html = await read('index.html');
   assert.match(html, /<section class="hero" /);
   const updates = (await read('catalog.js')).match(/function updateHero\(searching\) \{[\s\S]*?\n\}/)?.[0];
   assert.ok(updates);
-  assert.match(updates, /\$\('\.hero'\)\.classList\.toggle\('hainei-media', serviceMode\)/);
+  assert.doesNotMatch(updates, /hainei-media/);
+});
+
+test('the standalone header matches the storefront menu and keeps both local sections', async () => {
+  const html = await read('index.html');
+  const layout = await read('../../src/layouts/DefaultLayout.vue');
+  const menu = source => [...source.matchAll(/(?:to|href)="([^"]+)" class="nav-link">([^<]+)/g)]
+    .map(([, url, label]) => [url, label]);
+  const links = menu(layout);
+  assert.ok(links.length > 2);
+  assert.deepEqual(menu(html), links.map(([url, label]) => [
+    url === '/hainei/' ? '#goods' : url === '/hainei/#services' ? '#services' : url, label,
+  ]));
+  for (const page of [html, await read('../../index.html')]) assert.match(page, /navigation\.css/);
 });
 
 test('square catalog images reserve enough space for the full mark without cropping products', async () => {
