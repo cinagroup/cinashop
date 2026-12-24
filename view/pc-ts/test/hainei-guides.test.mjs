@@ -8,7 +8,7 @@ const entries = JSON.parse((await read('entries.js')).replace(/^window\.haineiCa
 
 test('all Hainei search records resolve to the matching public guide, without commerce fields', () => {
   assert.equal(feed.kind, 'selection-guide');
-  assert.equal(feed.version, 1);
+  assert.equal(feed.version, 2);
   assert.equal(feed.count, feed.list.length);
   assert.equal(feed.count, entries.products.length);
   assert.equal(new Set(feed.list.map(r => r.slug)).size, feed.count);
@@ -19,7 +19,8 @@ test('all Hainei search records resolve to the matching public guide, without co
     assert.equal(new Set(product.specFields).size, 3);
     assert.deepEqual(row, {
       slug: product.slug, brand_name: '海内', store_name: product.name,
-      cate_name: product.category, store_info: product.usage, keyword: product.aliases,
+      cate_name: 'NCL ' + product.category + ' ' + entries.ncl.classes[product.category],
+      category: product.category, basicNumbers: product.basicNumbers, store_info: product.usage, keyword: product.aliases,
       selection: product.selection, spec_fields: product.specFields,
       image: 'https://shop.cinaseek.si/hainei/assets/products/' + product.slug + '.webp',
       image_type: 'ai-illustration',
@@ -36,7 +37,7 @@ test('the catalog includes the branded sample and the links used in search', () 
 });
 
 test('all category and product links can use local WebP illustrations', async () => {
-  assert.equal(new Set(feed.list.map(row => row.cate_name)).size, 12);
+  assert.equal(new Set(feed.list.map(row => row.cate_name)).size, 19);
   for (const row of feed.list) {
     const path = new URL('../public/hainei/assets/products/' + row.slug + '.webp', import.meta.url);
     const data = await readFile(path);
@@ -46,28 +47,47 @@ test('all category and product links can use local WebP illustrations', async ()
   }
 });
 
-test('the six service groups preserve all source codes and have searchable illustrated guides', async () => {
+test('all guides use the same 45 NCL classes and only compatible basic numbers', async () => {
+  const ncl = JSON.parse(await read('../../../common/ncl.json'));
+  assert.deepEqual(ncl, entries.ncl);
+  assert.equal(ncl.version, '13-2027');
+  assert.equal(feed.nclVersion, ncl.version);
+  assert.deepEqual(Object.keys(ncl.classes).sort(), Array.from({length:45}, (_, i) => String(i + 1).padStart(2, '0')));
+  const items = [...entries.products, ...entries.serviceGuides, ...entries.services];
+  assert.equal(items.length, 226);
+  for (const item of items) {
+    assert.ok(ncl.classes[item.category]);
+    assert.equal(Number(item.category) <= 34, entries.products.includes(item));
+    assert.ok(!('codes' in item));
+    assert.equal(new Set(item.basicNumbers).size, item.basicNumbers.length);
+    for (const number of item.basicNumbers) {
+      assert.match(number, /^\d{6}$/);
+      assert.equal(number.slice(0, 2), item.category);
+    }
+  }
+  const numbers = name => items.find(item => item.name === name).basicNumbers;
+  assert.deepEqual(numbers('毛巾'), ['240072']);
+  assert.deepEqual(numbers('眼镜'), ['100328']);
+  assert.deepEqual(numbers('运载工具保养和修理'), ['370006', '370085']);
+  assert.deepEqual(numbers('哈达'), []);
+  assert.deepEqual(feed.services, entries.services.map(({id,name,category,basicNumbers,description}) =>
+    ({id,name,category,basicNumbers,description})));
+});
+
+test('the six populated service classes have searchable illustrated guides', async () => {
   const guides = entries.serviceGuides;
   assert.equal(guides.length, 52);
   assert.equal(new Set(guides.map(row => row.name)).size, 52);
   assert.equal(new Set(guides.map(row => row.slug)).size, 52);
-  const codes = guides.flatMap(row => row.codes);
-  assert.equal(codes.length, 54);
-  assert.equal(new Set(codes).size, 44);
-  assert.deepEqual(guides.find(row => row.name === '运载工具保养和修理').codes, ['3707', '3708', '3709']);
-  const groups = new Map();
+  const groups = new Set();
   for (const [i, item] of guides.entries()) {
-    const { slug, name, codes, category, usage, selection, specFields } = item;
-    assert.deepEqual(feed.serviceGuides[i], { slug, name, codes, category, usage });
+    const { slug, name, basicNumbers, category, usage, selection, specFields } = item;
+    assert.deepEqual(feed.serviceGuides[i], { slug, name, category, basicNumbers, usage });
     assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-    assert.ok(name && category && usage && codes.length);
+    assert.ok(name && category && usage);
     assert.equal(new Set(selection).size, 3);
     assert.equal(new Set(specFields).size, 3);
-    for (const code of codes) {
-      assert.match(code, /^\d{4}$/);
-      if (!groups.has(category)) groups.set(category, code.slice(0, 2));
-      assert.equal(groups.get(category), code.slice(0, 2));
-    }
+    groups.add(category);
     const data = await readFile(new URL('../public/hainei/assets/services/' + slug + '.webp', import.meta.url));
     assert.equal(data.toString('ascii', 8, 12), 'WEBP', slug);
     assert.equal(data.readUInt32LE(4) + 8, data.length, slug);
@@ -84,7 +104,7 @@ test('public content retains the three official engineering services and omits c
     assert.ok(service.name && service.quote && service.exclusions);
   }
   for (const item of entries.products) {
-    assert.deepEqual(Object.keys(item).sort(), ['aliases', 'category', 'name', 'selection', 'slug', 'specFields', 'usage']);
+    assert.deepEqual(Object.keys(item).sort(), ['aliases', 'basicNumbers', 'category', 'name', 'selection', 'slug', 'specFields', 'usage']);
   }
   assert.doesNotMatch(await read('entries.js'), /"((?:trademark|supplier)\w*|price|stock|purchasable|publicationState|reviewBrief)"\s*:/i);
   assert.doesNotMatch(await read('catalog.js'), /shop\.cinaseek\.ai/);

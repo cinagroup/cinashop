@@ -1379,12 +1379,12 @@ v1Routes.post("/_seed", operationsAuthMiddleware, async (c) => {
     // 插入测试商品
     await container.db.execute(sql`
       INSERT INTO "store_product" ("store_name", "store_info", "image", "price", "ot_price", "stock", "sales", "ficti", "is_show", "is_verify", "is_del", "spec_type", "add_time", "cate_id", "keyword")
-      VALUES ('测试商品A', '这是一个测试商品', 'https://via.placeholder.com/300', 99.90, 199.00, 100, 50, 200, 1, 1, 0, 0, ${now}, '1', '测试')
+      VALUES ('测试商品A', '这是一个测试商品', 'https://via.placeholder.com/300', 99.90, 199.00, 100, 50, 200, 1, 1, 0, 0, ${now}, '', '测试')
       ON CONFLICT DO NOTHING
     `);
     await container.db.execute(sql`
       INSERT INTO "store_product" ("store_name", "store_info", "image", "price", "ot_price", "stock", "sales", "ficti", "is_show", "is_verify", "is_del", "spec_type", "add_time", "cate_id", "keyword", "is_vip", "vip_price")
-      VALUES ('会员专享商品B', '会员价商品', 'https://via.placeholder.com/300', 299.00, 399.00, 50, 30, 100, 1, 1, 0, 0, ${now}, '1', '会员', 1, 199.00)
+      VALUES ('会员专享商品B', '会员价商品', 'https://via.placeholder.com/300', 299.00, 399.00, 50, 30, 100, 1, 1, 0, 0, ${now}, '', '会员', 1, 199.00)
       ON CONFLICT DO NOTHING
     `);
 
@@ -1400,55 +1400,14 @@ v1Routes.post("/_seed", operationsAuthMiddleware, async (c) => {
       ON CONFLICT DO NOTHING
     `);
 
-    // 插入分类 (幂等: 先清种子分类再插, cate_name 无唯一约束)
-    // 结构: 6 个一级 + 14 个二级, 显式 id 避开既有数据
-    const CATE_NAMES = [
-      "电子产品", "服装", "食品生鲜", "美妆个护", "家居日用", "运动户外",
-      "手机通讯", "电脑办公", "影音娱乐", "男装", "女装", "童装",
-      "休闲零食", "粮油调味", "水果蔬菜", "面部护肤", "彩妆香水", "洗护用品",
-      "厨房用品", "收纳整理", "床上用品", "运动服饰", "健身器材", "户外装备",
-    ];
-    await container.db.execute(
-      sql`DELETE FROM store_product_category WHERE cate_name IN (${sql.join(CATE_NAMES.map((n) => sql`${n}`), sql`,`)})`,
-    );
-    // 分类图标用内联 SVG data URI (不依赖外部占位图服务)
-    const CATE_PIC = (color: string) =>
-      "data:image/svg+xml," +
-      encodeURIComponent(
-        `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='120' height='120' rx='16' fill='#${color}'/></svg>`,
-      );
-    // 一级分类 id: 60-65; 二级 id: 70-83 (显式指定, 避免与序列冲突)
+    // Only initialize a fresh platform tree. Existing installations use the guarded migration.
+    const { default: ncl } = await import("../../../../view/common/ncl.json");
     await container.db.execute(sql`
-      INSERT INTO "store_product_category" ("id", "pid", "cate_name", "level", "is_show", "sort", "pic", "add_time") VALUES
-        (60, 0, '电子产品', 0, 1, 100, ${CATE_PIC("3a7afe")}, ${now}),
-        (61, 0, '服装', 0, 1, 99, ${CATE_PIC("f56c6c")}, ${now}),
-        (62, 0, '食品生鲜', 0, 1, 98, ${CATE_PIC("f7ba2a")}, ${now}),
-        (63, 0, '美妆个护', 0, 1, 97, ${CATE_PIC("ec7dc5")}, ${now}),
-        (64, 0, '家居日用', 0, 1, 96, ${CATE_PIC("67c23a")}, ${now}),
-        (65, 0, '运动户外', 0, 1, 95, ${CATE_PIC("9261dc")}, ${now})
-      ON CONFLICT DO NOTHING
-    `);
-    await container.db.execute(sql`
-      INSERT INTO "store_product_category" ("id", "pid", "cate_name", "level", "is_show", "sort", "pic", "add_time") VALUES
-        (70, 60, '手机通讯', 1, 1, 100, ${CATE_PIC("3a7afe")}, ${now}),
-        (71, 60, '电脑办公', 1, 1, 99, ${CATE_PIC("3a7afe")}, ${now}),
-        (72, 60, '影音娱乐', 1, 1, 98, ${CATE_PIC("3a7afe")}, ${now}),
-        (73, 61, '男装', 1, 1, 100, ${CATE_PIC("f56c6c")}, ${now}),
-        (74, 61, '女装', 1, 1, 99, ${CATE_PIC("f56c6c")}, ${now}),
-        (75, 61, '童装', 1, 1, 98, ${CATE_PIC("f56c6c")}, ${now}),
-        (76, 62, '休闲零食', 1, 1, 100, ${CATE_PIC("f7ba2a")}, ${now}),
-        (77, 62, '粮油调味', 1, 1, 99, ${CATE_PIC("f7ba2a")}, ${now}),
-        (78, 62, '水果蔬菜', 1, 1, 98, ${CATE_PIC("f7ba2a")}, ${now}),
-        (79, 63, '面部护肤', 1, 1, 100, ${CATE_PIC("ec7dc5")}, ${now}),
-        (80, 63, '彩妆香水', 1, 1, 99, ${CATE_PIC("ec7dc5")}, ${now}),
-        (81, 63, '洗护用品', 1, 1, 98, ${CATE_PIC("ec7dc5")}, ${now}),
-        (82, 64, '厨房用品', 1, 1, 100, ${CATE_PIC("67c23a")}, ${now}),
-        (83, 64, '收纳整理', 1, 1, 99, ${CATE_PIC("67c23a")}, ${now}),
-        (84, 64, '床上用品', 1, 1, 98, ${CATE_PIC("67c23a")}, ${now}),
-        (85, 65, '运动服饰', 1, 1, 100, ${CATE_PIC("9261dc")}, ${now}),
-        (86, 65, '健身器材', 1, 1, 99, ${CATE_PIC("9261dc")}, ${now}),
-        (87, 65, '户外装备', 1, 1, 98, ${CATE_PIC("9261dc")}, ${now})
-      ON CONFLICT DO NOTHING
+      INSERT INTO store_product_category (cate_name, sort, add_time)
+      SELECT 'NCL ' || code || ' ' || title, 46 - code::integer, ${now}
+      FROM jsonb_each_text(${JSON.stringify(ncl.classes)}::jsonb) AS classes(code, title)
+      WHERE NOT EXISTS (SELECT 1 FROM store_product_category WHERE type=0 AND relation_id=0)
+      ORDER BY code
     `);
     // 分类树缓存失效 (TTL 1h, 不失效则前端拿旧树)
     try {

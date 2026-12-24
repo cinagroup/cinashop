@@ -51,21 +51,6 @@
 
       </template>
     </HaineiGuides>
-    <!-- 分类快捷入口 -->
-    <section v-if="categories.length" class="section">
-      <h2 class="section-title">商品分类</h2>
-      <div class="cate-grid">
-        <div
-          v-for="cate in categories"
-          :key="cate.id"
-          class="cate-card"
-          @click="$router.push({ path: '/goods', query: { cid: cate.id } })"
-        >
-          <img v-if="cate.pic" :src="cate.pic" class="cate-icon" />
-          <span class="cate-name">{{ cate.cate_name }}</span>
-        </div>
-      </div>
-    </section>
   </div>
 </template>
 
@@ -73,8 +58,7 @@
 import HaineiGuides from "@/components/HaineiGuides.vue";
 import ProductImage from "@/components/ProductImage.vue";
 import { computed, ref, onMounted, onBeforeUnmount } from "vue";
-import { apiCategory } from "@/api/product";
-import type { GoodsItem, CategoryNode } from "@/types/product";
+import type { GoodsItem } from "@/types/product";
 import { apiPcHomepage } from '@/api/pcBase';
 import { captureAuthSession, isCurrentAuthSession, onAuthChange } from '@/utils/auth';
 import { apiPcHomeBanners, resolvePcBannerLink, type PcHomeBanner } from '@/api/pcBanner';
@@ -98,7 +82,6 @@ async function loadHome() {
   finally { if (current()) loading.value = false; }
 }
 const stopAuth = onAuthChange(() => { if (alive) void loadHome(); });
-const categories = ref<CategoryNode[]>([]);
 const loading = ref(true);
 const banners = ref<PcHomeBanner[]>([]), bannerLoading = ref(true), bannerError = ref(false);
 const bannerAbort = new AbortController();
@@ -113,11 +96,6 @@ onMounted(async () => {
 onBeforeUnmount(() => { alive = false; bannerAbort.abort(); homeAbort?.abort(); homeEpoch++; stopAuth(); });
 
 onMounted(() => { void loadHome(); });
-onMounted(async () => {
-  try { const result = await apiCategory(); if (alive) categories.value = result.slice(0, 8); }
-  catch { /* Product categories have an independent public read. */ }
-});
-
 </script>
 
 <style scoped>
@@ -219,34 +197,4 @@ onMounted(async () => {
   font-size: 12px;
 }
 
-.cate-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(116px,1fr));
-  gap: 16px;
-}
-
-.cate-card {
-  background: #fff;
-  border-radius: 8px;
-  padding: 20px 10px;
-  text-align: center;
-  cursor: pointer;
-  transition: box-shadow 0.2s;
-}
-
-.cate-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
-.cate-icon {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  margin-bottom: 8px;
-}
-
-.cate-name {
-  font-size: 13px;
-  color: #555;
-}
 </style>

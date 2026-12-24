@@ -4,15 +4,17 @@
     <!-- 筛选栏 -->
     <div class="filter-bar">
       <div class="filter-group">
-        <span class="label">分类:</span>
-        <el-select :model-value="activeCategory" placeholder="全部分类" clearable @change="switchCategory">
+        <span class="label">尼斯分类</span>
+        <el-select v-if="platformCategories.length" :model-value="platformCategories.some(c => c.id === activeCategory) ? activeCategory : undefined"
+          style="width:180px" placeholder="全部分类" clearable @change="switchCategory">
           <el-option
-            v-for="cate in categories"
+            v-for="cate in platformCategories"
             :key="cate.id"
             :label="cate.cate_name"
             :value="cate.id"
           />
         </el-select>
+        <router-link v-else to="/category">查看全部 NCL 分类　›</router-link>
       </div>
       <div class="filter-group">
         <span class="label">排序:</span>
@@ -83,6 +85,7 @@
 </template>
 
 <script setup lang="ts">
+import ncl from '../../../../common/ncl.json';
 import HaineiGuides from "@/components/HaineiGuides.vue";
 import ProductImage from "@/components/ProductImage.vue";
 import { computed, reactive, ref, onMounted, onUnmounted, watch } from 'vue';
@@ -97,6 +100,8 @@ let mounted=false,categoryGeneration=0,unsubscribe:(()=>void)|undefined;
 function owner(){const actor=captureAuthSession(),uid=getUid();return ()=>mounted&&route.path==='/goods'&&isCurrentAuthSession(actor)&&getUid()===uid;}
 const catalogue=ordinaryCatalogue(state,{limit,currentActor:owner,products:params=>apiCatalogueProducts({...params}),facets:params=>apiCatalogueFacets({...params})});
 const activeCategory=computed(()=>{const id=state.base.tid??state.base.sid??state.base.cid;return id?categoryPath(categories.value,id)[0]?.id??state.base.cid:undefined;});
+const nclLabels = new Set(Object.entries(ncl.classes).map(([code, name]) => 'NCL ' + code + ' ' + name));
+const platformCategories = computed(() => categories.value.filter(row => nclLabels.has(row.cate_name)));
 const selectedCount=computed(()=>state.selected.brands.length+state.selected.labels.length);
 const groups=[{key:'brands',name:'品牌'},{key:'labels',name:'商品标签'}] as const;
 function missingChoices(group:CatalogueGroup){return state.draft[group].filter(id=>!state.choices[group].some(choice=>choice.id===id));}

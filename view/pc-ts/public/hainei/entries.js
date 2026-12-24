@@ -1,4 +1,57 @@
 window.haineiCatalog = {
+  "ncl": {
+    "version": "13-2027",
+    "effectiveDate": "2027-01-01",
+    "source": "https://www.wipo.int/classifications/nice/en/ITsupport/",
+    "copyright": "© WIPO",
+    "classes": {
+      "01": "化学原料",
+      "02": "颜料涂料",
+      "03": "日化用品",
+      "04": "油脂燃料",
+      "05": "医药用品",
+      "06": "金属材料",
+      "07": "机械设备",
+      "08": "手工器械",
+      "09": "科学仪器",
+      "10": "医疗器械",
+      "11": "灯具空调",
+      "12": "运输工具",
+      "13": "军火烟火",
+      "14": "珠宝钟表",
+      "15": "乐器",
+      "16": "办公用品",
+      "17": "橡胶制品",
+      "18": "皮革皮具",
+      "19": "建筑材料",
+      "20": "家具家饰",
+      "21": "厨房用具",
+      "22": "绳网袋篷",
+      "23": "纱线丝线",
+      "24": "布料床单",
+      "25": "服装鞋帽",
+      "26": "纽扣拉链",
+      "27": "地毯席垫",
+      "28": "玩具体育",
+      "29": "食品",
+      "30": "加工谷物",
+      "31": "农林生鲜",
+      "32": "啤酒饮料",
+      "33": "含酒精饮料",
+      "34": "烟草烟具",
+      "35": "广告商业",
+      "36": "金融保险",
+      "37": "建筑修理",
+      "38": "通信服务",
+      "39": "运输贮藏",
+      "40": "材料加工",
+      "41": "教育娱乐",
+      "42": "科技设计",
+      "43": "餐饮住宿",
+      "44": "医疗园艺",
+      "45": "法律安保"
+    }
+  },
   "products": [
     {
       "aliases": [
@@ -12,7 +65,7 @@ window.haineiCatalog = {
       ],
       "name": "毛巾",
       "slug": "towels",
-      "category": "家居织物",
+      "category": "24",
       "usage": "洁面、擦手或运动后擦汗。",
       "selection": [
         "按用途选面巾或运动长巾",
@@ -23,13 +76,16 @@ window.haineiCatalog = {
         "成品尺寸",
         "纤维成分",
         "单条克重"
+      ],
+      "basicNumbers": [
+        "240072"
       ]
     },
     {
       "aliases": [],
       "name": "被子",
       "slug": "quilts",
-      "category": "家居织物",
+      "category": "24",
       "usage": "随季节搭配寝具，调节睡眠时的温暖感。",
       "selection": [
         "量好被套的内径",
@@ -40,6 +96,9 @@ window.haineiCatalog = {
         "被芯尺寸",
         "填充材料",
         "填充重量"
+      ],
+      "basicNumbers": [
+        "240029"
       ]
     },
     {
@@ -48,7 +107,7 @@ window.haineiCatalog = {
       ],
       "name": "桌布",
       "slug": "tablecloths",
-      "category": "家居织物",
+      "category": "24",
       "usage": "铺在餐桌或茶几上，衬托器物与餐具。",
       "selection": [
         "沿桌面最宽处量尺寸",
@@ -59,13 +118,16 @@ window.haineiCatalog = {
         "桌面长宽",
         "垂边长度",
         "面料"
+      ],
+      "basicNumbers": [
+        "240033"
       ]
     },
     {
       "aliases": [],
       "name": "床罩",
       "slug": "bedspreads",
-      "category": "家居织物",
+      "category": "24",
       "usage": "覆盖床面，让铺好的寝具保持整齐。",
       "selection": [
         "量取床面长宽",
@@ -76,6 +138,9 @@ window.haineiCatalog = {
         "床面长宽",
         "垂边高度",
         "包角样式"
+      ],
+      "basicNumbers": [
+        "240029"
       ]
     },
     {
@@ -85,7 +150,7 @@ window.haineiCatalog = {
       ],
       "name": "垫枕",
       "slug": "cushions",
-      "category": "家居织物",
+      "category": "20",
       "usage": "为沙发或座椅增加腰背倚靠。",
       "selection": [
         "按座深选厚度",
@@ -96,6 +161,9 @@ window.haineiCatalog = {
         "枕芯尺寸",
         "填充材料",
         "厚度"
+      ],
+      "basicNumbers": [
+        "200078"
       ]
     },
     {
@@ -104,7 +172,7 @@ window.haineiCatalog = {
       ],
       "name": "床垫褥",
       "slug": "mattress-toppers",
-      "category": "家居织物",
+      "category": "20",
       "usage": "铺在床垫上，调整接触面的软硬度。",
       "selection": [
         "与床垫长宽对齐",
@@ -115,13 +183,16 @@ window.haineiCatalog = {
         "床垫尺寸",
         "铺垫厚度",
         "固定方式"
+      ],
+      "basicNumbers": [
+        "200077"
       ]
     },
     {
       "aliases": [],
       "name": "家庭日用纺织品",
       "slug": "household-linens",
-      "category": "家居织物",
+      "category": "24",
       "usage": "搭配浴室、餐厅与卧室的日用织物。",
       "selection": [
         "按房间列出套件",
@@ -132,13 +203,16 @@ window.haineiCatalog = {
         "使用空间",
         "套件明细",
         "面料"
+      ],
+      "basicNumbers": [
+        "240071"
       ]
     },
     {
       "aliases": [],
       "name": "装饰织品",
       "slug": "decorative-fabric",
-      "category": "家居织物",
+      "category": "24",
       "usage": "通过织纹和色彩点缀窗边或墙面。",
       "selection": [
         "迎光观察透光度",
@@ -149,6 +223,9 @@ window.haineiCatalog = {
         "成品幅宽",
         "纹样方向",
         "透光需求"
+      ],
+      "basicNumbers": [
+        "240004"
       ]
     },
     {
@@ -157,7 +234,7 @@ window.haineiCatalog = {
       ],
       "name": "织物挂毯",
       "slug": "tapestries",
-      "category": "家居织物",
+      "category": "24",
       "usage": "用织物图案装饰沙发或床头上方的墙面。",
       "selection": [
         "测量墙面净宽",
@@ -168,13 +245,16 @@ window.haineiCatalog = {
         "墙面净宽",
         "图案",
         "挂杆长度"
+      ],
+      "basicNumbers": [
+        "240103"
       ]
     },
     {
       "aliases": [],
       "name": "地毯",
       "slug": "rugs",
-      "category": "家居织物",
+      "category": "27",
       "usage": "划分客厅活动区或铺设床边落脚处。",
       "selection": [
         "按家具摆位定轮廓",
@@ -185,13 +265,16 @@ window.haineiCatalog = {
         "铺设面积",
         "绒高",
         "材质"
+      ],
+      "basicNumbers": [
+        "270011"
       ]
     },
     {
       "aliases": [],
       "name": "席",
       "slug": "sleeping-mats",
-      "category": "家居织物",
+      "category": "20",
       "usage": "铺在床面或榻上，增添清凉触感。",
       "selection": [
         "按床面选整张或拼接",
@@ -202,13 +285,16 @@ window.haineiCatalog = {
         "床面尺寸",
         "编织材料",
         "收纳方式"
+      ],
+      "basicNumbers": [
+        "200368"
       ]
     },
     {
       "aliases": [],
       "name": "家具",
       "slug": "furniture",
-      "category": "家具与陈设",
+      "category": "20",
       "usage": "布置起居、用餐与收纳空间。",
       "selection": [
         "测量摆放区和入户通道",
@@ -219,6 +305,9 @@ window.haineiCatalog = {
         "家具类型",
         "摆放空间",
         "交付方式"
+      ],
+      "basicNumbers": [
+        "200041"
       ]
     },
     {
@@ -227,7 +316,7 @@ window.haineiCatalog = {
       ],
       "name": "镜子",
       "slug": "mirrors",
-      "category": "家具与陈设",
+      "category": "20",
       "usage": "在玄关、衣帽间或梳妆台前整理仪容。",
       "selection": [
         "按视距确定镜面大小",
@@ -238,6 +327,9 @@ window.haineiCatalog = {
         "镜面尺寸",
         "边框材质",
         "安装方式"
+      ],
+      "basicNumbers": [
+        "200193"
       ]
     },
     {
@@ -246,7 +338,7 @@ window.haineiCatalog = {
       ],
       "name": "藤编收纳用品",
       "slug": "rattan-storage",
-      "category": "家具与陈设",
+      "category": "20",
       "usage": "用藤编篮筐分放衣物和随手小物。",
       "selection": [
         "量取柜格内径",
@@ -257,6 +349,9 @@ window.haineiCatalog = {
         "柜格尺寸",
         "提手形式",
         "内衬"
+      ],
+      "basicNumbers": [
+        "200199"
       ]
     },
     {
@@ -265,7 +360,7 @@ window.haineiCatalog = {
       ],
       "name": "草编收纳织物",
       "slug": "woven-baskets",
-      "category": "家具与陈设",
+      "category": "20",
       "usage": "以天然编织纹理装点桌面或收纳角。",
       "selection": [
         "比较草材色泽",
@@ -276,13 +371,16 @@ window.haineiCatalog = {
         "底部尺寸",
         "编织材料",
         "包边"
+      ],
+      "basicNumbers": [
+        "200160"
       ]
     },
     {
       "aliases": [],
       "name": "树脂工艺品",
       "slug": "resin-art",
-      "category": "家具与陈设",
+      "category": "20",
       "usage": "在书架或边桌陈列立体摆件。",
       "selection": [
         "按层高选择造型",
@@ -293,13 +391,16 @@ window.haineiCatalog = {
         "造型",
         "摆件高度",
         "表面效果"
+      ],
+      "basicNumbers": [
+        "200205"
       ]
     },
     {
       "aliases": [],
       "name": "人造花",
       "slug": "artificial-flowers",
-      "category": "家具与陈设",
+      "category": "26",
       "usage": "制作花束、橱窗花艺与桌面陈设。",
       "selection": [
         "按花器高度选择枝长",
@@ -310,13 +411,16 @@ window.haineiCatalog = {
         "花型",
         "枝长",
         "每枝花头数"
+      ],
+      "basicNumbers": [
+        "260059"
       ]
     },
     {
       "aliases": [],
       "name": "蜡烛",
       "slug": "candles",
-      "category": "家具与陈设",
+      "category": "04",
       "usage": "为餐桌、节庆与室内陈设增添烛光。",
       "selection": [
         "区分杯蜡与柱蜡",
@@ -327,6 +431,9 @@ window.haineiCatalog = {
         "蜡烛形状",
         "直径与高度",
         "香型"
+      ],
+      "basicNumbers": [
+        "040015"
       ]
     },
     {
@@ -335,7 +442,7 @@ window.haineiCatalog = {
       ],
       "name": "音乐盒",
       "slug": "music-boxes",
-      "category": "家具与陈设",
+      "category": "15",
       "usage": "作为桌面陈设或纪念赠礼播放旋律。",
       "selection": [
         "试听曲目片段",
@@ -346,13 +453,16 @@ window.haineiCatalog = {
         "曲目",
         "机芯形式",
         "盒体尺寸"
+      ],
+      "basicNumbers": [
+        "150052"
       ]
     },
     {
       "aliases": [],
       "name": "钢琴",
       "slug": "pianos",
-      "category": "家具与陈设",
+      "category": "15",
       "usage": "用于日常练习、教学和室内演奏。",
       "selection": [
         "比较立式与三角琴占地",
@@ -363,6 +473,9 @@ window.haineiCatalog = {
         "琴型",
         "摆放空间",
         "调律需求"
+      ],
+      "basicNumbers": [
+        "150008"
       ]
     },
     {
@@ -371,7 +484,7 @@ window.haineiCatalog = {
       ],
       "name": "电子乐器调音器",
       "slug": "tuners",
-      "category": "家具与陈设",
+      "category": "15",
       "usage": "在排练或演出前校对音高。",
       "selection": [
         "核对乐器音域",
@@ -382,13 +495,14 @@ window.haineiCatalog = {
         "乐器类型",
         "音域",
         "拾音方式"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "aliases": [],
       "name": "丝织美术品",
       "slug": "silk-art",
-      "category": "家具与陈设",
+      "category": "24",
       "usage": "用丝线光泽和纹理呈现装饰画面。",
       "selection": [
         "区分织造与刺绣效果",
@@ -399,13 +513,14 @@ window.haineiCatalog = {
         "画面尺寸",
         "织绣工艺",
         "装裱形式"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "aliases": [],
       "name": "黄琥珀",
       "slug": "amber",
-      "category": "家具与陈设",
+      "category": "20",
       "usage": "用于饰件设计或小件陈列。",
       "selection": [
         "查看透光与内含物",
@@ -416,13 +531,16 @@ window.haineiCatalog = {
         "形状",
         "单件重量",
         "材质文件"
+      ],
+      "basicNumbers": [
+        "200005"
       ]
     },
     {
       "aliases": [],
       "name": "普通金属塑像",
       "slug": "metal-statues",
-      "category": "家具与陈设",
+      "category": "06",
       "usage": "用于庭院、门厅或展台陈列。",
       "selection": [
         "确认金属种类",
@@ -433,6 +551,9 @@ window.haineiCatalog = {
         "金属材质",
         "造型尺寸",
         "表面处理"
+      ],
+      "basicNumbers": [
+        "060244"
       ]
     },
     {
@@ -441,7 +562,7 @@ window.haineiCatalog = {
       ],
       "name": "石材与混凝土雕塑",
       "slug": "stone-sculptures",
-      "category": "家具与陈设",
+      "category": "19",
       "usage": "为庭院或公共空间布置雕塑和小品。",
       "selection": [
         "比对石材纹理与样块",
@@ -452,13 +573,16 @@ window.haineiCatalog = {
         "石材类型",
         "整体尺寸",
         "基座要求"
+      ],
+      "basicNumbers": [
+        "190193"
       ]
     },
     {
       "aliases": [],
       "name": "发带",
       "slug": "headbands",
-      "category": "服饰辅料",
+      "category": "26",
       "usage": "束拢额前碎发，搭配运动或日常造型。",
       "selection": [
         "按头围选松紧",
@@ -469,6 +593,9 @@ window.haineiCatalog = {
         "头围",
         "带宽",
         "面料"
+      ],
+      "basicNumbers": [
+        "260013"
       ]
     },
     {
@@ -477,7 +604,7 @@ window.haineiCatalog = {
       ],
       "name": "发卡",
       "slug": "hair-clips",
-      "category": "服饰辅料",
+      "category": "26",
       "usage": "固定刘海、侧发或盘发造型。",
       "selection": [
         "按发量选夹口",
@@ -488,13 +615,16 @@ window.haineiCatalog = {
         "夹口长度",
         "夹齿形式",
         "颜色"
+      ],
+      "basicNumbers": [
+        "260040"
       ]
     },
     {
       "aliases": [],
       "name": "帽用饰物",
       "slug": "hat-trims",
-      "category": "服饰辅料",
+      "category": "26",
       "usage": "装点帽檐、帽围或帽身。",
       "selection": [
         "按帽型选择比例",
@@ -505,6 +635,9 @@ window.haineiCatalog = {
         "帽型",
         "饰物尺寸",
         "固定方式"
+      ],
+      "basicNumbers": [
+        "260016"
       ]
     },
     {
@@ -513,7 +646,7 @@ window.haineiCatalog = {
       ],
       "name": "纽扣",
       "slug": "buttons",
-      "category": "服饰辅料",
+      "category": "26",
       "usage": "用于衬衣、外套与包袋的开合和点缀。",
       "selection": [
         "与扣眼比对直径",
@@ -524,13 +657,16 @@ window.haineiCatalog = {
         "直径",
         "孔数或扣脚",
         "材质"
+      ],
+      "basicNumbers": [
+        "260021"
       ]
     },
     {
       "aliases": [],
       "name": "花边",
       "slug": "lace",
-      "category": "服饰辅料",
+      "category": "26",
       "usage": "为衣摆、袖口和布艺边缘增添纹样。",
       "selection": [
         "量取成品边长",
@@ -541,13 +677,16 @@ window.haineiCatalog = {
         "花边宽度",
         "花型",
         "用量"
+      ],
+      "basicNumbers": [
+        "260068"
       ]
     },
     {
       "aliases": [],
       "name": "服装垫肩",
       "slug": "shoulder-pads",
-      "category": "服饰辅料",
+      "category": "26",
       "usage": "塑造西装、大衣的肩部轮廓。",
       "selection": [
         "比对肩宽与袖窿",
@@ -558,13 +697,16 @@ window.haineiCatalog = {
         "肩宽",
         "厚度",
         "面料"
+      ],
+      "basicNumbers": [
+        "260118"
       ]
     },
     {
       "aliases": [],
       "name": "假发",
       "slug": "wigs",
-      "category": "服饰辅料",
+      "category": "26",
       "usage": "变换发长、发色和卷度。",
       "selection": [
         "按头围选网帽",
@@ -575,6 +717,9 @@ window.haineiCatalog = {
         "头围",
         "发长",
         "发色"
+      ],
+      "basicNumbers": [
+        "260079"
       ]
     },
     {
@@ -583,7 +728,7 @@ window.haineiCatalog = {
       ],
       "name": "提胸贴",
       "slug": "adhesive-bra-pads",
-      "category": "服饰辅料",
+      "category": "26",
       "usage": "搭配露肩或露背服装调整穿着轮廓。",
       "selection": [
         "对照领口与贴片形状",
@@ -594,13 +739,16 @@ window.haineiCatalog = {
         "款式",
         "尺码",
         "接触面材质"
+      ],
+      "basicNumbers": [
+        "260144"
       ]
     },
     {
       "aliases": [],
       "name": "眼镜",
       "slug": "eyewear",
-      "category": "服饰辅料",
+      "category": "10",
       "usage": "配合日常穿搭与不同视野需求。",
       "selection": [
         "核对镜框总宽",
@@ -611,13 +759,16 @@ window.haineiCatalog = {
         "镜框宽度",
         "鼻托类型",
         "镜片用途"
+      ],
+      "basicNumbers": [
+        "100328"
       ]
     },
     {
       "aliases": [],
       "name": "哈达",
       "slug": "khata",
-      "category": "服饰辅料",
+      "category": "24",
       "usage": "用于礼仪敬献与迎宾。",
       "selection": [
         "按场合选颜色",
@@ -628,13 +779,14 @@ window.haineiCatalog = {
         "长度",
         "颜色",
         "织纹"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "aliases": [],
       "name": "寿衣",
       "slug": "burial-garments",
-      "category": "服饰辅料",
+      "category": "24",
       "usage": "为告别仪式准备衣物套装。",
       "selection": [
         "按穿着尺寸选码",
@@ -645,6 +797,9 @@ window.haineiCatalog = {
         "服装尺码",
         "套装件数",
         "款式"
+      ],
+      "basicNumbers": [
+        "240041"
       ]
     },
     {
@@ -654,7 +809,7 @@ window.haineiCatalog = {
       ],
       "name": "电动咖啡机",
       "slug": "coffee-makers",
-      "category": "生活电器",
+      "category": "11",
       "usage": "在家中或办公区冲煮咖啡。",
       "selection": [
         "按口味比较滴滤与意式",
@@ -665,13 +820,16 @@ window.haineiCatalog = {
         "冲煮方式",
         "单次杯数",
         "台面尺寸"
+      ],
+      "basicNumbers": [
+        "110262"
       ]
     },
     {
       "aliases": [],
       "name": "空气净化装置",
       "slug": "air-purifiers",
-      "category": "生活电器",
+      "category": "11",
       "usage": "用于卧室、客厅和办公空间的空气循环与过滤。",
       "selection": [
         "按房间面积比较适用范围",
@@ -682,6 +840,9 @@ window.haineiCatalog = {
         "房间面积",
         "噪声要求",
         "滤材类型"
+      ],
+      "basicNumbers": [
+        "110207"
       ]
     },
     {
@@ -690,7 +851,7 @@ window.haineiCatalog = {
       ],
       "name": "家用水净化器",
       "slug": "kitchen-water-filters",
-      "category": "生活电器",
+      "category": "11",
       "usage": "为厨房或饮水区设置独立净水点。",
       "selection": [
         "核对进水条件",
@@ -701,6 +862,9 @@ window.haineiCatalog = {
         "安装空间",
         "进水条件",
         "出水量"
+      ],
+      "basicNumbers": [
+        "110206"
       ]
     },
     {
@@ -709,7 +873,7 @@ window.haineiCatalog = {
       ],
       "name": "电暖器",
       "slug": "space-heaters",
-      "category": "生活电器",
+      "category": "11",
       "usage": "为书房、卧室等局部空间补充热量。",
       "selection": [
         "比较对流与辐射方式",
@@ -720,13 +884,16 @@ window.haineiCatalog = {
         "房间面积",
         "供电条件",
         "取暖方式"
+      ],
+      "basicNumbers": [
+        "110082"
       ]
     },
     {
       "aliases": [],
       "name": "灯泡",
       "slug": "light-bulbs",
-      "category": "生活电器",
+      "category": "11",
       "usage": "更换吊灯、壁灯或台灯的光源。",
       "selection": [
         "先对照灯头型号",
@@ -737,6 +904,9 @@ window.haineiCatalog = {
         "灯头规格",
         "光通量",
         "色温"
+      ],
+      "basicNumbers": [
+        "110021"
       ]
     },
     {
@@ -747,7 +917,7 @@ window.haineiCatalog = {
       ],
       "name": "身体成分分析秤",
       "slug": "body-scales",
-      "category": "生活电器",
+      "category": "09",
       "usage": "在家记录体重和身体组成的变化趋势。",
       "selection": [
         "核对秤面尺寸与量程",
@@ -758,13 +928,16 @@ window.haineiCatalog = {
         "秤面尺寸",
         "量程",
         "显示与记录方式"
+      ],
+      "basicNumbers": [
+        "090761"
       ]
     },
     {
       "aliases": [],
       "name": "非医用个人降温冰袋",
       "slug": "cooling-packs",
-      "category": "生活电器",
+      "category": "11",
       "usage": "在通勤和户外活动中提供局部凉感。",
       "selection": [
         "按携带空间选大小",
@@ -775,13 +948,16 @@ window.haineiCatalog = {
         "产品尺寸",
         "复用需求",
         "外套材质"
+      ],
+      "basicNumbers": [
+        "110408"
       ]
     },
     {
       "aliases": [],
       "name": "布",
       "slug": "fabric",
-      "category": "纺织与包装",
+      "category": "24",
       "usage": "用于服装打版、家纺裁剪和手作。",
       "selection": [
         "按版型核对有效幅宽",
@@ -792,13 +968,16 @@ window.haineiCatalog = {
         "幅宽",
         "纤维成分",
         "采购米数"
+      ],
+      "basicNumbers": [
+        "240013"
       ]
     },
     {
       "aliases": [],
       "name": "无纺布",
       "slug": "nonwovens",
-      "category": "纺织与包装",
+      "category": "24",
       "usage": "制作包装内衬、罩袋或隔层。",
       "selection": [
         "比较纤维种类",
@@ -809,13 +988,16 @@ window.haineiCatalog = {
         "单位面积重量",
         "卷宽",
         "卷长"
+      ],
+      "basicNumbers": [
+        "240098"
       ]
     },
     {
       "aliases": [],
       "name": "热黏合织物",
       "slug": "fusible-fabric",
-      "category": "纺织与包装",
+      "category": "24",
       "usage": "用于衣领衬、袋口与布艺定型。",
       "selection": [
         "比对底布和胶点分布",
@@ -826,13 +1008,16 @@ window.haineiCatalog = {
         "底布",
         "胶点类型",
         "成品手感"
+      ],
+      "basicNumbers": [
+        "240001"
       ]
     },
     {
       "aliases": [],
       "name": "毡",
       "slug": "felt",
-      "category": "纺织与包装",
+      "category": "24",
       "usage": "制作软垫、内衬及裁切工艺品。",
       "selection": [
         "按造型选择厚度",
@@ -843,13 +1028,16 @@ window.haineiCatalog = {
         "厚度",
         "密度",
         "裁切尺寸"
+      ],
+      "basicNumbers": [
+        "240027"
       ]
     },
     {
       "aliases": [],
       "name": "纱",
       "slug": "yarn",
-      "category": "纺织与包装",
+      "category": "23",
       "usage": "供针织、机织和纺织打样使用。",
       "selection": [
         "核对纤维配比",
@@ -860,13 +1048,16 @@ window.haineiCatalog = {
         "纱支与股数",
         "纤维配比",
         "筒装规格"
+      ],
+      "basicNumbers": [
+        "230001"
       ]
     },
     {
       "aliases": [],
       "name": "线",
       "slug": "thread",
-      "category": "纺织与包装",
+      "category": "23",
       "usage": "用于机缝、锁边与手工缝合。",
       "selection": [
         "匹配面料与针号",
@@ -877,13 +1068,16 @@ window.haineiCatalog = {
         "线径",
         "每轴长度",
         "色号"
+      ],
+      "basicNumbers": [
+        "230001"
       ]
     },
     {
       "aliases": [],
       "name": "毛线",
       "slug": "knitting-yarn",
-      "category": "纺织与包装",
+      "category": "23",
       "usage": "编织围巾、毛衣及家居小物。",
       "selection": [
         "试织小样确认密度",
@@ -894,13 +1088,16 @@ window.haineiCatalog = {
         "纤维成分",
         "单团重量",
         "染缸号"
+      ],
+      "basicNumbers": [
+        "230004"
       ]
     },
     {
       "aliases": [],
       "name": "针",
       "slug": "needles",
-      "category": "纺织与包装",
+      "category": "26",
       "usage": "用于手缝、刺绣与织物修补。",
       "selection": [
         "按面料选择针尖",
@@ -911,13 +1108,16 @@ window.haineiCatalog = {
         "针尖类型",
         "针长",
         "针眼大小"
+      ],
+      "basicNumbers": [
+        "260002"
       ]
     },
     {
       "aliases": [],
       "name": "织补架",
       "slug": "darning-frames",
-      "category": "纺织与包装",
+      "category": "26",
       "usage": "撑开衣物破损处，便于补织和刺绣。",
       "selection": [
         "量取待补面积",
@@ -928,6 +1128,9 @@ window.haineiCatalog = {
         "工作区域尺寸",
         "支撑面形状",
         "织物厚度"
+      ],
+      "basicNumbers": [
+        "260020"
       ]
     },
     {
@@ -936,7 +1139,7 @@ window.haineiCatalog = {
       ],
       "name": "热黏合补衣贴",
       "slug": "iron-on-patches",
-      "category": "纺织与包装",
+      "category": "26",
       "usage": "覆盖衣物或布包的小面积磨损处。",
       "selection": [
         "按破损范围留出搭边",
@@ -947,6 +1150,9 @@ window.haineiCatalog = {
         "补片尺寸",
         "底布材质",
         "图案"
+      ],
+      "basicNumbers": [
+        "260081"
       ]
     },
     {
@@ -955,7 +1161,7 @@ window.haineiCatalog = {
       ],
       "name": "亚麻织品字母与数字标",
       "slug": "linen-labels",
-      "category": "纺织与包装",
+      "category": "26",
       "usage": "区分布草的归属、尺码和批次。",
       "selection": [
         "列出所需字符",
@@ -966,13 +1172,17 @@ window.haineiCatalog = {
         "字符明细",
         "字号",
         "固定方式"
+      ],
+      "basicNumbers": [
+        "260045",
+        "260069"
       ]
     },
     {
       "aliases": [],
       "name": "纤维纺织原料",
       "slug": "textile-fibres",
-      "category": "纺织与包装",
+      "category": "22",
       "usage": "用于纺纱、填充与非织造加工。",
       "selection": [
         "区分纤维来源",
@@ -983,13 +1193,16 @@ window.haineiCatalog = {
         "纤维来源",
         "长度",
         "细度"
+      ],
+      "basicNumbers": [
+        "220010"
       ]
     },
     {
       "aliases": [],
       "name": "羽绒",
       "slug": "down",
-      "category": "纺织与包装",
+      "category": "22",
       "usage": "用作被芯或服装的蓬松填充物。",
       "selection": [
         "辨别绒种与绒子含量",
@@ -1000,13 +1213,16 @@ window.haineiCatalog = {
         "绒种",
         "绒子含量",
         "蓬松度"
+      ],
+      "basicNumbers": [
+        "220028"
       ]
     },
     {
       "aliases": [],
       "name": "绳索",
       "slug": "rope",
-      "category": "纺织与包装",
+      "category": "22",
       "usage": "用于日常捆扎、编结与包装。",
       "selection": [
         "按用途选纤维材质",
@@ -1017,6 +1233,9 @@ window.haineiCatalog = {
         "绳径",
         "绳长",
         "材质"
+      ],
+      "basicNumbers": [
+        "220021"
       ]
     },
     {
@@ -1025,7 +1244,7 @@ window.haineiCatalog = {
       ],
       "name": "编网用线",
       "slug": "netting-twine",
-      "category": "纺织与包装",
+      "category": "22",
       "usage": "用于编网、修网和网具制作。",
       "selection": [
         "按网目选线径",
@@ -1036,13 +1255,16 @@ window.haineiCatalog = {
         "线径",
         "股数",
         "卷长"
+      ],
+      "basicNumbers": [
+        "220039"
       ]
     },
     {
       "aliases": [],
       "name": "编织袋",
       "slug": "woven-bags",
-      "category": "纺织与包装",
+      "category": "22",
       "usage": "分装、归集与周转散装物品。",
       "selection": [
         "核对袋口宽和有效高度",
@@ -1053,13 +1275,16 @@ window.haineiCatalog = {
         "袋口宽度",
         "有效高度",
         "印刷要求"
+      ],
+      "basicNumbers": [
+        "220068"
       ]
     },
     {
       "aliases": [],
       "name": "防水包装物",
       "slug": "waterproof-packaging",
-      "category": "纺织与包装",
+      "category": "17",
       "usage": "为运输或收纳中的物品增添防潮外层。",
       "selection": [
         "量取包裹外形",
@@ -1070,6 +1295,9 @@ window.haineiCatalog = {
         "包裹尺寸",
         "封口结构",
         "使用环境"
+      ],
+      "basicNumbers": [
+        "170011"
       ]
     },
     {
@@ -1078,7 +1306,7 @@ window.haineiCatalog = {
       ],
       "name": "非金属周转容器",
       "slug": "nonmetal-containers",
-      "category": "纺织与包装",
+      "category": "20",
       "usage": "在货架、仓库和配送环节周转物料。",
       "selection": [
         "按货位核对外径",
@@ -1089,6 +1317,9 @@ window.haineiCatalog = {
         "有效内径",
         "货位尺寸",
         "堆叠方式"
+      ],
+      "basicNumbers": [
+        "200068"
       ]
     },
     {
@@ -1097,7 +1328,7 @@ window.haineiCatalog = {
       ],
       "name": "金属周转容器",
       "slug": "metal-containers",
-      "category": "纺织与包装",
+      "category": "06",
       "usage": "用于零件、原料与成品的仓储周转。",
       "selection": [
         "按内容物选择金属与内衬",
@@ -1108,13 +1339,16 @@ window.haineiCatalog = {
         "容积",
         "金属种类",
         "内衬"
+      ],
+      "basicNumbers": [
+        "060094"
       ]
     },
     {
       "aliases": [],
       "name": "鲜花",
       "slug": "flowers",
-      "category": "园艺与宠物",
+      "category": "31",
       "usage": "用于瓶插、花束和活动布置。",
       "selection": [
         "按花期选开放程度",
@@ -1125,13 +1359,16 @@ window.haineiCatalog = {
         "花材",
         "枝长",
         "到货日期"
+      ],
+      "basicNumbers": [
+        "310055"
       ]
     },
     {
       "aliases": [],
       "name": "金属植物笼",
       "slug": "plant-cages",
-      "category": "园艺与宠物",
+      "category": "06",
       "usage": "支撑盆栽和攀缘植物的枝蔓。",
       "selection": [
         "对照花盆口径",
@@ -1142,13 +1379,14 @@ window.haineiCatalog = {
         "花盆口径",
         "支架高度",
         "表面处理"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "aliases": [],
       "name": "植物种子",
       "slug": "seeds",
-      "category": "园艺与宠物",
+      "category": "31",
       "usage": "用于花园、菜园和农田播种。",
       "selection": [
         "对照品种与适宜地区",
@@ -1159,13 +1397,16 @@ window.haineiCatalog = {
         "品种",
         "种植地区",
         "包装量"
+      ],
+      "basicNumbers": [
+        "310068"
       ]
     },
     {
       "aliases": [],
       "name": "农业灌溉装置",
       "slug": "irrigation",
-      "category": "园艺与宠物",
+      "category": "11",
       "usage": "为温室、果园和田块分区供水。",
       "selection": [
         "按种植布局选灌溉方式",
@@ -1176,13 +1417,16 @@ window.haineiCatalog = {
         "灌溉面积",
         "水源流量",
         "分区数量"
+      ],
+      "basicNumbers": [
+        "110327"
       ]
     },
     {
       "aliases": [],
       "name": "动物箱巢",
       "slug": "animal-shelters",
-      "category": "园艺与宠物",
+      "category": "20",
       "usage": "为不同习性的动物布置栖息空间。",
       "selection": [
         "按体型选入口",
@@ -1193,6 +1437,9 @@ window.haineiCatalog = {
         "适用动物",
         "巢箱尺寸",
         "入口大小"
+      ],
+      "basicNumbers": [
+        "200109"
       ]
     },
     {
@@ -1203,7 +1450,7 @@ window.haineiCatalog = {
       ],
       "name": "宠物床",
       "slug": "pet-beds",
-      "category": "园艺与宠物",
+      "category": "20",
       "usage": "为猫狗设置固定的休息位置。",
       "selection": [
         "按伸展身长选内径",
@@ -1214,6 +1461,9 @@ window.haineiCatalog = {
         "休息区内径",
         "围边高度",
         "清洗方式"
+      ],
+      "basicNumbers": [
+        "200007"
       ]
     },
     {
@@ -1222,7 +1472,7 @@ window.haineiCatalog = {
       ],
       "name": "猫砂",
       "slug": "cat-litter",
-      "category": "园艺与宠物",
+      "category": "31",
       "usage": "配合猫砂盆收集和清理排泄物。",
       "selection": [
         "比较颗粒大小和材质",
@@ -1233,13 +1483,16 @@ window.haineiCatalog = {
         "材料",
         "颗粒大小",
         "包装净重"
+      ],
+      "basicNumbers": [
+        "310080"
       ]
     },
     {
       "aliases": [],
       "name": "动物食品",
       "slug": "animal-food",
-      "category": "园艺与宠物",
+      "category": "31",
       "usage": "按动物种类和生长阶段安排喂养。",
       "selection": [
         "区分主粮与补充食品",
@@ -1250,13 +1503,16 @@ window.haineiCatalog = {
         "适用动物",
         "生长阶段",
         "食品类型"
+      ],
+      "basicNumbers": [
+        "310007"
       ]
     },
     {
       "aliases": [],
       "name": "动物挂铃",
       "slug": "animal-bells",
-      "category": "园艺与宠物",
+      "category": "06",
       "usage": "通过铃声辨别佩戴动物的活动位置。",
       "selection": [
         "核对项圈接口",
@@ -1267,13 +1523,16 @@ window.haineiCatalog = {
         "项圈接口",
         "铃体重量",
         "音色"
+      ],
+      "basicNumbers": [
+        "060240"
       ]
     },
     {
       "aliases": [],
       "name": "未加工谷类",
       "slug": "grain",
-      "category": "食品与农产",
+      "category": "31",
       "usage": "用于碾磨、分级和粮食加工。",
       "selection": [
         "核对品种与产季",
@@ -1284,6 +1543,9 @@ window.haineiCatalog = {
         "谷物品种",
         "产季",
         "包装规格"
+      ],
+      "basicNumbers": [
+        "310066"
       ]
     },
     {
@@ -1292,7 +1554,7 @@ window.haineiCatalog = {
       ],
       "name": "新鲜水果",
       "slug": "fruit",
-      "category": "食品与农产",
+      "category": "31",
       "usage": "用于鲜果陈列、果篮搭配或后续加工。",
       "selection": [
         "按食用时间选成熟度",
@@ -1303,6 +1565,9 @@ window.haineiCatalog = {
         "品种",
         "果径等级",
         "单箱净重"
+      ],
+      "basicNumbers": [
+        "310062"
       ]
     },
     {
@@ -1311,7 +1576,7 @@ window.haineiCatalog = {
       ],
       "name": "新鲜蔬菜",
       "slug": "vegetables",
-      "category": "食品与农产",
+      "category": "31",
       "usage": "按菜品需求组合时令鲜蔬。",
       "selection": [
         "确认品种与采收批次",
@@ -1322,6 +1587,9 @@ window.haineiCatalog = {
         "品种",
         "采收日期",
         "包装规格"
+      ],
+      "basicNumbers": [
+        "310042"
       ]
     },
     {
@@ -1330,7 +1598,7 @@ window.haineiCatalog = {
       ],
       "name": "冰鲜与冷冻鱼",
       "slug": "fish",
-      "category": "食品与农产",
+      "category": "29",
       "usage": "用于家庭烹饪与餐饮备料。",
       "selection": [
         "区分整鱼与分切形式",
@@ -1341,6 +1609,9 @@ window.haineiCatalog = {
         "鱼种",
         "分切形式",
         "储运方式"
+      ],
+      "basicNumbers": [
+        "290047"
       ]
     },
     {
@@ -1349,7 +1620,7 @@ window.haineiCatalog = {
       ],
       "name": "冷藏与冷冻贝类",
       "slug": "shellfish",
-      "category": "食品与农产",
+      "category": "29",
       "usage": "为汤品、面食及海鲜拼盘备料。",
       "selection": [
         "区分带壳与净肉",
@@ -1360,6 +1631,9 @@ window.haineiCatalog = {
         "贝类品种",
         "带壳或净肉",
         "每份重量"
+      ],
+      "basicNumbers": [
+        "290082"
       ]
     },
     {
@@ -1368,7 +1642,7 @@ window.haineiCatalog = {
       ],
       "name": "冷藏与冷冻虾蟹",
       "slug": "crustaceans",
-      "category": "食品与农产",
+      "category": "29",
       "usage": "供餐饮厨房准备虾蟹类菜肴。",
       "selection": [
         "按品种和只数分级",
@@ -1379,13 +1653,16 @@ window.haineiCatalog = {
         "品种",
         "只数规格",
         "储运方式"
+      ],
+      "basicNumbers": [
+        "290037"
       ]
     },
     {
       "aliases": [],
       "name": "酿酒麦芽",
       "slug": "malt",
-      "category": "食品与农产",
+      "category": "31",
       "usage": "为酿造提供谷物风味与色泽。",
       "selection": [
         "查看麦芽类型",
@@ -1396,13 +1673,16 @@ window.haineiCatalog = {
         "麦芽类型",
         "色度",
         "包装量"
+      ],
+      "basicNumbers": [
+        "310084"
       ]
     },
     {
       "aliases": [],
       "name": "啤酒",
       "slug": "beer",
-      "category": "食品与农产",
+      "category": "32",
       "usage": "供成年消费者按风味选择佐餐饮品。",
       "selection": [
         "比较麦芽与酒花风味",
@@ -1413,6 +1693,9 @@ window.haineiCatalog = {
         "风味",
         "酒精度",
         "容量"
+      ],
+      "basicNumbers": [
+        "320002"
       ]
     },
     {
@@ -1421,7 +1704,7 @@ window.haineiCatalog = {
       ],
       "name": "无酒精饮品配料",
       "slug": "beverage-ingredients",
-      "category": "食品与农产",
+      "category": "32",
       "usage": "用于调配冷饮、果饮和风味饮品。",
       "selection": [
         "区分浓缩液与粉料",
@@ -1432,13 +1715,16 @@ window.haineiCatalog = {
         "配料形态",
         "风味",
         "包装量"
+      ],
+      "basicNumbers": [
+        "320008"
       ]
     },
     {
       "aliases": [],
       "name": "食用色素",
       "slug": "food-colouring",
-      "category": "食品与农产",
+      "category": "02",
       "usage": "用于食品加工中的色彩调整。",
       "selection": [
         "核对品种名称",
@@ -1449,13 +1735,16 @@ window.haineiCatalog = {
         "品种",
         "食品用途",
         "包装量"
+      ],
+      "basicNumbers": [
+        "020005"
       ]
     },
     {
       "aliases": [],
       "name": "食品用塑料装饰品",
       "slug": "cake-toppers",
-      "category": "食品与农产",
+      "category": "20",
       "usage": "点缀蛋糕、甜点和节庆餐盘。",
       "selection": [
         "按摆盘选尺寸",
@@ -1466,13 +1755,16 @@ window.haineiCatalog = {
         "装饰主题",
         "尺寸",
         "材质"
+      ],
+      "basicNumbers": [
+        "200003"
       ]
     },
     {
       "aliases": [],
       "name": "展示板",
       "slug": "display-boards",
-      "category": "展示与文体",
+      "category": "20",
       "usage": "陈列海报、样品或会议资料。",
       "selection": [
         "按版面确定净展示区",
@@ -1483,13 +1775,16 @@ window.haineiCatalog = {
         "净展示区",
         "固定方式",
         "支架形式"
+      ],
+      "basicNumbers": [
+        "200002"
       ]
     },
     {
       "aliases": [],
       "name": "非金属广告栏",
       "slug": "advertising-boards",
-      "category": "展示与文体",
+      "category": "19",
       "usage": "集中展示社区通知或活动海报。",
       "selection": [
         "核对可视面积",
@@ -1500,13 +1795,16 @@ window.haineiCatalog = {
         "可视面积",
         "使用场地",
         "换画方式"
+      ],
+      "basicNumbers": [
+        "190001"
       ]
     },
     {
       "aliases": [],
       "name": "金属标志牌",
       "slug": "metal-signs",
-      "category": "展示与文体",
+      "category": "06",
       "usage": "用于楼层导向、设备编号和门牌标识。",
       "selection": [
         "按观看距离定字高",
@@ -1517,6 +1815,9 @@ window.haineiCatalog = {
         "牌面尺寸",
         "金属材质",
         "安装孔位"
+      ],
+      "basicNumbers": [
+        "060370"
       ]
     },
     {
@@ -1525,7 +1826,7 @@ window.haineiCatalog = {
       ],
       "name": "非金属标识牌",
       "slug": "nonmetal-signs",
-      "category": "展示与文体",
+      "category": "20",
       "usage": "为货架、柜台与房间提供分类指引。",
       "selection": [
         "比较板材透光性",
@@ -1536,6 +1837,9 @@ window.haineiCatalog = {
         "版面尺寸",
         "板材",
         "摆放方式"
+      ],
+      "basicNumbers": [
+        "200253"
       ]
     },
     {
@@ -1544,7 +1848,7 @@ window.haineiCatalog = {
       ],
       "name": "织物与塑料横幅",
       "slug": "banners",
-      "category": "展示与文体",
+      "category": "24",
       "usage": "展示活动主题、会场信息与欢迎语。",
       "selection": [
         "测量悬挂跨度",
@@ -1555,13 +1859,16 @@ window.haineiCatalog = {
         "画面尺寸",
         "材质",
         "悬挂方式"
+      ],
+      "basicNumbers": [
+        "240006"
       ]
     },
     {
       "aliases": [],
       "name": "纺织品制旗",
       "slug": "fabric-flags",
-      "category": "展示与文体",
+      "category": "24",
       "usage": "用于团队活动、场馆布置与方向引导。",
       "selection": [
         "按旗杆选择尺寸",
@@ -1572,13 +1879,16 @@ window.haineiCatalog = {
         "旗面尺寸",
         "旗套方向",
         "印制面数"
+      ],
+      "basicNumbers": [
+        "240042"
       ]
     },
     {
       "aliases": [],
       "name": "锦缎制旗帜",
       "slug": "brocade-flags",
-      "category": "展示与文体",
+      "category": "24",
       "usage": "用于庆典、纪念和荣誉展示。",
       "selection": [
         "比对缎面底色",
@@ -1589,6 +1899,9 @@ window.haineiCatalog = {
         "缎面底色",
         "旗面尺寸",
         "绣印方式"
+      ],
+      "basicNumbers": [
+        "240042"
       ]
     },
     {
@@ -1597,7 +1910,7 @@ window.haineiCatalog = {
       ],
       "name": "非金属识别手环",
       "slug": "wristbands",
-      "category": "展示与文体",
+      "category": "20",
       "usage": "区分入场批次、团队或活动区域。",
       "selection": [
         "按腕围选扣位",
@@ -1608,6 +1921,9 @@ window.haineiCatalog = {
         "腕围",
         "材料",
         "编号方式"
+      ],
+      "basicNumbers": [
+        "200221"
       ]
     },
     {
@@ -1616,7 +1932,7 @@ window.haineiCatalog = {
       ],
       "name": "金属识别手环",
       "slug": "metal-wristbands",
-      "category": "展示与文体",
+      "category": "06",
       "usage": "用于佩戴式编号和人员识别。",
       "selection": [
         "核对环身长度",
@@ -1627,13 +1943,16 @@ window.haineiCatalog = {
         "环身长度",
         "铭牌尺寸",
         "扣合方式"
+      ],
+      "basicNumbers": [
+        "060051"
       ]
     },
     {
       "aliases": [],
       "name": "体操垫",
       "slug": "exercise-mats",
-      "category": "展示与文体",
+      "category": "27",
       "usage": "为地面训练和伸展活动划分练习区域。",
       "selection": [
         "按动作范围选长度",
@@ -1644,13 +1963,16 @@ window.haineiCatalog = {
         "展开尺寸",
         "厚度",
         "折叠方式"
+      ],
+      "basicNumbers": [
+        "270004"
       ]
     },
     {
       "aliases": [],
       "name": "人工草皮",
       "slug": "artificial-turf",
-      "category": "展示与文体",
+      "category": "27",
       "usage": "用于庭院景观和活动场地铺设。",
       "selection": [
         "区分景观与运动用途",
@@ -1661,13 +1983,16 @@ window.haineiCatalog = {
         "场地用途",
         "铺设面积",
         "草高"
+      ],
+      "basicNumbers": [
+        "270003"
       ]
     },
     {
       "aliases": [],
       "name": "火炬",
       "slug": "torches",
-      "category": "展示与文体",
+      "category": "11",
       "usage": "用于典礼、展示和主题活动。",
       "selection": [
         "区分静态陈列与活动用途",
@@ -1678,13 +2003,16 @@ window.haineiCatalog = {
         "活动场合",
         "外形尺寸",
         "展示要求"
+      ],
+      "basicNumbers": [
+        "110148"
       ]
     },
     {
       "aliases": [],
       "name": "家具门",
       "slug": "cabinet-doors",
-      "category": "建筑与五金",
+      "category": "20",
       "usage": "用于衣柜、橱柜与收纳柜的门面更新。",
       "selection": [
         "测量柜体开口",
@@ -1695,13 +2023,16 @@ window.haineiCatalog = {
         "柜体开口",
         "板材厚度",
         "铰链孔位"
+      ],
+      "basicNumbers": [
+        "200170"
       ]
     },
     {
       "aliases": [],
       "name": "家具用非金属附件",
       "slug": "furniture-fittings",
-      "category": "建筑与五金",
+      "category": "20",
       "usage": "用于柜体收口、支脚和连接处装配。",
       "selection": [
         "核对家具型号",
@@ -1712,13 +2043,16 @@ window.haineiCatalog = {
         "家具型号",
         "配件尺寸",
         "饰面颜色"
+      ],
+      "basicNumbers": [
+        "200113"
       ]
     },
     {
       "aliases": [],
       "name": "金属门",
       "slug": "metal-doors",
-      "category": "建筑与五金",
+      "category": "06",
       "usage": "分隔建筑入口、通道和室内空间。",
       "selection": [
         "测量门洞净尺寸",
@@ -1729,13 +2063,16 @@ window.haineiCatalog = {
         "门洞尺寸",
         "开启方向",
         "门框形式"
+      ],
+      "basicNumbers": [
+        "060100"
       ]
     },
     {
       "aliases": [],
       "name": "五金器具",
       "slug": "hardware",
-      "category": "建筑与五金",
+      "category": "06",
       "usage": "完成紧固、连接和启闭等装配工作。",
       "selection": [
         "按连接部位选类型",
@@ -1746,6 +2083,9 @@ window.haineiCatalog = {
         "装配位置",
         "孔距或螺纹",
         "表面处理"
+      ],
+      "basicNumbers": [
+        "060227"
       ]
     },
     {
@@ -1754,7 +2094,7 @@ window.haineiCatalog = {
       ],
       "name": "窗用金属附件",
       "slug": "metal-window-fittings",
-      "category": "建筑与五金",
+      "category": "06",
       "usage": "支撑窗扇启闭和定位。",
       "selection": [
         "核对窗型和槽口",
@@ -1765,13 +2105,16 @@ window.haineiCatalog = {
         "窗型",
         "窗扇重量",
         "安装孔距"
+      ],
+      "basicNumbers": [
+        "060130"
       ]
     },
     {
       "aliases": [],
       "name": "窗用非金属附件",
       "slug": "nonmetal-window-fittings",
-      "category": "建筑与五金",
+      "category": "20",
       "usage": "用于窗框限位、遮盖和缓冲。",
       "selection": [
         "按型材截面选配",
@@ -1782,6 +2125,9 @@ window.haineiCatalog = {
         "型材截面",
         "卡槽宽度",
         "材料"
+      ],
+      "basicNumbers": [
+        "200123"
       ]
     },
     {
@@ -1790,7 +2136,7 @@ window.haineiCatalog = {
       ],
       "name": "机械挂锁",
       "slug": "padlocks",
-      "category": "建筑与五金",
+      "category": "06",
       "usage": "为柜门、箱体或围栏提供机械闭锁。",
       "selection": [
         "量取锁孔直径",
@@ -1801,13 +2147,16 @@ window.haineiCatalog = {
         "锁孔直径",
         "锁梁净空",
         "钥匙配置"
+      ],
+      "basicNumbers": [
+        "060062"
       ]
     },
     {
       "aliases": [],
       "name": "电子保险柜",
       "slug": "safes",
-      "category": "建筑与五金",
+      "category": "06",
       "usage": "分类保管文件、凭证和贵重物品。",
       "selection": [
         "按文件尺寸核对内腔",
@@ -1818,13 +2167,16 @@ window.haineiCatalog = {
         "内腔尺寸",
         "安装空间",
         "供电方式"
+      ],
+      "basicNumbers": [
+        "060472"
       ]
     },
     {
       "aliases": [],
       "name": "木材",
       "slug": "timber",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "用于家具制作、木作饰面和室内装修。",
       "selection": [
         "核对树种与等级",
@@ -1835,13 +2187,16 @@ window.haineiCatalog = {
         "树种",
         "材料等级",
         "成品尺寸"
+      ],
+      "basicNumbers": [
+        "190027"
       ]
     },
     {
       "aliases": [],
       "name": "未加工软木",
       "slug": "raw-cork",
-      "category": "建筑与五金",
+      "category": "31",
       "usage": "用于软木片材、垫材与工艺加工。",
       "selection": [
         "观察孔隙和纹理",
@@ -1852,13 +2207,16 @@ window.haineiCatalog = {
         "软木等级",
         "原片厚度",
         "用途"
+      ],
+      "basicNumbers": [
+        "310078"
       ]
     },
     {
       "aliases": [],
       "name": "石板",
       "slug": "stone-slabs",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "铺装地面、台阶或墙面。",
       "selection": [
         "对照整批色差",
@@ -1869,13 +2227,16 @@ window.haineiCatalog = {
         "板面尺寸",
         "厚度",
         "表面处理"
+      ],
+      "basicNumbers": [
+        "190006"
       ]
     },
     {
       "aliases": [],
       "name": "石膏板",
       "slug": "plasterboard",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "用于室内隔墙与吊顶饰面。",
       "selection": [
         "按环境选板型",
@@ -1886,13 +2247,14 @@ window.haineiCatalog = {
         "板型",
         "长宽",
         "厚度"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "aliases": [],
       "name": "水泥",
       "slug": "cement",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "用于砂浆、混凝土及预制构件生产。",
       "selection": [
         "核对工程指定品种",
@@ -1903,13 +2265,16 @@ window.haineiCatalog = {
         "品种",
         "强度等级",
         "包装形式"
+      ],
+      "basicNumbers": [
+        "190036"
       ]
     },
     {
       "aliases": [],
       "name": "混凝土建筑构件",
       "slug": "precast-concrete",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "用于装配式建筑和市政工程。",
       "selection": [
         "对照构件图号",
@@ -1920,13 +2285,16 @@ window.haineiCatalog = {
         "构件图号",
         "外形尺寸",
         "预留孔位"
+      ],
+      "basicNumbers": [
+        "190024"
       ]
     },
     {
       "aliases": [],
       "name": "屋面瓦",
       "slug": "roof-tiles",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "覆盖屋面并形成连续的外观纹理。",
       "selection": [
         "按屋面设计选瓦型",
@@ -1937,13 +2305,16 @@ window.haineiCatalog = {
         "瓦型",
         "覆盖面积",
         "配套瓦件"
+      ],
+      "basicNumbers": [
+        "190151"
       ]
     },
     {
       "aliases": [],
       "name": "耐火砖",
       "slug": "firebricks",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "用于工业窑炉等高温设备的内衬。",
       "selection": [
         "按设计核对材质",
@@ -1954,13 +2325,16 @@ window.haineiCatalog = {
         "材料",
         "砖型",
         "温度等级"
+      ],
+      "basicNumbers": [
+        "190012"
       ]
     },
     {
       "aliases": [],
       "name": "柏油",
       "slug": "bitumen",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "用于路面及建筑防水工程选材。",
       "selection": [
         "核对设计用途",
@@ -1971,13 +2345,16 @@ window.haineiCatalog = {
         "工程用途",
         "材料牌号",
         "质量文件"
+      ],
+      "basicNumbers": [
+        "190171"
       ]
     },
     {
       "aliases": [],
       "name": "非金属建筑材料",
       "slug": "building-materials",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "用于围护、分隔和饰面工程。",
       "selection": [
         "确认所在构造层",
@@ -1988,13 +2365,16 @@ window.haineiCatalog = {
         "构造部位",
         "规格",
         "检验要求"
+      ],
+      "basicNumbers": [
+        "190197"
       ]
     },
     {
       "aliases": [],
       "name": "建筑用玻璃",
       "slug": "architectural-glass",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "用于门窗、隔断与采光立面。",
       "selection": [
         "按部位核对玻璃构造",
@@ -2005,13 +2385,16 @@ window.haineiCatalog = {
         "玻璃构造",
         "分片尺寸",
         "厚度"
+      ],
+      "basicNumbers": [
+        "190063"
       ]
     },
     {
       "aliases": [],
       "name": "涂层（建筑材料）",
       "slug": "architectural-coatings",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "形成墙面或建筑构件的表面饰层。",
       "selection": [
         "核对基层种类",
@@ -2022,13 +2405,16 @@ window.haineiCatalog = {
         "基层种类",
         "使用环境",
         "表面色泽"
+      ],
+      "basicNumbers": [
+        "190129"
       ]
     },
     {
       "aliases": [],
       "name": "制砖用黏合料",
       "slug": "brick-binders",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "配合砖坯成型和原料黏结。",
       "selection": [
         "确认砖坯原料类型",
@@ -2039,13 +2425,16 @@ window.haineiCatalog = {
         "砖坯原料",
         "成型方式",
         "验收要求"
+      ],
+      "basicNumbers": [
+        "190040"
       ]
     },
     {
       "aliases": [],
       "name": "墙纸",
       "slug": "wallpaper",
-      "category": "建筑与五金",
+      "category": "27",
       "usage": "更新卧室、客厅或展示墙的表面纹样。",
       "selection": [
         "量取墙面净高",
@@ -2056,13 +2445,16 @@ window.haineiCatalog = {
         "墙面尺寸",
         "纹样花距",
         "色号"
+      ],
+      "basicNumbers": [
+        "270007"
       ]
     },
     {
       "aliases": [],
       "name": "纪念碑石",
       "slug": "monuments",
-      "category": "建筑与五金",
+      "category": "19",
       "usage": "用于纪念场所的题刻和立碑。",
       "selection": [
         "比对石材底色",
@@ -2073,13 +2465,16 @@ window.haineiCatalog = {
         "碑体尺寸",
         "石材",
         "版面要求"
+      ],
+      "basicNumbers": [
+        "190117"
       ]
     },
     {
       "aliases": [],
       "name": "骨灰盒",
       "slug": "urns",
-      "category": "建筑与五金",
+      "category": "20",
       "usage": "用于安放和纪念逝者。",
       "selection": [
         "核对安放格位净空",
@@ -2090,13 +2485,16 @@ window.haineiCatalog = {
         "外形尺寸",
         "材质",
         "底座形式"
+      ],
+      "basicNumbers": [
+        "200267"
       ]
     },
     {
       "aliases": [],
       "name": "钢合金",
       "slug": "alloy-steel",
-      "category": "工业材料",
+      "category": "06",
       "usage": "用于机械零件与结构件加工。",
       "selection": [
         "核对材料牌号",
@@ -2107,13 +2505,16 @@ window.haineiCatalog = {
         "材料牌号",
         "型材规格",
         "交付状态"
+      ],
+      "basicNumbers": [
+        "060002"
       ]
     },
     {
       "aliases": [],
       "name": "金属管",
       "slug": "metal-pipes",
-      "category": "工业材料",
+      "category": "06",
       "usage": "用于管路、框架与配套构件。",
       "selection": [
         "区分外径和公称尺寸",
@@ -2124,13 +2525,16 @@ window.haineiCatalog = {
         "管径",
         "壁厚",
         "连接方式"
+      ],
+      "basicNumbers": [
+        "060127"
       ]
     },
     {
       "aliases": [],
       "name": "金属焊丝",
       "slug": "welding-wire",
-      "category": "工业材料",
+      "category": "06",
       "usage": "为焊接加工提供填充材料。",
       "selection": [
         "按工艺文件匹配母材",
@@ -2141,13 +2545,16 @@ window.haineiCatalog = {
         "焊丝型号",
         "丝径",
         "盘型"
+      ],
+      "basicNumbers": [
+        "060242"
       ]
     },
     {
       "aliases": [],
       "name": "金属矿石",
       "slug": "ores",
-      "category": "工业材料",
+      "category": "06",
       "usage": "用于选矿及冶炼原料评估。",
       "selection": [
         "核对矿种和品位",
@@ -2158,13 +2565,16 @@ window.haineiCatalog = {
         "矿种",
         "品位",
         "粒度"
+      ],
+      "basicNumbers": [
+        "060183"
       ]
     },
     {
       "aliases": [],
       "name": "天然橡胶",
       "slug": "natural-rubber",
-      "category": "工业材料",
+      "category": "17",
       "usage": "用于弹性制品和橡胶零件加工。",
       "selection": [
         "区分胶种与等级",
@@ -2175,13 +2585,16 @@ window.haineiCatalog = {
         "胶种",
         "等级",
         "包装形式"
+      ],
+      "basicNumbers": [
+        "170017"
       ]
     },
     {
       "aliases": [],
       "name": "硬橡胶",
       "slug": "hard-rubber",
-      "category": "工业材料",
+      "category": "17",
       "usage": "制作硬质衬板、支承件和成型配件。",
       "selection": [
         "比对硬度范围",
@@ -2192,13 +2605,16 @@ window.haineiCatalog = {
         "材料硬度",
         "板棒尺寸",
         "加工余量"
+      ],
+      "basicNumbers": [
+        "170036"
       ]
     },
     {
       "aliases": [],
       "name": "密封垫片",
       "slug": "gaskets",
-      "category": "工业材料",
+      "category": "17",
       "usage": "配合设备连接面填补间隙。",
       "selection": [
         "对照内外径和厚度",
@@ -2209,13 +2625,16 @@ window.haineiCatalog = {
         "内外径",
         "厚度",
         "接触介质"
+      ],
+      "basicNumbers": [
+        "170043"
       ]
     },
     {
       "aliases": [],
       "name": "塑料软管",
       "slug": "hoses",
-      "category": "工业材料",
+      "category": "17",
       "usage": "用于柔性连接与流体输送。",
       "selection": [
         "核对内径和接头",
@@ -2226,6 +2645,9 @@ window.haineiCatalog = {
         "内径",
         "接头规格",
         "介质"
+      ],
+      "basicNumbers": [
+        "170022"
       ]
     },
     {
@@ -2234,7 +2656,7 @@ window.haineiCatalog = {
       ],
       "name": "非金属绳管夹",
       "slug": "pipe-clips",
-      "category": "工业材料",
+      "category": "20",
       "usage": "整理并固定缆绳与管路走向。",
       "selection": [
         "按外径配夹口",
@@ -2245,6 +2667,9 @@ window.haineiCatalog = {
         "夹口直径",
         "支承面",
         "材质"
+      ],
+      "basicNumbers": [
+        "200016"
       ]
     },
     {
@@ -2253,7 +2678,7 @@ window.haineiCatalog = {
       ],
       "name": "绝缘、隔热与隔音材料",
       "slug": "insulation",
-      "category": "工业材料",
+      "category": "17",
       "usage": "用于电气隔离、建筑保温或噪声控制。",
       "selection": [
         "按主要功能区分材料",
@@ -2264,13 +2689,16 @@ window.haineiCatalog = {
         "主体功能",
         "材料厚度",
         "检测指标"
+      ],
+      "basicNumbers": [
+        "170023"
       ]
     },
     {
       "aliases": [],
       "name": "隔音材料",
       "slug": "sound-insulation",
-      "category": "工业材料",
+      "category": "17",
       "usage": "用于墙体、楼板和设备间的声音隔离。",
       "selection": [
         "明确噪声来源",
@@ -2281,6 +2709,9 @@ window.haineiCatalog = {
         "使用部位",
         "目标隔声量",
         "可用厚度"
+      ],
+      "basicNumbers": [
+        "170008"
       ]
     },
     {
@@ -2289,7 +2720,7 @@ window.haineiCatalog = {
       ],
       "name": "光伏转光膜",
       "slug": "solar-films",
-      "category": "工业材料",
+      "category": "17",
       "usage": "用于光伏组件的光谱转换研究与选材。",
       "selection": [
         "对照光谱响应曲线",
@@ -2300,13 +2731,16 @@ window.haineiCatalog = {
         "组件类型",
         "膜厚",
         "幅宽"
+      ],
+      "basicNumbers": [
+        "170072"
       ]
     },
     {
       "aliases": [],
       "name": "天然树脂",
       "slug": "natural-resins",
-      "category": "工业材料",
+      "category": "02",
       "usage": "用于涂饰、黏结和工艺材料选配。",
       "selection": [
         "核对树脂来源",
@@ -2317,13 +2751,16 @@ window.haineiCatalog = {
         "树脂类型",
         "色级",
         "软化点"
+      ],
+      "basicNumbers": [
+        "020061"
       ]
     },
     {
       "aliases": [],
       "name": "媒染剂",
       "slug": "mordants",
-      "category": "工业材料",
+      "category": "02",
       "usage": "用于纺织染色的配套工序。",
       "selection": [
         "核对纤维种类",
@@ -2334,13 +2771,16 @@ window.haineiCatalog = {
         "纤维类型",
         "染料体系",
         "色样要求"
+      ],
+      "basicNumbers": [
+        "020002"
       ]
     },
     {
       "aliases": [],
       "name": "颜料",
       "slug": "pigments",
-      "category": "工业材料",
+      "category": "02",
       "usage": "为涂料、油墨和工艺品提供色彩。",
       "selection": [
         "按载体核对相容性",
@@ -2351,13 +2791,16 @@ window.haineiCatalog = {
         "载体类型",
         "颜色",
         "遮盖力"
+      ],
+      "basicNumbers": [
+        "020059"
       ]
     },
     {
       "aliases": [],
       "name": "印刷油墨",
       "slug": "printing-inks",
-      "category": "工业材料",
+      "category": "02",
       "usage": "在纸张、薄膜或包装表面印制图文。",
       "selection": [
         "匹配承印材料",
@@ -2368,13 +2811,16 @@ window.haineiCatalog = {
         "承印材料",
         "印刷方式",
         "色号"
+      ],
+      "basicNumbers": [
+        "020066"
       ]
     },
     {
       "aliases": [],
       "name": "油漆",
       "slug": "paint",
-      "category": "工业材料",
+      "category": "02",
       "usage": "用于木作或金属表面的着色和涂饰。",
       "selection": [
         "确认基材与使用环境",
@@ -2385,13 +2831,16 @@ window.haineiCatalog = {
         "基材",
         "使用环境",
         "色号与光泽"
+      ],
+      "basicNumbers": [
+        "020001"
       ]
     },
     {
       "aliases": [],
       "name": "防腐蚀剂",
       "slug": "corrosion-inhibitors",
-      "category": "工业材料",
+      "category": "02",
       "usage": "用于金属加工与储运环节的表面防护。",
       "selection": [
         "匹配基材类型",
@@ -2402,13 +2851,16 @@ window.haineiCatalog = {
         "基材",
         "防护环境",
         "防护期限"
+      ],
+      "basicNumbers": [
+        "020010"
       ]
     },
     {
       "aliases": [],
       "name": "润滑油",
       "slug": "lubricants",
-      "category": "工业材料",
+      "category": "04",
       "usage": "用于设备运动部件的日常润滑维护。",
       "selection": [
         "按设备手册查牌号",
@@ -2419,13 +2871,16 @@ window.haineiCatalog = {
         "设备型号",
         "黏度等级",
         "包装容量"
+      ],
+      "basicNumbers": [
+        "040042"
       ]
     },
     {
       "aliases": [],
       "name": "石蜡",
       "slug": "paraffin",
-      "category": "工业材料",
+      "category": "04",
       "usage": "用于制烛、涂覆及工艺成型。",
       "selection": [
         "按用途核对精制程度",
@@ -2436,13 +2891,16 @@ window.haineiCatalog = {
         "精制程度",
         "熔点范围",
         "包装形态"
+      ],
+      "basicNumbers": [
+        "040070"
       ]
     },
     {
       "aliases": [],
       "name": "除尘制剂",
       "slug": "dust-control",
-      "category": "工业材料",
+      "category": "04",
       "usage": "用于场地清洁与工业扬尘管理。",
       "selection": [
         "确认粉尘和地面类型",
@@ -2453,13 +2911,16 @@ window.haineiCatalog = {
         "使用场所",
         "粉尘类型",
         "接触材料"
+      ],
+      "basicNumbers": [
+        "040038"
       ]
     },
     {
       "aliases": [],
       "name": "电池机械",
       "slug": "battery-machinery",
-      "category": "机械与能源",
+      "category": "07",
       "usage": "用于电池制造中的加工、装配或检测工位。",
       "selection": [
         "明确电池形态和工序",
@@ -2470,13 +2931,14 @@ window.haineiCatalog = {
         "设备工序",
         "电池形态",
         "产线节拍"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "aliases": [],
       "name": "汽轮机",
       "slug": "steam-turbines",
-      "category": "机械与能源",
+      "category": "07",
       "usage": "将蒸汽能量转为发电或拖动所需的机械能。",
       "selection": [
         "区分背压与凝汽用途",
@@ -2487,13 +2949,14 @@ window.haineiCatalog = {
         "用途",
         "额定出力",
         "配套条件"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "aliases": [],
       "name": "非陆地车辆用燃气涡轮机",
       "slug": "gas-turbines",
-      "category": "机械与能源",
+      "category": "07",
       "usage": "用于固定式动力或船舶动力系统。",
       "selection": [
         "明确应用平台",
@@ -2504,13 +2967,16 @@ window.haineiCatalog = {
         "应用平台",
         "负荷要求",
         "配套系统"
+      ],
+      "basicNumbers": [
+        "070375"
       ]
     },
     {
       "aliases": [],
       "name": "风力涡轮机",
       "slug": "wind-turbines",
-      "category": "机械与能源",
+      "category": "07",
       "usage": "利用场地风资源带动发电设备。",
       "selection": [
         "对照场址风况",
@@ -2521,13 +2987,16 @@ window.haineiCatalog = {
         "场址条件",
         "机组容量",
         "运维条件"
+      ],
+      "basicNumbers": [
+        "070523"
       ]
     },
     {
       "aliases": [],
       "name": "水轮机",
       "slug": "water-turbines",
-      "category": "机械与能源",
+      "category": "07",
       "usage": "为水电项目提供旋转动力。",
       "selection": [
         "对照水头与流量资料",
@@ -2538,13 +3007,16 @@ window.haineiCatalog = {
         "设计水头",
         "流量",
         "发电机型号"
+      ],
+      "basicNumbers": [
+        "070215"
       ]
     },
     {
       "aliases": [],
       "name": "电子工业设备",
       "slug": "electronics-machinery",
-      "category": "机械与能源",
+      "category": "07",
       "usage": "用于电子元件加工、组装或在线检查。",
       "selection": [
         "明确工序与工件尺寸",
@@ -2555,7 +3027,8 @@ window.haineiCatalog = {
         "工序",
         "工件尺寸",
         "数据接口"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "aliases": [
@@ -2563,7 +3036,7 @@ window.haineiCatalog = {
       ],
       "name": "工业泵",
       "slug": "pumps",
-      "category": "机械与能源",
+      "category": "07",
       "usage": "输送液体或维持管路循环。",
       "selection": [
         "说明介质性质",
@@ -2574,13 +3047,16 @@ window.haineiCatalog = {
         "输送介质",
         "流量",
         "扬程"
+      ],
+      "basicNumbers": [
+        "070309"
       ]
     },
     {
       "aliases": [],
       "name": "电磁阀",
       "slug": "solenoid-valves",
-      "category": "机械与能源",
+      "category": "07",
       "usage": "在自动化系统中控制流体通断。",
       "selection": [
         "核对介质与口径",
@@ -2591,13 +3067,16 @@ window.haineiCatalog = {
         "介质与口径",
         "开闭类型",
         "控制电源"
+      ],
+      "basicNumbers": [
+        "070019"
       ]
     },
     {
       "aliases": [],
       "name": "涡轮压缩机",
       "slug": "compressors",
-      "category": "机械与能源",
+      "category": "07",
       "usage": "为工业流程提供连续的压缩气体。",
       "selection": [
         "确认气体组成",
@@ -2608,13 +3087,16 @@ window.haineiCatalog = {
         "气体种类",
         "设计流量",
         "压比"
+      ],
+      "basicNumbers": [
+        "070114"
       ]
     },
     {
       "aliases": [],
       "name": "过滤机",
       "slug": "industrial-filters",
-      "category": "机械与能源",
+      "category": "07",
       "usage": "分离工艺物料中的固体颗粒与液体。",
       "selection": [
         "查看物料粒径分布",
@@ -2625,6 +3107,9 @@ window.haineiCatalog = {
         "物料类型",
         "处理能力",
         "过滤精度"
+      ],
+      "basicNumbers": [
+        "070192"
       ]
     },
     {
@@ -2633,7 +3118,7 @@ window.haineiCatalog = {
       ],
       "name": "传动带金属扣",
       "slug": "belt-fasteners",
-      "category": "机械与能源",
+      "category": "06",
       "usage": "连接传动带端部以形成连续带面。",
       "selection": [
         "量取带宽和带厚",
@@ -2644,13 +3129,16 @@ window.haineiCatalog = {
         "带宽",
         "带厚",
         "带体材质"
+      ],
+      "basicNumbers": [
+        "060012"
       ]
     },
     {
       "aliases": [],
       "name": "步入式冷藏间",
       "slug": "cold-rooms",
-      "category": "机械与能源",
+      "category": "11",
       "usage": "为餐饮或仓储场地提供集中冷藏空间。",
       "selection": [
         "按货架和通道核算净容积",
@@ -2661,13 +3149,16 @@ window.haineiCatalog = {
         "净容积",
         "温区",
         "日周转量"
+      ],
+      "basicNumbers": [
+        "110156"
       ]
     },
     {
       "aliases": [],
       "name": "电加热装置",
       "slug": "electric-heating",
-      "category": "机械与能源",
+      "category": "11",
       "usage": "为设备工序或空间提供电热源。",
       "selection": [
         "明确受热对象",
@@ -2678,13 +3169,16 @@ window.haineiCatalog = {
         "受热对象",
         "控温范围",
         "配套电源"
+      ],
+      "basicNumbers": [
+        "110082"
       ]
     },
     {
       "aliases": [],
       "name": "太阳能集热器",
       "slug": "solar-collectors",
-      "category": "机械与能源",
+      "category": "11",
       "usage": "收集日照热量供热水或供暖系统使用。",
       "selection": [
         "按热水需求评估面积",
@@ -2695,13 +3189,16 @@ window.haineiCatalog = {
         "热水需求",
         "集热面积",
         "储热方式"
+      ],
+      "basicNumbers": [
+        "110269"
       ]
     },
     {
       "aliases": [],
       "name": "气体引燃器",
       "slug": "igniters",
-      "category": "机械与能源",
+      "category": "11",
       "usage": "配套燃气设备完成点火功能。",
       "selection": [
         "按主机型号查配件",
@@ -2712,13 +3209,16 @@ window.haineiCatalog = {
         "配套主机",
         "原厂型号",
         "维护需求"
+      ],
+      "basicNumbers": [
+        "110019"
       ]
     },
     {
       "aliases": [],
       "name": "水净化装置",
       "slug": "water-treatment",
-      "category": "机械与能源",
+      "category": "11",
       "usage": "为楼宇或生产线集中处理来水。",
       "selection": [
         "比对进出水要求",
@@ -2729,13 +3229,16 @@ window.haineiCatalog = {
         "原水来源",
         "用水量",
         "出水要求"
+      ],
+      "basicNumbers": [
+        "110123"
       ]
     },
     {
       "aliases": [],
       "name": "反渗透装置",
       "slug": "reverse-osmosis",
-      "category": "机械与能源",
+      "category": "11",
       "usage": "通过膜分离降低水中溶解盐含量。",
       "selection": [
         "查阅原水分析报告",
@@ -2746,13 +3249,16 @@ window.haineiCatalog = {
         "进水条件",
         "产水量",
         "回收率"
+      ],
+      "basicNumbers": [
+        "110385"
       ]
     },
     {
       "aliases": [],
       "name": "燃料",
       "slug": "fuels",
-      "category": "机械与能源",
+      "category": "04",
       "usage": "为适配的工业设备提供热源。",
       "selection": [
         "依据设备文件核对燃料类别",
@@ -2763,13 +3269,16 @@ window.haineiCatalog = {
         "设备用途",
         "燃料类别",
         "计量单位"
+      ],
+      "basicNumbers": [
+        "040025"
       ]
     },
     {
       "aliases": [],
       "name": "煤",
       "slug": "coal",
-      "category": "机械与能源",
+      "category": "04",
       "usage": "供工业能源和原料项目评估。",
       "selection": [
         "核对煤种",
@@ -2780,13 +3289,16 @@ window.haineiCatalog = {
         "煤种",
         "热值基准",
         "检验要求"
+      ],
+      "basicNumbers": [
+        "040023"
       ]
     },
     {
       "aliases": [],
       "name": "电能",
       "slug": "electricity",
-      "category": "机械与能源",
+      "category": "04",
       "usage": "用于企业生产与场所运营的用能规划。",
       "selection": [
         "整理周期用电量",
@@ -2797,13 +3309,16 @@ window.haineiCatalog = {
         "用电场所",
         "周期用电量",
         "计量范围"
+      ],
+      "basicNumbers": [
+        "040106"
       ]
     },
     {
       "aliases": [],
       "name": "金属系船浮标",
       "slug": "mooring-buoys",
-      "category": "机械与能源",
+      "category": "06",
       "usage": "为水域系泊设施提供浮动连接点。",
       "selection": [
         "核对设计水域",
@@ -2814,13 +3329,16 @@ window.haineiCatalog = {
         "设计水域",
         "系泊用途",
         "检验文件"
+      ],
+      "basicNumbers": [
+        "060412"
       ]
     },
     {
       "aliases": [],
       "name": "金属风向标",
       "slug": "weather-vanes",
-      "category": "仪器与电子",
+      "category": "06",
       "usage": "观察户外场地的实时风向。",
       "selection": [
         "按视距选择箭体长度",
@@ -2831,13 +3349,16 @@ window.haineiCatalog = {
         "观察距离",
         "箭体长度",
         "支座类型"
+      ],
+      "basicNumbers": [
+        "060148"
       ]
     },
     {
       "aliases": [],
       "name": "生物识别扫描仪",
       "slug": "biometric-scanners",
-      "category": "仪器与电子",
+      "category": "09",
       "usage": "为授权场景提供身份核验输入。",
       "selection": [
         "选择识别方式",
@@ -2848,13 +3369,16 @@ window.haineiCatalog = {
         "识别方式",
         "终端环境",
         "数据保留要求"
+      ],
+      "basicNumbers": [
+        "090952"
       ]
     },
     {
       "aliases": [],
       "name": "电子绘图机",
       "slug": "plotters",
-      "category": "仪器与电子",
+      "category": "09",
       "usage": "输出工程图纸、版型和大幅面图样。",
       "selection": [
         "按图幅选择介质宽度",
@@ -2865,13 +3389,16 @@ window.haineiCatalog = {
         "输出幅宽",
         "介质类型",
         "文件格式"
+      ],
+      "basicNumbers": [
+        "090596"
       ]
     },
     {
       "aliases": [],
       "name": "量具",
       "slug": "measuring-tools",
-      "category": "仪器与电子",
+      "category": "09",
       "usage": "检查零部件尺寸与加工偏差。",
       "selection": [
         "根据被测部位选结构",
@@ -2882,13 +3409,16 @@ window.haineiCatalog = {
         "被测尺寸",
         "量程",
         "分辨率"
+      ],
+      "basicNumbers": [
+        "090201"
       ]
     },
     {
       "aliases": [],
       "name": "信号灯",
       "slug": "signal-lights",
-      "category": "仪器与电子",
+      "category": "09",
       "usage": "显示设备状态或提示通行条件。",
       "selection": [
         "按观察距离确定尺寸",
@@ -2899,13 +3429,16 @@ window.haineiCatalog = {
         "观察距离",
         "信号颜色",
         "安装环境"
+      ],
+      "basicNumbers": [
+        "090322"
       ]
     },
     {
       "aliases": [],
       "name": "通信电缆",
       "slug": "communication-cables",
-      "category": "仪器与电子",
+      "category": "09",
       "usage": "连接通信终端、机柜和布线节点。",
       "selection": [
         "按链路类型选线缆",
@@ -2916,7 +3449,8 @@ window.haineiCatalog = {
         "链路类型",
         "传输等级",
         "布线长度"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "aliases": [
@@ -2924,7 +3458,7 @@ window.haineiCatalog = {
       ],
       "name": "工业遥控设备",
       "slug": "industrial-remotes",
-      "category": "仪器与电子",
+      "category": "09",
       "usage": "在工业现场远程操作配套机械。",
       "selection": [
         "确认受控设备型号",
@@ -2935,6 +3469,9 @@ window.haineiCatalog = {
         "受控设备",
         "控制功能",
         "验收文件"
+      ],
+      "basicNumbers": [
+        "090130"
       ]
     },
     {
@@ -2943,7 +3480,7 @@ window.haineiCatalog = {
       ],
       "name": "工业静电消除设备",
       "slug": "static-control",
-      "category": "仪器与电子",
+      "category": "09",
       "usage": "用于工业工序中的静电管理。",
       "selection": [
         "确认处理对象",
@@ -2954,13 +3491,16 @@ window.haineiCatalog = {
         "处理对象",
         "工位范围",
         "检测要求"
+      ],
+      "basicNumbers": [
+        "090311"
       ]
     },
     {
       "aliases": [],
       "name": "灭火设备",
       "slug": "fire-equipment",
-      "category": "仪器与电子",
+      "category": "09",
       "usage": "供建筑和生产场所配置消防设施。",
       "selection": [
         "对照场所消防设计",
@@ -2971,6 +3511,9 @@ window.haineiCatalog = {
         "场所类型",
         "设计型号",
         "检验文件"
+      ],
+      "basicNumbers": [
+        "090750"
       ]
     },
     {
@@ -2979,7 +3522,7 @@ window.haineiCatalog = {
       ],
       "name": "专项防护服",
       "slug": "protective-clothing",
-      "category": "仪器与电子",
+      "category": "09",
       "usage": "为不同职业环境选择专项防护服装。",
       "selection": [
         "按岗位风险区分防护类型",
@@ -2990,13 +3533,16 @@ window.haineiCatalog = {
         "防护类型",
         "服装尺码",
         "检测要求"
+      ],
+      "basicNumbers": [
+        "090005"
       ]
     },
     {
       "aliases": [],
       "name": "报警器",
       "slug": "alarms",
-      "category": "仪器与电子",
+      "category": "09",
       "usage": "监测约定的异常状态并发出提示。",
       "selection": [
         "明确探测对象",
@@ -3007,6 +3553,9 @@ window.haineiCatalog = {
         "探测对象",
         "提示方式",
         "供电条件"
+      ],
+      "basicNumbers": [
+        "090026"
       ]
     }
   ],
@@ -3023,7 +3572,11 @@ window.haineiCatalog = {
       ],
       "prepare": "待审页面、关键流程与已知问题",
       "quote": "确认范围后提供书面报价",
-      "exclusions": "未经书面约定的实施、外部测试、差旅及付费工具。"
+      "exclusions": "未经书面约定的实施、外部测试、差旅及付费工具。",
+      "category": "42",
+      "basicNumbers": [
+        "420177"
+      ]
     },
     {
       "id": "sprint",
@@ -3037,7 +3590,11 @@ window.haineiCatalog = {
       ],
       "prepare": "目标成果、现有环境与验收条件",
       "quote": "确认范围后提供书面报价",
-      "exclusions": "新产品领域、持续运营、许可费、数据迁移及范围外支持。"
+      "exclusions": "新产品领域、持续运营、许可费、数据迁移及范围外支持。",
+      "category": "42",
+      "basicNumbers": [
+        "420139"
+      ]
     },
     {
       "id": "ongoing",
@@ -3051,17 +3608,18 @@ window.haineiCatalog = {
       ],
       "prepare": "近期任务、发布节奏与协作方式",
       "quote": "确认范围后提供书面报价",
-      "exclusions": "未用产能结转、供应商费用、全天候支持、硬件、差旅及计划外大型项目。"
+      "exclusions": "未用产能结转、供应商费用、全天候支持、硬件、差旅及计划外大型项目。",
+      "category": "42",
+      "basicNumbers": [
+        "420176"
+      ]
     }
   ],
   "serviceGuides": [
     {
       "slug": "hydraulic-fracturing",
       "name": "水力压裂服务",
-      "codes": [
-        "3703"
-      ],
-      "category": "安装维修",
+      "category": "37",
       "usage": "围绕井场条件与作业范围整理压裂需求。",
       "selection": [
         "说明井场位置及现有资料",
@@ -3072,15 +3630,15 @@ window.haineiCatalog = {
         "作业区域",
         "井段概况",
         "配套条件"
+      ],
+      "basicNumbers": [
+        "370142"
       ]
     },
     {
       "slug": "chip-equipment-maintenance",
       "name": "集成电路制造机器和装置的修理或维护",
-      "codes": [
-        "3706"
-      ],
-      "category": "安装维修",
+      "category": "37",
       "usage": "梳理晶圆制造设备的故障检修或例行维护需求。",
       "selection": [
         "标明异常所在的工序",
@@ -3091,15 +3649,15 @@ window.haineiCatalog = {
         "设备型号",
         "异常现象",
         "维护范围"
+      ],
+      "basicNumbers": [
+        "370058"
       ]
     },
     {
       "slug": "power-installation",
       "name": "电力和发电设备的安装",
-      "codes": [
-        "3706"
-      ],
-      "category": "安装维修",
+      "category": "37",
       "usage": "按场地和用电需求规划电力或发电设备安装。",
       "selection": [
         "列出现有设备与待装机组",
@@ -3110,15 +3668,15 @@ window.haineiCatalog = {
         "机组类型",
         "额定功率",
         "安装场地"
+      ],
+      "basicNumbers": [
+        "370003"
       ]
     },
     {
       "slug": "electronics-repair",
       "name": "电子设备修理",
-      "codes": [
-        "3706"
-      ],
-      "category": "安装维修",
+      "category": "37",
       "usage": "针对无法开机、显示或接口异常等问题咨询检修。",
       "selection": [
         "记录故障出现的条件",
@@ -3129,17 +3687,13 @@ window.haineiCatalog = {
         "品牌型号",
         "故障表现",
         "维修记录"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "slug": "vehicle-maintenance",
       "name": "运载工具保养和修理",
-      "codes": [
-        "3707",
-        "3708",
-        "3709"
-      ],
-      "category": "安装维修",
+      "category": "37",
       "usage": "根据运载工具的类型和使用记录安排保养或检修。",
       "selection": [
         "说明用途与运行环境",
@@ -3150,15 +3704,16 @@ window.haineiCatalog = {
         "工具类型",
         "使用情况",
         "检修项目"
+      ],
+      "basicNumbers": [
+        "370006",
+        "370085"
       ]
     },
     {
       "slug": "land-vehicle-repair",
       "name": "陆地车辆保养和修理",
-      "codes": [
-        "3707"
-      ],
-      "category": "安装维修",
+      "category": "37",
       "usage": "按里程、车况和行驶表现梳理车辆保养项目。",
       "selection": [
         "说明车型与行驶里程",
@@ -3169,15 +3724,16 @@ window.haineiCatalog = {
         "车辆型号",
         "当前里程",
         "保养需求"
+      ],
+      "basicNumbers": [
+        "370006",
+        "370085"
       ]
     },
     {
       "slug": "aircraft-maintenance",
       "name": "飞机保养与修理",
-      "codes": [
-        "3708"
-      ],
-      "category": "安装维修",
+      "category": "37",
       "usage": "整理飞机定检、故障排查和维修记录需求。",
       "selection": [
         "列明机型与运行概况",
@@ -3188,15 +3744,16 @@ window.haineiCatalog = {
         "机型",
         "检查范围",
         "停场安排"
+      ],
+      "basicNumbers": [
+        "370006",
+        "370085"
       ]
     },
     {
       "slug": "camera-repair",
       "name": "摄影机器和设备的修理或维护",
-      "codes": [
-        "3710"
-      ],
-      "category": "安装维修",
+      "category": "37",
       "usage": "按机身、镜头或附件的异常情况咨询维修保养。",
       "selection": [
         "说明拍摄条件和故障频率",
@@ -3207,15 +3764,15 @@ window.haineiCatalog = {
         "器材型号",
         "成像问题",
         "随附部件"
+      ],
+      "basicNumbers": [
+        "370002"
       ]
     },
     {
       "slug": "watch-repair",
       "name": "钟表修理服务",
-      "codes": [
-        "3711"
-      ],
-      "category": "安装维修",
+      "category": "37",
       "usage": "针对走时偏差、停走或外观损伤整理钟表维修需求。",
       "selection": [
         "区分机械或石英机芯",
@@ -3226,15 +3783,15 @@ window.haineiCatalog = {
         "钟表类型",
         "异常情况",
         "保留要求"
+      ],
+      "basicNumbers": [
+        "370051"
       ]
     },
     {
       "slug": "phone-repair",
       "name": "智能电话的修理和维护",
-      "codes": [
-        "3718"
-      ],
-      "category": "安装维修",
+      "category": "37",
       "usage": "按屏幕、电池或接口等部件的状况咨询手机检修。",
       "selection": [
         "说明故障前后的使用情况",
@@ -3245,15 +3802,15 @@ window.haineiCatalog = {
         "手机型号",
         "故障部位",
         "配件偏好"
+      ],
+      "basicNumbers": [
+        "370084"
       ]
     },
     {
       "slug": "laser-processing",
       "name": "用激光束处理材料",
-      "codes": [
-        "4001"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "按图样和材料要求沟通激光切割、打标或雕刻。",
       "selection": [
         "标明加工面与定位基准",
@@ -3264,15 +3821,13 @@ window.haineiCatalog = {
         "材质厚度",
         "加工方式",
         "尺寸公差"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "slug": "metal-casting",
       "name": "金属铸造",
-      "codes": [
-        "4002"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "根据零件图或实物样件梳理铸件加工要求。",
       "selection": [
         "说明铸件用途与材料牌号",
@@ -3283,15 +3838,15 @@ window.haineiCatalog = {
         "合金牌号",
         "单件尺寸",
         "批量"
+      ],
+      "basicNumbers": [
+        "400100"
       ]
     },
     {
       "slug": "fabric-treatment",
       "name": "织物耐火处理",
-      "codes": [
-        "4003"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "按织物用途和目标性能沟通耐火处理。",
       "selection": [
         "说明纤维成分与已有整理工艺",
@@ -3302,15 +3857,15 @@ window.haineiCatalog = {
         "织物成分",
         "目标性能",
         "处理数量"
+      ],
+      "basicNumbers": [
+        "400037"
       ]
     },
     {
       "slug": "woodworking",
       "name": "木器制作",
-      "codes": [
-        "4004"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "按空间尺寸和用途定制木制器物或部件。",
       "selection": [
         "核对成品与安装空间尺寸",
@@ -3321,15 +3876,15 @@ window.haineiCatalog = {
         "木材种类",
         "成品尺寸",
         "表面处理"
+      ],
+      "basicNumbers": [
+        "400009"
       ]
     },
     {
       "slug": "paper-processing",
       "name": "纸张加工",
-      "codes": [
-        "4005"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "根据后续用途选择纸张分切、压纹或折叠方式。",
       "selection": [
         "说明原纸克重和幅宽",
@@ -3340,15 +3895,15 @@ window.haineiCatalog = {
         "纸张规格",
         "加工工序",
         "成品数量"
+      ],
+      "basicNumbers": [
+        "400061"
       ]
     },
     {
       "slug": "glass-blowing",
       "name": "吹制玻璃器皿",
-      "codes": [
-        "4006"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "按器形草图和使用场景沟通吹制玻璃器皿。",
       "selection": [
         "标明口径、器高和容量",
@@ -3359,15 +3914,15 @@ window.haineiCatalog = {
         "器形",
         "目标容量",
         "色泽要求"
+      ],
+      "basicNumbers": [
+        "400062"
       ]
     },
     {
       "slug": "ceramics",
       "name": "陶瓷加工",
-      "codes": [
-        "4007"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "围绕器形、坯料和釉色整理陶瓷加工需求。",
       "selection": [
         "提供器形尺寸或参考样品",
@@ -3378,15 +3933,13 @@ window.haineiCatalog = {
         "坯料",
         "成品尺寸",
         "釉面效果"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "slug": "oil-processing",
       "name": "油料加工",
-      "codes": [
-        "4008"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "按油料品种与成品用途咨询榨油和后续加工。",
       "selection": [
         "说明原料来源与批次",
@@ -3397,15 +3950,15 @@ window.haineiCatalog = {
         "油料品种",
         "原料重量",
         "成品要求"
+      ],
+      "basicNumbers": [
+        "400091"
       ]
     },
     {
       "slug": "garment-making",
       "name": "服装制作",
-      "codes": [
-        "4010"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "将款式图或样衣转化为打样与批量制作需求。",
       "selection": [
         "核对纸样与尺码表",
@@ -3416,15 +3969,15 @@ window.haineiCatalog = {
         "服装款式",
         "尺码分布",
         "制作数量"
+      ],
+      "basicNumbers": [
+        "400012"
       ]
     },
     {
       "slug": "printing",
       "name": "印刷",
-      "codes": [
-        "4011"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "根据印品用途确定开本、纸材和印后工艺。",
       "selection": [
         "核对文件页数与出血尺寸",
@@ -3435,15 +3988,15 @@ window.haineiCatalog = {
         "成品开本",
         "纸张类型",
         "印量"
+      ],
+      "basicNumbers": [
+        "400111"
       ]
     },
     {
       "slug": "recycling",
       "name": "废物和垃圾的回收利用",
-      "codes": [
-        "4012"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "按废弃物种类和数量了解分类回收安排。",
       "selection": [
         "列明材料种类与混杂情况",
@@ -3454,15 +4007,15 @@ window.haineiCatalog = {
         "材料种类",
         "预计重量",
         "交接区域"
+      ],
+      "basicNumbers": [
+        "400068"
       ]
     },
     {
       "slug": "air-purification",
       "name": "空气净化",
-      "codes": [
-        "4013"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "根据空间用途和空气质量目标沟通净化需求。",
       "selection": [
         "说明空间体积和通风现状",
@@ -3473,15 +4026,15 @@ window.haineiCatalog = {
         "场所类型",
         "使用面积",
         "净化目标"
+      ],
+      "basicNumbers": [
+        "400003"
       ]
     },
     {
       "slug": "water-treatment",
       "name": "水处理和净化",
-      "codes": [
-        "4014"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "结合水源和用水场景整理处理及净化要求。",
       "selection": [
         "说明原水来源与已有检测结果",
@@ -3492,15 +4045,15 @@ window.haineiCatalog = {
         "水源类型",
         "处理水量",
         "出水用途"
+      ],
+      "basicNumbers": [
+        "400025"
       ]
     },
     {
       "slug": "energy-production",
       "name": "能源生产",
-      "codes": [
-        "4015"
-      ],
-      "category": "加工生产",
+      "category": "40",
       "usage": "围绕当地资源与用能需求比较能源生产方案。",
       "selection": [
         "说明资源条件和可用场地",
@@ -3511,15 +4064,15 @@ window.haineiCatalog = {
         "能源类型",
         "场地条件",
         "用能规模"
+      ],
+      "basicNumbers": [
+        "400103"
       ]
     },
     {
       "slug": "drone-survey",
       "name": "由无人机进行的制图测量或热成像测量服务",
-      "codes": [
-        "4210"
-      ],
-      "category": "设计检测",
+      "category": "42",
       "usage": "按测区范围与用途选择航拍制图或热成像测量。",
       "selection": [
         "标注测区边界与地形特点",
@@ -3530,15 +4083,15 @@ window.haineiCatalog = {
         "测区面积",
         "测量类型",
         "成果格式"
+      ],
+      "basicNumbers": [
+        "420268"
       ]
     },
     {
       "slug": "product-testing",
       "name": "产品测试",
-      "codes": [
-        "4214"
-      ],
-      "category": "设计检测",
+      "category": "42",
       "usage": "针对样品性能、耐用性或使用表现拟定测试需求。",
       "selection": [
         "说明样品版本和使用环境",
@@ -3549,15 +4102,13 @@ window.haineiCatalog = {
         "样品类型",
         "测试指标",
         "样品数量"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "slug": "prototyping",
       "name": "产品原型设计",
-      "codes": [
-        "4216"
-      ],
-      "category": "设计检测",
+      "category": "42",
       "usage": "用外观模型或功能样机验证产品构想。",
       "selection": [
         "选定本轮要验证的问题",
@@ -3568,15 +4119,15 @@ window.haineiCatalog = {
         "产品用途",
         "验证目标",
         "原型形式"
+      ],
+      "basicNumbers": [
+        "420266"
       ]
     },
     {
       "slug": "architecture",
       "name": "建筑学服务",
-      "codes": [
-        "4217"
-      ],
-      "category": "设计检测",
+      "category": "42",
       "usage": "围绕场地、空间布局和使用需求沟通建筑设计。",
       "selection": [
         "整理场地资料与现状图",
@@ -3587,15 +4138,15 @@ window.haineiCatalog = {
         "项目类型",
         "建筑面积",
         "设计阶段"
+      ],
+      "basicNumbers": [
+        "420011"
       ]
     },
     {
       "slug": "fashion-design",
       "name": "服装设计",
-      "codes": [
-        "4218"
-      ],
-      "category": "设计检测",
+      "category": "42",
       "usage": "从穿着场景和风格偏好出发规划款式与系列。",
       "selection": [
         "说明穿着人群与季节",
@@ -3606,15 +4157,15 @@ window.haineiCatalog = {
         "服装品类",
         "风格方向",
         "系列款数"
+      ],
+      "basicNumbers": [
+        "420142"
       ]
     },
     {
       "slug": "art-appraisal",
       "name": "艺术品鉴定",
-      "codes": [
-        "4224"
-      ],
-      "category": "设计检测",
+      "category": "42",
       "usage": "按作品类型和鉴定目的准备艺术品资料。",
       "selection": [
         "整理作品尺寸、材质与细节照片",
@@ -3625,15 +4176,15 @@ window.haineiCatalog = {
         "作品类别",
         "现有资料",
         "鉴定目的"
+      ],
+      "basicNumbers": [
+        "420132"
       ]
     },
     {
       "slug": "graphic-design",
       "name": "平面美术设计",
-      "codes": [
-        "4227"
-      ],
-      "category": "设计检测",
+      "category": "42",
       "usage": "为海报、包装或数字页面规划图形与版式。",
       "selection": [
         "明确受众和投放场景",
@@ -3644,15 +4195,15 @@ window.haineiCatalog = {
         "设计用途",
         "画面尺寸",
         "文件格式"
+      ],
+      "basicNumbers": [
+        "420144"
       ]
     },
     {
       "slug": "meeting-rooms",
       "name": "提供会议室",
-      "codes": [
-        "4302"
-      ],
-      "category": "场地与托管",
+      "category": "43",
       "usage": "按参会规模和会议形式选择房间及配套设备。",
       "selection": [
         "确认日期、时段和布场时间",
@@ -3663,15 +4214,15 @@ window.haineiCatalog = {
         "会议时段",
         "参会人数",
         "设备需求"
+      ],
+      "basicNumbers": [
+        "430187"
       ]
     },
     {
       "slug": "childcare",
       "name": "托儿所服务",
-      "codes": [
-        "4304"
-      ],
-      "category": "场地与托管",
+      "category": "43",
       "usage": "了解适龄范围、托育时段与日常照护安排。",
       "selection": [
         "询问接收年龄与入托条件",
@@ -3682,15 +4233,15 @@ window.haineiCatalog = {
         "年龄段",
         "托育时段",
         "所在区域"
+      ],
+      "basicNumbers": [
+        "430098"
       ]
     },
     {
       "slug": "pet-boarding",
       "name": "动物寄养",
-      "codes": [
-        "4305"
-      ],
-      "category": "场地与托管",
+      "category": "43",
       "usage": "根据动物习性和寄养时长了解住宿照料条件。",
       "selection": [
         "说明动物种类、体型和习性",
@@ -3701,15 +4252,15 @@ window.haineiCatalog = {
         "动物类型",
         "寄养日期",
         "照料需求"
+      ],
+      "basicNumbers": [
+        "430134"
       ]
     },
     {
       "slug": "office-furniture-rental",
       "name": "办公家具出租",
-      "codes": [
-        "4306"
-      ],
-      "category": "场地与托管",
+      "category": "43",
       "usage": "按工位数量和场地布局搭配租用的办公桌椅。",
       "selection": [
         "测量可用空间和搬运通道",
@@ -3720,15 +4271,15 @@ window.haineiCatalog = {
         "家具种类",
         "工位数量",
         "租用时段"
+      ],
+      "basicNumbers": [
+        "430211"
       ]
     },
     {
       "slug": "nursing",
       "name": "护理服务",
-      "codes": [
-        "4401"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
       "usage": "按照护场景和日常安排了解护理服务范围。",
       "selection": [
         "区分日常照护与专业护理需求",
@@ -3739,15 +4290,15 @@ window.haineiCatalog = {
         "照护场景",
         "护理类别",
         "所需时段"
+      ],
+      "basicNumbers": [
+        "440153"
       ]
     },
     {
       "slug": "medical-information",
       "name": "通过互联网提供医疗信息服务",
-      "codes": [
-        "4401"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
       "usage": "按主题查找医疗科普资料与就医流程信息。",
       "selection": [
         "明确想了解的主题",
@@ -3758,15 +4309,13 @@ window.haineiCatalog = {
         "信息主题",
         "适用地区",
         "阅读偏好"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "slug": "beauty",
       "name": "美容服务",
-      "codes": [
-        "4402"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
       "usage": "按护理部位和个人偏好了解美容项目。",
       "selection": [
         "说明希望了解的护理类别",
@@ -3777,15 +4326,15 @@ window.haineiCatalog = {
         "护理部位",
         "项目偏好",
         "预约时段"
+      ],
+      "basicNumbers": [
+        "440203"
       ]
     },
     {
       "slug": "veterinary-information",
       "name": "在线提供兽医信息服务",
-      "codes": [
-        "4403"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
       "usage": "按动物种类了解日常养护与兽医公开信息。",
       "selection": [
         "说明动物种类与年龄段",
@@ -3796,15 +4345,13 @@ window.haineiCatalog = {
         "动物种类",
         "咨询主题",
         "资料形式"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "slug": "gardening-information",
       "name": "提供园艺信息",
-      "codes": [
-        "4404"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
       "usage": "查找植物品种、季节养护和种植环境资料。",
       "selection": [
         "确定植物名称或品类",
@@ -3815,15 +4362,13 @@ window.haineiCatalog = {
         "植物品类",
         "生长环境",
         "资料主题"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "slug": "garden-consulting",
       "name": "园艺咨询",
-      "codes": [
-        "4404"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
       "usage": "针对庭院、阳台等具体空间讨论植物搭配。",
       "selection": [
         "整理场地尺寸和朝向",
@@ -3834,15 +4379,13 @@ window.haineiCatalog = {
         "场地类型",
         "日照情况",
         "改造目标"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "slug": "eyewear",
       "name": "配镜服务",
-      "codes": [
-        "4405"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
       "usage": "根据用眼场景与配镜资料了解镜架和镜片选择。",
       "selection": [
         "列出日常使用场景",
@@ -3853,15 +4396,13 @@ window.haineiCatalog = {
         "使用场景",
         "镜架偏好",
         "镜片需求"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "slug": "security-monitoring",
       "name": "安全系统监控",
-      "codes": [
-        "4501"
-      ],
-      "category": "安保与生活",
+      "category": "45",
       "usage": "围绕场所和现有安防系统梳理监控值守需求。",
       "selection": [
         "确定授权管理的区域",
@@ -3872,15 +4413,13 @@ window.haineiCatalog = {
         "场所类型",
         "监控范围",
         "值守时段"
-      ]
+      ],
+      "basicNumbers": []
     },
     {
       "slug": "security-consulting",
       "name": "安全保卫咨询",
-      "codes": [
-        "4501"
-      ],
-      "category": "安保与生活",
+      "category": "45",
       "usage": "按场地或活动特点讨论人员组织与安全保卫安排。",
       "selection": [
         "说明场所用途和人流规模",
@@ -3891,15 +4430,15 @@ window.haineiCatalog = {
         "场景类型",
         "人员规模",
         "咨询重点"
+      ],
+      "basicNumbers": [
+        "450117"
       ]
     },
     {
       "slug": "companionship",
       "name": "社交陪伴",
-      "codes": [
-        "4502"
-      ],
-      "category": "安保与生活",
+      "category": "45",
       "usage": "按兴趣和活动偏好了解社交陪伴安排。",
       "selection": [
         "选定聊天、散步或文化活动",
@@ -3910,15 +4449,15 @@ window.haineiCatalog = {
         "活动偏好",
         "所在区域",
         "可用时段"
+      ],
+      "basicNumbers": [
+        "450002"
       ]
     },
     {
       "slug": "personal-styling",
       "name": "个人服装搭配咨询",
-      "codes": [
-        "4503"
-      ],
-      "category": "安保与生活",
+      "category": "45",
       "usage": "结合衣橱单品与出席场合讨论穿搭方案。",
       "selection": [
         "说明场合与着装要求",
@@ -3929,15 +4468,15 @@ window.haineiCatalog = {
         "穿着场合",
         "风格偏好",
         "已有单品"
+      ],
+      "basicNumbers": [
+        "450227"
       ]
     },
     {
       "slug": "funeral",
       "name": "殡仪",
-      "codes": [
-        "4504"
-      ],
-      "category": "安保与生活",
+      "category": "45",
       "usage": "按家属意愿了解告别仪式和场地安排。",
       "selection": [
         "沟通希望遵循的习俗",
@@ -3948,15 +4487,15 @@ window.haineiCatalog = {
         "仪式形式",
         "意向地区",
         "参加人数"
+      ],
+      "basicNumbers": [
+        "450057"
       ]
     },
     {
       "slug": "online-matching",
       "name": "计算机交友服务",
-      "codes": [
-        "4505"
-      ],
-      "category": "安保与生活",
+      "category": "45",
       "usage": "了解线上交友的兴趣匹配和互动方式。",
       "selection": [
         "明确交友目的与兴趣方向",
@@ -3967,15 +4506,15 @@ window.haineiCatalog = {
         "交友目的",
         "兴趣方向",
         "互动偏好"
+      ],
+      "basicNumbers": [
+        "450005"
       ]
     },
     {
       "slug": "domain-rental",
       "name": "互联网域名租赁",
-      "codes": [
-        "4505"
-      ],
-      "category": "安保与生活",
+      "category": "45",
       "usage": "按网站用途了解域名租用和到期交接安排。",
       "selection": [
         "列出目标域名或后缀偏好",
@@ -3986,15 +4525,15 @@ window.haineiCatalog = {
         "域名偏好",
         "使用场景",
         "意向租期"
+      ],
+      "basicNumbers": [
+        "450233"
       ]
     },
     {
       "slug": "software-licensing",
       "name": "计算机软件许可（法律服务）",
-      "codes": [
-        "4506"
-      ],
-      "category": "安保与生活",
+      "category": "45",
       "usage": "围绕软件使用、部署和分发梳理许可事项。",
       "selection": [
         "标明软件名称与版本",
@@ -4005,15 +4544,15 @@ window.haineiCatalog = {
         "软件版本",
         "使用规模",
         "许可用途"
+      ],
+      "basicNumbers": [
+        "450212"
       ]
     },
     {
       "slug": "ip-licensing",
       "name": "知识产权许可",
-      "codes": [
-        "4506"
-      ],
-      "category": "安保与生活",
+      "category": "45",
       "usage": "针对商标、专利等权利整理许可合作需求。",
       "selection": [
         "梳理权利对象与权属资料",
@@ -4024,15 +4563,15 @@ window.haineiCatalog = {
         "权利类别",
         "使用范围",
         "许可方式"
+      ],
+      "basicNumbers": [
+        "450208"
       ]
     },
     {
       "slug": "copyright-management",
       "name": "版权管理",
-      "codes": [
-        "4506"
-      ],
-      "category": "安保与生活",
+      "category": "45",
       "usage": "按作品和使用渠道整理版权台账与授权记录。",
       "selection": [
         "建立作品清单与版本记录",
@@ -4043,6 +4582,9 @@ window.haineiCatalog = {
         "作品类型",
         "作品数量",
         "管理需求"
+      ],
+      "basicNumbers": [
+        "450207"
       ]
     }
   ]

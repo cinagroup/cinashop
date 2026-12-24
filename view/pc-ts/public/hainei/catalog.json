@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "kind": "selection-guide",
   "url": "https://shop.cinaseek.si/hainei/",
   "count": 171,
@@ -8,7 +8,7 @@
       "slug": "towels",
       "brand_name": "海内",
       "store_name": "毛巾",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "洁面、擦手或运动后擦汗。",
       "keyword": [
         "海内运动毛巾",
@@ -31,13 +31,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/towels.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=towels"
+      "url": "https://shop.cinaseek.si/hainei/?product=towels",
+      "category": "24",
+      "basicNumbers": [
+        "240072"
+      ]
     },
     {
       "slug": "quilts",
       "brand_name": "海内",
       "store_name": "被子",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "随季节搭配寝具，调节睡眠时的温暖感。",
       "keyword": [],
       "selection": [
@@ -52,13 +56,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/quilts.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=quilts"
+      "url": "https://shop.cinaseek.si/hainei/?product=quilts",
+      "category": "24",
+      "basicNumbers": [
+        "240029"
+      ]
     },
     {
       "slug": "tablecloths",
       "brand_name": "海内",
       "store_name": "桌布",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "铺在餐桌或茶几上，衬托器物与餐具。",
       "keyword": [
         "桌布（非纸制）"
@@ -75,13 +83,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/tablecloths.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=tablecloths"
+      "url": "https://shop.cinaseek.si/hainei/?product=tablecloths",
+      "category": "24",
+      "basicNumbers": [
+        "240033"
+      ]
     },
     {
       "slug": "bedspreads",
       "brand_name": "海内",
       "store_name": "床罩",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "覆盖床面，让铺好的寝具保持整齐。",
       "keyword": [],
       "selection": [
@@ -96,13 +108,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/bedspreads.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=bedspreads"
+      "url": "https://shop.cinaseek.si/hainei/?product=bedspreads",
+      "category": "24",
+      "basicNumbers": [
+        "240029"
+      ]
     },
     {
       "slug": "cushions",
       "brand_name": "海内",
       "store_name": "垫枕",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "为沙发或座椅增加腰背倚靠。",
       "keyword": [
         "靠垫",
@@ -120,13 +136,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/cushions.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=cushions"
+      "url": "https://shop.cinaseek.si/hainei/?product=cushions",
+      "category": "20",
+      "basicNumbers": [
+        "200078"
+      ]
     },
     {
       "slug": "mattress-toppers",
       "brand_name": "海内",
       "store_name": "床垫褥",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "铺在床垫上，调整接触面的软硬度。",
       "keyword": [
         "床用垫褥（床用织品除外）"
@@ -143,13 +163,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/mattress-toppers.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=mattress-toppers"
+      "url": "https://shop.cinaseek.si/hainei/?product=mattress-toppers",
+      "category": "20",
+      "basicNumbers": [
+        "200077"
+      ]
     },
     {
       "slug": "household-linens",
       "brand_name": "海内",
       "store_name": "家庭日用纺织品",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "搭配浴室、餐厅与卧室的日用织物。",
       "keyword": [],
       "selection": [
@@ -164,13 +188,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/household-linens.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=household-linens"
+      "url": "https://shop.cinaseek.si/hainei/?product=household-linens",
+      "category": "24",
+      "basicNumbers": [
+        "240071"
+      ]
     },
     {
       "slug": "decorative-fabric",
       "brand_name": "海内",
       "store_name": "装饰织品",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "通过织纹和色彩点缀窗边或墙面。",
       "keyword": [],
       "selection": [
@@ -185,13 +213,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/decorative-fabric.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=decorative-fabric"
+      "url": "https://shop.cinaseek.si/hainei/?product=decorative-fabric",
+      "category": "24",
+      "basicNumbers": [
+        "240004"
+      ]
     },
     {
       "slug": "tapestries",
       "brand_name": "海内",
       "store_name": "织物挂毯",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "用织物图案装饰沙发或床头上方的墙面。",
       "keyword": [
         "纺织品制墙上挂毯"
@@ -208,13 +240,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/tapestries.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=tapestries"
+      "url": "https://shop.cinaseek.si/hainei/?product=tapestries",
+      "category": "24",
+      "basicNumbers": [
+        "240103"
+      ]
     },
     {
       "slug": "rugs",
       "brand_name": "海内",
       "store_name": "地毯",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 27 地毯席垫",
       "store_info": "划分客厅活动区或铺设床边落脚处。",
       "keyword": [],
       "selection": [
@@ -229,13 +265,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/rugs.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=rugs"
+      "url": "https://shop.cinaseek.si/hainei/?product=rugs",
+      "category": "27",
+      "basicNumbers": [
+        "270011"
+      ]
     },
     {
       "slug": "sleeping-mats",
       "brand_name": "海内",
       "store_name": "席",
-      "cate_name": "家居织物",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "铺在床面或榻上，增添清凉触感。",
       "keyword": [],
       "selection": [
@@ -250,13 +290,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/sleeping-mats.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=sleeping-mats"
+      "url": "https://shop.cinaseek.si/hainei/?product=sleeping-mats",
+      "category": "20",
+      "basicNumbers": [
+        "200368"
+      ]
     },
     {
       "slug": "furniture",
       "brand_name": "海内",
       "store_name": "家具",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "布置起居、用餐与收纳空间。",
       "keyword": [],
       "selection": [
@@ -271,13 +315,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/furniture.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=furniture"
+      "url": "https://shop.cinaseek.si/hainei/?product=furniture",
+      "category": "20",
+      "basicNumbers": [
+        "200041"
+      ]
     },
     {
       "slug": "mirrors",
       "brand_name": "海内",
       "store_name": "镜子",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "在玄关、衣帽间或梳妆台前整理仪容。",
       "keyword": [
         "镜子（玻璃镜）"
@@ -294,13 +342,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/mirrors.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=mirrors"
+      "url": "https://shop.cinaseek.si/hainei/?product=mirrors",
+      "category": "20",
+      "basicNumbers": [
+        "200193"
+      ]
     },
     {
       "slug": "rattan-storage",
       "brand_name": "海内",
       "store_name": "藤编收纳用品",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "用藤编篮筐分放衣物和随手小物。",
       "keyword": [
         "藤编制品（不包括鞋、帽、席、垫）"
@@ -317,13 +369,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/rattan-storage.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=rattan-storage"
+      "url": "https://shop.cinaseek.si/hainei/?product=rattan-storage",
+      "category": "20",
+      "basicNumbers": [
+        "200199"
+      ]
     },
     {
       "slug": "woven-baskets",
       "brand_name": "海内",
       "store_name": "草编收纳织物",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "以天然编织纹理装点桌面或收纳角。",
       "keyword": [
         "草编织物（草席除外）"
@@ -340,13 +396,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/woven-baskets.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=woven-baskets"
+      "url": "https://shop.cinaseek.si/hainei/?product=woven-baskets",
+      "category": "20",
+      "basicNumbers": [
+        "200160"
+      ]
     },
     {
       "slug": "resin-art",
       "brand_name": "海内",
       "store_name": "树脂工艺品",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "在书架或边桌陈列立体摆件。",
       "keyword": [],
       "selection": [
@@ -361,13 +421,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/resin-art.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=resin-art"
+      "url": "https://shop.cinaseek.si/hainei/?product=resin-art",
+      "category": "20",
+      "basicNumbers": [
+        "200205"
+      ]
     },
     {
       "slug": "artificial-flowers",
       "brand_name": "海内",
       "store_name": "人造花",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "制作花束、橱窗花艺与桌面陈设。",
       "keyword": [],
       "selection": [
@@ -382,13 +446,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/artificial-flowers.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=artificial-flowers"
+      "url": "https://shop.cinaseek.si/hainei/?product=artificial-flowers",
+      "category": "26",
+      "basicNumbers": [
+        "260059"
+      ]
     },
     {
       "slug": "candles",
       "brand_name": "海内",
       "store_name": "蜡烛",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 04 油脂燃料",
       "store_info": "为餐桌、节庆与室内陈设增添烛光。",
       "keyword": [],
       "selection": [
@@ -403,13 +471,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/candles.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=candles"
+      "url": "https://shop.cinaseek.si/hainei/?product=candles",
+      "category": "04",
+      "basicNumbers": [
+        "040015"
+      ]
     },
     {
       "slug": "music-boxes",
       "brand_name": "海内",
       "store_name": "音乐盒",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 15 乐器",
       "store_info": "作为桌面陈设或纪念赠礼播放旋律。",
       "keyword": [
         "八音盒"
@@ -426,13 +498,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/music-boxes.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=music-boxes"
+      "url": "https://shop.cinaseek.si/hainei/?product=music-boxes",
+      "category": "15",
+      "basicNumbers": [
+        "150052"
+      ]
     },
     {
       "slug": "pianos",
       "brand_name": "海内",
       "store_name": "钢琴",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 15 乐器",
       "store_info": "用于日常练习、教学和室内演奏。",
       "keyword": [],
       "selection": [
@@ -447,13 +523,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/pianos.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=pianos"
+      "url": "https://shop.cinaseek.si/hainei/?product=pianos",
+      "category": "15",
+      "basicNumbers": [
+        "150008"
+      ]
     },
     {
       "slug": "tuners",
       "brand_name": "海内",
       "store_name": "电子乐器调音器",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 15 乐器",
       "store_info": "在排练或演出前校对音高。",
       "keyword": [
         "电子乐器用调音器"
@@ -470,13 +550,15 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/tuners.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=tuners"
+      "url": "https://shop.cinaseek.si/hainei/?product=tuners",
+      "category": "15",
+      "basicNumbers": []
     },
     {
       "slug": "silk-art",
       "brand_name": "海内",
       "store_name": "丝织美术品",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "用丝线光泽和纹理呈现装饰画面。",
       "keyword": [],
       "selection": [
@@ -491,13 +573,15 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/silk-art.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=silk-art"
+      "url": "https://shop.cinaseek.si/hainei/?product=silk-art",
+      "category": "24",
+      "basicNumbers": []
     },
     {
       "slug": "amber",
       "brand_name": "海内",
       "store_name": "黄琥珀",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "用于饰件设计或小件陈列。",
       "keyword": [],
       "selection": [
@@ -512,13 +596,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/amber.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=amber"
+      "url": "https://shop.cinaseek.si/hainei/?product=amber",
+      "category": "20",
+      "basicNumbers": [
+        "200005"
+      ]
     },
     {
       "slug": "metal-statues",
       "brand_name": "海内",
       "store_name": "普通金属塑像",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "用于庭院、门厅或展台陈列。",
       "keyword": [],
       "selection": [
@@ -533,13 +621,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/metal-statues.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=metal-statues"
+      "url": "https://shop.cinaseek.si/hainei/?product=metal-statues",
+      "category": "06",
+      "basicNumbers": [
+        "060244"
+      ]
     },
     {
       "slug": "stone-sculptures",
       "brand_name": "海内",
       "store_name": "石材与混凝土雕塑",
-      "cate_name": "家具与陈设",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "为庭院或公共空间布置雕塑和小品。",
       "keyword": [
         "石、混凝土或大理石制艺术品"
@@ -556,13 +648,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/stone-sculptures.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=stone-sculptures"
+      "url": "https://shop.cinaseek.si/hainei/?product=stone-sculptures",
+      "category": "19",
+      "basicNumbers": [
+        "190193"
+      ]
     },
     {
       "slug": "headbands",
       "brand_name": "海内",
       "store_name": "发带",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "束拢额前碎发，搭配运动或日常造型。",
       "keyword": [],
       "selection": [
@@ -577,13 +673,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/headbands.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=headbands"
+      "url": "https://shop.cinaseek.si/hainei/?product=headbands",
+      "category": "26",
+      "basicNumbers": [
+        "260013"
+      ]
     },
     {
       "slug": "hair-clips",
       "brand_name": "海内",
       "store_name": "发卡",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "固定刘海、侧发或盘发造型。",
       "keyword": [
         "发夹"
@@ -600,13 +700,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/hair-clips.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=hair-clips"
+      "url": "https://shop.cinaseek.si/hainei/?product=hair-clips",
+      "category": "26",
+      "basicNumbers": [
+        "260040"
+      ]
     },
     {
       "slug": "hat-trims",
       "brand_name": "海内",
       "store_name": "帽用饰物",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "装点帽檐、帽围或帽身。",
       "keyword": [],
       "selection": [
@@ -621,13 +725,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/hat-trims.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=hat-trims"
+      "url": "https://shop.cinaseek.si/hainei/?product=hat-trims",
+      "category": "26",
+      "basicNumbers": [
+        "260016"
+      ]
     },
     {
       "slug": "buttons",
       "brand_name": "海内",
       "store_name": "纽扣",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "用于衬衣、外套与包袋的开合和点缀。",
       "keyword": [
         "扣子"
@@ -644,13 +752,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/buttons.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=buttons"
+      "url": "https://shop.cinaseek.si/hainei/?product=buttons",
+      "category": "26",
+      "basicNumbers": [
+        "260021"
+      ]
     },
     {
       "slug": "lace",
       "brand_name": "海内",
       "store_name": "花边",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "为衣摆、袖口和布艺边缘增添纹样。",
       "keyword": [],
       "selection": [
@@ -665,13 +777,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/lace.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=lace"
+      "url": "https://shop.cinaseek.si/hainei/?product=lace",
+      "category": "26",
+      "basicNumbers": [
+        "260068"
+      ]
     },
     {
       "slug": "shoulder-pads",
       "brand_name": "海内",
       "store_name": "服装垫肩",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "塑造西装、大衣的肩部轮廓。",
       "keyword": [],
       "selection": [
@@ -686,13 +802,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/shoulder-pads.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=shoulder-pads"
+      "url": "https://shop.cinaseek.si/hainei/?product=shoulder-pads",
+      "category": "26",
+      "basicNumbers": [
+        "260118"
+      ]
     },
     {
       "slug": "wigs",
       "brand_name": "海内",
       "store_name": "假发",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "变换发长、发色和卷度。",
       "keyword": [],
       "selection": [
@@ -707,13 +827,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/wigs.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=wigs"
+      "url": "https://shop.cinaseek.si/hainei/?product=wigs",
+      "category": "26",
+      "basicNumbers": [
+        "260079"
+      ]
     },
     {
       "slug": "adhesive-bra-pads",
       "brand_name": "海内",
       "store_name": "提胸贴",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "搭配露肩或露背服装调整穿着轮廓。",
       "keyword": [
         "提胸贴片"
@@ -730,13 +854,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/adhesive-bra-pads.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=adhesive-bra-pads"
+      "url": "https://shop.cinaseek.si/hainei/?product=adhesive-bra-pads",
+      "category": "26",
+      "basicNumbers": [
+        "260144"
+      ]
     },
     {
       "slug": "eyewear",
       "brand_name": "海内",
       "store_name": "眼镜",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 10 医疗器械",
       "store_info": "配合日常穿搭与不同视野需求。",
       "keyword": [],
       "selection": [
@@ -751,13 +879,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/eyewear.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=eyewear"
+      "url": "https://shop.cinaseek.si/hainei/?product=eyewear",
+      "category": "10",
+      "basicNumbers": [
+        "100328"
+      ]
     },
     {
       "slug": "khata",
       "brand_name": "海内",
       "store_name": "哈达",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "用于礼仪敬献与迎宾。",
       "keyword": [],
       "selection": [
@@ -772,13 +904,15 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/khata.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=khata"
+      "url": "https://shop.cinaseek.si/hainei/?product=khata",
+      "category": "24",
+      "basicNumbers": []
     },
     {
       "slug": "burial-garments",
       "brand_name": "海内",
       "store_name": "寿衣",
-      "cate_name": "服饰辅料",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "为告别仪式准备衣物套装。",
       "keyword": [],
       "selection": [
@@ -793,13 +927,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/burial-garments.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=burial-garments"
+      "url": "https://shop.cinaseek.si/hainei/?product=burial-garments",
+      "category": "24",
+      "basicNumbers": [
+        "240041"
+      ]
     },
     {
       "slug": "coffee-makers",
       "brand_name": "海内",
       "store_name": "电动咖啡机",
-      "cate_name": "生活电器",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "在家中或办公区冲煮咖啡。",
       "keyword": [
         "意式咖啡机",
@@ -817,13 +955,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/coffee-makers.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=coffee-makers"
+      "url": "https://shop.cinaseek.si/hainei/?product=coffee-makers",
+      "category": "11",
+      "basicNumbers": [
+        "110262"
+      ]
     },
     {
       "slug": "air-purifiers",
       "brand_name": "海内",
       "store_name": "空气净化装置",
-      "cate_name": "生活电器",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "用于卧室、客厅和办公空间的空气循环与过滤。",
       "keyword": [],
       "selection": [
@@ -838,13 +980,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/air-purifiers.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=air-purifiers"
+      "url": "https://shop.cinaseek.si/hainei/?product=air-purifiers",
+      "category": "11",
+      "basicNumbers": [
+        "110207"
+      ]
     },
     {
       "slug": "kitchen-water-filters",
       "brand_name": "海内",
       "store_name": "家用水净化器",
-      "cate_name": "生活电器",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "为厨房或饮水区设置独立净水点。",
       "keyword": [
         "净水器"
@@ -861,13 +1007,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/kitchen-water-filters.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=kitchen-water-filters"
+      "url": "https://shop.cinaseek.si/hainei/?product=kitchen-water-filters",
+      "category": "11",
+      "basicNumbers": [
+        "110206"
+      ]
     },
     {
       "slug": "space-heaters",
       "brand_name": "海内",
       "store_name": "电暖器",
-      "cate_name": "生活电器",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "为书房、卧室等局部空间补充热量。",
       "keyword": [
         "取暖器"
@@ -884,13 +1034,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/space-heaters.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=space-heaters"
+      "url": "https://shop.cinaseek.si/hainei/?product=space-heaters",
+      "category": "11",
+      "basicNumbers": [
+        "110082"
+      ]
     },
     {
       "slug": "light-bulbs",
       "brand_name": "海内",
       "store_name": "灯泡",
-      "cate_name": "生活电器",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "更换吊灯、壁灯或台灯的光源。",
       "keyword": [],
       "selection": [
@@ -905,13 +1059,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/light-bulbs.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=light-bulbs"
+      "url": "https://shop.cinaseek.si/hainei/?product=light-bulbs",
+      "category": "11",
+      "basicNumbers": [
+        "110021"
+      ]
     },
     {
       "slug": "body-scales",
       "brand_name": "海内",
       "store_name": "身体成分分析秤",
-      "cate_name": "生活电器",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "在家记录体重和身体组成的变化趋势。",
       "keyword": [
         "体脂秤",
@@ -930,13 +1088,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/body-scales.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=body-scales"
+      "url": "https://shop.cinaseek.si/hainei/?product=body-scales",
+      "category": "09",
+      "basicNumbers": [
+        "090761"
+      ]
     },
     {
       "slug": "cooling-packs",
       "brand_name": "海内",
       "store_name": "非医用个人降温冰袋",
-      "cate_name": "生活电器",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "在通勤和户外活动中提供局部凉感。",
       "keyword": [],
       "selection": [
@@ -951,13 +1113,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/cooling-packs.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=cooling-packs"
+      "url": "https://shop.cinaseek.si/hainei/?product=cooling-packs",
+      "category": "11",
+      "basicNumbers": [
+        "110408"
+      ]
     },
     {
       "slug": "fabric",
       "brand_name": "海内",
       "store_name": "布",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "用于服装打版、家纺裁剪和手作。",
       "keyword": [],
       "selection": [
@@ -972,13 +1138,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/fabric.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=fabric"
+      "url": "https://shop.cinaseek.si/hainei/?product=fabric",
+      "category": "24",
+      "basicNumbers": [
+        "240013"
+      ]
     },
     {
       "slug": "nonwovens",
       "brand_name": "海内",
       "store_name": "无纺布",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "制作包装内衬、罩袋或隔层。",
       "keyword": [],
       "selection": [
@@ -993,13 +1163,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/nonwovens.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=nonwovens"
+      "url": "https://shop.cinaseek.si/hainei/?product=nonwovens",
+      "category": "24",
+      "basicNumbers": [
+        "240098"
+      ]
     },
     {
       "slug": "fusible-fabric",
       "brand_name": "海内",
       "store_name": "热黏合织物",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "用于衣领衬、袋口与布艺定型。",
       "keyword": [],
       "selection": [
@@ -1014,13 +1188,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/fusible-fabric.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=fusible-fabric"
+      "url": "https://shop.cinaseek.si/hainei/?product=fusible-fabric",
+      "category": "24",
+      "basicNumbers": [
+        "240001"
+      ]
     },
     {
       "slug": "felt",
       "brand_name": "海内",
       "store_name": "毡",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "制作软垫、内衬及裁切工艺品。",
       "keyword": [],
       "selection": [
@@ -1035,13 +1213,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/felt.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=felt"
+      "url": "https://shop.cinaseek.si/hainei/?product=felt",
+      "category": "24",
+      "basicNumbers": [
+        "240027"
+      ]
     },
     {
       "slug": "yarn",
       "brand_name": "海内",
       "store_name": "纱",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 23 纱线丝线",
       "store_info": "供针织、机织和纺织打样使用。",
       "keyword": [],
       "selection": [
@@ -1056,13 +1238,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/yarn.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=yarn"
+      "url": "https://shop.cinaseek.si/hainei/?product=yarn",
+      "category": "23",
+      "basicNumbers": [
+        "230001"
+      ]
     },
     {
       "slug": "thread",
       "brand_name": "海内",
       "store_name": "线",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 23 纱线丝线",
       "store_info": "用于机缝、锁边与手工缝合。",
       "keyword": [],
       "selection": [
@@ -1077,13 +1263,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/thread.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=thread"
+      "url": "https://shop.cinaseek.si/hainei/?product=thread",
+      "category": "23",
+      "basicNumbers": [
+        "230001"
+      ]
     },
     {
       "slug": "knitting-yarn",
       "brand_name": "海内",
       "store_name": "毛线",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 23 纱线丝线",
       "store_info": "编织围巾、毛衣及家居小物。",
       "keyword": [],
       "selection": [
@@ -1098,13 +1288,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/knitting-yarn.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=knitting-yarn"
+      "url": "https://shop.cinaseek.si/hainei/?product=knitting-yarn",
+      "category": "23",
+      "basicNumbers": [
+        "230004"
+      ]
     },
     {
       "slug": "needles",
       "brand_name": "海内",
       "store_name": "针",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "用于手缝、刺绣与织物修补。",
       "keyword": [],
       "selection": [
@@ -1119,13 +1313,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/needles.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=needles"
+      "url": "https://shop.cinaseek.si/hainei/?product=needles",
+      "category": "26",
+      "basicNumbers": [
+        "260002"
+      ]
     },
     {
       "slug": "darning-frames",
       "brand_name": "海内",
       "store_name": "织补架",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "撑开衣物破损处，便于补织和刺绣。",
       "keyword": [],
       "selection": [
@@ -1140,13 +1338,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/darning-frames.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=darning-frames"
+      "url": "https://shop.cinaseek.si/hainei/?product=darning-frames",
+      "category": "26",
+      "basicNumbers": [
+        "260020"
+      ]
     },
     {
       "slug": "iron-on-patches",
       "brand_name": "海内",
       "store_name": "热黏合补衣贴",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "覆盖衣物或布包的小面积磨损处。",
       "keyword": [
         "修补纺织品用热黏合补片"
@@ -1163,13 +1365,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/iron-on-patches.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=iron-on-patches"
+      "url": "https://shop.cinaseek.si/hainei/?product=iron-on-patches",
+      "category": "26",
+      "basicNumbers": [
+        "260081"
+      ]
     },
     {
       "slug": "linen-labels",
       "brand_name": "海内",
       "store_name": "亚麻织品字母与数字标",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 26 纽扣拉链",
       "store_info": "区分布草的归属、尺码和批次。",
       "keyword": [
         "亚麻织品标记用数字或字母"
@@ -1186,13 +1392,18 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/linen-labels.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=linen-labels"
+      "url": "https://shop.cinaseek.si/hainei/?product=linen-labels",
+      "category": "26",
+      "basicNumbers": [
+        "260045",
+        "260069"
+      ]
     },
     {
       "slug": "textile-fibres",
       "brand_name": "海内",
       "store_name": "纤维纺织原料",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 22 绳网袋篷",
       "store_info": "用于纺纱、填充与非织造加工。",
       "keyword": [],
       "selection": [
@@ -1207,13 +1418,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/textile-fibres.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=textile-fibres"
+      "url": "https://shop.cinaseek.si/hainei/?product=textile-fibres",
+      "category": "22",
+      "basicNumbers": [
+        "220010"
+      ]
     },
     {
       "slug": "down",
       "brand_name": "海内",
       "store_name": "羽绒",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 22 绳网袋篷",
       "store_info": "用作被芯或服装的蓬松填充物。",
       "keyword": [],
       "selection": [
@@ -1228,13 +1443,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/down.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=down"
+      "url": "https://shop.cinaseek.si/hainei/?product=down",
+      "category": "22",
+      "basicNumbers": [
+        "220028"
+      ]
     },
     {
       "slug": "rope",
       "brand_name": "海内",
       "store_name": "绳索",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 22 绳网袋篷",
       "store_info": "用于日常捆扎、编结与包装。",
       "keyword": [],
       "selection": [
@@ -1249,13 +1468,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/rope.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=rope"
+      "url": "https://shop.cinaseek.si/hainei/?product=rope",
+      "category": "22",
+      "basicNumbers": [
+        "220021"
+      ]
     },
     {
       "slug": "netting-twine",
       "brand_name": "海内",
       "store_name": "编网用线",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 22 绳网袋篷",
       "store_info": "用于编网、修网和网具制作。",
       "keyword": [
         "网线"
@@ -1272,13 +1495,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/netting-twine.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=netting-twine"
+      "url": "https://shop.cinaseek.si/hainei/?product=netting-twine",
+      "category": "22",
+      "basicNumbers": [
+        "220039"
+      ]
     },
     {
       "slug": "woven-bags",
       "brand_name": "海内",
       "store_name": "编织袋",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 22 绳网袋篷",
       "store_info": "分装、归集与周转散装物品。",
       "keyword": [],
       "selection": [
@@ -1293,13 +1520,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/woven-bags.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=woven-bags"
+      "url": "https://shop.cinaseek.si/hainei/?product=woven-bags",
+      "category": "22",
+      "basicNumbers": [
+        "220068"
+      ]
     },
     {
       "slug": "waterproof-packaging",
       "brand_name": "海内",
       "store_name": "防水包装物",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 17 橡胶制品",
       "store_info": "为运输或收纳中的物品增添防潮外层。",
       "keyword": [],
       "selection": [
@@ -1314,13 +1545,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/waterproof-packaging.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=waterproof-packaging"
+      "url": "https://shop.cinaseek.si/hainei/?product=waterproof-packaging",
+      "category": "17",
+      "basicNumbers": [
+        "170011"
+      ]
     },
     {
       "slug": "nonmetal-containers",
       "brand_name": "海内",
       "store_name": "非金属周转容器",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "在货架、仓库和配送环节周转物料。",
       "keyword": [
         "存储和运输用非金属容器"
@@ -1337,13 +1572,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/nonmetal-containers.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=nonmetal-containers"
+      "url": "https://shop.cinaseek.si/hainei/?product=nonmetal-containers",
+      "category": "20",
+      "basicNumbers": [
+        "200068"
+      ]
     },
     {
       "slug": "metal-containers",
       "brand_name": "海内",
       "store_name": "金属周转容器",
-      "cate_name": "纺织与包装",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "用于零件、原料与成品的仓储周转。",
       "keyword": [
         "存储和运输用金属容器"
@@ -1360,13 +1599,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/metal-containers.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=metal-containers"
+      "url": "https://shop.cinaseek.si/hainei/?product=metal-containers",
+      "category": "06",
+      "basicNumbers": [
+        "060094"
+      ]
     },
     {
       "slug": "flowers",
       "brand_name": "海内",
       "store_name": "鲜花",
-      "cate_name": "园艺与宠物",
+      "cate_name": "NCL 31 农林生鲜",
       "store_info": "用于瓶插、花束和活动布置。",
       "keyword": [],
       "selection": [
@@ -1381,13 +1624,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/flowers.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=flowers"
+      "url": "https://shop.cinaseek.si/hainei/?product=flowers",
+      "category": "31",
+      "basicNumbers": [
+        "310055"
+      ]
     },
     {
       "slug": "plant-cages",
       "brand_name": "海内",
       "store_name": "金属植物笼",
-      "cate_name": "园艺与宠物",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "支撑盆栽和攀缘植物的枝蔓。",
       "keyword": [],
       "selection": [
@@ -1402,13 +1649,15 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/plant-cages.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=plant-cages"
+      "url": "https://shop.cinaseek.si/hainei/?product=plant-cages",
+      "category": "06",
+      "basicNumbers": []
     },
     {
       "slug": "seeds",
       "brand_name": "海内",
       "store_name": "植物种子",
-      "cate_name": "园艺与宠物",
+      "cate_name": "NCL 31 农林生鲜",
       "store_info": "用于花园、菜园和农田播种。",
       "keyword": [],
       "selection": [
@@ -1423,13 +1672,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/seeds.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=seeds"
+      "url": "https://shop.cinaseek.si/hainei/?product=seeds",
+      "category": "31",
+      "basicNumbers": [
+        "310068"
+      ]
     },
     {
       "slug": "irrigation",
       "brand_name": "海内",
       "store_name": "农业灌溉装置",
-      "cate_name": "园艺与宠物",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "为温室、果园和田块分区供水。",
       "keyword": [],
       "selection": [
@@ -1444,13 +1697,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/irrigation.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=irrigation"
+      "url": "https://shop.cinaseek.si/hainei/?product=irrigation",
+      "category": "11",
+      "basicNumbers": [
+        "110327"
+      ]
     },
     {
       "slug": "animal-shelters",
       "brand_name": "海内",
       "store_name": "动物箱巢",
-      "cate_name": "园艺与宠物",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "为不同习性的动物布置栖息空间。",
       "keyword": [],
       "selection": [
@@ -1465,13 +1722,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/animal-shelters.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=animal-shelters"
+      "url": "https://shop.cinaseek.si/hainei/?product=animal-shelters",
+      "category": "20",
+      "basicNumbers": [
+        "200109"
+      ]
     },
     {
       "slug": "pet-beds",
       "brand_name": "海内",
       "store_name": "宠物床",
-      "cate_name": "园艺与宠物",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "为猫狗设置固定的休息位置。",
       "keyword": [
         "猫窝",
@@ -1490,13 +1751,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/pet-beds.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=pet-beds"
+      "url": "https://shop.cinaseek.si/hainei/?product=pet-beds",
+      "category": "20",
+      "basicNumbers": [
+        "200007"
+      ]
     },
     {
       "slug": "cat-litter",
       "brand_name": "海内",
       "store_name": "猫砂",
-      "cate_name": "园艺与宠物",
+      "cate_name": "NCL 31 农林生鲜",
       "store_info": "配合猫砂盆收集和清理排泄物。",
       "keyword": [
         "猫沙"
@@ -1513,13 +1778,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/cat-litter.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=cat-litter"
+      "url": "https://shop.cinaseek.si/hainei/?product=cat-litter",
+      "category": "31",
+      "basicNumbers": [
+        "310080"
+      ]
     },
     {
       "slug": "animal-food",
       "brand_name": "海内",
       "store_name": "动物食品",
-      "cate_name": "园艺与宠物",
+      "cate_name": "NCL 31 农林生鲜",
       "store_info": "按动物种类和生长阶段安排喂养。",
       "keyword": [],
       "selection": [
@@ -1534,13 +1803,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/animal-food.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=animal-food"
+      "url": "https://shop.cinaseek.si/hainei/?product=animal-food",
+      "category": "31",
+      "basicNumbers": [
+        "310007"
+      ]
     },
     {
       "slug": "animal-bells",
       "brand_name": "海内",
       "store_name": "动物挂铃",
-      "cate_name": "园艺与宠物",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "通过铃声辨别佩戴动物的活动位置。",
       "keyword": [],
       "selection": [
@@ -1555,13 +1828,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/animal-bells.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=animal-bells"
+      "url": "https://shop.cinaseek.si/hainei/?product=animal-bells",
+      "category": "06",
+      "basicNumbers": [
+        "060240"
+      ]
     },
     {
       "slug": "grain",
       "brand_name": "海内",
       "store_name": "未加工谷类",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 31 农林生鲜",
       "store_info": "用于碾磨、分级和粮食加工。",
       "keyword": [],
       "selection": [
@@ -1576,13 +1853,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/grain.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=grain"
+      "url": "https://shop.cinaseek.si/hainei/?product=grain",
+      "category": "31",
+      "basicNumbers": [
+        "310066"
+      ]
     },
     {
       "slug": "fruit",
       "brand_name": "海内",
       "store_name": "新鲜水果",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 31 农林生鲜",
       "store_info": "用于鲜果陈列、果篮搭配或后续加工。",
       "keyword": [
         "未加工水果"
@@ -1599,13 +1880,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/fruit.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=fruit"
+      "url": "https://shop.cinaseek.si/hainei/?product=fruit",
+      "category": "31",
+      "basicNumbers": [
+        "310062"
+      ]
     },
     {
       "slug": "vegetables",
       "brand_name": "海内",
       "store_name": "新鲜蔬菜",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 31 农林生鲜",
       "store_info": "按菜品需求组合时令鲜蔬。",
       "keyword": [
         "未加工的蔬菜"
@@ -1622,13 +1907,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/vegetables.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=vegetables"
+      "url": "https://shop.cinaseek.si/hainei/?product=vegetables",
+      "category": "31",
+      "basicNumbers": [
+        "310042"
+      ]
     },
     {
       "slug": "fish",
       "brand_name": "海内",
       "store_name": "冰鲜与冷冻鱼",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 29 食品",
       "store_info": "用于家庭烹饪与餐饮备料。",
       "keyword": [
         "鱼（非活）"
@@ -1645,13 +1934,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/fish.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=fish"
+      "url": "https://shop.cinaseek.si/hainei/?product=fish",
+      "category": "29",
+      "basicNumbers": [
+        "290047"
+      ]
     },
     {
       "slug": "shellfish",
       "brand_name": "海内",
       "store_name": "冷藏与冷冻贝类",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 29 食品",
       "store_info": "为汤品、面食及海鲜拼盘备料。",
       "keyword": [
         "贝壳类动物（非活）"
@@ -1668,13 +1961,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/shellfish.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=shellfish"
+      "url": "https://shop.cinaseek.si/hainei/?product=shellfish",
+      "category": "29",
+      "basicNumbers": [
+        "290082"
+      ]
     },
     {
       "slug": "crustaceans",
       "brand_name": "海内",
       "store_name": "冷藏与冷冻虾蟹",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 29 食品",
       "store_info": "供餐饮厨房准备虾蟹类菜肴。",
       "keyword": [
         "甲壳动物（非活）"
@@ -1691,13 +1988,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/crustaceans.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=crustaceans"
+      "url": "https://shop.cinaseek.si/hainei/?product=crustaceans",
+      "category": "29",
+      "basicNumbers": [
+        "290037"
+      ]
     },
     {
       "slug": "malt",
       "brand_name": "海内",
       "store_name": "酿酒麦芽",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 31 农林生鲜",
       "store_info": "为酿造提供谷物风味与色泽。",
       "keyword": [],
       "selection": [
@@ -1712,13 +2013,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/malt.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=malt"
+      "url": "https://shop.cinaseek.si/hainei/?product=malt",
+      "category": "31",
+      "basicNumbers": [
+        "310084"
+      ]
     },
     {
       "slug": "beer",
       "brand_name": "海内",
       "store_name": "啤酒",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 32 啤酒饮料",
       "store_info": "供成年消费者按风味选择佐餐饮品。",
       "keyword": [],
       "selection": [
@@ -1733,13 +2038,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/beer.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=beer"
+      "url": "https://shop.cinaseek.si/hainei/?product=beer",
+      "category": "32",
+      "basicNumbers": [
+        "320002"
+      ]
     },
     {
       "slug": "beverage-ingredients",
       "brand_name": "海内",
       "store_name": "无酒精饮品配料",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 32 啤酒饮料",
       "store_info": "用于调配冷饮、果饮和风味饮品。",
       "keyword": [
         "制作饮料用无酒精配料"
@@ -1756,13 +2065,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/beverage-ingredients.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=beverage-ingredients"
+      "url": "https://shop.cinaseek.si/hainei/?product=beverage-ingredients",
+      "category": "32",
+      "basicNumbers": [
+        "320008"
+      ]
     },
     {
       "slug": "food-colouring",
       "brand_name": "海内",
       "store_name": "食用色素",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 02 颜料涂料",
       "store_info": "用于食品加工中的色彩调整。",
       "keyword": [],
       "selection": [
@@ -1777,13 +2090,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/food-colouring.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=food-colouring"
+      "url": "https://shop.cinaseek.si/hainei/?product=food-colouring",
+      "category": "02",
+      "basicNumbers": [
+        "020005"
+      ]
     },
     {
       "slug": "cake-toppers",
       "brand_name": "海内",
       "store_name": "食品用塑料装饰品",
-      "cate_name": "食品与农产",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "点缀蛋糕、甜点和节庆餐盘。",
       "keyword": [],
       "selection": [
@@ -1798,13 +2115,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/cake-toppers.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=cake-toppers"
+      "url": "https://shop.cinaseek.si/hainei/?product=cake-toppers",
+      "category": "20",
+      "basicNumbers": [
+        "200003"
+      ]
     },
     {
       "slug": "display-boards",
       "brand_name": "海内",
       "store_name": "展示板",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "陈列海报、样品或会议资料。",
       "keyword": [],
       "selection": [
@@ -1819,13 +2140,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/display-boards.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=display-boards"
+      "url": "https://shop.cinaseek.si/hainei/?product=display-boards",
+      "category": "20",
+      "basicNumbers": [
+        "200002"
+      ]
     },
     {
       "slug": "advertising-boards",
       "brand_name": "海内",
       "store_name": "非金属广告栏",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "集中展示社区通知或活动海报。",
       "keyword": [],
       "selection": [
@@ -1840,13 +2165,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/advertising-boards.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=advertising-boards"
+      "url": "https://shop.cinaseek.si/hainei/?product=advertising-boards",
+      "category": "19",
+      "basicNumbers": [
+        "190001"
+      ]
     },
     {
       "slug": "metal-signs",
       "brand_name": "海内",
       "store_name": "金属标志牌",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "用于楼层导向、设备编号和门牌标识。",
       "keyword": [],
       "selection": [
@@ -1861,13 +2190,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/metal-signs.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=metal-signs"
+      "url": "https://shop.cinaseek.si/hainei/?product=metal-signs",
+      "category": "06",
+      "basicNumbers": [
+        "060370"
+      ]
     },
     {
       "slug": "nonmetal-signs",
       "brand_name": "海内",
       "store_name": "非金属标识牌",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "为货架、柜台与房间提供分类指引。",
       "keyword": [
         "非金属标示牌"
@@ -1884,13 +2217,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/nonmetal-signs.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=nonmetal-signs"
+      "url": "https://shop.cinaseek.si/hainei/?product=nonmetal-signs",
+      "category": "20",
+      "basicNumbers": [
+        "200253"
+      ]
     },
     {
       "slug": "banners",
       "brand_name": "海内",
       "store_name": "织物与塑料横幅",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "展示活动主题、会场信息与欢迎语。",
       "keyword": [
         "纺织品制或塑料制横幅"
@@ -1907,13 +2244,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/banners.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=banners"
+      "url": "https://shop.cinaseek.si/hainei/?product=banners",
+      "category": "24",
+      "basicNumbers": [
+        "240006"
+      ]
     },
     {
       "slug": "fabric-flags",
       "brand_name": "海内",
       "store_name": "纺织品制旗",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "用于团队活动、场馆布置与方向引导。",
       "keyword": [],
       "selection": [
@@ -1928,13 +2269,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/fabric-flags.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=fabric-flags"
+      "url": "https://shop.cinaseek.si/hainei/?product=fabric-flags",
+      "category": "24",
+      "basicNumbers": [
+        "240042"
+      ]
     },
     {
       "slug": "brocade-flags",
       "brand_name": "海内",
       "store_name": "锦缎制旗帜",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 24 布料床单",
       "store_info": "用于庆典、纪念和荣誉展示。",
       "keyword": [],
       "selection": [
@@ -1949,13 +2294,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/brocade-flags.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=brocade-flags"
+      "url": "https://shop.cinaseek.si/hainei/?product=brocade-flags",
+      "category": "24",
+      "basicNumbers": [
+        "240042"
+      ]
     },
     {
       "slug": "wristbands",
       "brand_name": "海内",
       "store_name": "非金属识别手环",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "区分入场批次、团队或活动区域。",
       "keyword": [
         "非金属制身份鉴别手环"
@@ -1972,13 +2321,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/wristbands.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=wristbands"
+      "url": "https://shop.cinaseek.si/hainei/?product=wristbands",
+      "category": "20",
+      "basicNumbers": [
+        "200221"
+      ]
     },
     {
       "slug": "metal-wristbands",
       "brand_name": "海内",
       "store_name": "金属识别手环",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "用于佩戴式编号和人员识别。",
       "keyword": [
         "金属制身份鉴别手环"
@@ -1995,13 +2348,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/metal-wristbands.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=metal-wristbands"
+      "url": "https://shop.cinaseek.si/hainei/?product=metal-wristbands",
+      "category": "06",
+      "basicNumbers": [
+        "060051"
+      ]
     },
     {
       "slug": "exercise-mats",
       "brand_name": "海内",
       "store_name": "体操垫",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 27 地毯席垫",
       "store_info": "为地面训练和伸展活动划分练习区域。",
       "keyword": [],
       "selection": [
@@ -2016,13 +2373,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/exercise-mats.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=exercise-mats"
+      "url": "https://shop.cinaseek.si/hainei/?product=exercise-mats",
+      "category": "27",
+      "basicNumbers": [
+        "270004"
+      ]
     },
     {
       "slug": "artificial-turf",
       "brand_name": "海内",
       "store_name": "人工草皮",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 27 地毯席垫",
       "store_info": "用于庭院景观和活动场地铺设。",
       "keyword": [],
       "selection": [
@@ -2037,13 +2398,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/artificial-turf.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=artificial-turf"
+      "url": "https://shop.cinaseek.si/hainei/?product=artificial-turf",
+      "category": "27",
+      "basicNumbers": [
+        "270003"
+      ]
     },
     {
       "slug": "torches",
       "brand_name": "海内",
       "store_name": "火炬",
-      "cate_name": "展示与文体",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "用于典礼、展示和主题活动。",
       "keyword": [],
       "selection": [
@@ -2058,13 +2423,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/torches.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=torches"
+      "url": "https://shop.cinaseek.si/hainei/?product=torches",
+      "category": "11",
+      "basicNumbers": [
+        "110148"
+      ]
     },
     {
       "slug": "cabinet-doors",
       "brand_name": "海内",
       "store_name": "家具门",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "用于衣柜、橱柜与收纳柜的门面更新。",
       "keyword": [],
       "selection": [
@@ -2079,13 +2448,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/cabinet-doors.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=cabinet-doors"
+      "url": "https://shop.cinaseek.si/hainei/?product=cabinet-doors",
+      "category": "20",
+      "basicNumbers": [
+        "200170"
+      ]
     },
     {
       "slug": "furniture-fittings",
       "brand_name": "海内",
       "store_name": "家具用非金属附件",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "用于柜体收口、支脚和连接处装配。",
       "keyword": [],
       "selection": [
@@ -2100,13 +2473,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/furniture-fittings.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=furniture-fittings"
+      "url": "https://shop.cinaseek.si/hainei/?product=furniture-fittings",
+      "category": "20",
+      "basicNumbers": [
+        "200113"
+      ]
     },
     {
       "slug": "metal-doors",
       "brand_name": "海内",
       "store_name": "金属门",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "分隔建筑入口、通道和室内空间。",
       "keyword": [],
       "selection": [
@@ -2121,13 +2498,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/metal-doors.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=metal-doors"
+      "url": "https://shop.cinaseek.si/hainei/?product=metal-doors",
+      "category": "06",
+      "basicNumbers": [
+        "060100"
+      ]
     },
     {
       "slug": "hardware",
       "brand_name": "海内",
       "store_name": "五金器具",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "完成紧固、连接和启闭等装配工作。",
       "keyword": [],
       "selection": [
@@ -2142,13 +2523,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/hardware.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=hardware"
+      "url": "https://shop.cinaseek.si/hainei/?product=hardware",
+      "category": "06",
+      "basicNumbers": [
+        "060227"
+      ]
     },
     {
       "slug": "metal-window-fittings",
       "brand_name": "海内",
       "store_name": "窗用金属附件",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "支撑窗扇启闭和定位。",
       "keyword": [
         "窗五金"
@@ -2165,13 +2550,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/metal-window-fittings.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=metal-window-fittings"
+      "url": "https://shop.cinaseek.si/hainei/?product=metal-window-fittings",
+      "category": "06",
+      "basicNumbers": [
+        "060130"
+      ]
     },
     {
       "slug": "nonmetal-window-fittings",
       "brand_name": "海内",
       "store_name": "窗用非金属附件",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "用于窗框限位、遮盖和缓冲。",
       "keyword": [],
       "selection": [
@@ -2186,13 +2575,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/nonmetal-window-fittings.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=nonmetal-window-fittings"
+      "url": "https://shop.cinaseek.si/hainei/?product=nonmetal-window-fittings",
+      "category": "20",
+      "basicNumbers": [
+        "200123"
+      ]
     },
     {
       "slug": "padlocks",
       "brand_name": "海内",
       "store_name": "机械挂锁",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "为柜门、箱体或围栏提供机械闭锁。",
       "keyword": [
         "金属挂锁（非电子）"
@@ -2209,13 +2602,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/padlocks.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=padlocks"
+      "url": "https://shop.cinaseek.si/hainei/?product=padlocks",
+      "category": "06",
+      "basicNumbers": [
+        "060062"
+      ]
     },
     {
       "slug": "safes",
       "brand_name": "海内",
       "store_name": "电子保险柜",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "分类保管文件、凭证和贵重物品。",
       "keyword": [],
       "selection": [
@@ -2230,13 +2627,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/safes.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=safes"
+      "url": "https://shop.cinaseek.si/hainei/?product=safes",
+      "category": "06",
+      "basicNumbers": [
+        "060472"
+      ]
     },
     {
       "slug": "timber",
       "brand_name": "海内",
       "store_name": "木材",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "用于家具制作、木作饰面和室内装修。",
       "keyword": [],
       "selection": [
@@ -2251,13 +2652,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/timber.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=timber"
+      "url": "https://shop.cinaseek.si/hainei/?product=timber",
+      "category": "19",
+      "basicNumbers": [
+        "190027"
+      ]
     },
     {
       "slug": "raw-cork",
       "brand_name": "海内",
       "store_name": "未加工软木",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 31 农林生鲜",
       "store_info": "用于软木片材、垫材与工艺加工。",
       "keyword": [],
       "selection": [
@@ -2272,13 +2677,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/raw-cork.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=raw-cork"
+      "url": "https://shop.cinaseek.si/hainei/?product=raw-cork",
+      "category": "31",
+      "basicNumbers": [
+        "310078"
+      ]
     },
     {
       "slug": "stone-slabs",
       "brand_name": "海内",
       "store_name": "石板",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "铺装地面、台阶或墙面。",
       "keyword": [],
       "selection": [
@@ -2293,13 +2702,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/stone-slabs.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=stone-slabs"
+      "url": "https://shop.cinaseek.si/hainei/?product=stone-slabs",
+      "category": "19",
+      "basicNumbers": [
+        "190006"
+      ]
     },
     {
       "slug": "plasterboard",
       "brand_name": "海内",
       "store_name": "石膏板",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "用于室内隔墙与吊顶饰面。",
       "keyword": [],
       "selection": [
@@ -2314,13 +2727,15 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/plasterboard.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=plasterboard"
+      "url": "https://shop.cinaseek.si/hainei/?product=plasterboard",
+      "category": "19",
+      "basicNumbers": []
     },
     {
       "slug": "cement",
       "brand_name": "海内",
       "store_name": "水泥",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "用于砂浆、混凝土及预制构件生产。",
       "keyword": [],
       "selection": [
@@ -2335,13 +2750,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/cement.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=cement"
+      "url": "https://shop.cinaseek.si/hainei/?product=cement",
+      "category": "19",
+      "basicNumbers": [
+        "190036"
+      ]
     },
     {
       "slug": "precast-concrete",
       "brand_name": "海内",
       "store_name": "混凝土建筑构件",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "用于装配式建筑和市政工程。",
       "keyword": [],
       "selection": [
@@ -2356,13 +2775,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/precast-concrete.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=precast-concrete"
+      "url": "https://shop.cinaseek.si/hainei/?product=precast-concrete",
+      "category": "19",
+      "basicNumbers": [
+        "190024"
+      ]
     },
     {
       "slug": "roof-tiles",
       "brand_name": "海内",
       "store_name": "屋面瓦",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "覆盖屋面并形成连续的外观纹理。",
       "keyword": [],
       "selection": [
@@ -2377,13 +2800,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/roof-tiles.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=roof-tiles"
+      "url": "https://shop.cinaseek.si/hainei/?product=roof-tiles",
+      "category": "19",
+      "basicNumbers": [
+        "190151"
+      ]
     },
     {
       "slug": "firebricks",
       "brand_name": "海内",
       "store_name": "耐火砖",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "用于工业窑炉等高温设备的内衬。",
       "keyword": [],
       "selection": [
@@ -2398,13 +2825,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/firebricks.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=firebricks"
+      "url": "https://shop.cinaseek.si/hainei/?product=firebricks",
+      "category": "19",
+      "basicNumbers": [
+        "190012"
+      ]
     },
     {
       "slug": "bitumen",
       "brand_name": "海内",
       "store_name": "柏油",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "用于路面及建筑防水工程选材。",
       "keyword": [],
       "selection": [
@@ -2419,13 +2850,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/bitumen.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=bitumen"
+      "url": "https://shop.cinaseek.si/hainei/?product=bitumen",
+      "category": "19",
+      "basicNumbers": [
+        "190171"
+      ]
     },
     {
       "slug": "building-materials",
       "brand_name": "海内",
       "store_name": "非金属建筑材料",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "用于围护、分隔和饰面工程。",
       "keyword": [],
       "selection": [
@@ -2440,13 +2875,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/building-materials.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=building-materials"
+      "url": "https://shop.cinaseek.si/hainei/?product=building-materials",
+      "category": "19",
+      "basicNumbers": [
+        "190197"
+      ]
     },
     {
       "slug": "architectural-glass",
       "brand_name": "海内",
       "store_name": "建筑用玻璃",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "用于门窗、隔断与采光立面。",
       "keyword": [],
       "selection": [
@@ -2461,13 +2900,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/architectural-glass.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=architectural-glass"
+      "url": "https://shop.cinaseek.si/hainei/?product=architectural-glass",
+      "category": "19",
+      "basicNumbers": [
+        "190063"
+      ]
     },
     {
       "slug": "architectural-coatings",
       "brand_name": "海内",
       "store_name": "涂层（建筑材料）",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "形成墙面或建筑构件的表面饰层。",
       "keyword": [],
       "selection": [
@@ -2482,13 +2925,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/architectural-coatings.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=architectural-coatings"
+      "url": "https://shop.cinaseek.si/hainei/?product=architectural-coatings",
+      "category": "19",
+      "basicNumbers": [
+        "190129"
+      ]
     },
     {
       "slug": "brick-binders",
       "brand_name": "海内",
       "store_name": "制砖用黏合料",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "配合砖坯成型和原料黏结。",
       "keyword": [],
       "selection": [
@@ -2503,13 +2950,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/brick-binders.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=brick-binders"
+      "url": "https://shop.cinaseek.si/hainei/?product=brick-binders",
+      "category": "19",
+      "basicNumbers": [
+        "190040"
+      ]
     },
     {
       "slug": "wallpaper",
       "brand_name": "海内",
       "store_name": "墙纸",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 27 地毯席垫",
       "store_info": "更新卧室、客厅或展示墙的表面纹样。",
       "keyword": [],
       "selection": [
@@ -2524,13 +2975,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/wallpaper.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=wallpaper"
+      "url": "https://shop.cinaseek.si/hainei/?product=wallpaper",
+      "category": "27",
+      "basicNumbers": [
+        "270007"
+      ]
     },
     {
       "slug": "monuments",
       "brand_name": "海内",
       "store_name": "纪念碑石",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 19 建筑材料",
       "store_info": "用于纪念场所的题刻和立碑。",
       "keyword": [],
       "selection": [
@@ -2545,13 +3000,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/monuments.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=monuments"
+      "url": "https://shop.cinaseek.si/hainei/?product=monuments",
+      "category": "19",
+      "basicNumbers": [
+        "190117"
+      ]
     },
     {
       "slug": "urns",
       "brand_name": "海内",
       "store_name": "骨灰盒",
-      "cate_name": "建筑与五金",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "用于安放和纪念逝者。",
       "keyword": [],
       "selection": [
@@ -2566,13 +3025,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/urns.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=urns"
+      "url": "https://shop.cinaseek.si/hainei/?product=urns",
+      "category": "20",
+      "basicNumbers": [
+        "200267"
+      ]
     },
     {
       "slug": "alloy-steel",
       "brand_name": "海内",
       "store_name": "钢合金",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "用于机械零件与结构件加工。",
       "keyword": [],
       "selection": [
@@ -2587,13 +3050,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/alloy-steel.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=alloy-steel"
+      "url": "https://shop.cinaseek.si/hainei/?product=alloy-steel",
+      "category": "06",
+      "basicNumbers": [
+        "060002"
+      ]
     },
     {
       "slug": "metal-pipes",
       "brand_name": "海内",
       "store_name": "金属管",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "用于管路、框架与配套构件。",
       "keyword": [],
       "selection": [
@@ -2608,13 +3075,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/metal-pipes.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=metal-pipes"
+      "url": "https://shop.cinaseek.si/hainei/?product=metal-pipes",
+      "category": "06",
+      "basicNumbers": [
+        "060127"
+      ]
     },
     {
       "slug": "welding-wire",
       "brand_name": "海内",
       "store_name": "金属焊丝",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "为焊接加工提供填充材料。",
       "keyword": [],
       "selection": [
@@ -2629,13 +3100,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/welding-wire.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=welding-wire"
+      "url": "https://shop.cinaseek.si/hainei/?product=welding-wire",
+      "category": "06",
+      "basicNumbers": [
+        "060242"
+      ]
     },
     {
       "slug": "ores",
       "brand_name": "海内",
       "store_name": "金属矿石",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "用于选矿及冶炼原料评估。",
       "keyword": [],
       "selection": [
@@ -2650,13 +3125,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/ores.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=ores"
+      "url": "https://shop.cinaseek.si/hainei/?product=ores",
+      "category": "06",
+      "basicNumbers": [
+        "060183"
+      ]
     },
     {
       "slug": "natural-rubber",
       "brand_name": "海内",
       "store_name": "天然橡胶",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 17 橡胶制品",
       "store_info": "用于弹性制品和橡胶零件加工。",
       "keyword": [],
       "selection": [
@@ -2671,13 +3150,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/natural-rubber.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=natural-rubber"
+      "url": "https://shop.cinaseek.si/hainei/?product=natural-rubber",
+      "category": "17",
+      "basicNumbers": [
+        "170017"
+      ]
     },
     {
       "slug": "hard-rubber",
       "brand_name": "海内",
       "store_name": "硬橡胶",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 17 橡胶制品",
       "store_info": "制作硬质衬板、支承件和成型配件。",
       "keyword": [],
       "selection": [
@@ -2692,13 +3175,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/hard-rubber.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=hard-rubber"
+      "url": "https://shop.cinaseek.si/hainei/?product=hard-rubber",
+      "category": "17",
+      "basicNumbers": [
+        "170036"
+      ]
     },
     {
       "slug": "gaskets",
       "brand_name": "海内",
       "store_name": "密封垫片",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 17 橡胶制品",
       "store_info": "配合设备连接面填补间隙。",
       "keyword": [],
       "selection": [
@@ -2713,13 +3200,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/gaskets.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=gaskets"
+      "url": "https://shop.cinaseek.si/hainei/?product=gaskets",
+      "category": "17",
+      "basicNumbers": [
+        "170043"
+      ]
     },
     {
       "slug": "hoses",
       "brand_name": "海内",
       "store_name": "塑料软管",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 17 橡胶制品",
       "store_info": "用于柔性连接与流体输送。",
       "keyword": [],
       "selection": [
@@ -2734,13 +3225,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/hoses.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=hoses"
+      "url": "https://shop.cinaseek.si/hainei/?product=hoses",
+      "category": "17",
+      "basicNumbers": [
+        "170022"
+      ]
     },
     {
       "slug": "pipe-clips",
       "brand_name": "海内",
       "store_name": "非金属绳管夹",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 20 家具家饰",
       "store_info": "整理并固定缆绳与管路走向。",
       "keyword": [
         "缆绳和管道用非金属夹"
@@ -2757,13 +3252,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/pipe-clips.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=pipe-clips"
+      "url": "https://shop.cinaseek.si/hainei/?product=pipe-clips",
+      "category": "20",
+      "basicNumbers": [
+        "200016"
+      ]
     },
     {
       "slug": "insulation",
       "brand_name": "海内",
       "store_name": "绝缘、隔热与隔音材料",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 17 橡胶制品",
       "store_info": "用于电气隔离、建筑保温或噪声控制。",
       "keyword": [
         "绝缘、隔热、隔音用材料"
@@ -2780,13 +3279,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/insulation.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=insulation"
+      "url": "https://shop.cinaseek.si/hainei/?product=insulation",
+      "category": "17",
+      "basicNumbers": [
+        "170023"
+      ]
     },
     {
       "slug": "sound-insulation",
       "brand_name": "海内",
       "store_name": "隔音材料",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 17 橡胶制品",
       "store_info": "用于墙体、楼板和设备间的声音隔离。",
       "keyword": [],
       "selection": [
@@ -2801,13 +3304,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/sound-insulation.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=sound-insulation"
+      "url": "https://shop.cinaseek.si/hainei/?product=sound-insulation",
+      "category": "17",
+      "basicNumbers": [
+        "170008"
+      ]
     },
     {
       "slug": "solar-films",
       "brand_name": "海内",
       "store_name": "光伏转光膜",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 17 橡胶制品",
       "store_info": "用于光伏组件的光谱转换研究与选材。",
       "keyword": [
         "太阳能电池用转光塑料膜"
@@ -2824,13 +3331,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/solar-films.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=solar-films"
+      "url": "https://shop.cinaseek.si/hainei/?product=solar-films",
+      "category": "17",
+      "basicNumbers": [
+        "170072"
+      ]
     },
     {
       "slug": "natural-resins",
       "brand_name": "海内",
       "store_name": "天然树脂",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 02 颜料涂料",
       "store_info": "用于涂饰、黏结和工艺材料选配。",
       "keyword": [],
       "selection": [
@@ -2845,13 +3356,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/natural-resins.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=natural-resins"
+      "url": "https://shop.cinaseek.si/hainei/?product=natural-resins",
+      "category": "02",
+      "basicNumbers": [
+        "020061"
+      ]
     },
     {
       "slug": "mordants",
       "brand_name": "海内",
       "store_name": "媒染剂",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 02 颜料涂料",
       "store_info": "用于纺织染色的配套工序。",
       "keyword": [],
       "selection": [
@@ -2866,13 +3381,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/mordants.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=mordants"
+      "url": "https://shop.cinaseek.si/hainei/?product=mordants",
+      "category": "02",
+      "basicNumbers": [
+        "020002"
+      ]
     },
     {
       "slug": "pigments",
       "brand_name": "海内",
       "store_name": "颜料",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 02 颜料涂料",
       "store_info": "为涂料、油墨和工艺品提供色彩。",
       "keyword": [],
       "selection": [
@@ -2887,13 +3406,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/pigments.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=pigments"
+      "url": "https://shop.cinaseek.si/hainei/?product=pigments",
+      "category": "02",
+      "basicNumbers": [
+        "020059"
+      ]
     },
     {
       "slug": "printing-inks",
       "brand_name": "海内",
       "store_name": "印刷油墨",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 02 颜料涂料",
       "store_info": "在纸张、薄膜或包装表面印制图文。",
       "keyword": [],
       "selection": [
@@ -2908,13 +3431,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/printing-inks.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=printing-inks"
+      "url": "https://shop.cinaseek.si/hainei/?product=printing-inks",
+      "category": "02",
+      "basicNumbers": [
+        "020066"
+      ]
     },
     {
       "slug": "paint",
       "brand_name": "海内",
       "store_name": "油漆",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 02 颜料涂料",
       "store_info": "用于木作或金属表面的着色和涂饰。",
       "keyword": [],
       "selection": [
@@ -2929,13 +3456,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/paint.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=paint"
+      "url": "https://shop.cinaseek.si/hainei/?product=paint",
+      "category": "02",
+      "basicNumbers": [
+        "020001"
+      ]
     },
     {
       "slug": "corrosion-inhibitors",
       "brand_name": "海内",
       "store_name": "防腐蚀剂",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 02 颜料涂料",
       "store_info": "用于金属加工与储运环节的表面防护。",
       "keyword": [],
       "selection": [
@@ -2950,13 +3481,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/corrosion-inhibitors.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=corrosion-inhibitors"
+      "url": "https://shop.cinaseek.si/hainei/?product=corrosion-inhibitors",
+      "category": "02",
+      "basicNumbers": [
+        "020010"
+      ]
     },
     {
       "slug": "lubricants",
       "brand_name": "海内",
       "store_name": "润滑油",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 04 油脂燃料",
       "store_info": "用于设备运动部件的日常润滑维护。",
       "keyword": [],
       "selection": [
@@ -2971,13 +3506,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/lubricants.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=lubricants"
+      "url": "https://shop.cinaseek.si/hainei/?product=lubricants",
+      "category": "04",
+      "basicNumbers": [
+        "040042"
+      ]
     },
     {
       "slug": "paraffin",
       "brand_name": "海内",
       "store_name": "石蜡",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 04 油脂燃料",
       "store_info": "用于制烛、涂覆及工艺成型。",
       "keyword": [],
       "selection": [
@@ -2992,13 +3531,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/paraffin.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=paraffin"
+      "url": "https://shop.cinaseek.si/hainei/?product=paraffin",
+      "category": "04",
+      "basicNumbers": [
+        "040070"
+      ]
     },
     {
       "slug": "dust-control",
       "brand_name": "海内",
       "store_name": "除尘制剂",
-      "cate_name": "工业材料",
+      "cate_name": "NCL 04 油脂燃料",
       "store_info": "用于场地清洁与工业扬尘管理。",
       "keyword": [],
       "selection": [
@@ -3013,13 +3556,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/dust-control.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=dust-control"
+      "url": "https://shop.cinaseek.si/hainei/?product=dust-control",
+      "category": "04",
+      "basicNumbers": [
+        "040038"
+      ]
     },
     {
       "slug": "battery-machinery",
       "brand_name": "海内",
       "store_name": "电池机械",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 07 机械设备",
       "store_info": "用于电池制造中的加工、装配或检测工位。",
       "keyword": [],
       "selection": [
@@ -3034,13 +3581,15 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/battery-machinery.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=battery-machinery"
+      "url": "https://shop.cinaseek.si/hainei/?product=battery-machinery",
+      "category": "07",
+      "basicNumbers": []
     },
     {
       "slug": "steam-turbines",
       "brand_name": "海内",
       "store_name": "汽轮机",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 07 机械设备",
       "store_info": "将蒸汽能量转为发电或拖动所需的机械能。",
       "keyword": [],
       "selection": [
@@ -3055,13 +3604,15 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/steam-turbines.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=steam-turbines"
+      "url": "https://shop.cinaseek.si/hainei/?product=steam-turbines",
+      "category": "07",
+      "basicNumbers": []
     },
     {
       "slug": "gas-turbines",
       "brand_name": "海内",
       "store_name": "非陆地车辆用燃气涡轮机",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 07 机械设备",
       "store_info": "用于固定式动力或船舶动力系统。",
       "keyword": [],
       "selection": [
@@ -3076,13 +3627,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/gas-turbines.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=gas-turbines"
+      "url": "https://shop.cinaseek.si/hainei/?product=gas-turbines",
+      "category": "07",
+      "basicNumbers": [
+        "070375"
+      ]
     },
     {
       "slug": "wind-turbines",
       "brand_name": "海内",
       "store_name": "风力涡轮机",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 07 机械设备",
       "store_info": "利用场地风资源带动发电设备。",
       "keyword": [],
       "selection": [
@@ -3097,13 +3652,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/wind-turbines.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=wind-turbines"
+      "url": "https://shop.cinaseek.si/hainei/?product=wind-turbines",
+      "category": "07",
+      "basicNumbers": [
+        "070523"
+      ]
     },
     {
       "slug": "water-turbines",
       "brand_name": "海内",
       "store_name": "水轮机",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 07 机械设备",
       "store_info": "为水电项目提供旋转动力。",
       "keyword": [],
       "selection": [
@@ -3118,13 +3677,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/water-turbines.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=water-turbines"
+      "url": "https://shop.cinaseek.si/hainei/?product=water-turbines",
+      "category": "07",
+      "basicNumbers": [
+        "070215"
+      ]
     },
     {
       "slug": "electronics-machinery",
       "brand_name": "海内",
       "store_name": "电子工业设备",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 07 机械设备",
       "store_info": "用于电子元件加工、组装或在线检查。",
       "keyword": [],
       "selection": [
@@ -3139,13 +3702,15 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/electronics-machinery.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=electronics-machinery"
+      "url": "https://shop.cinaseek.si/hainei/?product=electronics-machinery",
+      "category": "07",
+      "basicNumbers": []
     },
     {
       "slug": "pumps",
       "brand_name": "海内",
       "store_name": "工业泵",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 07 机械设备",
       "store_info": "输送液体或维持管路循环。",
       "keyword": [
         "泵（机器）"
@@ -3162,13 +3727,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/pumps.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=pumps"
+      "url": "https://shop.cinaseek.si/hainei/?product=pumps",
+      "category": "07",
+      "basicNumbers": [
+        "070309"
+      ]
     },
     {
       "slug": "solenoid-valves",
       "brand_name": "海内",
       "store_name": "电磁阀",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 07 机械设备",
       "store_info": "在自动化系统中控制流体通断。",
       "keyword": [],
       "selection": [
@@ -3183,13 +3752,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/solenoid-valves.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=solenoid-valves"
+      "url": "https://shop.cinaseek.si/hainei/?product=solenoid-valves",
+      "category": "07",
+      "basicNumbers": [
+        "070019"
+      ]
     },
     {
       "slug": "compressors",
       "brand_name": "海内",
       "store_name": "涡轮压缩机",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 07 机械设备",
       "store_info": "为工业流程提供连续的压缩气体。",
       "keyword": [],
       "selection": [
@@ -3204,13 +3777,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/compressors.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=compressors"
+      "url": "https://shop.cinaseek.si/hainei/?product=compressors",
+      "category": "07",
+      "basicNumbers": [
+        "070114"
+      ]
     },
     {
       "slug": "industrial-filters",
       "brand_name": "海内",
       "store_name": "过滤机",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 07 机械设备",
       "store_info": "分离工艺物料中的固体颗粒与液体。",
       "keyword": [],
       "selection": [
@@ -3225,13 +3802,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/industrial-filters.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=industrial-filters"
+      "url": "https://shop.cinaseek.si/hainei/?product=industrial-filters",
+      "category": "07",
+      "basicNumbers": [
+        "070192"
+      ]
     },
     {
       "slug": "belt-fasteners",
       "brand_name": "海内",
       "store_name": "传动带金属扣",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "连接传动带端部以形成连续带面。",
       "keyword": [
         "机器传动带用金属扣"
@@ -3248,13 +3829,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/belt-fasteners.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=belt-fasteners"
+      "url": "https://shop.cinaseek.si/hainei/?product=belt-fasteners",
+      "category": "06",
+      "basicNumbers": [
+        "060012"
+      ]
     },
     {
       "slug": "cold-rooms",
       "brand_name": "海内",
       "store_name": "步入式冷藏间",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "为餐饮或仓储场地提供集中冷藏空间。",
       "keyword": [],
       "selection": [
@@ -3269,13 +3854,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/cold-rooms.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=cold-rooms"
+      "url": "https://shop.cinaseek.si/hainei/?product=cold-rooms",
+      "category": "11",
+      "basicNumbers": [
+        "110156"
+      ]
     },
     {
       "slug": "electric-heating",
       "brand_name": "海内",
       "store_name": "电加热装置",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "为设备工序或空间提供电热源。",
       "keyword": [],
       "selection": [
@@ -3290,13 +3879,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/electric-heating.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=electric-heating"
+      "url": "https://shop.cinaseek.si/hainei/?product=electric-heating",
+      "category": "11",
+      "basicNumbers": [
+        "110082"
+      ]
     },
     {
       "slug": "solar-collectors",
       "brand_name": "海内",
       "store_name": "太阳能集热器",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "收集日照热量供热水或供暖系统使用。",
       "keyword": [],
       "selection": [
@@ -3311,13 +3904,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/solar-collectors.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=solar-collectors"
+      "url": "https://shop.cinaseek.si/hainei/?product=solar-collectors",
+      "category": "11",
+      "basicNumbers": [
+        "110269"
+      ]
     },
     {
       "slug": "igniters",
       "brand_name": "海内",
       "store_name": "气体引燃器",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "配套燃气设备完成点火功能。",
       "keyword": [],
       "selection": [
@@ -3332,13 +3929,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/igniters.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=igniters"
+      "url": "https://shop.cinaseek.si/hainei/?product=igniters",
+      "category": "11",
+      "basicNumbers": [
+        "110019"
+      ]
     },
     {
       "slug": "water-treatment",
       "brand_name": "海内",
       "store_name": "水净化装置",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "为楼宇或生产线集中处理来水。",
       "keyword": [],
       "selection": [
@@ -3353,13 +3954,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/water-treatment.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=water-treatment"
+      "url": "https://shop.cinaseek.si/hainei/?product=water-treatment",
+      "category": "11",
+      "basicNumbers": [
+        "110123"
+      ]
     },
     {
       "slug": "reverse-osmosis",
       "brand_name": "海内",
       "store_name": "反渗透装置",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 11 灯具空调",
       "store_info": "通过膜分离降低水中溶解盐含量。",
       "keyword": [],
       "selection": [
@@ -3374,13 +3979,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/reverse-osmosis.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=reverse-osmosis"
+      "url": "https://shop.cinaseek.si/hainei/?product=reverse-osmosis",
+      "category": "11",
+      "basicNumbers": [
+        "110385"
+      ]
     },
     {
       "slug": "fuels",
       "brand_name": "海内",
       "store_name": "燃料",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 04 油脂燃料",
       "store_info": "为适配的工业设备提供热源。",
       "keyword": [],
       "selection": [
@@ -3395,13 +4004,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/fuels.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=fuels"
+      "url": "https://shop.cinaseek.si/hainei/?product=fuels",
+      "category": "04",
+      "basicNumbers": [
+        "040025"
+      ]
     },
     {
       "slug": "coal",
       "brand_name": "海内",
       "store_name": "煤",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 04 油脂燃料",
       "store_info": "供工业能源和原料项目评估。",
       "keyword": [],
       "selection": [
@@ -3416,13 +4029,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/coal.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=coal"
+      "url": "https://shop.cinaseek.si/hainei/?product=coal",
+      "category": "04",
+      "basicNumbers": [
+        "040023"
+      ]
     },
     {
       "slug": "electricity",
       "brand_name": "海内",
       "store_name": "电能",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 04 油脂燃料",
       "store_info": "用于企业生产与场所运营的用能规划。",
       "keyword": [],
       "selection": [
@@ -3437,13 +4054,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/electricity.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=electricity"
+      "url": "https://shop.cinaseek.si/hainei/?product=electricity",
+      "category": "04",
+      "basicNumbers": [
+        "040106"
+      ]
     },
     {
       "slug": "mooring-buoys",
       "brand_name": "海内",
       "store_name": "金属系船浮标",
-      "cate_name": "机械与能源",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "为水域系泊设施提供浮动连接点。",
       "keyword": [],
       "selection": [
@@ -3458,13 +4079,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/mooring-buoys.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=mooring-buoys"
+      "url": "https://shop.cinaseek.si/hainei/?product=mooring-buoys",
+      "category": "06",
+      "basicNumbers": [
+        "060412"
+      ]
     },
     {
       "slug": "weather-vanes",
       "brand_name": "海内",
       "store_name": "金属风向标",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 06 金属材料",
       "store_info": "观察户外场地的实时风向。",
       "keyword": [],
       "selection": [
@@ -3479,13 +4104,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/weather-vanes.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=weather-vanes"
+      "url": "https://shop.cinaseek.si/hainei/?product=weather-vanes",
+      "category": "06",
+      "basicNumbers": [
+        "060148"
+      ]
     },
     {
       "slug": "biometric-scanners",
       "brand_name": "海内",
       "store_name": "生物识别扫描仪",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "为授权场景提供身份核验输入。",
       "keyword": [],
       "selection": [
@@ -3500,13 +4129,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/biometric-scanners.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=biometric-scanners"
+      "url": "https://shop.cinaseek.si/hainei/?product=biometric-scanners",
+      "category": "09",
+      "basicNumbers": [
+        "090952"
+      ]
     },
     {
       "slug": "plotters",
       "brand_name": "海内",
       "store_name": "电子绘图机",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "输出工程图纸、版型和大幅面图样。",
       "keyword": [],
       "selection": [
@@ -3521,13 +4154,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/plotters.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=plotters"
+      "url": "https://shop.cinaseek.si/hainei/?product=plotters",
+      "category": "09",
+      "basicNumbers": [
+        "090596"
+      ]
     },
     {
       "slug": "measuring-tools",
       "brand_name": "海内",
       "store_name": "量具",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "检查零部件尺寸与加工偏差。",
       "keyword": [],
       "selection": [
@@ -3542,13 +4179,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/measuring-tools.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=measuring-tools"
+      "url": "https://shop.cinaseek.si/hainei/?product=measuring-tools",
+      "category": "09",
+      "basicNumbers": [
+        "090201"
+      ]
     },
     {
       "slug": "signal-lights",
       "brand_name": "海内",
       "store_name": "信号灯",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "显示设备状态或提示通行条件。",
       "keyword": [],
       "selection": [
@@ -3563,13 +4204,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/signal-lights.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=signal-lights"
+      "url": "https://shop.cinaseek.si/hainei/?product=signal-lights",
+      "category": "09",
+      "basicNumbers": [
+        "090322"
+      ]
     },
     {
       "slug": "communication-cables",
       "brand_name": "海内",
       "store_name": "通信电缆",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "连接通信终端、机柜和布线节点。",
       "keyword": [],
       "selection": [
@@ -3584,13 +4229,15 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/communication-cables.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=communication-cables"
+      "url": "https://shop.cinaseek.si/hainei/?product=communication-cables",
+      "category": "09",
+      "basicNumbers": []
     },
     {
       "slug": "industrial-remotes",
       "brand_name": "海内",
       "store_name": "工业遥控设备",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "在工业现场远程操作配套机械。",
       "keyword": [
         "工业遥控操作用电气设备"
@@ -3607,13 +4254,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/industrial-remotes.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=industrial-remotes"
+      "url": "https://shop.cinaseek.si/hainei/?product=industrial-remotes",
+      "category": "09",
+      "basicNumbers": [
+        "090130"
+      ]
     },
     {
       "slug": "static-control",
       "brand_name": "海内",
       "store_name": "工业静电消除设备",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "用于工业工序中的静电管理。",
       "keyword": [
         "非空气、非水处理用电离设备"
@@ -3630,13 +4281,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/static-control.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=static-control"
+      "url": "https://shop.cinaseek.si/hainei/?product=static-control",
+      "category": "09",
+      "basicNumbers": [
+        "090311"
+      ]
     },
     {
       "slug": "fire-equipment",
       "brand_name": "海内",
       "store_name": "灭火设备",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "供建筑和生产场所配置消防设施。",
       "keyword": [],
       "selection": [
@@ -3651,13 +4306,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/fire-equipment.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=fire-equipment"
+      "url": "https://shop.cinaseek.si/hainei/?product=fire-equipment",
+      "category": "09",
+      "basicNumbers": [
+        "090750"
+      ]
     },
     {
       "slug": "protective-clothing",
       "brand_name": "海内",
       "store_name": "专项防护服",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "为不同职业环境选择专项防护服装。",
       "keyword": [
         "防事故、防辐射、防火用服装"
@@ -3674,13 +4333,17 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/protective-clothing.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=protective-clothing"
+      "url": "https://shop.cinaseek.si/hainei/?product=protective-clothing",
+      "category": "09",
+      "basicNumbers": [
+        "090005"
+      ]
     },
     {
       "slug": "alarms",
       "brand_name": "海内",
       "store_name": "报警器",
-      "cate_name": "仪器与电子",
+      "cate_name": "NCL 09 科学仪器",
       "store_info": "监测约定的异常状态并发出提示。",
       "keyword": [],
       "selection": [
@@ -3695,479 +4358,494 @@
       ],
       "image": "https://shop.cinaseek.si/hainei/assets/products/alarms.webp",
       "image_type": "ai-illustration",
-      "url": "https://shop.cinaseek.si/hainei/?product=alarms"
+      "url": "https://shop.cinaseek.si/hainei/?product=alarms",
+      "category": "09",
+      "basicNumbers": [
+        "090026"
+      ]
     }
   ],
   "serviceGuides": [
     {
       "slug": "hydraulic-fracturing",
       "name": "水力压裂服务",
-      "codes": [
-        "3703"
+      "category": "37",
+      "basicNumbers": [
+        "370142"
       ],
-      "category": "安装维修",
       "usage": "围绕井场条件与作业范围整理压裂需求。"
     },
     {
       "slug": "chip-equipment-maintenance",
       "name": "集成电路制造机器和装置的修理或维护",
-      "codes": [
-        "3706"
+      "category": "37",
+      "basicNumbers": [
+        "370058"
       ],
-      "category": "安装维修",
       "usage": "梳理晶圆制造设备的故障检修或例行维护需求。"
     },
     {
       "slug": "power-installation",
       "name": "电力和发电设备的安装",
-      "codes": [
-        "3706"
+      "category": "37",
+      "basicNumbers": [
+        "370003"
       ],
-      "category": "安装维修",
       "usage": "按场地和用电需求规划电力或发电设备安装。"
     },
     {
       "slug": "electronics-repair",
       "name": "电子设备修理",
-      "codes": [
-        "3706"
-      ],
-      "category": "安装维修",
+      "category": "37",
+      "basicNumbers": [],
       "usage": "针对无法开机、显示或接口异常等问题咨询检修。"
     },
     {
       "slug": "vehicle-maintenance",
       "name": "运载工具保养和修理",
-      "codes": [
-        "3707",
-        "3708",
-        "3709"
+      "category": "37",
+      "basicNumbers": [
+        "370006",
+        "370085"
       ],
-      "category": "安装维修",
       "usage": "根据运载工具的类型和使用记录安排保养或检修。"
     },
     {
       "slug": "land-vehicle-repair",
       "name": "陆地车辆保养和修理",
-      "codes": [
-        "3707"
+      "category": "37",
+      "basicNumbers": [
+        "370006",
+        "370085"
       ],
-      "category": "安装维修",
       "usage": "按里程、车况和行驶表现梳理车辆保养项目。"
     },
     {
       "slug": "aircraft-maintenance",
       "name": "飞机保养与修理",
-      "codes": [
-        "3708"
+      "category": "37",
+      "basicNumbers": [
+        "370006",
+        "370085"
       ],
-      "category": "安装维修",
       "usage": "整理飞机定检、故障排查和维修记录需求。"
     },
     {
       "slug": "camera-repair",
       "name": "摄影机器和设备的修理或维护",
-      "codes": [
-        "3710"
+      "category": "37",
+      "basicNumbers": [
+        "370002"
       ],
-      "category": "安装维修",
       "usage": "按机身、镜头或附件的异常情况咨询维修保养。"
     },
     {
       "slug": "watch-repair",
       "name": "钟表修理服务",
-      "codes": [
-        "3711"
+      "category": "37",
+      "basicNumbers": [
+        "370051"
       ],
-      "category": "安装维修",
       "usage": "针对走时偏差、停走或外观损伤整理钟表维修需求。"
     },
     {
       "slug": "phone-repair",
       "name": "智能电话的修理和维护",
-      "codes": [
-        "3718"
+      "category": "37",
+      "basicNumbers": [
+        "370084"
       ],
-      "category": "安装维修",
       "usage": "按屏幕、电池或接口等部件的状况咨询手机检修。"
     },
     {
       "slug": "laser-processing",
       "name": "用激光束处理材料",
-      "codes": [
-        "4001"
-      ],
-      "category": "加工生产",
+      "category": "40",
+      "basicNumbers": [],
       "usage": "按图样和材料要求沟通激光切割、打标或雕刻。"
     },
     {
       "slug": "metal-casting",
       "name": "金属铸造",
-      "codes": [
-        "4002"
+      "category": "40",
+      "basicNumbers": [
+        "400100"
       ],
-      "category": "加工生产",
       "usage": "根据零件图或实物样件梳理铸件加工要求。"
     },
     {
       "slug": "fabric-treatment",
       "name": "织物耐火处理",
-      "codes": [
-        "4003"
+      "category": "40",
+      "basicNumbers": [
+        "400037"
       ],
-      "category": "加工生产",
       "usage": "按织物用途和目标性能沟通耐火处理。"
     },
     {
       "slug": "woodworking",
       "name": "木器制作",
-      "codes": [
-        "4004"
+      "category": "40",
+      "basicNumbers": [
+        "400009"
       ],
-      "category": "加工生产",
       "usage": "按空间尺寸和用途定制木制器物或部件。"
     },
     {
       "slug": "paper-processing",
       "name": "纸张加工",
-      "codes": [
-        "4005"
+      "category": "40",
+      "basicNumbers": [
+        "400061"
       ],
-      "category": "加工生产",
       "usage": "根据后续用途选择纸张分切、压纹或折叠方式。"
     },
     {
       "slug": "glass-blowing",
       "name": "吹制玻璃器皿",
-      "codes": [
-        "4006"
+      "category": "40",
+      "basicNumbers": [
+        "400062"
       ],
-      "category": "加工生产",
       "usage": "按器形草图和使用场景沟通吹制玻璃器皿。"
     },
     {
       "slug": "ceramics",
       "name": "陶瓷加工",
-      "codes": [
-        "4007"
-      ],
-      "category": "加工生产",
+      "category": "40",
+      "basicNumbers": [],
       "usage": "围绕器形、坯料和釉色整理陶瓷加工需求。"
     },
     {
       "slug": "oil-processing",
       "name": "油料加工",
-      "codes": [
-        "4008"
+      "category": "40",
+      "basicNumbers": [
+        "400091"
       ],
-      "category": "加工生产",
       "usage": "按油料品种与成品用途咨询榨油和后续加工。"
     },
     {
       "slug": "garment-making",
       "name": "服装制作",
-      "codes": [
-        "4010"
+      "category": "40",
+      "basicNumbers": [
+        "400012"
       ],
-      "category": "加工生产",
       "usage": "将款式图或样衣转化为打样与批量制作需求。"
     },
     {
       "slug": "printing",
       "name": "印刷",
-      "codes": [
-        "4011"
+      "category": "40",
+      "basicNumbers": [
+        "400111"
       ],
-      "category": "加工生产",
       "usage": "根据印品用途确定开本、纸材和印后工艺。"
     },
     {
       "slug": "recycling",
       "name": "废物和垃圾的回收利用",
-      "codes": [
-        "4012"
+      "category": "40",
+      "basicNumbers": [
+        "400068"
       ],
-      "category": "加工生产",
       "usage": "按废弃物种类和数量了解分类回收安排。"
     },
     {
       "slug": "air-purification",
       "name": "空气净化",
-      "codes": [
-        "4013"
+      "category": "40",
+      "basicNumbers": [
+        "400003"
       ],
-      "category": "加工生产",
       "usage": "根据空间用途和空气质量目标沟通净化需求。"
     },
     {
       "slug": "water-treatment",
       "name": "水处理和净化",
-      "codes": [
-        "4014"
+      "category": "40",
+      "basicNumbers": [
+        "400025"
       ],
-      "category": "加工生产",
       "usage": "结合水源和用水场景整理处理及净化要求。"
     },
     {
       "slug": "energy-production",
       "name": "能源生产",
-      "codes": [
-        "4015"
+      "category": "40",
+      "basicNumbers": [
+        "400103"
       ],
-      "category": "加工生产",
       "usage": "围绕当地资源与用能需求比较能源生产方案。"
     },
     {
       "slug": "drone-survey",
       "name": "由无人机进行的制图测量或热成像测量服务",
-      "codes": [
-        "4210"
+      "category": "42",
+      "basicNumbers": [
+        "420268"
       ],
-      "category": "设计检测",
       "usage": "按测区范围与用途选择航拍制图或热成像测量。"
     },
     {
       "slug": "product-testing",
       "name": "产品测试",
-      "codes": [
-        "4214"
-      ],
-      "category": "设计检测",
+      "category": "42",
+      "basicNumbers": [],
       "usage": "针对样品性能、耐用性或使用表现拟定测试需求。"
     },
     {
       "slug": "prototyping",
       "name": "产品原型设计",
-      "codes": [
-        "4216"
+      "category": "42",
+      "basicNumbers": [
+        "420266"
       ],
-      "category": "设计检测",
       "usage": "用外观模型或功能样机验证产品构想。"
     },
     {
       "slug": "architecture",
       "name": "建筑学服务",
-      "codes": [
-        "4217"
+      "category": "42",
+      "basicNumbers": [
+        "420011"
       ],
-      "category": "设计检测",
       "usage": "围绕场地、空间布局和使用需求沟通建筑设计。"
     },
     {
       "slug": "fashion-design",
       "name": "服装设计",
-      "codes": [
-        "4218"
+      "category": "42",
+      "basicNumbers": [
+        "420142"
       ],
-      "category": "设计检测",
       "usage": "从穿着场景和风格偏好出发规划款式与系列。"
     },
     {
       "slug": "art-appraisal",
       "name": "艺术品鉴定",
-      "codes": [
-        "4224"
+      "category": "42",
+      "basicNumbers": [
+        "420132"
       ],
-      "category": "设计检测",
       "usage": "按作品类型和鉴定目的准备艺术品资料。"
     },
     {
       "slug": "graphic-design",
       "name": "平面美术设计",
-      "codes": [
-        "4227"
+      "category": "42",
+      "basicNumbers": [
+        "420144"
       ],
-      "category": "设计检测",
       "usage": "为海报、包装或数字页面规划图形与版式。"
     },
     {
       "slug": "meeting-rooms",
       "name": "提供会议室",
-      "codes": [
-        "4302"
+      "category": "43",
+      "basicNumbers": [
+        "430187"
       ],
-      "category": "场地与托管",
       "usage": "按参会规模和会议形式选择房间及配套设备。"
     },
     {
       "slug": "childcare",
       "name": "托儿所服务",
-      "codes": [
-        "4304"
+      "category": "43",
+      "basicNumbers": [
+        "430098"
       ],
-      "category": "场地与托管",
       "usage": "了解适龄范围、托育时段与日常照护安排。"
     },
     {
       "slug": "pet-boarding",
       "name": "动物寄养",
-      "codes": [
-        "4305"
+      "category": "43",
+      "basicNumbers": [
+        "430134"
       ],
-      "category": "场地与托管",
       "usage": "根据动物习性和寄养时长了解住宿照料条件。"
     },
     {
       "slug": "office-furniture-rental",
       "name": "办公家具出租",
-      "codes": [
-        "4306"
+      "category": "43",
+      "basicNumbers": [
+        "430211"
       ],
-      "category": "场地与托管",
       "usage": "按工位数量和场地布局搭配租用的办公桌椅。"
     },
     {
       "slug": "nursing",
       "name": "护理服务",
-      "codes": [
-        "4401"
+      "category": "44",
+      "basicNumbers": [
+        "440153"
       ],
-      "category": "健康与园艺",
       "usage": "按照护场景和日常安排了解护理服务范围。"
     },
     {
       "slug": "medical-information",
       "name": "通过互联网提供医疗信息服务",
-      "codes": [
-        "4401"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
+      "basicNumbers": [],
       "usage": "按主题查找医疗科普资料与就医流程信息。"
     },
     {
       "slug": "beauty",
       "name": "美容服务",
-      "codes": [
-        "4402"
+      "category": "44",
+      "basicNumbers": [
+        "440203"
       ],
-      "category": "健康与园艺",
       "usage": "按护理部位和个人偏好了解美容项目。"
     },
     {
       "slug": "veterinary-information",
       "name": "在线提供兽医信息服务",
-      "codes": [
-        "4403"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
+      "basicNumbers": [],
       "usage": "按动物种类了解日常养护与兽医公开信息。"
     },
     {
       "slug": "gardening-information",
       "name": "提供园艺信息",
-      "codes": [
-        "4404"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
+      "basicNumbers": [],
       "usage": "查找植物品种、季节养护和种植环境资料。"
     },
     {
       "slug": "garden-consulting",
       "name": "园艺咨询",
-      "codes": [
-        "4404"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
+      "basicNumbers": [],
       "usage": "针对庭院、阳台等具体空间讨论植物搭配。"
     },
     {
       "slug": "eyewear",
       "name": "配镜服务",
-      "codes": [
-        "4405"
-      ],
-      "category": "健康与园艺",
+      "category": "44",
+      "basicNumbers": [],
       "usage": "根据用眼场景与配镜资料了解镜架和镜片选择。"
     },
     {
       "slug": "security-monitoring",
       "name": "安全系统监控",
-      "codes": [
-        "4501"
-      ],
-      "category": "安保与生活",
+      "category": "45",
+      "basicNumbers": [],
       "usage": "围绕场所和现有安防系统梳理监控值守需求。"
     },
     {
       "slug": "security-consulting",
       "name": "安全保卫咨询",
-      "codes": [
-        "4501"
+      "category": "45",
+      "basicNumbers": [
+        "450117"
       ],
-      "category": "安保与生活",
       "usage": "按场地或活动特点讨论人员组织与安全保卫安排。"
     },
     {
       "slug": "companionship",
       "name": "社交陪伴",
-      "codes": [
-        "4502"
+      "category": "45",
+      "basicNumbers": [
+        "450002"
       ],
-      "category": "安保与生活",
       "usage": "按兴趣和活动偏好了解社交陪伴安排。"
     },
     {
       "slug": "personal-styling",
       "name": "个人服装搭配咨询",
-      "codes": [
-        "4503"
+      "category": "45",
+      "basicNumbers": [
+        "450227"
       ],
-      "category": "安保与生活",
       "usage": "结合衣橱单品与出席场合讨论穿搭方案。"
     },
     {
       "slug": "funeral",
       "name": "殡仪",
-      "codes": [
-        "4504"
+      "category": "45",
+      "basicNumbers": [
+        "450057"
       ],
-      "category": "安保与生活",
       "usage": "按家属意愿了解告别仪式和场地安排。"
     },
     {
       "slug": "online-matching",
       "name": "计算机交友服务",
-      "codes": [
-        "4505"
+      "category": "45",
+      "basicNumbers": [
+        "450005"
       ],
-      "category": "安保与生活",
       "usage": "了解线上交友的兴趣匹配和互动方式。"
     },
     {
       "slug": "domain-rental",
       "name": "互联网域名租赁",
-      "codes": [
-        "4505"
+      "category": "45",
+      "basicNumbers": [
+        "450233"
       ],
-      "category": "安保与生活",
       "usage": "按网站用途了解域名租用和到期交接安排。"
     },
     {
       "slug": "software-licensing",
       "name": "计算机软件许可（法律服务）",
-      "codes": [
-        "4506"
+      "category": "45",
+      "basicNumbers": [
+        "450212"
       ],
-      "category": "安保与生活",
       "usage": "围绕软件使用、部署和分发梳理许可事项。"
     },
     {
       "slug": "ip-licensing",
       "name": "知识产权许可",
-      "codes": [
-        "4506"
+      "category": "45",
+      "basicNumbers": [
+        "450208"
       ],
-      "category": "安保与生活",
       "usage": "针对商标、专利等权利整理许可合作需求。"
     },
     {
       "slug": "copyright-management",
       "name": "版权管理",
-      "codes": [
-        "4506"
+      "category": "45",
+      "basicNumbers": [
+        "450207"
       ],
-      "category": "安保与生活",
       "usage": "按作品和使用渠道整理版权台账与授权记录。"
+    }
+  ],
+  "nclVersion": "13-2027",
+  "services": [
+    {
+      "id": "audit",
+      "name": "专项审计",
+      "category": "42",
+      "basicNumbers": [
+        "420177"
+      ],
+      "description": "适合需要厘清现有产品问题、决定先改什么的团队。"
+    },
+    {
+      "id": "sprint",
+      "name": "实施冲刺",
+      "category": "42",
+      "basicNumbers": [
+        "420139"
+      ],
+      "description": "围绕一个明确目标，完成从设计到交付验证的改动。"
+    },
+    {
+      "id": "ongoing",
+      "name": "持续工程",
+      "category": "42",
+      "basicNumbers": [
+        "420176"
+      ],
+      "description": "适合需要持续迭代、系统集成与发布支持的团队。"
     }
   ]
 }

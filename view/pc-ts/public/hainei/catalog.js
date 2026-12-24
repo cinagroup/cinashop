@@ -1,15 +1,22 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
-const { products, services, serviceGuides } = window.haineiCatalog;
-const serviceGroups = [...new Set(serviceGuides.map(item => item.category))];
-const engineering = '工程服务';
-const categories = [...new Set(products.map(item => item.category))];
+const { products, services, serviceGuides, ncl } = window.haineiCatalog;
+const allClasses = Object.keys(ncl.classes).sort();
+const serviceGroups = allClasses.filter(code => Number(code) > 34);
+const categoryLabel = code => code + ' ' + ncl.classes[code];
+const nclLabel = item => ['NCL ' + item.category, ...item.basicNumbers].join(' · ');
+const isService = item => Number(item.category) > 34;
 const featured = [
-  ['linen', '从日常洗浴到卧室铺陈，按用途挑选织物。'],
-  ['home', '从边桌到藤篮，按空间尺寸搭配家具与摆件。'],
-  ['sewing', '从衣领到袖口，细看纽扣、花边与配饰。'],
-  ['coffee', '从晨间咖啡到夜间照明，按习惯选择电器。'],
+  ['24', 'linen', '从日常洗浴到卧室铺陈，按用途挑选织物。'],
+  ['20', 'home', '从边桌到藤篮，按空间尺寸搭配家具与摆件。'],
+  ['26', 'sewing', '从衣领到袖口，细看纽扣、花边与配饰。'],
+  ['11', 'coffee', '从晨间咖啡到夜间照明，按习惯选择电器。'],
 ];
+const highlights = featured.map(([code]) => code);
+const categories = [...highlights, ...allClasses.filter(code => Number(code) <= 34 && !highlights.includes(code))];
+const sourceNote = $('#nclSource');
+sourceNote.href = ncl.source;
+sourceNote.textContent = '尼斯分类 NCL ' + ncl.version + '（' + ncl.effectiveDate + ' 生效） ' + ncl.copyright;
 const query = $('#query');
 const more = $('#more');
 const params = new URLSearchParams(location.search);
@@ -47,12 +54,12 @@ function updateHero(searching) {
   const index = categories.indexOf(category);
   const slide = !serviceMode && featured[index];
   const [image, intro] = serviceMode
-    ? ['studio', category === engineering ? '比较项目范围、交付成果与合作周期。' : '按名称或编号查找服务，整理咨询需求。']
-    : slide || ['linen', '按用途查找产品，查看规格与选型要点。'];
+    ? ['studio', '按名称或 NCL 编号查找服务，整理咨询需求。']
+    : slide?.slice(1) || ['linen', '按用途查找产品，查看规格与选型要点。'];
   const compact = !serviceMode && !slide;
   $('.hero').classList.toggle('compact', compact);
   if (!compact) $('#scene').src = 'assets/' + image + '.webp';
-  $('h1').textContent = serviceMode ? category || '服务项目' : category || (searching ? '搜索结果' : '全部产品');
+  $('h1').textContent = category ? categoryLabel(category) : searching ? '搜索结果' : serviceMode ? '服务项目' : '全部产品';
   $('#intro').textContent = intro;
   $('#slides').hidden = serviceMode || compact;
   $('#counter').textContent = slide ? '0' + (index + 1) + ' / 04' : '精选系列';
@@ -60,7 +67,7 @@ function updateHero(searching) {
 
 function photo(item) {
   const image = element('img');
-  image.src = (item.codes ? 'assets/services/' : 'assets/products/') + item.slug + '.webp';
+  image.src = (isService(item) ? 'assets/services/' : 'assets/products/') + item.slug + '.webp';
   image.alt = item.name;
   image.loading = 'lazy';
   return image;
@@ -73,7 +80,7 @@ function guidePicture(item) {
 }
 
 function detailLink(item) {
-  return (item.codes ? '?service=' : '?product=') + item.slug;
+  return (isService(item) ? '?service=' : '?product=') + item.slug;
 }
 
 function guideCard(item) {
@@ -81,9 +88,9 @@ function guideCard(item) {
   const link = element('a', '', 'itemLink');
   link.href = detailLink(item);
   link.append(guidePicture(item));
-  if (item.codes) link.append(element('span', item.codes.join(' / '), 'serviceCode'));
+  link.append(element('span', nclLabel(item), 'nclCode'));
   link.append(element('span', item.name, 'name'), element('span', item.usage, 'purpose'),
-    element('span', item.codes ? '查看服务　›' : '查看规格　›', 'more'));
+    element('span', isService(item) ? '查看服务　›' : '查看规格　›', 'more'));
   row.append(link);
   return row;
 }
@@ -102,10 +109,10 @@ function selectService(tab, navigate) {
     button.tabIndex = active ? 0 : -1;
     document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
   }
-  if (!query.value.trim()) document.title = tab.getAttribute('aria-label') + ' · 海内服务项目 | CinaShop';
+  if (location.hash.startsWith('#services/') && !query.value.trim()) document.title = tab.getAttribute('aria-label') + ' · 海内服务项目 | CinaShop';
   if (navigate) {
     tab.focus();
-    if (!offline && !query.value.trim()) history.replaceState(null, '', '#services/' + tab.dataset.service);
+    if (!offline && !query.value.trim()) history.replaceState(null, '', '?group=42#services/' + tab.dataset.service);
   }
 }
 
@@ -124,6 +131,7 @@ function renderServices(items) {
     tab.querySelector('.tabWindow').textContent = item.typicalWindow;
     tab.onclick = () => selectService(tab, true);
     panel.querySelector('h2').textContent = item.name;
+    panel.querySelector('h2').before(element('p', nclLabel(item), 'nclCode'));
     panel.querySelector('.mobileWindow').textContent = item.typicalWindow;
     panel.querySelector('.description').textContent = item.description;
     panel.querySelector('ul').append(...item.deliverables.map(text => element('li', text)));
@@ -136,6 +144,7 @@ function renderServices(items) {
   }
   const selected = Array.from(serviceTabs.children).find(tab => location.hash === '#services/' + tab.dataset.service);
   selectService(selected || serviceTabs.firstElementChild, false);
+  if (selected && !query.value.trim()) serviceTabs.scrollIntoView({ block: 'start' });
 }
 
 serviceTabs.onkeydown = event => {
@@ -148,19 +157,21 @@ serviceTabs.onkeydown = event => {
 };
 
 function matches(item, term) {
-  const fields = item.codes || (item.id
-    ? [engineering, item.description, item.prepare, item.typicalWindow, item.exclusions, item.quote, ...item.deliverables]
-    : [...item.selection, ...item.aliases, ...item.specFields]);
-  return ['海内' + item.name, item.category, item.usage, ...fields].join(' ').toLowerCase().includes(term);
+  const number = term.match(/^(?:ncl\s*|第)?(\d{1,2}|\d{6})类?$/)?.[1];
+  if (number) return number.length === 6 ? item.basicNumbers.includes(number) : item.category === number.padStart(2, '0');
+  if (/^\d+$/.test(term)) return false;
+  const fields = item.id
+    ? [item.description, item.prepare, item.typicalWindow, item.exclusions, item.quote, ...item.deliverables]
+    : [...item.selection, ...(item.aliases || []), ...item.specFields];
+  return ['海内' + item.name, ncl.classes[item.category], item.usage, ...fields].join(' ').toLowerCase().includes(term);
 }
 
 function render() {
   const term = query.value.trim().toLowerCase();
   updateHero(Boolean(term));
-  const filtered = (serviceMode ? serviceGuides : products).filter(item =>
-    term ? matches(item, term) : !current || current === item.category);
-  const projects = serviceMode && (term || current === engineering)
-    ? services.filter(item => matches(item, term)) : [];
+  const accept = item => term ? matches(item, term) : !current || current === item.category;
+  const filtered = (serviceMode ? serviceGuides : products).filter(accept);
+  const projects = serviceMode ? services.filter(accept) : [];
   const count = filtered.length + projects.length;
   for (const tab of $(serviceMode ? '#serviceCategories' : '#primary').children) {
     tab.setAttribute('aria-pressed', String(tab.value === (term ? '' : current)));
@@ -174,14 +185,14 @@ function render() {
     reset.onclick = () => { query.value = ''; render(); query.focus(); };
     $('#results').append(reset);
   }
-  if (!term) $('#results').append(element('span', '共 ' + count + ' 项'));
+  if (!term) $('#results').append(element('span', count ? '共 ' + count + ' 项' : '该类别暂无收录项目'));
   if ($('#sort').value === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
   $('#sort').hidden = !filtered.length;
   $('#items').replaceChildren(...filtered.map(guideCard));
   serviceTabs.hidden = $('#engineering').hidden = !projects.length;
   serviceTabs.replaceChildren();
   $('#engineering').replaceChildren();
-  if (serviceMode) document.title = (term ? '搜索服务' : current || '海内服务项目') + ' | CinaShop';
+  document.title = $('h1').textContent + ' · 海内' + (serviceMode ? '服务项目' : '产品目录') + ' | CinaShop';
   if (projects.length) renderServices(projects);
   if (!offline) {
     const url = new URL(location.href);
@@ -189,8 +200,12 @@ function render() {
     if (serviceMode) {
       url.hash = '#services';
       if (term) url.searchParams.set('sq', query.value);
-      else if (current === engineering) url.hash += '/' + serviceTabs.querySelector('[aria-selected=true]').dataset.service;
-      else if (current) url.searchParams.set('group', current);
+      else if (current) {
+        url.searchParams.set('group', current);
+        if (projects.length && location.hash.startsWith('#services/')) {
+          url.hash += '/' + serviceTabs.querySelector('[aria-selected=true]').dataset.service;
+        }
+      }
     } else {
       if (current) url.searchParams.set('category', current);
       else url.searchParams.set('all', '1');
@@ -221,7 +236,7 @@ function highlightSection() {
 }
 
 function setSearchLabel() {
-  query.placeholder = serviceMode ? '服务名称或编号' : '搜索产品';
+  query.placeholder = serviceMode ? '服务名称或 NCL 编号' : '产品名称或 NCL 编号';
   query.setAttribute('aria-label', query.placeholder);
 }
 
@@ -236,9 +251,9 @@ function switchMode() {
   const filters = new URLSearchParams(location.search);
   if (serviceMode) {
     current = services.some(item => location.hash === '#services/' + item.id)
-      ? engineering : serviceGroups.includes(filters.get('group')) ? filters.get('group') : '';
+      ? '42' : serviceGroups.includes(filters.get('group')) ? filters.get('group') : '';
   } else {
-    current = categories.includes(filters.get('category')) ? filters.get('category') : filters.has('all') ? '' : categories[0];
+    current = categories.includes(filters.get('category')) ? filters.get('category') : filters.has('all') || filters.has('category') ? '' : categories[0];
   }
   $('#note').textContent = serviceMode
     ? serviceNotice
@@ -255,15 +270,15 @@ function switchMode() {
 
 function addCategories(target, label, groups) {
   for (const category of ['', ...groups]) {
-    const tab = element('button', category || label);
+    const tab = element('button', category ? categoryLabel(category) : label);
     tab.value = category;
     tab.onclick = () => choose(category);
     target.append(tab);
   }
 }
 addCategories($('#primary'), '全部产品', categories.slice(0, featured.length));
-addCategories($('#serviceCategories'), '服务目录', [...serviceGroups, engineering]);
-for (const category of categories.slice(featured.length)) more.add(new Option(category, category));
+addCategories($('#serviceCategories'), '全部服务', serviceGroups);
+for (const category of categories.slice(featured.length)) more.add(new Option(categoryLabel(category), category));
 more.onchange = () => choose(more.value);
 function cycle(step) {
   const i = categories.indexOf(current);
@@ -295,7 +310,7 @@ function showGuide(item) {
   $('.hero').hidden = true;
   $('#categories').parentElement.hidden = true;
   for (const link of document.querySelectorAll('nav a[href^="#"]')) link.href = home + link.hash;
-  const back = element('a', item?.category, 'back');
+  const back = element('a', item && 'NCL ' + categoryLabel(item.category), 'back');
   if (item) back.href = serviceMode ? '?group=' + encodeURIComponent(item.category) + '#services'
     : '?category=' + encodeURIComponent(item.category);
   const title = element('h1', item?.name || (serviceMode ? '未找到该服务' : '未找到该产品'));
@@ -350,7 +365,7 @@ function showGuide(item) {
   thumbs.hidden = photos.length === 1;
   gallery.append(large, thumbs);
   const info = element('div', '', 'info');
-  if (serviceMode) info.append(element('p', '服务编号　' + item.codes.join(' / '), 'serviceCode'));
+  info.append(element('p', nclLabel(item), 'nclCode'));
   info.append(title, element('p', item.usage, 'summary'),
     element('p', serviceMode ? serviceNotice : '供货与报价　请咨询客服确认型号及定制条件', 'quote'));
   overview.append(gallery, info);
@@ -394,7 +409,7 @@ function showGuide(item) {
   };
   copy.onclick = async () => {
     const lines = fields.map((input, i) => item.specFields[i] + '　' + (input.value.trim() || '待确认'));
-    if (serviceMode) lines.unshift('服务编号　' + item.codes.join(' / '));
+    lines.unshift(nclLabel(item));
     const content = ['海内 · ' + item.name, item.usage, ...lines, canonical.href].join('\n');
     try {
       await navigator.clipboard.writeText(content);
@@ -417,9 +432,10 @@ function showGuide(item) {
     link.append(guidePicture(other), other.name);
     rail.append(link);
   }
-  overview.append(rail);
+  if (others.length) overview.append(rail);
   const related = element('div', '', 'related');
   related.append(...others.map(guideCard));
-  section.append(guide, element('h2', serviceMode ? '同类服务' : '同类产品'), related,
-    element('p', serviceMode ? '服务项目仅供咨询，实际受理条件请与客服确认。' : '具体型号、供货与定制条件另行确认。', 'disclaimer'));
+  section.append(guide);
+  if (others.length) section.append(element('h2', serviceMode ? '同类服务' : '同类产品'), related);
+  section.append(element('p', serviceMode ? '服务项目仅供咨询，实际受理条件请与客服确认。' : '具体型号、供货与定制条件另行确认。', 'disclaimer'));
 }

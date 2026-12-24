@@ -108,17 +108,17 @@ body {background: #f5f5f5}
   .search-form button {padding-inline:8px}
 }
 #categories, #serviceCategories, .services {background: white}
-#serviceCategories {display:grid; grid-template-columns:repeat(8,1fr); border-bottom:1px solid var(--line)}
+#serviceCategories {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); border-bottom:1px solid var(--line)}
 #serviceCategories button {padding:18px 0 14px; border-bottom:3px solid transparent}
 #serviceCategories button[aria-pressed=true] {color:var(--accent); border-color:currentColor}
 @media (max-width:960px) {
-  #serviceCategories {grid-template-columns:repeat(4,1fr); font-size:clamp(12px,3.3vw,15px)}
+  #serviceCategories {grid-template-columns:repeat(3,minmax(0,1fr)); font-size:clamp(12px,3.3vw,15px)}
   #serviceCategories button {padding:11px 0 8px}
 }
 #items:not(:empty) + #serviceTabs {margin-top:20px}
-.serviceCode {color:#77675b; font:14px/1.5 Arial,sans-serif; margin-top:10px}
-.itemLink .serviceCode + .name {margin-top:3px}
-.info .serviceCode {margin:0 0 6px}
+.nclCode {color:#77675b; font:14px/1.5 Arial,sans-serif; margin-top:10px}
+.itemLink .nclCode + .name {margin-top:3px}
+.info .nclCode {margin:0 0 6px}
 .filterBar, #results {display:flex; align-items:center; gap: 16px}
 .filterBar {padding: 15px 0; justify-content:space-between; font-size:14px}
 .filterBar select {padding:0; font-size:inherit; border:none}
@@ -220,4 +220,18 @@ aside img {aspect-ratio:1}
   .quote,.specs label {font-size:14px}
   .guide {padding:16px}
   .guide ul {display:block; font-size:15px; line-height:2}
+}
+
+.nclNote {color:#655e57; font:13px/1.8 sans-serif; padding:18px 0}
+.nclNote a {text-decoration:underline; text-underline-offset:3px}
+#more {max-width:10em}
+#serviceCategories button, #primary button {line-height:1.5; font-variant-numeric:tabular-nums}
+@media(max-width:1000px) {
+  #categories {height:auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px}
+  #primary {display:contents}
+  #primary button, #more {font-size:clamp(12px,3.5vw,15px); min-width:0; padding:8px 0}
+  #more {justify-self:center; max-width:100%}
+}
+@media(max-width:440px) {
+  #serviceCategories {grid-template-columns:repeat(2,minmax(0,1fr))}
 }

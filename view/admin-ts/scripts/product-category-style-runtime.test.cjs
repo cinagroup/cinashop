@@ -16,6 +16,7 @@ function loader(gateway = {}) {
   const cache = new Map();
   function load(file) {
     file = path.resolve(file); if (!path.extname(file)) file += '.ts'; if (cache.has(file)) return cache.get(file);
+    if (file.endsWith('.json')) return require(file);
     const exports = {}; cache.set(file, exports); let source = fs.readFileSync(file, 'utf8');
     if (file.endsWith('.vue')) source = sfc.compileScript(sfc.parse(source, { filename:file }).descriptor, { id:'category-style-runtime' }).content;
     const output = ts.transpileModule(source, { compilerOptions:{ target:ts.ScriptTarget.ES2022, module:ts.ModuleKind.CommonJS, esModuleInterop:true } }).outputText;
@@ -170,6 +171,7 @@ test('all ten actual preview SFC renders retain directory large small navigation
   for (const [level,index,template,compact] of cases) {
     const html = await require('@vue/server-renderer').renderToString(vue.createSSRApp(component,{ value:{ level,index } }));
     assert.ok(html.includes(`data-layout="${level}/${index}"`)); assert.ok(html.includes(`template-${template}`)); assert.equal(html.includes('compact-products'),compact); assert.equal(html.includes('shopping-bar'),template === 2 || template === 3); assert.equal(html.includes('category-grid'),template === 1); assert.equal(html.includes('pagination'),template === 4); assert.equal(html.includes('top-categories'),template === 2);
+    assert.ok(html.includes(template === 1 ? '24 布料床单' : 'NCL 240072'));
     if (template === 4) assert.ok(html.includes(level === 3 ? '三级分类筛选' : '二级分类筛选')); hashes.add(require('node:crypto').createHash('sha256').update(html).digest('hex'));
   }
   assert.equal(hashes.size,10);
@@ -177,5 +179,12 @@ test('all ten actual preview SFC renders retain directory large small navigation
 test('actual page compiles with explicit non-autoplay carousel permissions session fences and exact legacy route', () => {
   for (const name of ['ProductCategoryStyle.vue','ProductCategoryStylePreview.vue']) { const file = path.join(adminRoot,'pages/setting',name), parsed = sfc.parse(fs.readFileSync(file,'utf8'),{ filename:file }); assert.deepEqual(parsed.errors,[]); const script = sfc.compileScript(parsed.descriptor,{ id:'category-sfc-check' }); assert.deepEqual(sfc.compileTemplate({ source:parsed.descriptor.template.content,filename:file,id:'category-sfc-check',compilerOptions:{ bindingMetadata:script.bindings } }).errors,[]); }
   const page = fs.readFileSync(path.join(adminRoot,'pages/setting/ProductCategoryStyle.vue'),'utf8'); assert.match(page, /:autoplay="false"/); assert.match(page, /data-style-index/); assert.match(page, /product_category_style\.view/); assert.match(page, /product_category_style\.manage/); assert.match(page, /admin-session-changed/); assert.match(page, /ElMessageBox\.close\(\)/);
-  const route = fs.readFileSync(path.join(adminRoot,'router/index.ts'),'utf8'), menu = fs.readFileSync(path.join(adminRoot,'layouts/AdminLayout.vue'),'utf8'); assert.ok(route.includes('alias: "/admin/setting/pages/product_category"')); assert.match(menu,/canMenu\('\/setting\/product-category-style'\)/);
+  const route = fs.readFileSync(path.join(adminRoot,'router/index.ts'),'utf8');
+  assert.ok(route.includes('alias: "/admin/setting/pages/product_category"'));
+  const { visibleAdminNavigation } = loader().load(path.join(adminRoot, 'utils/adminNavigation.ts'));
+  const target = '/setting/product-category-style';
+  const listed = canMenu => visibleAdminNavigation(canMenu).sections.some(section =>
+    section.items.some(item => item.path === target));
+  assert.equal(listed(permission => permission === target), true);
+  assert.equal(listed(permission => permission !== target), false);
 });
