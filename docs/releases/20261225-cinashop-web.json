@@ -1,0 +1,482 @@
+{
+  "capturedAt": "2026-12-26T03:08:00.320638+00:00",
+  "scope": "CinaShop web production",
+  "source": "420cc0634e97301e9cb65fe54b65e7b88aef12ff",
+  "routing": "ca4a19eb99a08127ac96f71998fc48a49493edc3",
+  "environment": "production",
+  "branch": "main",
+  "pages": {
+    "pc": {
+      "host": "shop.cinaseek.si",
+      "project": "cinashop-pc",
+      "domains": [
+        "cinashop-pc.pages.dev",
+        "shop.cinaseek.ai"
+      ],
+      "deployment": "4d92d193-4899-4bf2-afb5-861b345a3a77",
+      "created": "2026-12-26T02:56:43.573101Z",
+      "previousDeployment": "28964662-a024-4581-9411-06042edf5abe",
+      "script": "/assets/index-Cj_wKhO3.js",
+      "sha256": "ba9bfb2b7b130c9010a6c9c34a671860d9cc1eeeeb5299510cf334fcbfb958ec"
+    },
+    "h5": {
+      "host": "shop-h5.cinaseek.si",
+      "project": "cinashop-h5",
+      "domains": [
+        "cinashop-h5.pages.dev"
+      ],
+      "deployment": "8f4f9d93-4f76-4b5b-98b3-0d8d38db36d1",
+      "created": "2026-12-26T03:07:09.362167Z",
+      "previousDeployment": "a3e55b2e-1041-4a7c-8d50-da64fa280804",
+      "script": "/assets/index-Rc0-Ijh2.js",
+      "sha256": "9321b5d4eeeff51945c67620559f04180fc1d7610be4ca953c175b7dc1b95b0a"
+    },
+    "admin": {
+      "host": "shop-admin.cinaseek.si",
+      "project": "cinashop-admin",
+      "domains": [
+        "cinashop-admin.pages.dev"
+      ],
+      "deployment": "a78555f4-e9a0-40b8-b6cb-5e36ade250fe",
+      "created": "2026-12-26T03:03:58.815387Z",
+      "previousDeployment": "d531396a-4e63-416a-8917-35c0500b8213",
+      "script": "/assets/index-C2BrE8p7.js",
+      "sha256": "75e656e335f7140e66e1f751bea3ede1da658e2253cfe15ad16cf5689fdd28d7"
+    },
+    "supplier": {
+      "host": "shop-supplier.cinaseek.si",
+      "project": "cinashop-supplier",
+      "domains": [
+        "cinashop-supplier.pages.dev"
+      ],
+      "deployment": "fc3501df-5080-4479-b164-d5c48e0c369c",
+      "created": "2026-12-26T02:59:56.051705Z",
+      "previousDeployment": "079eda3d-3b0a-4991-9b99-5356328aefec",
+      "script": "/assets/index-ypMjWvtU.js",
+      "sha256": "f00023b8960f8f4a9a6e884b1d3ebcfece45c024273fade0333971020d3b07de"
+    },
+    "kefu": {
+      "host": "shop-kefu.cinaseek.si",
+      "project": "cinashop-kefu",
+      "domains": [
+        "cinashop-kefu.pages.dev"
+      ],
+      "deployment": "62231204-d584-4b79-a926-32a6e80411fa",
+      "created": "2026-12-26T02:57:31.746325Z",
+      "previousDeployment": "486034a7-45fa-4783-9f80-c581c36eb401",
+      "script": "/assets/index-CUXiJg6_.js",
+      "sha256": "cb18713107eddc5483a270f59c4df16403f9288026357712337abadc2aaafa77"
+    }
+  },
+  "workers": {
+    "cinashop-shop-si": {
+      "version": "942cd5ab-a402-4082-b512-ff294ed1d4b0",
+      "previousVersion": "ddcf5d9b-9ad8-4301-8255-80c3dfe9b121"
+    },
+    "cinashop-frontends-si": {
+      "version": "2acd875d-736c-437e-bd56-2dff296137e5",
+      "previousVersion": null
+    }
+  },
+  "unchangedApiVersion": "f93cbf12-ba6d-451f-801b-1d745d2c2ccf",
+  "verification": {
+    "localTests": 20,
+    "productionProbe": {
+      "capturedAt": "2026-12-26T03:07:55.456Z",
+      "mode": "read-only-full-test-redeploy",
+      "passed": true,
+      "results": [
+        {
+          "name": "pc",
+          "origin": "https://shop.cinaseek.ai",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-Cj_wKhO3.js",
+          "localHash": "ba9bfb2b7b130c9010a6c9c34a671860d9cc1eeeeb5299510cf334fcbfb958ec",
+          "remoteHash": "ba9bfb2b7b130c9010a6c9c34a671860d9cc1eeeeb5299510cf334fcbfb958ec",
+          "pass": true
+        },
+        {
+          "name": "shop.cinaseek.si",
+          "origin": "https://shop.cinaseek.si",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-Cj_wKhO3.js",
+          "localHash": "ba9bfb2b7b130c9010a6c9c34a671860d9cc1eeeeb5299510cf334fcbfb958ec",
+          "remoteHash": "ba9bfb2b7b130c9010a6c9c34a671860d9cc1eeeeb5299510cf334fcbfb958ec",
+          "pass": true
+        },
+        {
+          "name": "cinashop-pc.pages.dev",
+          "origin": "https://cinashop-pc.pages.dev",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-Cj_wKhO3.js",
+          "localHash": "ba9bfb2b7b130c9010a6c9c34a671860d9cc1eeeeb5299510cf334fcbfb958ec",
+          "remoteHash": "ba9bfb2b7b130c9010a6c9c34a671860d9cc1eeeeb5299510cf334fcbfb958ec",
+          "pass": true
+        },
+        {
+          "name": "admin",
+          "origin": "https://cinashop-admin.pages.dev",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-C2BrE8p7.js",
+          "localHash": "75e656e335f7140e66e1f751bea3ede1da658e2253cfe15ad16cf5689fdd28d7",
+          "remoteHash": "75e656e335f7140e66e1f751bea3ede1da658e2253cfe15ad16cf5689fdd28d7",
+          "pass": true
+        },
+        {
+          "name": "shop-admin.cinaseek.si",
+          "origin": "https://shop-admin.cinaseek.si",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-C2BrE8p7.js",
+          "localHash": "75e656e335f7140e66e1f751bea3ede1da658e2253cfe15ad16cf5689fdd28d7",
+          "remoteHash": "75e656e335f7140e66e1f751bea3ede1da658e2253cfe15ad16cf5689fdd28d7",
+          "pass": true
+        },
+        {
+          "name": "h5",
+          "origin": "https://cinashop-h5.pages.dev",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-Rc0-Ijh2.js",
+          "localHash": "9321b5d4eeeff51945c67620559f04180fc1d7610be4ca953c175b7dc1b95b0a",
+          "remoteHash": "9321b5d4eeeff51945c67620559f04180fc1d7610be4ca953c175b7dc1b95b0a",
+          "pass": true
+        },
+        {
+          "name": "shop-h5.cinaseek.si",
+          "origin": "https://shop-h5.cinaseek.si",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-Rc0-Ijh2.js",
+          "localHash": "9321b5d4eeeff51945c67620559f04180fc1d7610be4ca953c175b7dc1b95b0a",
+          "remoteHash": "9321b5d4eeeff51945c67620559f04180fc1d7610be4ca953c175b7dc1b95b0a",
+          "pass": true
+        },
+        {
+          "name": "supplier",
+          "origin": "https://cinashop-supplier.pages.dev",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-ypMjWvtU.js",
+          "localHash": "f00023b8960f8f4a9a6e884b1d3ebcfece45c024273fade0333971020d3b07de",
+          "remoteHash": "f00023b8960f8f4a9a6e884b1d3ebcfece45c024273fade0333971020d3b07de",
+          "pass": true
+        },
+        {
+          "name": "shop-supplier.cinaseek.si",
+          "origin": "https://shop-supplier.cinaseek.si",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-ypMjWvtU.js",
+          "localHash": "f00023b8960f8f4a9a6e884b1d3ebcfece45c024273fade0333971020d3b07de",
+          "remoteHash": "f00023b8960f8f4a9a6e884b1d3ebcfece45c024273fade0333971020d3b07de",
+          "pass": true
+        },
+        {
+          "name": "kefu",
+          "origin": "https://cinashop-kefu.pages.dev",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-CUXiJg6_.js",
+          "localHash": "cb18713107eddc5483a270f59c4df16403f9288026357712337abadc2aaafa77",
+          "remoteHash": "cb18713107eddc5483a270f59c4df16403f9288026357712337abadc2aaafa77",
+          "pass": true
+        },
+        {
+          "name": "shop-kefu.cinaseek.si",
+          "origin": "https://shop-kefu.cinaseek.si",
+          "http": 200,
+          "assetHttp": 200,
+          "script": "/assets/index-CUXiJg6_.js",
+          "localHash": "cb18713107eddc5483a270f59c4df16403f9288026357712337abadc2aaafa77",
+          "remoteHash": "cb18713107eddc5483a270f59c4df16403f9288026357712337abadc2aaafa77",
+          "pass": true
+        },
+        {
+          "name": "health",
+          "http": 200,
+          "observed": true,
+          "pass": true
+        },
+        {
+          "name": "pc-bootstrap",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "pc-bootstrap-shop.cinaseek.si",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "pc-bootstrap-cinashop-pc.pages.dev",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "pc-products",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "pc-products-shop.cinaseek.si",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "pc-products-cinashop-pc.pages.dev",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "admin-bootstrap",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "admin-bootstrap-shop-admin.cinaseek.si",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "h5-bootstrap",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "h5-bootstrap-shop-h5.cinaseek.si",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "supplier-bootstrap",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "supplier-bootstrap-shop-supplier.cinaseek.si",
+          "http": 200,
+          "observed": 200,
+          "pass": true
+        },
+        {
+          "name": "admin-anonymous",
+          "http": 200,
+          "observed": 410000,
+          "pass": true
+        },
+        {
+          "name": "admin-anonymous-shop-admin.cinaseek.si",
+          "http": 200,
+          "observed": 410000,
+          "pass": true
+        },
+        {
+          "name": "supplier-anonymous",
+          "http": 200,
+          "observed": 410000,
+          "pass": true
+        },
+        {
+          "name": "supplier-anonymous-shop-supplier.cinaseek.si",
+          "http": 200,
+          "observed": 410000,
+          "pass": true
+        },
+        {
+          "name": "kefu-anonymous",
+          "http": 200,
+          "observed": 410000,
+          "pass": true
+        },
+        {
+          "name": "kefu-anonymous-shop-kefu.cinaseek.si",
+          "http": 200,
+          "observed": 410000,
+          "pass": true
+        },
+        {
+          "name": "https-https://shop.cinaseek.ai",
+          "http": 301,
+          "pass": true
+        },
+        {
+          "name": "https-https://shop.cinaseek.si",
+          "http": 308,
+          "pass": true
+        },
+        {
+          "name": "https-https://shop-admin.cinaseek.si",
+          "http": 308,
+          "pass": true
+        },
+        {
+          "name": "https-https://shop-h5.cinaseek.si",
+          "http": 308,
+          "pass": true
+        },
+        {
+          "name": "https-https://shop-supplier.cinaseek.si",
+          "http": 308,
+          "pass": true
+        },
+        {
+          "name": "https-https://shop-kefu.cinaseek.si",
+          "http": 308,
+          "pass": true
+        },
+        {
+          "name": "cors-https://shop.cinaseek.ai",
+          "http": 204,
+          "allowed": "https://shop.cinaseek.ai",
+          "pass": true
+        },
+        {
+          "name": "cors-https://shop.cinaseek.si",
+          "http": 204,
+          "allowed": "https://shop.cinaseek.si",
+          "pass": true
+        },
+        {
+          "name": "cors-https://cinaseek.ai",
+          "http": 204,
+          "allowed": null,
+          "pass": true
+        },
+        {
+          "name": "cors-https://cinashop-admin.pages.dev",
+          "http": 204,
+          "allowed": null,
+          "pass": true
+        },
+        {
+          "name": "cors-https://shop-admin.cinaseek.si",
+          "http": 204,
+          "allowed": null,
+          "pass": true
+        }
+      ]
+    },
+    "haineiStaticAssetsMatched": 24,
+    "chrome": {
+      "languages": [
+        "zh-CN",
+        "zh-TW",
+        "en"
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "system"
+      ],
+      "systemChange": true,
+      "reload": true,
+      "authenticated": false,
+      "entries": [
+        {
+          "key": "pc",
+          "url": "https://shop.cinaseek.si/",
+          "title": "CinaShop Store",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T03:04:38.812Z"
+        },
+        {
+          "key": "login",
+          "url": "https://shop.cinaseek.si/login",
+          "title": "CinaShop Store",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T03:04:52.809Z"
+        },
+        {
+          "key": "catalog",
+          "url": "https://shop.cinaseek.si/hainei/",
+          "title": "24 Textiles & bedding · Hainei catalog | CinaShop",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T03:04:45.380Z"
+        },
+        {
+          "key": "ai",
+          "url": "https://shop.cinaseek.ai/",
+          "title": "CinaShop Store",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T03:00:22.173Z"
+        },
+        {
+          "key": "pages",
+          "url": "https://cinashop-pc.pages.dev/",
+          "title": "CinaShop Store",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T02:58:06.426Z"
+        },
+        {
+          "key": "h5",
+          "url": "https://shop-h5.cinaseek.si/#/pages/auth/login",
+          "title": "Sign in",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T03:07:29.698Z"
+        },
+        {
+          "key": "mobile",
+          "url": "https://shop-h5.cinaseek.si/#/",
+          "title": "Home",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T03:07:37.211Z"
+        },
+        {
+          "key": "admin",
+          "url": "https://shop-admin.cinaseek.si/login",
+          "title": "Sign in - CinaShop Admin",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T03:04:13.678Z"
+        },
+        {
+          "key": "supplier",
+          "url": "https://shop-supplier.cinaseek.si/login",
+          "title": "CinaShop Supplier Center",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T03:00:07.926Z"
+        },
+        {
+          "key": "kefu",
+          "url": "https://shop-kefu.cinaseek.si/login",
+          "title": "Sign in - CinaShop Support",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T02:57:55.889Z"
+        },
+        {
+          "key": "service",
+          "url": "https://shop-kefu.cinaseek.si/service-login",
+          "title": "Sign in - CinaShop Support",
+          "errors": [],
+          "failed": [],
+          "checkedAt": "2026-12-26T02:58:05.211Z"
+        }
+      ]
+    }
+  }
+}
