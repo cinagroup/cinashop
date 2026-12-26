@@ -24,7 +24,7 @@ function fixture(t) {
   return { root, aliasFile, target, plugin, watched, transform };
 }
 
-test('the actual Vite configuration registers the imported source composer before uni', () => {
+test('Vite composes aliased pages before localization and runs both before uni', () => {
   const source = readFileSync(path.resolve(__dirname, '../vite.config.ts'), 'utf8');
   const tree = ts.createSourceFile('vite.config.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   assert.equal(tree.parseDiagnostics.length, 0);
@@ -35,6 +35,12 @@ test('the actual Vite configuration registers the imported source composer befor
   assert.ok(bindings && ts.isNamedImports(bindings));
   const binding = bindings.elements.find(element => (element.propertyName ?? element.name).text === 'createCommunityPageAliasPlugin');
   assert.ok(binding && !binding.isTypeOnly);
+  const presentation = tree.statements.find(statement => ts.isImportDeclaration(statement)
+    && statement.moduleSpecifier.text === '../common/presentation/plugin.mjs');
+  const names = presentation?.importClause?.namedBindings;
+  assert.ok(names && !presentation.importClause.isTypeOnly && ts.isNamedImports(names));
+  const localize = names.elements.find(element => (element.propertyName ?? element.name).text === 'createPresentationPlugin');
+  assert.ok(localize && !localize.isTypeOnly);
   const exported = tree.statements.find(statement => ts.isExportAssignment(statement));
   assert.ok(exported && ts.isCallExpression(exported.expression));
   const config = exported.expression.arguments[0]; assert.ok(ts.isObjectLiteralExpression(config));
@@ -45,12 +51,15 @@ test('the actual Vite configuration registers the imported source composer befor
   assert.equal(calls[0].expression.text, binding.name.text);
   assert.equal(calls[0].arguments[0].getText(tree), 'resolve(__dirname, "src")');
   assert.ok(ts.isCallExpression(calls[1]) && ts.isIdentifier(calls[1].expression));
-  assert.equal(calls[1].expression.text, 'uni');
+  assert.equal(calls[1].expression.text, localize.name.text);
+  assert.equal(calls[1].arguments[0].getText(tree), '__dirname');
+  assert.ok(ts.isCallExpression(calls[2]) && ts.isIdentifier(calls[2].expression));
+  assert.equal(calls[2].expression.text, 'uni');
   const videoBinding = bindings.elements.find(element => (element.propertyName ?? element.name).text === 'createCommunityVideoAppPagePlugin');
   assert.ok(videoBinding && !videoBinding.isTypeOnly);
-  assert.ok(ts.isCallExpression(calls[2]) && ts.isIdentifier(calls[2].expression));
-  assert.equal(calls[2].expression.text, videoBinding.name.text);
-  assert.equal(calls[2].arguments[0].getText(tree), 'resolve(__dirname, "src")');
+  assert.ok(ts.isCallExpression(calls[3]) && ts.isIdentifier(calls[3].expression));
+  assert.equal(calls[3].expression.text, videoBinding.name.text);
+  assert.equal(calls[3].arguments[0].getText(tree), 'resolve(__dirname, "src")');
   assert.equal(createCommunityPageAliasPlugin(sourceRoot).enforce, 'pre');
 });
 
