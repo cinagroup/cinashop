@@ -396,7 +396,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 32px 16px;
-  background: linear-gradient(135deg, #f6f6f6 0%, #fff 100%);
+  background: var(--shop-soft, linear-gradient(135deg, #f6f6f6 0%, #fff 100%));
 }
 .login-box { width: min(440px, 100%); background: #fff; border-radius: 12px; padding: 40px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08); }
 .title { text-align: center; font-size: 22px; margin: 0 0 24px; }

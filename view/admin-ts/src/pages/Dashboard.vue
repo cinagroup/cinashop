@@ -10,8 +10,8 @@
       >
         <el-card shadow="hover" class="stat-card">
           <div class="stat-head">
-            <span class="stat-title">{{ card.title }}</span>
-            <el-tag size="small" type="success">{{ card.date }}</el-tag>
+            <span class="stat-title">{{ translate(card.title) }}</span>
+            <el-tag size="small" type="success">{{ translate(card.date) }}</el-tag>
           </div>
           <div class="stat-value">{{ primaryValue(card) }}</div>
           <div class="stat-meta">
@@ -21,8 +21,8 @@
             </span>
           </div>
           <div class="stat-total">
-            <span>{{ card.total_name }}</span>
-            <strong>{{ card.total }}</strong>
+            <span>{{ translate(card.total_name) }}</span>
+            <strong>{{ displayTotal(card.total) }}</strong>
           </div>
         </el-card>
       </el-col>
@@ -106,7 +106,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { preferences, translate } from "@/presentation";
+import { isDark } from "../../../common/presentation/preferences";
 import * as echarts from "echarts";
 import AdminDashboardShortcuts from "@/components/AdminDashboardShortcuts.vue";
 import { apiDashboard, apiDashboardOrder, apiDashboardUser, apiNewPush } from "@/api/auth";
@@ -138,14 +140,93 @@ const cards = computed(() => data.value?.info ?? []);
 
 function primaryValue(card: StatCard): string {
   if (card.title === "销售额") return `¥${card.today}`;
+  if (preferences.state.language === "en") return String(card.today);
   const unit = card.title === "订单量" ? " 单" : card.title === "新增用户" ? " 人" : " Pv";
   return `${card.today}${unit}`;
 }
 
-function trendText(item: { percent: number; is_plus: -1 | 0 | 1 }): string {
-  if (item.is_plus === 0) return "持平";
-  return `${item.is_plus > 0 ? "增长" : "下降"} ${item.percent}%`;
+function displayTotal(total: string | number) {
+  if (preferences.state.language !== "en" || typeof total !== "string") return total;
+  return total.replace(/^([\d.,]+)元$/, "¥$1").replace(/(\d)[人单]$/, "$1");
 }
+
+function axisLabel(value: string) {
+  return preferences.state.language === "en" ? translate(value).replace(/(\d)日$/, "$1") : translate(value);
+}
+
+function trendText(item: { percent: number; is_plus: -1 | 0 | 1 }): string {
+  if (item.is_plus === 0) return translate("持平");
+  return `${translate(item.is_plus > 0 ? "增长" : "下降")} ${item.percent}%`;
+}
+
+const chartColors = computed(() => {
+  const dark = isDark(preferences.state);
+  const ink = dark ? "#d6dbe2" : "#515965";
+  const axis = {
+    nameTextStyle: { color: ink }, axisLabel: { color: ink },
+    splitLine: { lineStyle: { color: dark ? "#39424d" : "#e1e5ea" } },
+  };
+  return { ink, axis };
+});
+
+function drawOrders() {
+  if (!orderData.value) return;
+  const { ink, axis } = chartColors.value;
+  orderChart?.setOption({
+    tooltip: { trigger: "axis" },
+    legend: { data: orderData.value.legend.map(name => translate(name)), textStyle: { color: ink } },
+    grid: { left: 55, right: 55, bottom: 35, top: 45 },
+    xAxis: { type: "category", data: orderData.value.xAxis.map(axisLabel), axisLabel: { color: ink } },
+    yAxis: [
+      { type: "value", name: translate("金额"), ...axis },
+      { type: "value", name: translate("数量"), ...axis, minInterval: 1 },
+    ],
+    series: orderData.value.series.map((series, index) => ({
+      ...series,
+      name: translate(series.name),
+      smooth: series.type === "line",
+      symbol: series.type === "line" ? "none" : undefined,
+      itemStyle: { color: index % 2 === 0 ? "#409eff" : "#19be6b" },
+    })),
+  }, true);
+}
+
+function drawUsers() {
+  if (!userData.value) return;
+  const { ink, axis } = chartColors.value;
+  userChart?.setOption({
+    tooltip: { trigger: "axis" },
+    grid: { left: 45, right: 20, bottom: 35, top: 20 },
+    xAxis: { type: "category", data: userData.value.xAxis.map(axisLabel), axisLabel: { color: ink } },
+    yAxis: { type: "value", ...axis, minInterval: 1 },
+    series: [{
+      name: translate("新增用户"),
+      type: "line",
+      smooth: true,
+      symbol: "none",
+      areaStyle: { opacity: 0.12 },
+      itemStyle: { color: "#409eff" },
+      data: userData.value.series,
+    }],
+  }, true);
+  userPie?.setOption({
+    tooltip: { trigger: "item" },
+    legend: { bottom: 0, textStyle: { color: ink } },
+    series: [{
+      name: translate("用户分层"),
+      type: "pie",
+      radius: ["42%", "68%"],
+      center: ["50%", "44%"],
+      label: { color: ink },
+      data: userData.value.bing_data.map(item => ({ ...item, name: translate(item.name) })),
+    }],
+  }, true);
+}
+
+watch([() => preferences.state.language, chartColors], () => {
+  drawOrders();
+  drawUsers();
+});
 
 async function loadOrderChart(): Promise<void> {
   orderLoading.value = true;
@@ -153,22 +234,7 @@ async function loadOrderChart(): Promise<void> {
     orderData.value = await apiDashboardOrder(orderCycle.value);
     await nextTick();
     if (!orderChart && orderChartEl.value) orderChart = echarts.init(orderChartEl.value);
-    orderChart?.setOption({
-      tooltip: { trigger: "axis" },
-      legend: { data: orderData.value.legend },
-      grid: { left: 55, right: 55, bottom: 35, top: 45 },
-      xAxis: { type: "category", data: orderData.value.xAxis },
-      yAxis: [
-        { type: "value", name: "金额" },
-        { type: "value", name: "数量", minInterval: 1 },
-      ],
-      series: orderData.value.series.map((series, index) => ({
-        ...series,
-        smooth: series.type === "line",
-        symbol: series.type === "line" ? "none" : undefined,
-        itemStyle: { color: index % 2 === 0 ? "#409eff" : "#19be6b" },
-      })),
-    }, true);
+    drawOrders();
   } catch (error) {
     console.error("订单趋势加载失败", error);
   } finally {
@@ -183,32 +249,7 @@ async function loadUserCharts(): Promise<void> {
     await nextTick();
     if (!userChart && userChartEl.value) userChart = echarts.init(userChartEl.value);
     if (!userPie && userPieEl.value) userPie = echarts.init(userPieEl.value);
-    userChart?.setOption({
-      tooltip: { trigger: "axis" },
-      grid: { left: 45, right: 20, bottom: 35, top: 20 },
-      xAxis: { type: "category", data: userData.value.xAxis },
-      yAxis: { type: "value", minInterval: 1 },
-      series: [{
-        name: "新增用户",
-        type: "line",
-        smooth: true,
-        symbol: "none",
-        areaStyle: { opacity: 0.12 },
-        itemStyle: { color: "#409eff" },
-        data: userData.value.series,
-      }],
-    }, true);
-    userPie?.setOption({
-      tooltip: { trigger: "item" },
-      legend: { bottom: 0 },
-      series: [{
-        name: "用户分层",
-        type: "pie",
-        radius: ["42%", "68%"],
-        center: ["50%", "44%"],
-        data: userData.value.bing_data,
-      }],
-    }, true);
+    drawUsers();
   } catch (error) {
     console.error("用户统计加载失败", error);
   } finally {

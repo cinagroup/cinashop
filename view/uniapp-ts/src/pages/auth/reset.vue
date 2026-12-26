@@ -2,6 +2,7 @@
   <ThemePage>
   <view class="reset-page">
     <view class="reset-card">
+      <ShopPreferences />
       <view class="title">找回密码</view>
       <view class="subtitle">验证注册手机号后设置新密码</view>
 
@@ -31,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import ShopPreferences from '@/components/ShopPreferences.vue';
 import ThemePage from '@/components/ThemePage.vue';
 import { onUnmounted, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
@@ -115,7 +117,7 @@ onShow(() => {
   min-height: 100vh;
   padding: 100rpx 48rpx;
   box-sizing: border-box;
-  background: linear-gradient(145deg, var(--view-minorColorT, rgba(233, 51, 35, 0.1)), #fff);
+  background: var(--shop-soft, linear-gradient(145deg, var(--view-minorColorT, rgba(233, 51, 35, 0.1)), #fff));
 }
 
 .reset-card {

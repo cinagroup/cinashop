@@ -264,6 +264,7 @@ onUnmounted(() => { alive = false; invalidateOauth(); window.removeEventListener
 
     <section class="login-panel">
       <div class="login-card">
+          <ShopPreferences />
         <div class="mobile-brand"><span class="brand-mark small">C</span>CinaShop</div>
         <p class="eyebrow accent">客服工作台</p>
         <h2>欢迎回来</h2>

@@ -30,3 +30,14 @@
   .shop-header .search-input .el-input__wrapper {height: 34px; min-width: 0}
   .shop-header .search-input .el-input-group__append {padding: 0 12px}
 }
+
+.shop-header .catalog-preferences {display:inline-flex; align-items:center; gap:10px; font:13px/1.2 system-ui,sans-serif}
+.catalog-preferences select {height:32px}
+.catalog-preferences option {color:CanvasText; background:Canvas}
+html.dark .shop-header {background:#20262f; border-color:#39424d; color:#edf0f4}
+html.dark .shop-header .utility {background:#101419}
+html.dark .shop-header .logo-img {background:white; border-radius:4px}
+html.dark .shop-header .nav-link:is(:hover,[aria-current="page"]) {color:#ff897e}
+@media(max-width:850px) {
+  .shop-header .actions {justify-content:end; flex-wrap:wrap; gap:6px 12px}
+}

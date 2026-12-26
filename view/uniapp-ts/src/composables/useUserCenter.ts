@@ -37,10 +37,10 @@ export function useUserCenter(options:{autoMemberCode?:boolean}={}){
   const countdown=computed(()=>pendingOrder.value?userCenterCountdown(pendingOrder.value.stop_time,clock.value):'');
   const orderEntries=computed(()=>{const c=snapshot.value?.menu.orderStatusNum;return [
     {name:'待付款',symbol:'¥',count:c?.unpaid_count??0,url:'/pages/order/list?status=0'},
-    {name:'待发货',symbol:'包',count:c?.unshipped_count??0,url:'/pages/order/list?status=1'},
-    {name:'待收货',symbol:'运',count:c?.received_count??0,url:'/pages/order/list?status=2'},
-    {name:'待评价',symbol:'评',count:c?.evaluated_count??0,url:'/pages/order/list?status=3'},
-    {name:'售后退款',symbol:'退',count:c?.refund_count??0,url:'/pages/order/refundList'},
+    {name:'待发货',symbol:'▣',count:c?.unshipped_count??0,url:'/pages/order/list?status=1'},
+    {name:'待收货',symbol:'➜',count:c?.received_count??0,url:'/pages/order/list?status=2'},
+    {name:'待评价',symbol:'☆',count:c?.evaluated_count??0,url:'/pages/order/list?status=3'},
+    {name:'售后退款',symbol:'↩',count:c?.refund_count??0,url:'/pages/order/refundList'},
   ];});
   function login(){if(!current())return;uni.navigateTo({url:'/pages/auth/login'});}
   function go(url:string,requireAuth=true){

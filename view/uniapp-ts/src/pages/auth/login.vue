@@ -2,6 +2,7 @@
   <ThemePage>
   <view class="login-page">
     <view class="login-box">
+      <ShopPreferences />
       <view class="logo">CinaShop</view>
       <view class="title">欢迎登录</view>
 
@@ -69,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import ShopPreferences from "@/components/ShopPreferences.vue";
 import ThemePage from '@/components/ThemePage.vue';
 // #ifdef APP-PLUS
 import { useNativeWechatLogin } from '@/composables/useNativeWechatLogin';
@@ -189,7 +191,7 @@ function goReset() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #fff5f5, #fff);
+  background: var(--shop-soft, linear-gradient(135deg, #fff5f5, #fff));
 }
 
 .login-box {
@@ -204,7 +206,7 @@ function goReset() {
   text-align: center;
   font-size: 48rpx;
   font-weight: 700;
-  color: var(--view-theme, #e93323);
+  color: var(--shop-link, var(--view-theme, #e93323));
 }
 
 .title {
@@ -236,7 +238,7 @@ function goReset() {
 }
 
 .mode-tab.active {
-  color: var(--view-theme, #e93323);
+  color: var(--shop-link, var(--view-theme, #e93323));
   border-bottom: 4rpx solid var(--view-theme, #e93323);
 }
 
@@ -252,7 +254,7 @@ function goReset() {
 .code-button {
   flex-shrink: 0;
   padding-left: 24rpx;
-  color: var(--view-theme, #e93323);
+  color: var(--shop-link, var(--view-theme, #e93323));
   font-size: 25rpx;
 }
 
@@ -273,7 +275,7 @@ function goReset() {
 .auth-links {
   display: flex;
   justify-content: space-between;
-  color: var(--view-theme, #e93323);
+  color: var(--shop-link, var(--view-theme, #e93323));
   font-size: 26rpx;
   margin-top: 30rpx;
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { translate } from "@/presentation";
 import { computed, onMounted, reactive, ref } from "vue";
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
 import {
@@ -271,15 +272,25 @@ onMounted(load);
     <el-dialog v-model="dialogOpen" :title="editingId ? '编辑管理员' : '添加管理员'" width="min(560px, 94vw)">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <div class="form-grid">
-          <el-form-item label="账号" prop="account"><el-input v-model="form.account" maxlength="32" /></el-form-item>
-          <el-form-item label="姓名" prop="real_name"><el-input v-model="form.real_name" maxlength="16" /></el-form-item>
-          <el-form-item label="电话" prop="phone"><el-input v-model="form.phone" maxlength="32" /></el-form-item>
+          <el-form-item label="账号" prop="account">
+            <el-input v-model="form.account" maxlength="32" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
+          <el-form-item label="姓名" prop="real_name">
+            <el-input v-model="form.real_name" maxlength="16" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
+          <el-form-item label="电话" prop="phone">
+            <el-input v-model="form.phone" maxlength="32" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
           <el-form-item label="状态"><el-switch v-model="form.status" :active-value="1" :inactive-value="0" /></el-form-item>
         </div>
         <el-form-item label="角色" prop="roles">
           <el-select v-model="form.roles" multiple filterable placeholder="请选择当前供应商角色" style="width: 100%">
             <el-option v-for="role in roles" :key="role.value" :label="role.label" :value="role.value" />
           </el-select>
+          <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
         </el-form-item>
         <div class="form-grid">
           <el-form-item :label="editingId ? '新密码（留空不修改）' : '密码'">
@@ -327,6 +338,7 @@ onMounted(load);
         <div class="form-grid">
           <el-form-item label="角色名称" prop="role_name">
             <el-input v-model="roleForm.role_name" maxlength="32" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
           </el-form-item>
           <el-form-item label="状态">
             <el-switch v-model="roleForm.status" :active-value="1" :inactive-value="0" />
@@ -343,6 +355,7 @@ onMounted(load);
               </div>
             </article>
           </el-checkbox-group>
+          <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
         </el-form-item>
       </el-form>
       <template #footer>

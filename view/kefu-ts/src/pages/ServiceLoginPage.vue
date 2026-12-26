@@ -46,6 +46,7 @@ onBeforeUnmount(()=>{stop.abort();password.value='';});
 <template>
   <main class="login-panel">
     <section class="login-card">
+          <ShopPreferences />
       <h1>平台客服登录</h1>
       <p v-if="session.token" role="alert">当前窗口已有客服会话，请在工作台退出后重新打开入口。</p>
       <p v-else-if="!ready" role="alert">登录入口无效或已过期，请从管理端重新选择客服。</p>

@@ -1,5 +1,5 @@
 <template>
-  <ThemePage>
+  <ThemePage :custom-title="!!article?.title">
   <view class="detail-page">
     <view v-if="loading && !article" class="state-block">正在加载...</view>
     <view v-else-if="errorMessage && !article" class="state-block">

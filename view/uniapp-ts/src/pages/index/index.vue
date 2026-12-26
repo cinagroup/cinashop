@@ -1,5 +1,5 @@
 <template>
-  <ThemePage>
+  <ThemePage :custom-title="!!diyPage">
   <view class="home">
     <HomeOpeningAd v-if="openingAdPresentation" :key="openingAdPresentation.lease" :presentation="openingAdPresentation" :remaining="openingAdRemaining" />
 
@@ -7,6 +7,7 @@
 
     <view class="home-content" :inert="homePopupActive || undefined" :aria-hidden="homePopupActive || undefined"
       @touchstart.capture="markHomeInteraction" @mousedown.capture="markHomeInteraction" @click.capture="markHomeInteraction" @keydown.capture="markHomeInteraction">
+    <ShopPreferences />
     <view v-if="(diyLoading || diyPhase === 'idle') && !diyPage" class="diy-state">正在加载首页…</view>
     <view v-else-if="diyError" class="diy-state diy-error">
       <text>{{ diyError }}</text>
@@ -103,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import ShopPreferences from "@/components/ShopPreferences.vue";
 import ThemePage from '@/components/ThemePage.vue';
 import DiyGlobalFooter from '@/components/diy/DiyGlobalFooter.vue';
 import { useDiyFooterHost } from '@/composables/useDiyFooterHost';
@@ -354,6 +356,9 @@ onMounted(() => { void loadShareConfig(); });
 }
 
 .quick-text {
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-width: 100%;
   font-size: 24rpx;
   line-height: 36rpx;
   color: #333;

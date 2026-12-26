@@ -11,7 +11,7 @@
           <el-carousel-item v-for="scene in scenes" :key="scene.slug">
             <a class="scene" :href="'/hainei/?product=' + scene.slug">
               <img :src="'/hainei/assets/' + scene.image + '.webp'" alt="" />
-              <div><h2>{{ scene.name }}</h2><p>{{ scene.line }}</p><span>查看产品</span></div>
+              <div><h2>{{ translate(scene.name) }}</h2><p>{{ translate(scene.line) }}</p><span>查看产品</span></div>
             </a>
           </el-carousel-item>
         </el-carousel>
@@ -22,8 +22,8 @@
 
         <!-- 推荐商品 -->
         <p v-if="homeError" role="alert">首页商品暂时无法完整读取，请重新加载。</p>
-        <section v-for="collection in collections.filter(group => loading || group.rows.length)" :key="collection.key" class="section" :aria-label="collection.title">
-          <h2 class="section-title">{{ collection.title }} <small v-if="!loading">共 {{ collection.rows.length }} 件</small></h2>
+        <section v-for="collection in collections.filter(group => loading || group.rows.length)" :key="collection.key" class="section" :aria-label="translate(collection.title)">
+          <h2 class="section-title">{{ translate(collection.title) }} <small v-if="!loading">共 {{ collection.rows.length }} 件</small></h2>
           <div v-if="loading" class="loading">
             <el-skeleton :rows="6" animated />
           </div>
@@ -55,6 +55,7 @@
 </template>
 
 <script setup lang="ts">
+import { translate } from "@/presentation";
 import HaineiGuides from "@/components/HaineiGuides.vue";
 import ProductImage from "@/components/ProductImage.vue";
 import { computed, ref, onMounted, onBeforeUnmount } from "vue";
@@ -102,7 +103,7 @@ onMounted(() => { void loadHome(); });
 .scenes {flex:1; min-width:0; height:100%}
 .scene {height: 100%; display: flex; position: relative; align-items: center; padding-left: 6%}
 .scene img {position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: 49% center}
-.scene div {position:relative; max-width: 47%}
+.scene div {color:var(--hero-ink,#221f1b); position:relative; max-width: 47%}
 .scene h2 {font-size: clamp(32px,3.5vw,50px); font-weight: normal; line-height: 1.4}
 .scene p {font-size: clamp(16px,1.55vw,22px); margin: 10px 0 34px}
 .scene span {display: inline-block; color: white; background: var(--accent); padding: 9px 32px; font-size:18px}

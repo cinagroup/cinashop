@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { Box, ChatDotRound, DataAnalysis, Goods, List, Menu, Printer, RefreshLeft, Setting, SwitchButton, Tickets, Tools, User, Wallet } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
 import { useAuthStore } from "@/stores/auth";
+import { translate } from "@/presentation";
 import { previewMode } from "@/api/supplier";
 
 const route = useRoute();
@@ -12,7 +13,7 @@ const auth = useAuthStore();
 const mobileOpen = ref(false);
 
 const supplierName = computed(
-  () => auth.user?.supplier_name || (previewMode ? "优选贸易有限公司" : "供应商中心"),
+  () => auth.user?.supplier_name || (previewMode ? "优选贸易有限公司" : translate("供应商中心")),
 );
 
 const navigationCatalog = [
@@ -92,6 +93,7 @@ async function signOut() {
         </button>
         <div class="mobile-brand">CinaShop <span>供应商中心</span></div>
         <div class="supplier-name">{{ supplierName }}</div>
+        <ShopPreferences compact />
         <button type="button" class="topbar-logout" @click="signOut">退出登录</button>
       </header>
       <main class="page-content">

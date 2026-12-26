@@ -15,7 +15,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] },
+    "paths": { "vue": ["node_modules/vue"], "@/*": ["src/*"] },
     "types": ["vite/client", "node", "vitest/globals"]
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]

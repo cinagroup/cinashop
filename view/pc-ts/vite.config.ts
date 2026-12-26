@@ -1,3 +1,4 @@
+import { createPresentationPlugin, shopColors } from "../common/presentation/plugin.mjs";
 import { defineConfig, type Connect } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { fileURLToPath, URL } from "node:url";
@@ -17,7 +18,8 @@ const haineiIndex: Connect.NextHandleFunction = (req, res, next) => {
 };
 
 export default defineConfig({
-  plugins: [vue(), {
+  css: { postcss: { plugins: [shopColors()] } },
+  plugins: [createPresentationPlugin(__dirname), vue(), {
     name: "hainei-directory-index",
     configureServer(server) {
       server.middlewares.use(haineiIndex);
@@ -29,6 +31,7 @@ export default defineConfig({
     configurePreviewServer(server) { server.middlewares.use(haineiIndex); },
   }],
   resolve: {
+    dedupe: ["vue"],
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },

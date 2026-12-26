@@ -18,7 +18,7 @@
     "jsx": "preserve",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "vue": ["node_modules/vue"], "@/*": ["src/*"]
     },
     "types": ["vite/client", "node"]
   },

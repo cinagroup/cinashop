@@ -1,5 +1,5 @@
 <template>
-  <ThemePage>
+  <ThemePage :custom-title="!!page">
   <view class="diy-detail" :style="pageStyle">
     <view v-if="routeError" class="diy-state error">{{ routeError }}</view>
     <view v-else-if="(loading || phase === 'idle') && !page" class="diy-state">正在加载微页面…</view>

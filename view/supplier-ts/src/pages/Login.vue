@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { translate } from "@/presentation";
 import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { loadLoginPuzzle, verifyLoginPuzzle, type LoginPuzzle } from "@/api/loginCaptcha";
 import { useRoute, useRouter } from "vue-router";
@@ -99,6 +100,7 @@ async function submit() {
     </section>
     <section class="login-panel">
       <div class="login-form-wrap">
+        <ShopPreferences />
         <h2>登录供应商后台</h2>
         <p v-if="target !== undefined && ready">请使用供应商 #{{ selectedId }} 的主账号和密码登录</p>
         <p v-else>使用平台分配的供应商账号登录</p>
@@ -107,6 +109,7 @@ async function submit() {
             <el-input v-model="form.account" size="large" autocomplete="username" placeholder="供应商账号">
               <template #prefix><el-icon><User /></el-icon></template>
             </el-input>
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
           </el-form-item>
           <el-form-item label="密码" prop="password">
             <el-input
@@ -120,6 +123,7 @@ async function submit() {
             >
               <template #prefix><el-icon><Lock /></el-icon></template>
             </el-input>
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
           </el-form-item>
           <div v-if="puzzle?.captchaType === 'imageCode'" class="image-code">
             <img :src="'data:image/png;base64,' + puzzle.originalImageBase64" alt="六位数字验证码" width="180" height="52" />

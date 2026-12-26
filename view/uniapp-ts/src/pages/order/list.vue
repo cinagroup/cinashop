@@ -231,13 +231,13 @@ onUnload(() => {
 }
 
 .tab {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  min-width: 88rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 14rpx 4rpx;
+  padding: 14rpx 10rpx;
   font-size: 26rpx;
   color: #666;
   border-radius: 10rpx;

@@ -74,7 +74,6 @@ watch(() => notices.version, () => {
   if (notices.state === 'denied') { reset(); fail(); } else refreshVisible();
 }, { immediate: true });
 onMounted(() => {
-  document.title = "系统提醒 - CinaShop 客服";
   window.addEventListener("kefu-auth-expired", expire);
   window.addEventListener("focus", refreshVisible);
   document.addEventListener("visibilitychange", refreshVisible);
@@ -90,6 +89,7 @@ onBeforeUnmount(() => {
 <template>
   <main class="inbox-page">
     <header class="inbox-heading">
+          <ShopPreferences compact />
       <div><p>客服工作台 / 系统提醒</p><h1>系统提醒 <span v-if="unread !== null">{{ unread }} 条未读</span></h1></div>
       <RouterLink :to="preview ? '/workbench?preview=1' : '/workbench'">返回会话</RouterLink>
     </header>

@@ -1274,7 +1274,8 @@ onBeforeUnmount(() => { disposed = true; invalidateWorkbench(); window.removeEve
     <aside class="session-panel">
       <header class="session-header">
         <div><p class="eyebrow">INBOX</p><h1>会话</h1></div>
-        <div class="session-actions"><button class="availability" :disabled="onlineBusy || (!preview && socketState !== 'open')" :class="{ offline: !availability }" @click="toggleAvailability">
+        <div class="session-actions">
+          <ShopPreferences compact /><button class="availability" :disabled="onlineBusy || (!preview && socketState !== 'open')" :class="{ offline: !availability }" @click="toggleAvailability">
           <span></span>{{ onlineBusy ? '状态确认中' : availability ? '在线' : '离线' }}
         </button><button class="mobile-session-action" title="系统提醒" @click="router.push(preview ? '/messages?preview=1' : '/messages')">提醒</button><button class="mobile-session-action" title="退出登录" @click="logout">退出</button></div>
       </header>

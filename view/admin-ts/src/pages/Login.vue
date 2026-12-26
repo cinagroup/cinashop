@@ -14,6 +14,7 @@
       </section>
       <div class="login-panel">
         <div class="login-box">
+          <ShopPreferences />
           <img :src="loginLogo" :alt="siteName" class="login-logo" />
           <h1 class="title">{{ siteName }} 管理后台</h1>
           <el-form v-if="sms" @submit.prevent="finishSms">
@@ -258,7 +259,7 @@ async function handleLogin() {
 .scene { position: relative; aspect-ratio: 2; margin-bottom: 8px; }
 .scene img, .puzzle input { width: 100%; margin: 0; }
 .scene .piece { position: absolute; top: 0; width: 15.483871%; }
-.refresh { display: flex; justify-content: space-between; margin-bottom: 12px; color: #a42323; }
+.refresh { display: flex; justify-content: space-between; margin-bottom: 12px; color: var(--shop-error, #a42323); }
 /* Adapt the original PHP account layout to the current Vue 3 form. */
 .login-page {
   min-height:100vh;

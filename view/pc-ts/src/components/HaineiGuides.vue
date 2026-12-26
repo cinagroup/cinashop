@@ -3,7 +3,7 @@
     <template v-if="directory">
       <section v-for="section in directorySections" :key="section.title">
         <div class="guide-head">
-          <h2>{{ section.title }}</h2>
+          <h2>{{ translate(section.title) }}</h2>
           <a :href="section.href">查看全部　›</a>
         </div>
         <div class="class-index">
@@ -18,7 +18,7 @@
           </a>
           <div class="links">
             <a v-for="item in group.items" :key="item.slug" :href="detailLink(item)">
-              {{ item.name }} <small v-if="item.basicNumbers.length">{{ numberLabel(item) }}</small>
+              {{ translate(item.name) }} <small v-if="item.basicNumbers.length">{{ numberLabel(item) }}</small>
             </a>
           </div>
         </div>
@@ -36,7 +36,7 @@
         <a class="fly-title" :href="categoryLink(active)">{{ label(active) }}　›</a>
         <div class="subcategories">
           <a v-for="item in allGuides.filter(row => row.category === active)" :key="item.slug" :href="detailLink(item)">
-            <picture :class="{ 'hainei-media': !item.project }"><img :src="picture(item)" alt="" /></picture>{{ item.name }}
+            <picture :class="{ 'hainei-media': !item.project }"><img :src="picture(item)" alt="" /></picture>{{ translate(item.name) }}
           </a>
         </div>
       </div>
@@ -46,22 +46,22 @@
         <h2>海内精选</h2><span>全部产品　›</span>
       </a>
       <a v-for="item in matches.slice(0, 4)" :key="item.slug" :href="detailLink(item)">
-        <picture :class="{ 'hainei-media': !item.project }"><img :src="picture(item)" :alt="item.name" /></picture>
-        <strong>{{ item.name }}</strong><small v-if="item.basicNumbers.length">{{ numberLabel(item) }}</small>
+        <picture :class="{ 'hainei-media': !item.project }"><img :src="picture(item)" :alt="translate(item.name)" /></picture>
+        <strong>{{ translate(item.name) }}</strong><small v-if="item.basicNumbers.length">{{ numberLabel(item) }}</small>
       </a>
     </div>
     <slot name="commerce" />
     <div v-for="group in sections" :key="group.title">
       <div class="guide-head">
-        <h2>{{ group.title }}</h2>
+        <h2>{{ translate(group.title) }}</h2>
         <a :href="group.href">{{ group.label }} ›</a>
       </div>
       <div class="suggestions">
         <a v-for="item in group.items" :key="item.slug" :href="detailLink(item)">
-          <picture :class="{ 'hainei-media': !item.project }"><img :src="picture(item)" :alt="item.name" loading="lazy"/></picture>
-          <strong>{{ item.name }}</strong>
+          <picture :class="{ 'hainei-media': !item.project }"><img :src="picture(item)" :alt="translate(item.name)" loading="lazy"/></picture>
+          <strong>{{ translate(item.name) }}</strong>
           <span v-if="item.basicNumbers.length">{{ numberLabel(item) }}</span>
-          <span>{{ item.usage }}</span>
+          <span>{{ translate(item.usage) }}</span>
           <em>{{ item.referenceOnly ? '查看分类' : isService(item.category) ? '查看服务' : '查看规格' }}　›</em>
         </a>
       </div>
@@ -71,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import { translate } from "@/presentation";
 import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue';
 import ncl from '../../../common/ncl.json';
 
@@ -79,7 +80,7 @@ const target = computed(() => props.keyword ? '/hainei/?q=' + encodeURIComponent
 type Guide = { slug: string; name: string; category: string; basicNumbers: string[]; usage: string; search: string; project?: boolean; referenceOnly?: boolean };
 const classes: Record<string, string> = ncl.classes;
 const classCodes = Object.keys(classes).sort();
-const label = (code: string) => code + ' ' + classes[code];
+const label = (code: string) => code + ' ' + translate(classes[code]);
 const numberLabel = (item: Guide) => item.basicNumbers.join(' · ');
 const isService = (code: string) => Number(code) > 34;
 const categoryLink = (code: string) => isService(code) ? '/hainei/?group=' + code + '#services' : '/hainei/?category=' + code;
@@ -104,7 +105,7 @@ const directoryGroups = computed(() => categories.value.map(code => ({
   code, items: allGuides.value.filter(row => row.category === code),
 })));
 function search(items: Guide[], term: string) {
-  const number = term.match(/^(?:ncl|第)?\s*(\d{1,2}|\d{6})\s*类?$/)?.[1];
+  const number = term.match(/^(?:ncl|class|第)?\s*(\d{1,2}|\d{6})\s*[类類]?$/)?.[1];
   if (number) return items.filter(item => number.length === 6
     ? item.basicNumbers.includes(number) : item.category === number.padStart(2, '0'));
   return /^\d+$/.test(term) ? [] : items.filter(item => item.search.includes(term));
@@ -119,7 +120,7 @@ const sections = computed(() => {
   if (!props.home) {
     const results = matches.value.length ? [{
       title: props.keyword ? '相关产品' : '海内精选', href: target.value,
-      label: props.keyword ? '查看 ' + matches.value.length + ' 项' : '全部产品',
+      label: props.keyword ? translate("查看 {0} 项", matches.value.length) : '全部产品',
       items: matches.value.slice(0, 5)
     }] : [];
     const term = props.keyword?.trim().toLowerCase();
@@ -127,7 +128,7 @@ const sections = computed(() => {
       const services = search(serviceGuides.value, term);
       if (services.length) results.push({
         title: '相关服务', href: '/hainei/?sq=' + encodeURIComponent(term) + '#services',
-        label: '查看 ' + services.length + ' 项', items: services.slice(0, 5)
+        label: translate("查看 {0} 项", services.length), items: services.slice(0, 5)
       });
     }
     return results;
@@ -164,7 +165,7 @@ onMounted(async () => {
           || !basicNumbers.every(code => typeof code === 'string' && /^\d{6}$/.test(code) && code.startsWith(category))) return [];
         if (!service && ![row.selection, row.keyword, row.spec_fields].every(Array.isArray)) return [];
         const fields = service ? [] : [...row.selection, ...row.keyword, ...row.spec_fields];
-        const search = ['海内' + name, classes[category], usage, ...fields].join(' ').toLowerCase();
+        const search = ["海内" + name, name, classes[category], usage, ...fields].flatMap(text => [text, ...(window.haineiMessages?.[text] || [])]).join(' ').toLowerCase();
         return [{ slug, name, usage, category, basicNumbers, search, project, referenceOnly: row.referenceOnly === true }];
       });
     }
@@ -194,8 +195,8 @@ small {font:12px/1.6 Arial,sans-serif;color:#74665c;overflow-wrap:anywhere}
   .links {gap:8px 16px}
 }
 .stage {display: flex; position: relative; height: 410px; --rail: 202px; background: #f6f2ee}
-.categories {overflow-y:auto;grid-auto-rows:39px;width: var(--rail); background: #41403e; color: white; display: grid; padding: 9px 0; flex: none}
-.categories a {padding: 0 22px; display:flex; justify-content: space-between; align-items:center; font-size: 15px}
+.categories {overflow-y:auto;grid-auto-rows:minmax(39px,auto);width: var(--rail); background: #41403e; color: white; display: grid; padding: 9px 0; flex: none}
+.categories a {line-height:1.25; padding: 4px 18px; display:flex; justify-content: space-between; align-items:center; font-size: 15px}
 .categories a.active {background: var(--accent)}
 .categories span {font: 19px Arial; opacity: .8}
 .flyout {position:absolute; top:0; bottom:0; left:var(--rail); right: 0; z-index: 5; background:white; padding:20px 28px; overflow:auto; box-shadow: 4px 6px 14px #1112}
@@ -208,7 +209,7 @@ small {font:12px/1.6 Arial,sans-serif;color:#74665c;overflow-wrap:anywhere}
 .highlights a + a::before {content:"";position:absolute; left:0; height:67%; width:1px; background:#eee}
 .highlights picture {width:68%; max-width:150px; aspect-ratio:1; transition:transform .2s}
 .highlights a:hover picture {transform:translateY(-3px)}
-.highlights strong {font-weight:normal; margin-top:8px}
+.highlights strong {text-align:center; overflow-wrap:anywhere; padding-inline:5px; font-weight:normal; margin-top:8px}
 .highlights a:hover strong {color:var(--accent)}
 .highlights-title {background:#d73524;color:white;gap:6px}
 .highlights h2 {font-size:28px; font-weight:normal}
@@ -228,7 +229,7 @@ small {font:12px/1.6 Arial,sans-serif;color:#74665c;overflow-wrap:anywhere}
 @media(max-width:950px) {
   .highlights {grid-template-columns:154px repeat(4,minmax(0,1fr))}
   .stage {height:365px;--rail:154px}
-  .categories {grid-auto-rows:35px}
+  .categories {grid-auto-rows:minmax(35px,auto)}
   .categories a {padding:0 14px;font-size:14px}
   .suggestions {grid-template-columns:repeat(4,minmax(0,1fr))}
 }

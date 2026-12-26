@@ -1,7 +1,12 @@
+import { watchEffect } from "vue";
+import { preferences, translate } from "./presentation";
+import ShopPreferences from "../../common/presentation/Picker.vue";
+import "../../common/presentation/web.css";
 import { createApp } from "vue";
 import { createPinia } from "pinia";
 import ElementPlus from "element-plus";
 import "element-plus/dist/index.css";
+import "element-plus/theme-chalk/dark/css-vars.css";
 import * as ElementPlusIconsVue from "@element-plus/icons-vue";
 import App from "./App.vue";
 import router from "./router";
@@ -22,6 +27,13 @@ app.use(createPinia());
 installBrowserLog(app, router, useAuthStore(), request);
 app.use(router);
 app.use(ElementPlus);
+app.component("ShopPreferences", ShopPreferences);
+const stop = preferences.listen();
+const stopTitle = watchEffect(() => {
+  const title = router.currentRoute.value.meta.title;
+  document.title = (title ? translate(String(title)) + " - " : "") + translate("CinaShop 管理后台");
+});
+if (import.meta.hot) import.meta.hot.dispose(() => { stop(); stopTitle(); });
 app.mount("#app");
 loadStatisticsScript('/adminapi');
 

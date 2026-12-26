@@ -1,9 +1,17 @@
 <template>
+  <el-config-provider :locale="locales[preferences.state.language]">
   <router-view />
   <SmsChallengeDialog />
+  </el-config-provider>
 </template>
 
 <script setup lang="ts">
+import en from "element-plus/es/locale/lang/en";
+import simplified from "element-plus/es/locale/lang/zh-cn";
+import traditional from "element-plus/es/locale/lang/zh-tw";
+import { preferences } from "./presentation";
+const locales = { en, "zh-CN": simplified, "zh-TW": traditional };
+
 import SmsChallengeDialog from "@/components/auth/SmsChallengeDialog.vue";
 </script>
 

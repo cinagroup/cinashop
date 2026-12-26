@@ -1,7 +1,7 @@
 <template>
   <el-menu ref="menu" close-on-click-outside class="admin-navigation" aria-label="管理导航" :default-active="active"
     :default-openeds="openedSections" :collapse="collapsed" :collapse-transition="false"
-    unique-opened router background-color="#ffffff" text-color="#515a6e" active-text-color="#2d8cf0">
+    unique-opened router background-color="var(--shop-surface, #ffffff)" text-color="var(--shop-ink, #515a6e)" active-text-color="var(--el-color-primary)">
     <el-menu-item v-for="item in navigation.shortcuts" :key="item.path" :index="item.path" :aria-label="item.label">
       <el-icon><component :is="item.icon" /></el-icon>
       <template #title><span>{{ item.label }}</span></template>

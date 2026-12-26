@@ -483,3 +483,12 @@ svg { width: 1.35rem; height: 1.35rem; }
   .mobile-brand .brand-mark { flex: 0 0 auto; }
   .login-card h2 { font-size: 32px; }
 }
+
+html.dark {
+  --ink:var(--shop-ink); --muted:var(--shop-muted); --soft:var(--shop-soft);
+  --line:var(--shop-line); --accent-soft:#482b2a; --blue-soft:#203850; --blue:#87bbff;
+}
+html.dark :is(input, textarea, select) {color:var(--ink)}
+.login-page {height:100%; overflow:auto}
+html:lang(en) .session-header {flex-wrap:wrap; height:auto; gap:6px}
+html:lang(en) .session-tabs button {line-height:1.15; overflow-wrap:anywhere}

@@ -2,6 +2,7 @@
   <ThemePage>
   <view class="register-page">
     <view class="login-box">
+      <ShopPreferences />
       <view class="logo">CinaShop</view>
       <view class="title">注册新账号</view>
 
@@ -51,6 +52,7 @@
 </template>
 
 <script setup lang="ts">
+import ShopPreferences from '@/components/ShopPreferences.vue';
 import ThemePage from '@/components/ThemePage.vue';
 import { onUnmounted, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import common from '../../common/presentation/messages/common.json';
+import messages from '../../common/presentation/messages/uniapp.json';
+import pages from './pages.json';
+import { startPreferences, refreshSystemTheme } from "@/presentation";
 import { useThemeStore } from "@/stores/theme";
 import { useShareReferral } from '@/composables/useShareReferral';
 import { onLaunch, onShow, onHide } from "@dcloudio/uni-app";
@@ -12,6 +16,7 @@ const footer = useDiyFooterStore();
 const theme = useThemeStore();
 const referrals = useShareReferral();
 onLaunch((options) => {
+  startPreferences(pages, messages, common);
   footer.resume();
   referrals.captureInbound(options);
   theme.syncPlatform();
@@ -23,6 +28,7 @@ onLaunch((options) => {
 });
 
 onShow((options) => {
+  refreshSystemTheme();
   footer.resume();
   referrals.captureInbound(options);
   theme.syncPlatform();

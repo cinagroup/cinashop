@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { translate } from "@/presentation";
 import { onMounted, ref } from "vue";
 import { isAxiosError } from "axios";
 import { useRouter } from "vue-router";
@@ -109,15 +110,30 @@ onMounted(load);
     <div v-loading="loading" class="surface profile-surface">
       <el-form v-if="form" ref="formRef" :model="form" :rules="rules" label-position="top">
         <div class="form-section"><h2>主体信息</h2><div class="form-grid">
-          <el-form-item label="供应商名称" prop="supplier_name"><el-input v-model="form.supplier_name" /></el-form-item>
-          <el-form-item label="联系人" prop="name"><el-input v-model="form.name" /></el-form-item>
-          <el-form-item label="联系电话" prop="phone"><el-input v-model="form.phone" /></el-form-item>
-          <el-form-item label="电子邮箱" prop="email"><el-input v-model="form.email" /></el-form-item>
+          <el-form-item label="供应商名称" prop="supplier_name">
+            <el-input v-model="form.supplier_name" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
+          <el-form-item label="联系人" prop="name">
+            <el-input v-model="form.name" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
+          <el-form-item label="联系电话" prop="phone">
+            <el-input v-model="form.phone" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
+          <el-form-item label="电子邮箱" prop="email">
+            <el-input v-model="form.email" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
           <el-form-item class="wide" label="所在地区"><el-input v-model="form.address" /></el-form-item>
           <el-form-item class="wide" label="详细地址"><el-input v-model="form.detailed_address" /></el-form-item>
         </div></div>
         <div class="form-section"><h2>登录账号</h2><div class="form-grid">
-          <el-form-item label="登录账号" prop="account"><el-input v-model="form.account" autocomplete="username" /></el-form-item>
+          <el-form-item label="登录账号" prop="account">
+            <el-input v-model="form.account" autocomplete="username" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
         </div></div>
         <div class="form-actions"><el-button type="primary" :loading="saving" @click="save">保存资料</el-button></div>
       </el-form>
@@ -125,10 +141,19 @@ onMounted(load);
     <div class="surface profile-surface">
       <el-form ref="passwordFormRef" :model="passwordForm" :rules="passwordRules" label-position="top">
         <div class="form-section"><h2>修改登录密码</h2><div class="form-grid">
-          <el-form-item label="原密码" prop="pwd"><el-input v-model="passwordForm.pwd" type="password" show-password autocomplete="current-password" /></el-form-item>
+          <el-form-item label="原密码" prop="pwd">
+            <el-input v-model="passwordForm.pwd" type="password" show-password autocomplete="current-password" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
           <div />
-          <el-form-item label="新密码" prop="new_pwd"><el-input v-model="passwordForm.new_pwd" type="password" show-password autocomplete="new-password" placeholder="至少 12 位" /></el-form-item>
-          <el-form-item label="确认新密码" prop="conf_pwd"><el-input v-model="passwordForm.conf_pwd" type="password" show-password autocomplete="new-password" /></el-form-item>
+          <el-form-item label="新密码" prop="new_pwd">
+            <el-input v-model="passwordForm.new_pwd" type="password" show-password autocomplete="new-password" placeholder="至少 12 位" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
+          <el-form-item label="确认新密码" prop="conf_pwd">
+            <el-input v-model="passwordForm.conf_pwd" type="password" show-password autocomplete="new-password" />
+            <template #error="{ error }"><div class="el-form-item__error">{{ translate(error) }}</div></template>
+          </el-form-item>
         </div></div>
         <div class="form-actions"><el-button type="primary" :loading="changingPassword" @click="changePassword">修改密码并重新登录</el-button></div>
       </el-form>

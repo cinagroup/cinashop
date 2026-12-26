@@ -4,6 +4,8 @@ import { LineChart } from "echarts/charts";
 import { GridComponent, LegendComponent, TooltipComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { preferences, translate } from "@/presentation";
+import { isDark } from "../../../common/presentation/preferences";
 import type { DashboardStats } from "@/types";
 
 const props = defineProps<{ trend: DashboardStats["trend"] }>();
@@ -16,39 +18,40 @@ let resizeObserver: ResizeObserver | null = null;
 function render() {
   if (!root.value) return;
   if (!chart) chart = init(root.value, undefined, { renderer: "canvas" });
+  const dark = isDark(preferences.state);
   chart.setOption({
     animationDuration: 450,
     color: ["#08a6a0", "#3988f7"],
     grid: { left: 16, right: 18, top: 44, bottom: 10, containLabel: true },
     tooltip: { trigger: "axis", backgroundColor: "#0e2344", borderWidth: 0, textStyle: { color: "#fff" } },
-    legend: { top: 4, left: 8, itemWidth: 20, itemHeight: 3, textStyle: { color: "#687386", fontSize: 12 } },
+    legend: { top: 4, left: 8, itemWidth: 20, itemHeight: 3, textStyle: { color: dark ? "#e2e6ee" : "#687386", fontSize: 12 } },
     xAxis: {
       type: "category",
       boundaryGap: false,
       data: props.trend.map((item) => item.date),
       axisLine: { lineStyle: { color: "#dce3eb" } },
       axisTick: { show: false },
-      axisLabel: { color: "#687386", fontSize: 12 },
+      axisLabel: { color: dark ? "#e2e6ee" : "#687386", fontSize: 12 },
     },
     yAxis: [
       {
         type: "value",
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: "#8792a5", fontSize: 11 },
-        splitLine: { lineStyle: { color: "#edf0f4", type: "dashed" } },
+        axisLabel: { color: dark ? "#b5bfcd" : "#8792a5", fontSize: 11 },
+        splitLine: { lineStyle: { color: dark ? "#39424d" : "#edf0f4", type: "dashed" } },
       },
       {
         type: "value",
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: "#8792a5", fontSize: 11 },
+        axisLabel: { color: dark ? "#b5bfcd" : "#8792a5", fontSize: 11 },
         splitLine: { show: false },
       },
     ],
     series: [
       {
-        name: "销售额（元）",
+        name: translate("销售额（元）"),
         type: "line",
         smooth: 0.35,
         symbolSize: 6,
@@ -57,7 +60,7 @@ function render() {
         areaStyle: { color: "rgba(8,166,160,.08)" },
       },
       {
-        name: "订单数（单）",
+        name: translate("订单数（单）"),
         type: "line",
         yAxisIndex: 1,
         smooth: 0.35,
@@ -69,7 +72,7 @@ function render() {
   });
 }
 
-watch(() => props.trend, () => nextTick(render), { deep: true });
+watch([() => props.trend, () => isDark(preferences.state), () => preferences.state.language], () => nextTick(render), { deep: true });
 
 onMounted(() => {
   render();

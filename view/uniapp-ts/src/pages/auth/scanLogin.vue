@@ -2,6 +2,7 @@
   <ThemePage>
   <view class="scan-page">
     <view class="scan-card">
+      <ShopPreferences />
       <view class="shield">✓</view>
       <view class="title">确认登录请求</view>
       <view class="subtitle">请核对以下信息。若不是你本人刚刚扫码，请立即拒绝。</view>
@@ -48,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import ShopPreferences from '@/components/ShopPreferences.vue';
 import ThemePage from '@/components/ThemePage.vue';
 import { ref } from "vue";
 import { onLoad, onShow } from "@dcloudio/uni-app";
@@ -166,7 +168,7 @@ onShow(() => {
 </script>
 
 <style scoped>
-.scan-page { min-height: 100vh; padding: 80rpx 32rpx 48rpx; background: linear-gradient(180deg, #fff5f2 0%, #f5f6f8 58%); }
+.scan-page { min-height: 100vh; padding: 80rpx 32rpx 48rpx; background: var(--shop-soft, linear-gradient(180deg, #fff5f2 0%, #f5f6f8 58%)); }
 .scan-card { padding: 48rpx 34rpx 40rpx; border-radius: 28rpx; background: #fff; box-shadow: 0 18rpx 60rpx rgba(44, 34, 31, .08); }
 .shield { display: grid; place-items: center; width: 88rpx; height: 88rpx; margin: 0 auto 24rpx; border-radius: 50%; color: #fff; background: #22a866; font-size: 46rpx; font-weight: 800; }
 .title { color: #25292c; font-size: 38rpx; font-weight: 800; text-align: center; }

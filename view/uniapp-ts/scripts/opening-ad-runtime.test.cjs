@@ -18,7 +18,7 @@ function compile(file){
  const sfc=require('@vue/compiler-sfc'),dom=require('@vue/compiler-dom'),d=sfc.parse(fs.readFileSync(file,'utf8'),{filename:file}).descriptor;
  return new Function('Vue',dom.compile(d.template.content,{mode:'function',prefixIdentifiers:true,cacheHandlers:true,
   bindingMetadata:sfc.compileScript(d,{id:'opening-ad-mounted'}).bindings,
-  isCustomElement:tag=>['view','text','image','input','scroll-view','swiper','swiper-item','navigator','video'].includes(tag)}).code)(vue);
+  isCustomElement:tag=>['view','text','image','input','picker','scroll-view','swiper','swiper-item','navigator','video'].includes(tag)}).code)(vue);
 }
 function nodes(n,predicate){const result=[];function visit(v){if(predicate(v))result.push(v);for(const c of v.children??[])visit(c)}visit(n);return result;}
 const css=(r,cls)=>nodes(r.tree,n=>String(n.props?.class??'').split(' ').includes(cls));
@@ -71,7 +71,7 @@ function mount(options={}){
   const loaded=r.load(path.join(root,'src/components/diy',file+'.vue'));
   loaded.default=vue.defineComponent({name:file,props:['modal','blocked','active'],emits:['closed','height'],setup:props=>()=>vue.h('view',{class:name,'data-modal':props.modal,'data-blocked':props.blocked})});
  }
- for(const file of ['ThemePage.vue','HomeOpeningAd.vue','HomeCouponDiscovery.vue']){
+ for(const file of ['ThemePage.vue','ShopPreferences.vue','HomeOpeningAd.vue','HomeCouponDiscovery.vue']){
   const p=path.join(root,'src/components',file);r.load(p).default.render=compile(p);
  }
  const component=r.load(componentFile).default;component.render=compile(componentFile);

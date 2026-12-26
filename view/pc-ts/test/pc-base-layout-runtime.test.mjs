@@ -115,7 +115,7 @@ async function mount(answer = () => undefined, options = {}) {
     ...['category', 'goods', 'seckill', 'bargain', 'combination', 'presale', 'community', 'service', 'cart', 'user', 'order', 'user/collect', 'user/messages', 'search'].map(path => ({ path, component: empty })),
   ] }] });
   const tree = node('root'), app = renderer.createApp({ render: () => h(RouterView) });
-  for (const name of ['ElInput', 'ElButton', 'ElBadge']) app.component(name, defineComponent({ name, setup(_props, { slots }) {
+  for (const name of ['ElInput', 'ElButton', 'ElBadge', 'ShopPreferences']) app.component(name, defineComponent({ name, setup(_props, { slots }) {
     return () => h('span', {}, [slots.default?.(), slots.append?.()]);
   } }));
   app.config.warnHandler = message => warnings.push(message); app.config.errorHandler = error => errors.push(error);

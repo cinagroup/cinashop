@@ -5,6 +5,7 @@
       <div class="utility"><div class="container utility-inner">
         <router-link to="/" class="welcome">{{ siteName }}</router-link>
         <div class="actions">
+          <ShopPreferences />
           <router-link to="/order" class="action-link">我的订单</router-link>
           <router-link to="/user/collect" class="action-link optional">我的收藏</router-link>
           <router-link to="/cart" class="action-link">

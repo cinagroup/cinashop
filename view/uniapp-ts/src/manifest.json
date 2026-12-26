@@ -26,6 +26,7 @@
   },
   "quickapp": {},
   "mp-weixin": {
+    "darkmode": true,
     "appid": "",
     "setting": {
       "urlCheck": false,

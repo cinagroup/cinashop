@@ -20,6 +20,7 @@
           <span>{{ currentTitle }}</span>
         </div>
         <div class="header-right">
+          <ShopPreferences compact />
           <AdminTodoBell :key="authStore.token" />
           <AdminStockNotice :key="authStore.token" />
           <el-dropdown @command="handleCommand">
