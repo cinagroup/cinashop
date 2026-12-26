@@ -21,9 +21,8 @@ const attribute = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot
 
 function createPresentationPlugin(directory) {
   const load = createRequire(resolve(directory, 'package.json'));
-  const { parse } = load('vue/compiler-sfc');
+  const { parse, MagicString } = load('vue/compiler-sfc');
   const ts = load('typescript');
-  const MagicString = load('magic-string');
   const root = resolve(directory, 'src').replaceAll('\\', '/') + '/';
 
   function expression(source, force = false) {
