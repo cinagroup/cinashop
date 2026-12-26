@@ -18,7 +18,7 @@ npm run dev -- --host 127.0.0.1
 - 构建目录：`view/kefu-ts`
 - 构建命令：`npm run build`
 - 输出目录：`dist`
-- 默认由 Pages Function 将同源 `/kefuapi/*`（包括 WebSocket Upgrade）转发到 `https://cinashop-api.cinagroup.workers.dev`。
+- 默认由 Pages Function 将同源 `/kefuapi/*`（包括 WebSocket Upgrade）转发到 `https://api.shop.cinaseek.si`。
 - 聊天图片经客服身份上传到私有 R2，消息记录仅保存稳定附件路径，历史与实时响应使用短期签名地址；同源 Pages 通过 `/kefuapi/assets/*` 代理取图。
 - 如需切换后端，在 Pages 环境设置 `WORKERS_API`。微信 OAuth 必须继续走同源 Pages Function（或同站点自定义 API 域名），否则 `SameSite=Lax` verifier Cookie 不会随回调请求发送；`VITE_API_BASE` 只用于不启用 OAuth 的受控开发/测试。
 - 正式 Kefu Origin 必须同时进入 `KEFU_AUTH_ALLOWED_ORIGINS`，并与全局 `ALLOWED_ORIGINS`、Pages 同源 proxy 和微信回调白名单一起验收。

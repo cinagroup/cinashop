@@ -1,5 +1,5 @@
 /** Pages Function: keep the dedicated customer-service HTTP/WebSocket API same-origin. */
-const DEFAULT_WORKER = "https://cinashop-api.cinagroup.workers.dev";
+const DEFAULT_WORKER = "https://api.shop.cinaseek.si";
 
 interface Env {
   WORKERS_API?: string;

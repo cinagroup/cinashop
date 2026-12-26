@@ -110,7 +110,7 @@ type LoginTab = "account" | "mobile" | "scan";
 type ScanStage = "idle" | "pending" | "scanned" | "expired";
 
 const OAUTH_REDIRECT_KEY = "cinashop_pc_oauth_redirect";
-const DEFAULT_SCAN_URL = "https://cinashop-h5.pages.dev/#/pages/auth/scanLogin";
+const DEFAULT_SCAN_URL = "https://m.shop.cinaseek.si/#/pages/auth/scanLogin";
 
 const route = useRoute();
 const router = useRouter();

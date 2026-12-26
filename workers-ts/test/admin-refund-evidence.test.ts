@@ -109,7 +109,7 @@ describe('Admin signed evidence Pages proxy', () => {
     const run=(await import(new URL('../../view/admin-ts/functions/api/assets/[id].ts',import.meta.url).href)).onRequest;
     const upstream=vi.fn(async()=>new Response('image',{headers:{'set-cookie':'private','cache-control':'public'}}));vi.stubGlobal('fetch',upstream);
     const response=await run({request:new Request('https://admin.invalid/api/assets/7?expires=123&signature=local',{headers:{authorization:'private',cookie:'private'}}),env:{}});
-    expect(upstream).toHaveBeenCalledWith(new URL('https://cinashop-api.cinagroup.workers.dev/api/assets/7?expires=123&signature=local'),{method:'GET',redirect:'manual'});
+    expect(upstream).toHaveBeenCalledWith(new URL('https://api.shop.cinaseek.si/api/assets/7?expires=123&signature=local'),{method:'GET',redirect:'manual'});
     expect(response.headers.get('cache-control')).toContain('private, no-store');expect(response.headers.has('set-cookie')).toBe(false);expect(await response.text()).toBe('image');
     upstream.mockClear(); for(const [path,method,status] of [['/api/assets/7','POST',405],['/api/assets/7/more','GET',404]] as const) expect((await run({request:new Request('https://admin.invalid'+path,{method}),env:{}})).status).toBe(status);
     expect(upstream).not.toHaveBeenCalled();

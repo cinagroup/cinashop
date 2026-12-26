@@ -310,7 +310,7 @@ for (const platform of ['H5', 'MP-WEIXIN', 'APP-PLUS']) test(platform + ' real c
     await r.open(); const item = r.c.state.items[0]; assert.ok(item, r.c.state.error);
     const all = flattenRuleNodes(item.ruleNodes), images = all.filter(node => node.name === 'img');
     assert.equal(images.length, 2, 'encoded markup stays a text node');
-    const expected = (platform === 'H5' ? '' : 'https://cinashop-api.cinagroup.workers.dev') + signed;
+    const expected = (platform === 'H5' ? '' : 'https://api.shop.cinaseek.si') + signed;
     assert.equal(images[0].attrs.src, expected); assert.ok(!images[0].attrs.src.includes('&amp;'));
     const url = new (require('node:url').URL)(images[0].attrs.src, 'https://local.invalid');
     assert.deepEqual([...url.searchParams.keys()], ['expires', 'signature']); assert.equal(url.searchParams.get('signature'), 'A'.repeat(43));

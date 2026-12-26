@@ -224,7 +224,7 @@ for(const platform of ['H5','MP-WEIXIN','APP-PLUS'])test('actual '+platform+' vi
  const time=clock(),r=mount({platform,config:video()});
  try{await r.start();assert.equal(shown(r),true);const node=css(r,'open-adv-video')[0];assert.ok(node);
   assert.equal(node.props.autoplay,true);assert.equal(node.props.muted,true);assert.equal(node.props.loop,true);assert.equal(node.props.controls,false);assert.equal(node.props['show-fullscreen-btn'],false);
-  assert.equal(node.props.src,platform==='H5'?'/uploads/ad.mp4':'https://cinashop-api.cinagroup.workers.dev/uploads/ad.mp4');
+  assert.equal(node.props.src,platform==='H5'?'/uploads/ad.mp4':'https://api.shop.cinaseek.si/uploads/ad.mp4');
   const id=node.props.id,play=handler(node,'onPlay'),error=handler(node,'onError'),close=handler(css(r,'open-adv-close')[0]);
   replay(play);time.jump(3500);await tick();assert.equal(shown(r),true);assert.equal(css(r,'open-adv-close').length,1);
   replay(close);await tick();assert.equal(shown(r),false);assert.ok(r.pauses.includes(id));replay(play);replay(error);replay(close);await tick();assert.ok(r.pauses.every(x=>x===id));assert.equal(markerWrites(r).length,1);assert.deepEqual(r.navigations,[]);

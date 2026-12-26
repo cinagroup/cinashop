@@ -116,7 +116,7 @@ test('exact local installer badge paths map to the bundled package while custom 
 });
 for(const platform of ['H5','MP-WEIXIN','APP-PLUS'])test('signed badge and avatar map API origin with stale callback isolation on '+platform,async()=>{
  const src='/api/assets/41?expires='+String(Math.floor(Date.now()/1000)+3600)+'&signature='+'a'.repeat(43),r=await integrated({platform,snapshot:{user:{...data().user,avatar:src},level_list:[level(1),level(2,{image:src})],next_level:level(2,{image:src})}});try{
- const prefix=platform==='H5'?'':'https://cinashop-api.cinagroup.workers.dev';assert.equal(r.checkout.badge.value.src,prefix+src);assert.equal(r.checkout.avatar.value.src,prefix+src);const old=r.checkout.badge.value;await r.checkout.load();old.error();assert.equal(r.checkout.badge.value.src,prefix+src);r.checkout.badge.value.error();assert.equal(r.checkout.badge.value.src,'');assert.equal(r.checkout.avatar.value.src,'');assert.equal(levelCalls(r).length,4);
+ const prefix=platform==='H5'?'':'https://api.shop.cinaseek.si';assert.equal(r.checkout.badge.value.src,prefix+src);assert.equal(r.checkout.avatar.value.src,prefix+src);const old=r.checkout.badge.value;await r.checkout.load();old.error();assert.equal(r.checkout.badge.value.src,prefix+src);r.checkout.badge.value.error();assert.equal(r.checkout.badge.value.src,'');assert.equal(r.checkout.avatar.value.src,'');assert.equal(levelCalls(r).length,4);
  }finally{r.stop();}
 });
 test('expired signature remains a placeholder with no automatic evaluation GET and custom unsigned asset never downgrades',async()=>{

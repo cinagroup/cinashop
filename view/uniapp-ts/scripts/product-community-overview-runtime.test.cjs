@@ -2,7 +2,7 @@
 // anonymous request runtime; only synthetic media, routes, actors and clock.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vue=require('vue'),pinia=require('pinia');
 const {runtime,tick,deferred}=require('./uni-store-runtime.cjs');
-const root=path.resolve(__dirname,'..'),PAGE='/pages/goods/productCommunity',OLD='/pages/goods/goodsDiscover/index',BASE='https://cinashop-api.cinagroup.workers.dev';
+const root=path.resolve(__dirname,'..'),PAGE='/pages/goods/productCommunity',OLD='/pages/goods/goodsDiscover/index',BASE='https://api.shop.cinaseek.si';
 const at=Date.parse('2031-01-01T08:00:00Z'),copy=x=>JSON.parse(JSON.stringify(x));
 const header=(id,extra={})=>({id,title:'商品 '+id,image_source:'/static/product.png',image:'/static/product.png',...extra});
 const post=(id,extra={})=>({id,title:'晒单 '+id,content_type:1,image_source:'/static/post.png',image:'/static/post.png',...extra});

@@ -6,7 +6,7 @@ import { createPostcssConfigurationGuard, createPostcssDirBoundary } from "./scr
 import { createCommunityPageAliasPlugin, createCommunityVideoAppPagePlugin } from "./scripts/community-page-alias.cjs";
 
 const apiProxyTarget = process.env.CINASHOP_API_PROXY_TARGET
-  ?? "https://cinashop-api.cinagroup.workers.dev";
+  ?? "https://api.shop.cinaseek.si";
 const postcssBoundary = createPostcssDirBoundary(resolve(__dirname, "src"));
 
 export default defineConfig({

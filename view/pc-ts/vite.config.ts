@@ -4,7 +4,7 @@ import vue from "@vitejs/plugin-vue";
 import { fileURLToPath, URL } from "node:url";
 
 const apiProxyTarget = process.env.CINASHOP_API_PROXY_TARGET
-  ?? "https://cinashop-api.cinagroup.workers.dev";
+  ?? "https://api.shop.cinaseek.si";
 
 // Serve the Pages directory index before the Vue history fallback.
 const haineiIndex: Connect.NextHandleFunction = (req, res, next) => {

@@ -165,7 +165,7 @@ test('search rejects invalid requests before I/O, bad response echoes and imposs
 
 for (const platform of ['H5', 'MP-WEIXIN', 'APP-PLUS']) test(platform + ' resolves signed scope-product media without altering the legacy adapter', async () => {
   const signed = '/api/assets/9?expires=' + (Math.floor(Date.now() / 1000) + 900) + '&signature=' + 'a'.repeat(43);
-  const origin = platform === 'H5' ? '' : 'https://cinashop-api.cinagroup.workers.dev';
+  const origin = platform === 'H5' ? '' : 'https://api.shop.cinaseek.si';
   const r = runtime({ feature: 'useCouponProducts', platform, send: call => {
     assert.equal(call.url, origin + '/api/coupons/user/42/products');
     return { data: call.data.view === 'search' ? page(42, [{ ...product, image: signed }]) : { coupon_id: 42, coupon_title: '测试券', scope_type: 2, scope_only: true, list: [product], next_cursor: null } };

@@ -46,7 +46,7 @@ for (const kind of kinds) test(`${kind} expired, unsigned, malformed, duplicate 
 for (const kind of kinds) test(`${kind} current API authority and H5 origin are managed while foreign or lookalike URLs retain their authored query`, () => withClock(async () => {
   const previousWindow = global.window; global.window = { location: { origin: 'https://owned-state-h5.example' } };
   const r = setup(undefined, { platform: 'MP-WEIXIN' }); try {
-    const api = r.load(path.join(__dirname, '../src/utils/request.ts')).API_BASE; assert.equal(api, 'https://cinashop-api.cinagroup.workers.dev');
+    const api = r.load(path.join(__dirname, '../src/utils/request.ts')).API_BASE; assert.equal(api, 'https://api.shop.cinaseek.si');
     for (const prefix of ['', api, global.window.location.origin]) assert.equal(r.m.diyEditorialMediaCacheUsable(page(kind, prefix + asset(origin - 1)), origin, origin), false);
     for (const url of ['https://foreign.example' + asset(origin - 1), api + '.evil.example' + asset(origin - 1), '/api/assets/07?expires=1&signature=x', '/&#97;pi/assets/7?expires=1&signature=x', '/static/images/diy/ranking.png']) {
       const p = page(kind, url), fingerprint = r.m.diyAuthoredPageFingerprint(p.value); assert.equal(r.m.diyEditorialMediaDeadline(p, origin, origin), Infinity);

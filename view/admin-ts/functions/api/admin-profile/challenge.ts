@@ -1,6 +1,6 @@
 /** Public opaque challenge host. This exact route grants no profile authority. */
 interface Env { WORKERS_API?: string }
-const DEFAULT_API = 'https://cinashop-api.cinagroup.workers.dev';
+const DEFAULT_API = 'https://api.shop.cinaseek.si';
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
   const target = new URL('api/admin-profile/challenge', (env.WORKERS_API ?? DEFAULT_API).replace(/\/$/, '') + '/');

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const supplierOrigin = 'https://cinashop-supplier.pages.dev';
-export const workerOrigin = 'https://cinashop-api.cinagroup.workers.dev';
+export const workerOrigin = 'https://api.shop.cinaseek.si';
 const projectUrl = 'https://api.cloudflare.com/client/v4/accounts/7ea8e46d8210bad342fa7595f7935fea/pages/projects/cinashop-supplier';
 const root = new URL('../../', import.meta.url);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');

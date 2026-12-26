@@ -3,6 +3,9 @@ name = "cinashop-api"
 main = "src/index.ts"
 compatibility_date = "2026-08-09"
 compatibility_flags = ["nodejs_compat"]
+# Keep the existing Workers URL available to integrations and installed clients.
+workers_dev = true
+routes = [{ pattern = "api.shop.cinaseek.si", custom_domain = true }]
 
 # ─── 观察性 ───────────────────────────────────────────────
 [observability]

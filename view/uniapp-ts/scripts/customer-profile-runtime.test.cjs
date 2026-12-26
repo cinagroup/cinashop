@@ -9,7 +9,7 @@ function profile(extra={}){return{actor_uid:11,revision:hash,version:vhash,profi
 const signed=(id=101,expires=Math.floor(Date.now()/1000)+900)=>'/api/assets/'+id+'?expires='+expires+'&signature='+'a'.repeat(43);
 async function start(options={}){
  const traces=[],uploads=[],r=runtime({feature:'useCustomerProfile',platform:options.platform??'H5',component:options.component,authenticated:options.authenticated??true,
- send:c=>{const t={url:c.url,method:c.method,data:structuredClone(c.data),auth:c.header['Authori-zation']};traces.push(t);const base=['MP-WEIXIN','APP-PLUS'].includes(options.platform)?'https://cinashop-api.cinagroup.workers.dev':'';assert.ok([base+'/api/user/info',base+'/api/user/edit'].includes(c.url));assert.deepEqual(c.method==='GET'?c.data.profile:1,1);const result=options.send?.(c);if(result!==undefined)return result;return{data:c.method==='GET'?(options.data??profile()):null};}});
+ send:c=>{const t={url:c.url,method:c.method,data:structuredClone(c.data),auth:c.header['Authori-zation']};traces.push(t);const base=['MP-WEIXIN','APP-PLUS'].includes(options.platform)?'https://api.shop.cinaseek.si':'';assert.ok([base+'/api/user/info',base+'/api/user/edit'].includes(c.url));assert.deepEqual(c.method==='GET'?c.data.profile:1,1);const result=options.send?.(c);if(result!==undefined)return result;return{data:c.method==='GET'?(options.data??profile()):null};}});
  r.uni.chooseImage=c=>c.success({tempFilePaths:['/local/avatar.png'],tempFiles:[{path:'/local/avatar.png',size:100}]});
  r.uni.getImageInfo=c=>c.success({path:c.src,width:100,height:100});
  r.uni.getFileInfo=c=>c.success({size:100});

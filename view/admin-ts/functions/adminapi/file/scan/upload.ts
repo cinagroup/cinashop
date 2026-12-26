@@ -8,7 +8,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: {
       origin !== url.origin || url.protocol !== 'https:' || !request.body ||
       ['cookie', 'authorization', 'authori-zation', 'content-encoding', 'x-http-method-override', 'x-method-override',
         'x-tenant-id', 'x-supplier-id', 'x-store-id', 'x-merchant-id'].some(key => request.headers.has(key))) return deny();
-  const worker = new URL(env.WORKERS_API ?? 'https://cinashop-api.cinagroup.workers.dev');
+  const worker = new URL(env.WORKERS_API ?? 'https://api.shop.cinaseek.si');
   if (worker.protocol !== 'https:' || worker.username || worker.password || worker.origin === url.origin ||
       worker.pathname !== '/' || worker.search || worker.hash) return deny();
   const headers = new Headers({ Origin: origin });

@@ -15,7 +15,7 @@ import { recordCartMutation } from '@/stores/cartMutation';
  * - H5: 同源 /api (Pages Function 转发到 Workers)
  * - 小程序/APP: 直接指向 Workers 域名
  */
-let apiBase = "https://cinashop-api.cinagroup.workers.dev";
+let apiBase = "https://api.shop.cinaseek.si";
 // #ifdef H5
 apiBase = "";
 // #endif

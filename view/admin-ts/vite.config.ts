@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { fileURLToPath, URL } from "node:url";
 
-const apiProxyTarget = process.env.CINASHOP_API_PROXY_TARGET || "https://cinashop-api.cinagroup.workers.dev";
+const apiProxyTarget = process.env.CINASHOP_API_PROXY_TARGET || "https://api.shop.cinaseek.si";
 
 export default defineConfig({
   css: { postcss: { plugins: [shopColors()] } },

@@ -74,7 +74,7 @@ describe('Supplier Pages signed evidence proxy', () => {
     const request = new Request('https://supplier.invalid/api/assets/7?expires=123&signature=synthetic', { headers: { authorization: 'private-token', cookie: 'private-cookie' } });
     const upstream = vi.fn(async () => new Response('image', { headers: { 'content-type': 'image/png', 'set-cookie': 'upstream-cookie', 'cache-control': 'public' } })); vi.stubGlobal('fetch', upstream);
     const response = await (await handler())({ request, env: {} });
-    expect(upstream).toHaveBeenCalledWith(new URL('https://cinashop-api.cinagroup.workers.dev/api/assets/7?expires=123&signature=synthetic'), { method: 'GET', redirect: 'manual' });
+    expect(upstream).toHaveBeenCalledWith(new URL('https://api.shop.cinaseek.si/api/assets/7?expires=123&signature=synthetic'), { method: 'GET', redirect: 'manual' });
     expect(response.headers.get('cache-control')).toContain('private, no-store'); expect(response.headers.has('set-cookie')).toBe(false); expect(await response.text()).toBe('image');
   });
   it('rejects mutation methods and unrelated paths without upstream dispatch', async () => {

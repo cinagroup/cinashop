@@ -1,6 +1,6 @@
 /** Siteverify completion still checks the server-bound Admin challenge. */
 interface Env { WORKERS_API?: string }
-const DEFAULT_API = 'https://cinashop-api.cinagroup.workers.dev';
+const DEFAULT_API = 'https://api.shop.cinaseek.si';
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
   const target = new URL('api/admin-profile/challenge/complete', (env.WORKERS_API ?? DEFAULT_API).replace(/\/$/, '') + '/');

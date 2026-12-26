@@ -87,7 +87,7 @@ test('signed main/frame/label media map the native API origin, and a failed slot
  for(const platform of ['H5','MP-WEIXIN','APP-PLUS']){
   const expires=Math.floor(Date.now()/1000)+3600,src=id=>'/api/assets/'+id+'?expires='+expires+'&signature='+'a'.repeat(43);
   const list=[row(100,{image_source:'/api/assets/1',image:src(1),activity_frame:{id:71,name:'活动边框',image_source:'/api/assets/2',image:src(2)},store_label:[{id:1,label_name:'精选',icon:src(3),color:'#123456',bg_color:'#fff',border_color:'#123456'}]})];
-  const r=await start({platform,rows:()=>list}),s=r.checkout,prefix=platform==='H5'?'':'https://cinashop-api.cinagroup.workers.dev';
+  const r=await start({platform,rows:()=>list}),s=r.checkout,prefix=platform==='H5'?'':'https://api.shop.cinaseek.si';
   assert.equal(s.items.value[0].image.src,prefix+src(1));assert.equal(s.items.value[0].frameImage.src,prefix+src(2));assert.equal(s.items.value[0].labels[0].image.src,prefix+src(3));
   s.items.value[0].frameImage.error();assert.equal(s.items.value[0].frameImage.src,'');assert.equal(s.items.value[0].image.src,prefix+src(1));assert.equal(hot(r).length,1);r.stop();
  }

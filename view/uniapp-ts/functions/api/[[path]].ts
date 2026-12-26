@@ -1,7 +1,7 @@
 /**
  * Pages Function: /api/* → Workers API 转发 (H5)
  */
-const WORKERS_API = "https://cinashop-api.cinagroup.workers.dev";
+const WORKERS_API = "https://api.shop.cinaseek.si";
 
 interface Env {
   WORKERS_API?: string;

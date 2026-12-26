@@ -11,7 +11,7 @@ import { captureKefuSession, isCurrentKefuSession } from '@/services/session';
 type LoginMode = "password" | "scan";
 type ScanStage = "idle" | "pending" | "scanned" | "expired";
 
-const DEFAULT_SCAN_URL = "https://cinashop-h5.pages.dev/#/pages/auth/scanLogin";
+const DEFAULT_SCAN_URL = "https://m.shop.cinaseek.si/#/pages/auth/scanLogin";
 const OAUTH_REDIRECT_KEY = "cinashop_kefu_oauth_redirect";
 
 const auth = useAuthStore();

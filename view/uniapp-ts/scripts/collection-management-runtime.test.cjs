@@ -97,7 +97,7 @@ test('actual collection template exposes management and empty-state recommendati
 for(const platform of ['H5','MP-WEIXIN','APP-PLUS'])test(platform+' recommendation uses real platform origin and form headers without any mutation or level check',async()=>{
  const expires=Math.floor(Date.now()/1000)+3600,src='/api/assets/10?expires='+expires+'&signature='+'a'.repeat(43);
  const r=setup(c=>c.url.endsWith('/collect/user')?{data:{list:[],count:0}}:c.url.endsWith('/product/hot')?emptyHot(c,[{...hot(1),image_source:'/api/assets/10',image:src}]):undefined,platform);
- try{await r.start();assert.equal(r.page.recommendationState.items.value[0].image.src,(platform==='H5'?'':'https://cinashop-api.cinagroup.workers.dev')+src);assert.equal(recommendations(r)[0].header['Form-type'],platform==='H5'?'h5':platform==='MP-WEIXIN'?'routine':'app');assert.ok(r.calls.every(c=>c.method==='GET'&&(c.url.endsWith('/collect/user')||c.url.endsWith('/product/hot'))));}finally{r.stop();}
+ try{await r.start();assert.equal(r.page.recommendationState.items.value[0].image.src,(platform==='H5'?'':'https://api.shop.cinaseek.si')+src);assert.equal(recommendations(r)[0].header['Form-type'],platform==='H5'?'h5':platform==='MP-WEIXIN'?'routine':'app');assert.ok(r.calls.every(c=>c.method==='GET'&&(c.url.endsWith('/collect/user')||c.url.endsWith('/product/hot'))));}finally{r.stop();}
 });
 
 test('nonempty refresh and failed refresh never expose a transient confirmed empty state to synchronous recommendation watchers',async()=>{

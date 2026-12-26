@@ -4,7 +4,7 @@ export const onRequest: PagesFunction<{ WORKERS_API?: string }> = async (context
   const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'Referrer-Policy': 'no-referrer' };
   if (!['GET', 'HEAD'].includes(context.request.method)) return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, HEAD' } });
   if (!/^\/api\/assets\/[1-9]\d*$/.test(source.pathname)) return new Response(null, { status: 404, headers });
-  const target = new URL(context.env.WORKERS_API ?? 'https://cinashop-api.cinagroup.workers.dev');
+  const target = new URL(context.env.WORKERS_API ?? 'https://api.shop.cinaseek.si');
   target.pathname = source.pathname; target.search = source.search;
   // No cookies or merchant bearer token are needed: the Worker verifies the
   // short-lived signature. Never follow an upstream redirect with credentials.

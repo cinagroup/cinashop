@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import worker, { sites } from "./frontends.mjs";
 
-const admin = "https://shop-admin.cinaseek.si";
-const kefu = "https://shop-kefu.cinaseek.si";
+const admin = "https://admin.shop.cinaseek.si";
+const kefu = "https://kefu.shop.cinaseek.si";
 
 test("the exact .ai root serves only the public Pages shell, with no credentials or query", async t => {
   const base = "https://shop.cinaseek.ai";
@@ -33,27 +33,41 @@ test("an unavailable PC alias falls back to the existing Pages custom domain", a
   assert.equal(await (await worker.fetch(request)).text(), "original");
 });
 
-test("each of the four registered hosts routes only to its production Pages project", async t => {
+test("new and legacy hosts route only to their respective production Pages projects", async t => {
   const config = readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8");
   const domains = Array.from(config.matchAll(/pattern = "([^"]+)", custom_domain = true/g), m => m[1]);
   assert.deepEqual(domains.sort(), [...sites.keys()].sort());
   const upstream = t.mock.method(globalThis, "fetch", async () => new Response("ok"));
   for (const name of ["h5", "admin", "supplier", "kefu"]) {
     const path = "//other.invalid/path?test=one%20two";
-    await worker.fetch(new Request("https://shop-" + name + ".cinaseek.si" + path));
-    assert.equal(upstream.mock.calls.at(-1).arguments[0].href, "https://cinashop-" + name + ".pages.dev" + path);
+    for (const host of [`${name === "h5" ? "m" : name}.shop.cinaseek.si`, `shop-${name}.cinaseek.si`]) {
+      await worker.fetch(new Request("https://" + host + path));
+      assert.equal(upstream.mock.calls.at(-1).arguments[0].href, "https://cinashop-" + name + ".pages.dev" + path);
+      const http = await worker.fetch(new Request("http://" + host + "/login?from=test"));
+      assert.equal(http.status, 308);
+      assert.equal(http.headers.get("Location"), "https://" + host + "/login?from=test");
+    }
   }
   assert.equal((await worker.fetch(new Request("https://shop.cinaseek.si/"))).status, 404);
   assert.equal((await worker.fetch(new Request(admin + ":8443/"))).status, 404);
-  const http = await worker.fetch(new Request("http://shop-admin.cinaseek.si/login?from=test"));
-  assert.equal(http.status, 308);
-  assert.equal(http.headers.get("Location"), admin + "/login?from=test");
-  assert.equal(upstream.mock.callCount(), 4);
+  assert.equal(upstream.mock.callCount(), 8);
+});
+
+test("only plaintext API reads redirect, and TLS stays on the API Worker", async t => {
+  const upstream = t.mock.method(globalThis, "fetch", async () => new Response("unexpected"));
+  const url = "http://api.shop.cinaseek.si/health?check=1";
+  const tls = url.replace("http:", "https:");
+  const response = await worker.fetch(new Request(url));
+  assert.equal(response.status, 308);
+  assert.equal(response.headers.get("location"), tls);
+  assert.equal((await worker.fetch(new Request(url, { method: "POST" }))).status, 403);
+  assert.equal((await worker.fetch(new Request(tls))).status, 404);
+  assert.equal(upstream.mock.callCount(), 0);
 });
 
 test("cross-site API, socket and write requests never reach Pages", async t => {
   const upstream = t.mock.method(globalThis, "fetch", async () => new Response("unexpected"));
-  for (const headers of [{ Origin: "null" }, { Origin: kefu }, { Referer: kefu + "/" },
+  for (const headers of [{ Origin: "null" }, { Origin: kefu }, { Origin: "https://shop-admin.cinaseek.si" }, { Referer: kefu + "/" },
     { Origin: "https://cinashop-admin.pages.dev" }, { "Sec-Fetch-Site": "same-site" }]) {
     for (const method of ["POST", "GET"]) {
       const response = await worker.fetch(new Request(admin + "/adminapi/config/list", { method, headers }));

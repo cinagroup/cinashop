@@ -29,7 +29,7 @@ describe.each(['admin','supplier'] as const)('actual %s Pages creation/receipt h
     const upstream=new Response(JSON.stringify({status,data:null}),{status,headers:{'Cache-Control':'private, no-store','Content-Type':'application/json'}});
     const outbound=vi.spyOn(globalThis,'fetch').mockImplementation(async(input,init)=>{
       const sent=new Request(input,init);
-      expect(sent.url).toBe('https://cinashop-api.cinagroup.workers.dev'+(supplier ? path : path.replace('/adminapi/','/api/admin/')));
+      expect(sent.url).toBe('https://api.shop.cinaseek.si'+(supplier ? path : path.replace('/adminapi/','/api/admin/')));
       expect(sent.method).toBe('POST');expect(sent.redirect).toBe('manual');
       expect(sent.headers.get('idempotency-key')).toBe(key);
       expect(sent.headers.get('X-Shipping-Creation-Scope')).toBe(supplier ? 'v1:2:20:27' : 'v1:0:0:7');

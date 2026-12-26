@@ -7,7 +7,7 @@ export const onRequest: PagesFunction<{ WORKERS_API?: string }> = async (context
       headers: { Allow: 'GET, HEAD', 'Cache-Control': 'no-store' },
     });
   }
-  const target = (context.env.WORKERS_API ?? 'https://cinashop-api.cinagroup.workers.dev').replace(/\/$/, '');
+  const target = (context.env.WORKERS_API ?? 'https://api.shop.cinaseek.si').replace(/\/$/, '');
   const headers = new Headers();
   // This public endpoint needs neither administrator cookies nor bearer tokens.
   for (const name of ['Accept', 'If-None-Match', 'If-Modified-Since']) {

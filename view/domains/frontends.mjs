@@ -1,6 +1,10 @@
 // Each branded host has exactly one Pages production origin. Assets, Functions
 // and WebSockets follow the same deployment, including a Pages rollback.
 export const sites = new Map([
+  ["m.shop.cinaseek.si", "cinashop-h5.pages.dev"],
+  ["admin.shop.cinaseek.si", "cinashop-admin.pages.dev"],
+  ["supplier.shop.cinaseek.si", "cinashop-supplier.pages.dev"],
+  ["kefu.shop.cinaseek.si", "cinashop-kefu.pages.dev"],
   ["shop-h5.cinaseek.si", "cinashop-h5.pages.dev"],
   ["shop-admin.cinaseek.si", "cinashop-admin.pages.dev"],
   ["shop-supplier.cinaseek.si", "cinashop-supplier.pages.dev"],
@@ -30,7 +34,10 @@ export default {
       return fetch(request);
     }
     const upstream = sites.get(url.host);
-    if (!upstream || url.username || url.password) return new Response(null, { status: 404 });
+    // Never relay API requests here. Only the plaintext route reaches this
+    // Worker; TLS goes directly to the existing API Worker.
+    const apiRedirect = url.origin === "http://api.shop.cinaseek.si";
+    if ((!upstream && !apiRedirect) || url.username || url.password) return new Response(null, { status: 404 });
     if (url.protocol !== "https:") {
       if (!read || url.protocol !== "http:") return deny();
       url.protocol = "https:";

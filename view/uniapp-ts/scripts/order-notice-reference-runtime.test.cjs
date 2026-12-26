@@ -54,7 +54,7 @@ function mount(options={}){
  return{...r,tree,dom,io,writes,providers,nav,toasts,unmount,async start(optionsValue=query(options.reference)){await r.start(optionsValue);},
  finish(){try{
   assert.deepEqual(warnings,[]);assert.deepEqual(errors.map(String),[]);assert.deepEqual(providers,[]);assert.deepEqual(toasts,[]);assert.deepEqual(r.calls,[]);
-  for(const c of io){assert.ok(c.reference);assert.equal(c.url,(platform==='H5'?'':'https://cinashop-api.cinagroup.workers.dev')+'/api/order/notice/reference?order_no='+c.reference);
+  for(const c of io){assert.ok(c.reference);assert.equal(c.url,(platform==='H5'?'':'https://api.shop.cinaseek.si')+'/api/order/notice/reference?order_no='+c.reference);
    assert.equal(c.method,'GET');assert.equal(c.hasData,false);assert.equal(c.data,undefined);assert.equal(c.timeout,12000);assert.equal(c.withCredentials,false);
    assert.ok(Number.isInteger(c.uid)&&c.uid>0);assert.deepEqual(c.header,{'Authori-zation':'Bearer '+c.token,'Form-type':platform==='H5'?'h5':platform==='MP-WEIXIN'?'routine':'app'});}
   for(const n of nav)assert.ok(n.url===LOGIN||n.url===MEMBERSHIP||/^\/pages\/order\/detail\?orderId=[A-Za-z0-9_-]{1,32}$/u.test(n.url),n.url);

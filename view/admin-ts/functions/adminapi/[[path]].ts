@@ -2,7 +2,7 @@
  * Pages Function: /adminapi/* → Workers API 转发
  * 保留已核验的旧入口，其余路径继续转到 /api/admin/*。
  */
-const WORKERS_API = "https://cinashop-api.cinagroup.workers.dev";
+const WORKERS_API = "https://api.shop.cinaseek.si";
 
 // These handlers are mounted exclusively on adminapiRoutes. Match the
 // reviewed method and complete path, leaving modern aliases and sockets alone.

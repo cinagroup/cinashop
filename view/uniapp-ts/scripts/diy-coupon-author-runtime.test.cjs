@@ -253,7 +253,7 @@ for (const platform of ['H5', 'APP-PLUS', 'MP-WEIXIN']) test(`${platform} real c
   const original = { window: global.window, URL: global.URL }; global.window = undefined; global.URL = undefined; let r, m;
   try {
     const value = block({ imgConfig: { url: '/api/assets/99' }, image: '/static/images/unknown.png', extra: ['/api/assets/100?expires=1&signature=old'] }), before = copy(value); r = setup({ platform, value }); m = mount(r);
-    await tick(); assert.equal(r.c.loaded.value, true); assert.equal(nodes(m.tree, node => node.tag === 'image').length, 0); assert.deepEqual(r.props.block, before); assert.equal(readCalls(r)[0].url, `${platform === 'H5' ? '' : 'https://cinashop-api.cinagroup.workers.dev'}/api/v2/coupons`);
+    await tick(); assert.equal(r.c.loaded.value, true); assert.equal(nodes(m.tree, node => node.tag === 'image').length, 0); assert.deepEqual(r.props.block, before); assert.equal(readCalls(r)[0].url, `${platform === 'H5' ? '' : 'https://api.shop.cinaseek.si'}/api/v2/coupons`);
     fire(css(m.tree, 'coupon-claim')[0]); await tick(); assert.equal(claimCalls(r).length, 1); assert.equal(JSON.parse(r.storage.get(journalKey())).state, 'acknowledged');
   } finally { if (r) finish(r, m); if (original.window === undefined) delete global.window; else global.window = original.window; if (original.URL === undefined) delete global.URL; else global.URL = original.URL; }
 });

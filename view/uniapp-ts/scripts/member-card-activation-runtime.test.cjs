@@ -4,7 +4,7 @@ const {runtime,tick,deferred}=require('./uni-store-runtime.cjs');
 const card='000000001234',secret='ABCD1234EFGH';
 const receipt={order_id:'hy-synthetic-card-001',overdue_time:1900000000};
 async function create(options={}){
-  const traces=[],platform=options.platform??'H5',base=platform==='H5'?'':'https://cinashop-api.cinagroup.workers.dev';
+  const traces=[],platform=options.platform??'H5',base=platform==='H5'?'':'https://api.shop.cinaseek.si';
   const r=runtime({feature:'useMemberCardActivation',platform,authenticated:options.authenticated??true,send:c=>{
     traces.push({url:c.url,method:c.method,data:structuredClone(c.data),header:structuredClone(c.header)});
     assert.equal(c.header['Authori-zation'],'Bearer '+(r.auth.token||'synthetic-local-token'));

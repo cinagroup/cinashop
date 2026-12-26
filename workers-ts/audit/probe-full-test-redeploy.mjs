@@ -11,10 +11,16 @@ const apps = [
   ['supplier', 'https://cinashop-supplier.pages.dev', '../../view/supplier-ts/dist/'],
   ['kefu', 'https://cinashop-kefu.pages.dev', '../../view/kefu-ts/dist/'],
 ];
+const api = 'https://api.shop.cinaseek.si';
+const legacyApi = 'https://cinashop-api.cinagroup.workers.dev';
 const aliases = new Map([
   ['https://shop.cinaseek.ai', ['https://shop.cinaseek.si', 'https://cinashop-pc.pages.dev']],
-  ...Array.from(sites, ([domain, project]) => ['https://' + project, ['https://' + domain]]),
+  [api, [legacyApi]],
 ]);
+for (const [domain, project] of sites) {
+  const origin = 'https://' + project;
+  aliases.set(origin, [...(aliases.get(origin) ?? []), 'https://' + domain]);
+}
 const entries = apps.flatMap(([name, origin, directory]) => [
   [name, origin, directory],
   ...(aliases.get(origin) ?? []).map(alias => [new URL(alias).hostname, alias, directory]),
@@ -49,7 +55,9 @@ const results = await Promise.all(entries.map(([name, origin, directory]) => gua
       && response.headers.get('content-type')?.includes('text/html') && localHash === remoteHash };
 })));
 const jsonTargets = [
-  ['health', 'https://cinashop-api.cinagroup.workers.dev/health', 'health'],
+  ['health', api + '/health', 'health'],
+  ['api-bootstrap', api + '/api/site_config', 200],
+  ['api-anonymous', api + '/supplierapi/config', 410000],
   ['pc-bootstrap', apps[0][1] + '/api/site_config', 200],
   ['pc-products', apps[0][1] + '/api/products?page=1&limit=1', 200],
   ['admin-bootstrap', apps[1][1] + '/api/site_config', 200],
@@ -75,6 +83,7 @@ results.push(...await Promise.all(endpoints.map(([name, url, expected]) => guard
     && (expected !== 410000 || json.data == null) };
 }))));
 const branded = entries.map(([, origin]) => origin).filter(origin => !origin.endsWith('.pages.dev'));
+branded.push(api);
 results.push(...await Promise.all(branded.map(origin => guarded('https-' + origin, async () => {
   const { response } = await request(origin.replace('https:', 'http:') + '/', {
     method: 'HEAD', redirect: 'manual',
@@ -83,14 +92,38 @@ results.push(...await Promise.all(branded.map(origin => guarded('https-' + origi
     && response.headers.get('location') === origin + '/' };
 }))));
 const pcOrigins = ['https://shop.cinaseek.ai', 'https://shop.cinaseek.si'];
-for (const origin of [...pcOrigins, 'https://cinaseek.ai', 'https://cinashop-admin.pages.dev', 'https://shop-admin.cinaseek.si']) {
-  results.push(await guarded('cors-' + origin, async () => {
-    const { response } = await request('https://cinashop-api.cinagroup.workers.dev/api/site_config', {
-      method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'GET' },
+for (const base of [api, legacyApi]) {
+  for (const origin of [...pcOrigins, 'https://cinaseek.ai', 'https://cinashop-admin.pages.dev', 'https://shop-admin.cinaseek.si',
+    'https://admin.shop.cinaseek.si', 'https://supplier.shop.cinaseek.si', 'https://kefu.shop.cinaseek.si']) {
+    results.push(await guarded('cors-' + base + '-' + origin, async () => {
+      const { response } = await request(base + '/api/site_config', {
+        method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'GET' },
+      });
+      const allowed = response.headers.get('access-control-allow-origin');
+      return { http: response.status, allowed, pass: response.status === 204
+        && allowed === (pcOrigins.includes(origin) ? origin : null) };
+    }));
+  }
+}
+for (const [host, path] of [
+  ['admin', '/adminapi/config/list'], ['supplier', '/supplierapi/config'],
+  ['kefu', '/kefuapi/service/info'], ['m', '/api/site_config'],
+]) {
+  const origin = 'https://' + host + '.shop.cinaseek.si';
+  results.push(await guarded('reject-sibling-' + host, async () => {
+    const { response } = await request(origin + path, {
+      method: 'OPTIONS', headers: { Origin: 'https://shop.cinaseek.si', 'Access-Control-Request-Method': 'GET' },
     });
-    const allowed = response.headers.get('access-control-allow-origin');
-    return { http: response.status, allowed, pass: response.status === 204
-      && allowed === (pcOrigins.includes(origin) ? origin : null) };
+    return { http: response.status, pass: response.status === 403 && !response.headers.has('access-control-allow-origin') };
+  }));
+}
+for (const origin of [pcOrigins[1], 'https://m.shop.cinaseek.si']) {
+  results.push(await guarded('return-' + origin, async () => {
+    const id = 'xx' + '0'.repeat(30);
+    const { response } = await request(origin + '/offline-payment-return?orderId=' + id + '&success=1', { redirect: 'manual' });
+    const path = origin === pcOrigins[1] ? '/user/offline-result' : '/#/pages/annex/offline_result/index';
+    const location = new URL(response.headers.get('location'), origin);
+    return { http: response.status, pass: response.status === 303 && location.href === origin + path + '?orderId=' + id };
   }));
 }
 console.log(JSON.stringify({ capturedAt: new Date().toISOString(), mode: 'read-only-full-test-redeploy',

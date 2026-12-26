@@ -1,5 +1,5 @@
 /** Same-origin Pages proxy for the dedicated customer-service security domain. */
-const WORKERS_API = "https://cinashop-api.cinagroup.workers.dev";
+const WORKERS_API = "https://api.shop.cinaseek.si";
 
 interface Env {
   WORKERS_API?: string;

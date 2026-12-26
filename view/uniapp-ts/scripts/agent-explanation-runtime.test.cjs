@@ -7,7 +7,7 @@ const payload=(record=document())=>({version:1,member_explain:record});
 const flatten=nodes=>nodes.flatMap(node=>[node,...flatten(node.children??[])]);
 const signed=(expires=Math.floor(Date.now()/1000)+900)=>'/api/assets/2?expires='+expires+'&signature='+'a'.repeat(43);
 async function create(options={}) {
-  const traces=[],platform=options.platform??'H5',origin=platform==='H5'?'':'https://cinashop-api.cinagroup.workers.dev';
+  const traces=[],platform=options.platform??'H5',origin=platform==='H5'?'':'https://api.shop.cinaseek.si';
   const r=runtime({feature:'useAgentExplanation',platform,authenticated:options.authenticated??false,send:call=>{
     traces.push({url:call.url,method:call.method,data:structuredClone(call.data),auth:call.header['Authori-zation'],form:call.header['Form-type']});
     assert.equal(call.url,origin+'/api/agent/explanation');assert.equal(call.method,'GET');assert.deepEqual(call.data,{});
@@ -26,7 +26,7 @@ for(const platform of ['H5','MP-WEIXIN','APP-PLUS'])test(platform+' public reads
   const preview=signed(),body='<p>说明<img src="'+preview.replaceAll('&','&amp;')+'"></p>';
   const r=await create({platform,data:payload(document(body))});try{
     const nodes=flatten(r.checkout.nodes()),image=nodes.find(n=>n.name==='img');
-    assert.equal(image.attrs.src,(platform==='H5'?'':'https://cinashop-api.cinagroup.workers.dev')+preview);
+    assert.equal(image.attrs.src,(platform==='H5'?'':'https://api.shop.cinaseek.si')+preview);
     assert.equal(image.interactive,true);assert.equal(nodes.find(n=>n.name==='p').interactive,true);
     assert.equal(r.traces[0].form,{H5:'h5','MP-WEIXIN':'routine','APP-PLUS':'app'}[platform]);
   }finally{r.stop();}

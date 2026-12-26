@@ -38,7 +38,7 @@ describe('Admin public branding Pages route', () => {
   it('uses the existing Worker origin when no Pages override is configured', async () => {
     const outbound = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null));
     await onRequest(context());
-    expect(String(outbound.mock.calls[0]![0])).toBe('https://cinashop-api.cinagroup.workers.dev/api/site_config?locale=zh');
+    expect(String(outbound.mock.calls[0]![0])).toBe('https://api.shop.cinaseek.si/api/site_config?locale=zh');
   });
 
   it.each(['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'])('rejects %s locally without an upstream request', async method => {

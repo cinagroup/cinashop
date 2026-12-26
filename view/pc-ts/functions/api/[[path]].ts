@@ -2,9 +2,9 @@
  * Pages Function: /api/* → Workers API 转发
  *
  * 生产环境 PC 前端部署在 Pages, API 请求打到同源 /api,
- * 这里把请求转发到 Workers (cinashop-api.cinagroup.workers.dev)。
+ * 这里把请求转发到 Workers (api.shop.cinaseek.si)。
  */
-const WORKERS_API = "https://cinashop-api.cinagroup.workers.dev";
+const WORKERS_API = "https://api.shop.cinaseek.si";
 
 interface Env {
   // 可覆盖: 在 Pages 设置环境变量 WORKERS_API 指向其他 Workers

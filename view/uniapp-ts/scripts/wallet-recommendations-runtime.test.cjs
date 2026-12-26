@@ -4,7 +4,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vue=require('vue'),pinia=require('pinia');
 const {runtime,tick,deferred}=require('./uni-store-runtime.cjs');
 const root=path.resolve(__dirname,'..'),V1='/api/v2/user/wallet_recommendations',V2=V1+'/v2',V3=V1+'/v3',V4=V1+'/v4',PUBLIC=V1+'/v5',PRIVATE='/api/v2/user/wallet_overview';
-const WALLET='/pages/user/wallet',OLD='/pages/users/user_money/index',BASE='https://cinashop-api.cinagroup.workers.dev';
+const WALLET='/pages/user/wallet',OLD='/pages/users/user_money/index',BASE='https://api.shop.cinaseek.si';
 const at=Date.parse('2031-01-01T08:00:00Z'),copy=x=>JSON.parse(JSON.stringify(x));
 const summary=(owner,extra={})=>({version:1,owner_uid:owner,now_money:'10.01',credited_total:'20.02',debited_total:'3.03',balance_enabled:true,recharge_enabled:true,...extra});
 const target=(product_id,kind='product',id=product_id,ends_at=null)=>({version:1,product_id,kind,id,ends_at});

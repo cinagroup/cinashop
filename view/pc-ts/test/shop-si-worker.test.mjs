@@ -40,7 +40,7 @@ test("keeps API paths, origin, status and body intact", async t => {
     assert.equal(result.status, 403);
     assert.equal(await result.text(), "denied");
     const [url, init] = upstream.mock.calls.at(-1).arguments;
-    assert.equal(url, "https://cinashop-api.cinagroup.workers.dev" + path);
+    assert.equal(url, "https://api.shop.cinaseek.si" + path);
     assert.equal(init.method, "POST");
     assert.equal(init.headers.get("origin"), host);
     assert.equal(new TextDecoder().decode(init.body), "synthetic");

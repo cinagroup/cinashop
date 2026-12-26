@@ -294,7 +294,7 @@ for (const platform of ['H5', 'APP-PLUS', 'MP-WEIXIN']) test(`${platform} actual
   try {
     await tick(); const images = css(m.tree, 'promotion-image-wrap').map(wrapper => nodes(wrapper, node => node.tag === 'image')[0]);
     assert.equal(images[0].props.src, '/static/images/diy/title.png');
-    assert.equal(images[1].props.src, `${platform === 'H5' ? '' : 'https://cinashop-api.cinagroup.workers.dev'}${asset(8)}`);
+    assert.equal(images[1].props.src, `${platform === 'H5' ? '' : 'https://api.shop.cinaseek.si'}${asset(8)}`);
     const old = { tap: css(m.tree, 'promotion-tab')[0].props.onTap, failed: images[0].props.onError, loaded: images[0].props.onLoad };
     r.props.block.tabConfig.list[0].image = '/static/images/diy/other.png'; await tick(); old.failed(); old.loaded(); old.tap(); assert.deepEqual(r.c.imageFailures.value, {});
     assert.equal(nodes(css(m.tree, 'promotion-image-wrap')[0], node => node.tag === 'image')[0].props.src, '/static/images/diy/other.png');

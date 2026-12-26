@@ -85,7 +85,7 @@ function mount(options={}){
   assert.equal(r.calls.length,io.length,'no unadmitted request or synthetic swallowed endpoint');
   if(!center)assert.deepEqual(io,[]);else for(const c of io){assert.match(c.url,/\/api\/(?:menu\/(?:user|date)|diy\/diy_version\/0|navigation)$/u);assert.equal(c.method,'GET');assert.deepEqual(c.data,{});}
   assert.equal(logoutIO.length,options.logoutCount??0,'only explicit expected logout commands');
-  for(const c of logoutIO){assert.equal(c.url,(platform==='H5'?'':'https://cinashop-api.cinagroup.workers.dev')+'/api/logout');
+  for(const c of logoutIO){assert.equal(c.url,(platform==='H5'?'':'https://api.shop.cinaseek.si')+'/api/logout');
    assert.equal(c.method,'GET');assert.equal(c.hasData,false);assert.equal(c.data,undefined);assert.equal(c.timeout,12000);assert.equal(c.withCredentials,false);
    assert.deepEqual(c.header,{'Authori-zation':'Bearer '+(options.token??'synthetic-local-token'),'Form-type':platform==='H5'?'h5':platform==='MP-WEIXIN'?'routine':'app'});}
   assert.ok(writes.every(w=>['uni_token','uni_uid'].includes(w.k)),JSON.stringify(writes));assert.ok([...storage.keys()].every(k=>['uni_token','uni_uid'].includes(k)));

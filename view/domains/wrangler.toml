@@ -8,6 +8,13 @@ preview_urls = false
 routes = [
   # Only the PC home page. Keep the existing Pages custom domain and API routes.
   { pattern = "https://shop.cinaseek.ai/", zone_name = "cinaseek.ai" },
+  # HTTPS is bound directly to cinashop-api in workers-ts/wrangler.toml.
+  { pattern = "http://api.shop.cinaseek.si/*", zone_name = "cinaseek.si" },
+  { pattern = "m.shop.cinaseek.si", custom_domain = true },
+  { pattern = "admin.shop.cinaseek.si", custom_domain = true },
+  { pattern = "supplier.shop.cinaseek.si", custom_domain = true },
+  { pattern = "kefu.shop.cinaseek.si", custom_domain = true },
+  # Preserve sessions and existing links on the previous hostnames.
   { pattern = "shop-h5.cinaseek.si", custom_domain = true },
   { pattern = "shop-admin.cinaseek.si", custom_domain = true },
   { pattern = "shop-supplier.cinaseek.si", custom_domain = true },

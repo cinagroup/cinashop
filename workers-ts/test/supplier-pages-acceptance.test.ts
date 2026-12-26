@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const { inspectSupplierProject, auditSupplierPages } = await import(new URL('../scripts/audit-supplier-pages.mjs', import.meta.url).href);
 const { onRequest } = await import(new URL('../../view/supplier-ts/functions/supplierapi/[[path]].ts', import.meta.url).href);
 const sha = '614bf34cafeb7a2b0e9d307b8c1f9f518d350f2f';
-const worker = 'https://cinashop-api.cinagroup.workers.dev';
+const worker = 'https://api.shop.cinaseek.si';
 const origin = 'https://cinashop-supplier.pages.dev';
 function project() {
   return {
