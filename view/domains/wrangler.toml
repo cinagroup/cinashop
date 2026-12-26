@@ -1,0 +1,15 @@
+name = "cinashop-frontends-si"
+main = "frontends.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+# shop.cinaseek.si is owned by ../pc-ts/wrangler.si.toml.
+routes = [
+  # Only the PC home page. Keep the existing Pages custom domain and API routes.
+  { pattern = "https://shop.cinaseek.ai/", zone_name = "cinaseek.ai" },
+  { pattern = "shop-h5.cinaseek.si", custom_domain = true },
+  { pattern = "shop-admin.cinaseek.si", custom_domain = true },
+  { pattern = "shop-supplier.cinaseek.si", custom_domain = true },
+  { pattern = "shop-kefu.cinaseek.si", custom_domain = true },
+]

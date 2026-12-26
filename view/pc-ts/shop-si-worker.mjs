@@ -4,9 +4,17 @@ import { onRequest as offlineReturn } from "./functions/offline-payment-return.t
 
 export default {
   fetch(request, env) {
-    const { hostname, pathname } = new URL(request.url);
-    if (hostname !== "shop.cinaseek.si") return new Response(null, { status: 404 });
+    const url = new URL(request.url);
+    if (url.host !== "shop.cinaseek.si") return new Response(null, { status: 404 });
+    if (url.protocol !== "https:") {
+      if (url.protocol !== "http:" || !["GET", "HEAD"].includes(request.method)) {
+        return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
+      }
+      url.protocol = "https:";
+      return Response.redirect(url.href, 308);
+    }
 
+    const { pathname } = url;
     const context = { request, env };
     if (pathname === "/api" || pathname.startsWith("/api/")) return api(context);
     if (pathname === "/kefuapi" || pathname.startsWith("/kefuapi/")) return kefu(context);

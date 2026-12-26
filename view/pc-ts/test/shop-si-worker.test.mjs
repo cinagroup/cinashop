@@ -6,6 +6,20 @@ import worker from "../shop-si-worker.mjs";
 const host = "https://shop.cinaseek.si";
 const env = { ASSETS: { fetch: () => new Response("storefront") } };
 
+test("upgrade HTTP navigation without forwarding insecure writes", async () => {
+  const path = "/hainei/?group=42";
+  const http = "http://shop.cinaseek.si";
+  for (const method of ["GET", "HEAD"]) {
+    const redirect = await worker.fetch(new Request(http + path, { method }), env);
+    assert.equal(redirect.status, 308);
+    assert.equal(redirect.headers.get("Location"), host + path);
+  }
+  const post = await worker.fetch(new Request(http + "/api/login", { method: "POST" }), env);
+  assert.equal(post.status, 403);
+  assert.equal(post.headers.has("Location"), false);
+  assert.equal((await worker.fetch(new Request(host + ":8090/"), env)).status, 404);
+});
+
 test("serves only the .si storefront and keeps special endpoints out of SPA fallback", async () => {
   const request = (path, method) => worker.fetch(new Request(host + path, { method }), env);
   assert.equal((await worker.fetch(new Request("https://shop.cinaseek.ai/"), env)).status, 404);
