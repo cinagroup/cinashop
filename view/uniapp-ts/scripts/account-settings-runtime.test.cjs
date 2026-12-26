@@ -58,7 +58,9 @@ function mount(options={}){
  r.uni.showTabBar=o=>{tabs.push('show');o.success?.();};r.uni.hideTabBar=o=>{tabs.push('hide');o.success?.();};
  const componentFile=path.join(root,'src/pages/user',center?'index.vue':'settings.vue'),theme=path.join(root,'src/components/ThemePage.vue');r.load(theme).default.render=compile(theme);
  if(center){
-   const menuFile=path.join(root,'src/components/userCenter/UserCenterMenus.vue');r.load(menuFile).default.render=compile(menuFile);
+   for(const child of ['ShopPreferences.vue','userCenter/UserCenterMenus.vue']){
+     const file=path.join(root,'src/components',child);r.load(file).default.render=compile(file);
+   }
    // Adjacent footer is not the settings entry; retain its actual Page host and
    // anonymous reads, but not its separate decoration or navigation handlers.
    r.load(path.join(root,'src/components/diy/DiyGlobalFooter.vue')).default.setup=()=>()=>vue.h('view',{'data-adjacent-footer':true});
